@@ -88,6 +88,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
   const [searchText, setSearchText] = useState("");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mapError, setMapError] = useState<string | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -158,26 +159,32 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
     const el = mapContainerRef.current;
     if (!el || mapRef.current) return;
 
-    const map = new maplibregl.Map({
-      container: el,
-      center: [currentCoords.lng, currentCoords.lat],
-      zoom: 9.8,
-      attributionControl: false,
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: el,
+        center: [currentCoords.lng, currentCoords.lat],
+        zoom: 9.8,
+        attributionControl: false,
+        style: {
+          version: 8,
+          sources: {
+            osm: {
+              type: "raster",
+              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+              tileSize: 256,
+            },
           },
+          layers: [
+            { id: "bg", type: "background", paint: { "background-color": "#FAF8F2" } },
+            { id: "osm", type: "raster", source: "osm", paint: { "raster-opacity": 0.85, "raster-saturation": -0.25 } },
+          ],
         },
-        layers: [
-          { id: "bg", type: "background", paint: { "background-color": "#FAF8F2" } },
-          { id: "osm", type: "raster", source: "osm", paint: { "raster-opacity": 0.85, "raster-saturation": -0.25 } },
-        ],
-      },
-    });
+      });
+    } catch (e) {
+      setMapError((e as Error)?.message || "WebGL is not available");
+      return;
+    }
 
     map.on("load", () => {
       map.addSource("radius-circle", {
@@ -263,6 +270,11 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
       <aside className="rounded-2xl border border-rk-line bg-white shadow-sm overflow-hidden flex flex-col">
         <div className="relative h-[380px] lg:h-[430px] w-full bg-[#FAF8F2]">
           <div ref={mapContainerRef} className="h-full w-full" aria-label={tr("Nearby emergency shelters map", "নিকটতম আশ্রয়কেন্দ্রের মানচিত্র")} />
+          {mapError && (
+            <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-xs text-rk-muted">
+              {tr("Map preview unavailable in this browser (WebGL disabled).", "এই ব্রাউজারে মানচিত্র প্রিভিউ দেখানো যাচ্ছে না (WebGL বন্ধ)।")}
+            </div>
+          )}
 
           {/* Top-right controls */}
           <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-2">

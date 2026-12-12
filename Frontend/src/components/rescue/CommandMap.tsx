@@ -92,6 +92,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   const wrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [ready, setReady] = useState(false);
+  const [mapError, setMapError] = useState(false);
   const shapes = useRef(new Map<string, GeoJSON.Geometry>());
   const asked = useRef(new Set<string>());
   const [shapesVersion, setShapesVersion] = useState(0);
@@ -196,18 +197,24 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
     if (!containerRef.current || mapRef.current) return;
     ensureStyles();
     ensureExtraStyles();
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: BASE_STYLE,
-      bounds: BANGLADESH_BBOX,
-      fitBoundsOptions: { padding: 24 },
-      maxBounds: MAX_BOUNDS,
-      minZoom: 5.6,
-      maxZoom: 17,
-      dragRotate: false,
-      pitchWithRotate: false,
-      attributionControl: false,
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: BASE_STYLE,
+        bounds: BANGLADESH_BBOX,
+        fitBoundsOptions: { padding: 24 },
+        maxBounds: MAX_BOUNDS,
+        minZoom: 5.6,
+        maxZoom: 17,
+        dragRotate: false,
+        pitchWithRotate: false,
+        attributionControl: false,
+      });
+    } catch {
+      setMapError(true);
+      return;
+    }
     map.touchZoomRotate.disableRotation();
     map.scrollZoom.setWheelZoomRate(1 / 300); // a little quicker than the default, still smooth
     map.scrollZoom.setZoomRate(1 / 70); // trackpads
@@ -1003,6 +1010,11 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   return (
     <div ref={wrapRef} className="relative h-full w-full overflow-hidden">
       <div ref={containerRef} className="h-full w-full" />
+      {mapError && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#FAF8F2] p-6 text-center text-sm text-rk-muted">
+          {t2("Interactive map unavailable in this browser (WebGL disabled).", "এই ব্রাউজারে মানচিত্র দেখানো যাচ্ছে না (WebGL বন্ধ)।")}
+        </div>
+      )}
       <div className="absolute left-3 top-3 z-10 flex flex-col gap-1.5" role="toolbar" aria-label={t2("Map controls", "মানচিত্র নিয়ন্ত্রণ")}>
         <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-black/5">
           <MapButton label={t2("Zoom in", "কাছে আনুন")} onClick={() => zoomBy(1)}><Plus className="h-4 w-4" /></MapButton>

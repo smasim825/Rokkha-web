@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import districtBoundariesData from "../data/bangladesh_districts.json";
@@ -36,6 +36,7 @@ export const DistrictDetailMap: React.FC<DistrictDetailMapProps> = ({
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const [mapError, setMapError] = useState(false);
 
   useEffect(() => {
     if (!mapContainerRef.current) return;
@@ -44,29 +45,35 @@ export const DistrictDetailMap: React.FC<DistrictDetailMapProps> = ({
       mapRef.current = null;
     }
 
-    const map = new maplibregl.Map({
-      container: mapContainerRef.current,
-      center: [lng, lat],
-      zoom: 12,
-      minZoom: 9,
-      maxZoom: 18,
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
-            maxzoom: 19,
-            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: mapContainerRef.current,
+        center: [lng, lat],
+        zoom: 12,
+        minZoom: 9,
+        maxZoom: 18,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+        style: {
+          version: 8,
+          sources: {
+            osm: {
+              type: "raster",
+              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+              tileSize: 256,
+              maxzoom: 19,
+              attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            },
           },
+          layers: [{ id: "osm", type: "raster", source: "osm" }],
         },
-        layers: [{ id: "osm", type: "raster", source: "osm" }],
-      },
-    });
+      });
+    } catch {
+      setMapError(true);
+      return;
+    }
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
     map.on("load", () => {
@@ -175,6 +182,11 @@ export const DistrictDetailMap: React.FC<DistrictDetailMapProps> = ({
   return (
     <div className="relative w-full h-[135px] sm:h-[155px] rounded-2xl overflow-hidden border border-rk-line shadow-inner bg-rk-page">
       <div ref={mapContainerRef} className="w-full h-full" />
+      {mapError && (
+        <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-rk-muted">
+          {isBn ? "এই ব্রাউজারে মানচিত্র দেখানো যাচ্ছে না (WebGL বন্ধ)।" : "Map preview unavailable (WebGL disabled)."}
+        </div>
+      )}
       <div className="absolute top-2 right-2 z-10 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-lg border border-rk-line text-[10px] font-bold text-rk-brand shadow-xs flex items-center gap-1.5">
         <span className="flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-rk-danger"></span>
