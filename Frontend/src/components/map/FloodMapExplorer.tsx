@@ -1266,7 +1266,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!ready || !map || !stationSeries.length) return;
+    if (!ready || !map || !stationSeries?.length) return;
     const sts = live.current.stations || [];
     stationsDrawn.current = true;
     (map.getSource("stations") as maplibregl.GeoJSONSource).setData({
