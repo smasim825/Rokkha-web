@@ -119,8 +119,9 @@ const CSS = `
 .rk-lbl-dis i{width:7px;height:7px;border-radius:9999px;display:inline-block;box-shadow:0 0 0 1.5px #fff}
 .rk-lbl-upa{font-size:10.5px;font-weight:600;color:#334155;font-style:italic}
 .rk-band-0 .rk-lbl-div{opacity:.9}
-.rk-band-1 .rk-lbl-dis,.rk-band-2 .rk-lbl-dis{opacity:1}
+.rk-band-1 .rk-lbl-dis{opacity:1}
 .rk-band-1 .rk-lbl-div{opacity:.35}
+.rk-band-2 .rk-lbl-dis,.rk-band-2 .rk-lbl-div{opacity:0!important}
 .rk-focus .rk-lbl-div,.rk-focus .rk-lbl-dis{opacity:0!important}
 .rk-focus.rk-band-1 .rk-lbl-upa,.rk-focus.rk-band-2 .rk-lbl-upa{opacity:1}
 .rk-out{opacity:.28!important;filter:grayscale(.7)}

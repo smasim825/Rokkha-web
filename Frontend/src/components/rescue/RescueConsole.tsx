@@ -34,16 +34,18 @@ export function RescueConsole({ user, lang, onEntered, onOpenLogin }: Props) {
   const bn = lang === "bn";
   const tr = (en: string, bnText: string) => (bn ? bnText : en);
   const moderator = user?.role === "admin";
-  const [view, setView] = useState<View>(moderator ? "command" : "team");
+  const [view, setView] = useState<View>(() => {
+    try {
+      if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "live") return "live";
+    } catch {
+      // no URL access: keep the default panel
+    }
+    return moderator ? "command" : "team";
+  });
   useEffect(() => {
     setView((v) => (v === "live" || v === "board" ? v : moderator ? "command" : "team"));
   }, [moderator]);
   useEffect(() => {
-    try {
-      if (new URLSearchParams(window.location.search).get("view") === "live") setView("live");
-    } catch {
-      // no URL access: keep the default panel
-    }
     const toLive = () => setView("live");
     window.addEventListener(LIVE_MISSIONS_EVENT, toLive);
     return () => window.removeEventListener(LIVE_MISSIONS_EVENT, toLive);
@@ -99,25 +101,27 @@ export function RescueConsole({ user, lang, onEntered, onOpenLogin }: Props) {
 
   return (
     <OpsStateProvider mode={opsMode}>
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-rk-line bg-white p-1 shadow-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={tr("Rescue panel", "উদ্ধার প্যানেল")}>
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={shown === t.id}
-                onClick={() => setView(t.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-bold transition sm:px-3.5 sm:text-sm ${shown === t.id ? "bg-[#165B43] text-white" : "text-rk-muted hover:bg-rk-page"}`}
-              >
-                <t.Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
-                {t.label}
-              </button>
-            ))}
+      <div className={shown === "live" ? "" : "space-y-2.5"}>
+        {shown !== "live" && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-rk-line bg-white p-1 shadow-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={tr("Rescue panel", "উদ্ধার প্যানেল")}>
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={shown === t.id}
+                  onClick={() => setView(t.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-bold transition sm:px-3.5 sm:text-sm ${shown === t.id ? "bg-[#165B43] text-white" : "text-rk-muted hover:bg-rk-page"}`}
+                >
+                  <t.Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            {current && <span className="text-xs text-rk-muted">{current.hint}</span>}
           </div>
-          {current && <span className="text-xs text-rk-muted">{current.hint}</span>}
-        </div>
+        )}
         {shown === "command" ? (
           <div className="h-[calc(100dvh-210px)] min-h-[540px] lg:h-[calc(100dvh-190px)] lg:min-h-[560px]">
             <CommandCentre bn={bn} />
@@ -125,7 +129,7 @@ export function RescueConsole({ user, lang, onEntered, onOpenLogin }: Props) {
         ) : shown === "team" ? (
           <MemberMissions bn={bn} demo={/@(ops|demo)\.rokkha\.app$/i.test(user?.email ?? "")} />
         ) : shown === "live" ? (
-          <PublicLiveMap bn={bn} mode={opsMode} />
+          <PublicLiveMap bn={bn} mode={opsMode} fullscreen onExit={() => setView(moderator ? "command" : "team")} />
         ) : (
           <RescuePanel user={user} lang={lang} onOpenLogin={onOpenLogin} />
         )}
