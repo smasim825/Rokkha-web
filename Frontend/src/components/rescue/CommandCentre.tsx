@@ -30,7 +30,7 @@ import { FacilitiesPanel } from "./panels/FacilitiesPanel";
 import { TeamAssignDialog } from "./panels/TeamAssignDialog";
 import { RokkhaAssistantPanel } from "./panels/RokkhaAssistantPanel";
 import { SampleTeamAssignDialog, SosRequestsPanel } from "./panels/SosRequestsPanel";
-import { UI_DEMO_TEAMS, UI_SOS_SAMPLES } from "./panels/rescueUiSamples";
+import { UI_DEMO_TEAMS } from "./panels/rescueUiSamples";
 import {
   BTN_SOFT, PANEL, areaDestination, canDirect, errorText, makeTr, n, personDestination, pointDestination, readStore, showLiveMissions, teamPoint, useMedia, writeStore,
   type Destination,
@@ -125,7 +125,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
 
   const loadPending = useCallback(() => {
     if (!realModerator) return;
-    listPending().then(setPending).catch(() => {}); // the badge just stays as it was
+    listPending().then(setPending).catch(() => { }); // the badge just stays as it was
   }, [realModerator]);
   useEffect(() => {
     if (!realModerator) return setPending([]);
@@ -158,8 +158,8 @@ export function CommandCentre({ bn }: { bn: boolean }) {
       const dest = s.kind === "person"
         ? (() => { const p = state.people.find((x) => x.id === s.id); return p ? personDestination(p, tr) : null; })()
         : s.kind === "area"
-        ? (() => { const a = state.areas.find((x) => x.pcode === s.id); return a ? areaDestination(a) : null; })()
-        : null;
+          ? (() => { const a = state.areas.find((x) => x.pcode === s.id); return a ? areaDestination(a) : null; })()
+          : null;
       if (dest) {
         setSending({ teamId: armedTeam.id, dest });
         setArmed(null);
@@ -176,14 +176,14 @@ export function CommandCentre({ bn }: { bn: boolean }) {
 
   const onPickPoint = pick || armedTeam
     ? (p: LngLatPoint) => {
-        if (pick) {
-          pick.done(p);
-          setPick(null);
-        } else if (armedTeam) {
-          setSending({ teamId: armedTeam.id, dest: pointDestination(p.lng, p.lat, tr) });
-          setArmed(null);
-        }
+      if (pick) {
+        pick.done(p);
+        setPick(null);
+      } else if (armedTeam) {
+        setSending({ teamId: armedTeam.id, dest: pointDestination(p.lng, p.lat, tr) });
+        setArmed(null);
       }
+    }
     : undefined;
 
   const recall = async (team: OpsTeam) => {
@@ -318,8 +318,8 @@ export function CommandCentre({ bn }: { bn: boolean }) {
                   {tab === "teams"
                     ? `${tr("Teams", "দল")} (${n(teams.length, bn)})`
                     : tab === "sos"
-                    ? `${tr("SOS", "এসওএস")} (${n(UI_SOS_SAMPLES.length, bn)})`
-                    : tr("Districts", "জেলা")}
+                      ? tr("SOS", "এসওএস")
+                      : tr("Districts", "জেলা")}
                 </button>
               ))}
             </div>
@@ -328,8 +328,8 @@ export function CommandCentre({ bn }: { bn: boolean }) {
             {desktopTab === "teams"
               ? teamsPanel(true, (team) => setAssignTarget({ teamId: team.id, personId: null }))
               : desktopTab === "sos"
-              ? <SosRequestsPanel bn={bn} />
-              : <DistrictList
+                ? <SosRequestsPanel bn={bn} />
+                : <DistrictList
                   areas={state?.areas ?? []}
                   forecast={forecast}
                   bn={bn}

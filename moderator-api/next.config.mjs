@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // This project is API-only — no pages, no image optimisation needed.
   images: { unoptimized: true },
 
   async headers() {
@@ -8,8 +7,12 @@ const nextConfig = {
       {
         source: "/api/:path*",
         headers: [
+          // Allow the Frontend (and mobile apps in a browser/webview) to call this API.
+          // In production replace * with your actual deployed frontend domain.
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type" },
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
