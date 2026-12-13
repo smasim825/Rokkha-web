@@ -18,6 +18,7 @@ import { CAPABILITY_TEXT } from "./SelectionCard";
 import { PANEL, STATUS_ORDER, makeTr, n, readStore, statusColor, statusText, teamPoint, writeStore } from "./ccShared";
 
 type Grouping = "status" | "org";
+type TeamFilter = "all" | "available" | "assigned" | "on_site" | "returning";
 const GROUP_KEY = "rk.cc.teamGrouping";
 
 interface Props {
@@ -36,6 +37,7 @@ interface Props {
   /** The team the mouse is on (map or list): its row lights up. */
   hotId?: string | null;
   onHoverTeam?: (id: string | null) => void;
+  onAssign?: (team: OpsTeam) => void;
 }
 
 export function teamSummary(teams: OpsTeam[], bn: boolean): string {
@@ -70,9 +72,10 @@ function useDistrictAt() {
   }, [fc]);
 }
 
-export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pending, onOpenPending, embedded, focus, hotId, onHoverTeam }: Props) {
+export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pending, onOpenPending, embedded, focus, hotId, onHoverTeam, onAssign }: Props) {
   const tr = makeTr(bn);
   const [grouping, setGrouping] = useState<Grouping>("status");
+  const [filter, setFilter] = useState<TeamFilter>("all");
   useEffect(() => setGrouping(readStore<Grouping>(GROUP_KEY, "status")), []);
   const group = (g: Grouping) => {
     setGrouping(g);
@@ -82,6 +85,13 @@ export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pend
   const now = Date.now();
 
   const rows = teams
+    .filter((team) => {
+      if (filter === "available") return team.status === "available" && !team.assignment;
+      if (filter === "assigned") return !!team.assignment || team.status === "en_route";
+      if (filter === "on_site") return team.status === "on_site";
+      if (filter === "returning") return team.status === "returning";
+      return true;
+    })
     .map((t) => {
       const p = teamPoint(t, now);
       const district = p ? districtAt(p.lng, p.lat) : null;
@@ -114,6 +124,7 @@ export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pend
             };
           });
   const shownGroups = groups.filter((g) => g.rows.length);
+  const uiPreview = teams.some((team) => team.id.startsWith("ui-team-"));
 
   const summary = (
     <button
@@ -132,6 +143,28 @@ export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pend
   const seg = (on: boolean) => `rounded-md px-2.5 py-1 ${on ? "bg-rk-forest text-white" : "text-rk-muted hover:bg-rk-page"}`;
   const list = (
     <section aria-label={tr("Teams", "দলসমূহ")} className="space-y-2.5 px-3 pb-3">
+      {uiPreview && (
+        <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] font-medium text-amber-900">
+          {tr("UI preview teams only; no live team status is connected.", "শুধু UI প্রিভিউ দল; লাইভ দলের অবস্থা সংযুক্ত নয়।")}
+        </p>
+      )}
+      {onAssign && (
+        <label className="block space-y-1 text-[11px] font-bold text-rk-muted">
+          {tr("Filter teams", "দল ফিল্টার করুন")}
+          <select
+            aria-label={tr("Filter teams by status", "অবস্থা অনুযায়ী দল ফিল্টার করুন")}
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as TeamFilter)}
+            className="h-9 w-full rounded-lg border border-rk-line bg-white px-2.5 text-sm font-semibold text-rk-forest"
+          >
+            <option value="all">{tr("All teams", "সব দল")}</option>
+            <option value="available">{tr("Available", "প্রস্তুত")}</option>
+            <option value="assigned">{tr("Assigned / on the way", "বরাদ্দ / পথে")}</option>
+            <option value="on_site">{tr("Reached", "পৌঁছেছে")}</option>
+            <option value="returning">{tr("Returning", "ফিরছে")}</option>
+          </select>
+        </label>
+      )}
       <div className="flex flex-wrap items-center gap-1.5">
         <div className="inline-flex rounded-lg border border-rk-line p-0.5 text-xs font-bold" role="group" aria-label={tr("Group by", "যেভাবে সাজানো")}>
           <button type="button" aria-pressed={grouping === "status"} onClick={() => group("status")} className={seg(grouping === "status")}>{tr("By status", "অবস্থা")}</button>
@@ -161,7 +194,7 @@ export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pend
           </div>
           <ul className="space-y-1">
             {g.rows.map(({ t, district, away }) => (
-              <li key={t.id}>
+              <li key={t.id} className="flex items-center gap-1">
                 <button
                   type="button"
                   data-cc-team=""
@@ -175,7 +208,7 @@ export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pend
                   onFocus={() => onHoverTeam?.(t.id)}
                   onBlur={() => onHoverTeam?.(null)}
                   aria-current={selectedId === t.id ? "true" : undefined}
-                  className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm transition ${selectedId === t.id ? "bg-rk-brand-soft" : hotId === t.id ? "bg-rk-page ring-1 ring-rk-brand/40" : "hover:bg-rk-page"}`}
+                  className={`flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm transition ${selectedId === t.id ? "bg-rk-brand-soft" : hotId === t.id ? "bg-rk-page ring-1 ring-rk-brand/40" : "hover:bg-rk-page"}`}
                 >
                   <span
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white"
@@ -187,6 +220,7 @@ export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pend
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
                       <span className="truncate font-bold text-rk-forest">{t.name}</span>
+                      {t.id.startsWith("ui-team-") && <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-slate-600">{tr("Preview", "প্রিভিউ")}</span>}
                     </span>
                     <span className="block truncate text-xs text-rk-muted">
                       {statusText(t.status, bn)}
@@ -209,6 +243,16 @@ export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pend
                     </span>
                   </span>
                 </button>
+                {onAssign && (
+                  <button
+                    type="button"
+                    onClick={() => onAssign(t)}
+                    disabled={t.status !== "available" || !!t.assignment}
+                    className="h-8 shrink-0 rounded-lg border border-rk-line px-2 text-[11px] font-bold text-rk-forest hover:bg-rk-page disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {tr("Assign", "বরাদ্দ")}
+                  </button>
+                )}
               </li>
             ))}
           </ul>

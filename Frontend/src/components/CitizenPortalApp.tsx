@@ -1183,7 +1183,6 @@ export function CitizenPortalApp({
                         user={accountUser}
                         lang={lang}
                         onEntered={(user) => setAccountUser(user)}
-                        onOpenLogin={() => navigateToPage("login")}
                       />
                     )}
 
@@ -1670,10 +1669,12 @@ export function CitizenPortalApp({
             </Dialog>
 
             {/* Bottom Footer Bar matching Image 2 */}
-            <AttributionFooter
-              lang={lang}
-              onOpenAbout={() => setIsAboutOpen(true)}
-            />
+            {activeView !== "rescue" && (
+              <AttributionFooter
+                lang={lang}
+                onOpenAbout={() => setIsAboutOpen(true)}
+              />
+            )}
           </main>
         </div>
         {/* Portal Access Login/Register Modal & Page (Matching User Reference Image) */}

@@ -22,7 +22,7 @@ import { TeamsPanel } from "./panels/TeamsPanel";
 import { makeTr, n } from "./panels/ccShared";
 
 type District = { pcode: string; name: string; division: string };
-type AreaRow = AreaLike & { district_pcode?: string | null; teams_on_site?: string[]; teams_coming?: string[] };
+export type AreaRow = AreaLike & { district_pcode?: string | null; teams_on_site?: string[]; teams_coming?: string[] };
 
 export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts | null; offline: boolean; bn: boolean; demoOnly?: boolean }) {
   const tr = makeTr(bn);
@@ -58,7 +58,7 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
   );
 }
 
-function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick }: {
+export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick }: {
   areas: AreaRow[]; forecast: Map<string, DistrictForecast>; bn: boolean; focus: MapFocus | null;
   hot: Hover | null; onHover: (h: Hover | null) => void; onPick: (pcode: string) => void;
 }) {
