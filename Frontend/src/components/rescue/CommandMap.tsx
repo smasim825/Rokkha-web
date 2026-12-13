@@ -168,6 +168,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   const wrapRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [ready, setReady] = useState(false);
+  const [mapError, setMapError] = useState(false);
   const shapes = useRef(new Map<string, GeoJSON.Geometry>());
   const asked = useRef(new Set<string>());
   const [shapesVersion, setShapesVersion] = useState(0);
@@ -296,6 +297,14 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
     if (!containerRef.current || mapRef.current) return;
     ensureStyles();
     ensureExtraStyles();
+    // WebGL availability check (from production) — fast-fail before the async style load
+    try {
+      const probe = document.createElement("canvas");
+      if (!probe.getContext("webgl") && !probe.getContext("webgl2")) throw new Error("no webgl");
+    } catch {
+      setMapError(true);
+      return;
+    }
     let alive = true;
     let mapInstance: maplibregl.Map | null = null;
     const teamsOnMap = teamMarkers.current;
@@ -1601,6 +1610,11 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   return (
     <div ref={wrapRef} className="relative h-full w-full overflow-hidden">
       <div ref={containerRef} className="h-full w-full" />
+      {mapError && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#FAF8F2] p-6 text-center text-sm text-rk-muted">
+          {t2("Interactive map unavailable in this browser (WebGL disabled).", "এই ব্রাউজারে মানচিত্র দেখানো যাচ্ছে না (WebGL বন্ধ)।")}
+        </div>
+      )}
       <div className={`absolute ${missionView ? "right-5 top-6 gap-3" : "left-3 top-3 gap-1.5"} z-10 flex flex-col`} role="toolbar" aria-label={t2("Map controls", "মানচিত্র নিয়ন্ত্রণ")}>
         <div className={`flex flex-col overflow-hidden bg-white shadow-md ring-1 ring-black/5 ${missionView ? "rounded-[20px]" : "rounded-xl"}`}>
           <MapButton missionView={missionView} label={t2("Zoom in", "কাছে আনুন")} onClick={() => zoomBy(1)}><Plus className={missionView ? "h-6 w-6" : "h-4 w-4"} /></MapButton>
