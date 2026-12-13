@@ -38,6 +38,9 @@ interface Props {
   hotId?: string | null;
   onHoverTeam?: (id: string | null) => void;
   onAssign?: (team: OpsTeam) => void;
+  totalTeamCount?: number;
+  showAllTeams?: boolean;
+  onToggleAllTeams?: () => void;
 }
 
 export function teamSummary(teams: OpsTeam[], bn: boolean): string {
@@ -72,7 +75,7 @@ function useDistrictAt() {
   }, [fc]);
 }
 
-export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pending, onOpenPending, embedded, focus, hotId, onHoverTeam, onAssign }: Props) {
+export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pending, onOpenPending, embedded, focus, hotId, onHoverTeam, onAssign, totalTeamCount, showAllTeams, onToggleAllTeams }: Props) {
   const tr = makeTr(bn);
   const [grouping, setGrouping] = useState<Grouping>("status");
   const [filter, setFilter] = useState<TeamFilter>("all");
@@ -147,6 +150,14 @@ export function TeamsPanel({ teams, bn, open, onToggle, selectedId, onPick, pend
         <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] font-medium text-amber-900">
           {tr("UI preview teams only; no live team status is connected.", "শুধু UI প্রিভিউ দল; লাইভ দলের অবস্থা সংযুক্ত নয়।")}
         </p>
+      )}
+      {totalTeamCount !== undefined && totalTeamCount > 3 && onToggleAllTeams && (
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-rk-page px-2.5 py-2 text-[11px] text-rk-muted">
+          <span>{showAllTeams ? tr("All teams shown", "সব দল দেখানো হচ্ছে") : tr("Top 3 teams for current response", "বর্তমান উদ্ধারের জন্য শীর্ষ ৩টি দল")}</span>
+          <button type="button" onClick={onToggleAllTeams} className="shrink-0 font-bold text-rk-forest underline underline-offset-2">
+            {showAllTeams ? tr("Show top 3", "শীর্ষ ৩টি দেখান") : tr(`Show all ${n(totalTeamCount, bn)}`, `সব ${n(totalTeamCount, bn)}টি দেখান`)}
+          </button>
+        </div>
       )}
       {onAssign && (
         <label className="block space-y-1 text-[11px] font-bold text-rk-muted">

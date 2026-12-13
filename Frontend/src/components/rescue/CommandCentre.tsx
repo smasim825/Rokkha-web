@@ -8,7 +8,7 @@
 // team settings, the ⋯ menu. Phones (< 768 px): a bottom sheet with the tabs
 // Teams / Assign / AI. Every write goes through `act`.
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Expand, Eye, Hand, Lightbulb, Map as MapIcon, MessageSquare, MousePointerClick, Sparkles, UserPlus, Users, X } from "lucide-react";
 import { listPending, recallTeam, sendTeam, type LngLatPoint, type OpsState, type OpsSuggestion, type OpsTeam, type PendingAccount } from "@/services/operations";
 import { roadRoute } from "@/services/routing";
@@ -28,9 +28,10 @@ import { ApproveDialog } from "./panels/ApproveDialog";
 import { CloseSosDialog, MoreMenu } from "./panels/MoreMenu";
 import { FacilitiesPanel } from "./panels/FacilitiesPanel";
 import { TeamAssignDialog } from "./panels/TeamAssignDialog";
-import { RokkhaAssistantPanel } from "./panels/RokkhaAssistantPanel";
+import { RokkhaAssistantPanel, type AiAssignment } from "./panels/RokkhaAssistantPanel";
 import { SampleTeamAssignDialog, SosRequestsPanel } from "./panels/SosRequestsPanel";
 import { UI_DEMO_TEAMS } from "./panels/rescueUiSamples";
+import { PRIORITY_STYLE } from "@/lib/rescueLabels";
 import {
   BTN_SOFT, PANEL, areaDestination, canDirect, errorText, makeTr, n, personDestination, pointDestination, readStore, showLiveMissions, teamPoint, useMedia, writeStore,
   type Destination,
@@ -42,6 +43,22 @@ type Notice = { kind: "ok" | "error"; text: string } | null;
 type Pick = { purpose: "base" | "facility"; done: (p: LngLatPoint) => void } | null;
 type SheetTab = "teams" | "ops" | "ai" | null;
 type DesktopTab = "teams" | "sos" | "districts";
+
+function MapPriorityGuide({ bn }: { bn: boolean }) {
+  const tr = makeTr(bn);
+  return (
+    <div aria-label={tr("How to read the rescue map", "উদ্ধার মানচিত্র বোঝার উপায়")} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-rk-line bg-[#F7FAF8] px-3.5 py-2 text-[10.5px] font-semibold text-slate-700">
+      <span className="font-extrabold text-rk-forest">{tr("Save first:", "আগে উদ্ধার করুন:")}</span>
+      {(["critical", "urgent", "standard"] as const).map((priority) => (
+        <span key={priority} className="inline-flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: PRIORITY_STYLE[priority].color }} aria-hidden="true" />
+          {bn ? PRIORITY_STYLE[priority].bn : PRIORITY_STYLE[priority].en}
+        </span>
+      ))}
+      <span className="text-rk-muted">{tr("Select an SOS pin for needs; select a team marker for its status.", "প্রয়োজন দেখতে SOS পিন, দলের অবস্থা দেখতে দলের চিহ্ন নির্বাচন করুন।")}</span>
+    </div>
+  );
+}
 
 function useIsPhone(): boolean {
   const [phone, setPhone] = useState(false);
@@ -212,6 +229,10 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     }
   };
 
+  const onAiAssign = ({ sosId: _sosId, teamName }: AiAssignment) => {
+    say("ok", tr(`${teamName} assigned. (Preview — no live dispatch.)`, `${teamName} বরাদ্দ হয়েছে। (প্রিভিউ — লাইভ নয়।)`));
+  };
+
   const sendingTeam = sending ? teamById(sending.teamId) : null;
   const settingsTeam = teamById(settingsFor);
   const card = sendingTeam && sending ? (
@@ -253,6 +274,33 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   ) : null;
 
   const teams = state?.teams ?? UI_DEMO_TEAMS;
+  const priorityTeamIds = useMemo(() => {
+    const suggested = new Map((state?.suggestions ?? []).map((s, index) => [s.team_id, index]));
+    return [...teams]
+      .sort((a, b) => {
+        const rank = (team: OpsTeam) => {
+          if (team.status === "en_route" || team.status === "on_site") return 0;
+          if (team.assignment) return 1;
+          if (suggested.has(team.id)) return 2 + (suggested.get(team.id) ?? 999);
+          if (team.status === "available") return 100;
+          if (team.status === "returning") return 200;
+          return 300;
+        };
+        return rank(a) - rank(b) || a.name.localeCompare(b.name);
+      })
+      .slice(0, 3)
+      .map((team) => team.id);
+  }, [teams, state?.suggestions]);
+  const priorityTeams = useMemo(
+    () => priorityTeamIds.flatMap((id) => {
+      const team = teams.find((candidate) => candidate.id === id);
+      return team ? [team] : [];
+    }),
+    [priorityTeamIds, teams]
+  );
+  const [showAllTeams, setShowAllTeams] = useState(false);
+  const listedTeams = showAllTeams ? teams : priorityTeams;
+  const mapTeamIds = useMemo(() => new Set(priorityTeamIds), [priorityTeamIds]);
   const focusWaiting = (() => {
     const inD = focus && state ? state.areas.filter((a) => districtOf(a) === focus.pcode) : [];
     return { waiting: inD.reduce((s, a) => s + a.waiting, 0), red: inD.filter((a) => a.state === "red").length };
@@ -264,7 +312,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   };
   const teamsPanel = (embedded: boolean, onAssign?: (team: OpsTeam) => void) => (
     <TeamsPanel
-      teams={teams}
+      teams={listedTeams}
       bn={bn}
       open={embedded || panels.teams}
       onToggle={() => setPanel("teams", !panels.teams)}
@@ -275,6 +323,9 @@ export function CommandCentre({ bn }: { bn: boolean }) {
       onOpenPending={realModerator ? () => setApproveOpen(true) : undefined}
       embedded={embedded}
       onAssign={onAssign}
+      totalTeamCount={teams.length}
+      showAllTeams={showAllTeams}
+      onToggleAllTeams={() => setShowAllTeams((show) => !show)}
     />
   );
   const empty = state && !state.demo_world && !state.teams.some((t) => !t.demo) && state.people.length === 0;
@@ -316,7 +367,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
               {(["teams", "sos", "districts"] as const).map((tab) => (
                 <button key={tab} type="button" role="tab" aria-selected={desktopTab === tab} onClick={() => setDesktopTab(tab)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${desktopTab === tab ? "bg-[#165B43] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}>
                   {tab === "teams"
-                    ? `${tr("Teams", "দল")} (${n(teams.length, bn)})`
+                    ? `${tr("Teams", "দল")} (${n(listedTeams.length, bn)})`
                     : tab === "sos"
                       ? tr("SOS", "এসওএস")
                       : tr("Districts", "জেলা")}
@@ -352,8 +403,9 @@ export function CommandCentre({ bn }: { bn: boolean }) {
               {menu}
             </div>
           </div>
+          <MapPriorityGuide bn={bn} />
           <div className="relative min-h-0 flex-1">
-            <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" ? preview : null} hot={hot} onHover={setHot} clean />
+            <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" ? preview : null} hot={hot} onHover={setHot} teamIds={mapTeamIds} clean />
             {(hint || notice) && (
               <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-1.5 px-8">
                 {hint && <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl bg-rk-forest px-3 py-2 text-sm font-semibold text-white shadow-md"><MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{hint}</span><button type="button" className="rounded-lg bg-white/15 px-2 py-0.5 text-xs font-bold" onClick={() => { setArmed(null); setPick(null); }}>{tr("Cancel", "বাতিল")}</button></div>}
@@ -363,7 +415,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
             {facilities && realModerator && <div className="absolute inset-3 z-30"><FacilitiesPanel bn={bn} onClose={() => setFacilities(false)} picking={pick?.purpose === "facility"} onPickPoint={(done) => setPick({ purpose: "facility", done })} /></div>}
             {assistantOpen && (
               <div className="absolute bottom-20 right-4 z-40 flex max-h-[75%] w-[min(390px,calc(100%-2rem))] flex-col overflow-hidden rounded-2xl shadow-2xl">
-                <RokkhaAssistantPanel bn={bn} onClose={() => setAssistantOpen(false)} />
+                <RokkhaAssistantPanel bn={bn} onClose={() => setAssistantOpen(false)} onAssign={onAiAssign} />
               </div>
             )}
             <button type="button" aria-label={tr("Open Rokkha AI Assistant", "রক্ষা এআই সহকারী খুলুন")} aria-expanded={assistantOpen} onClick={() => setAssistantOpen((open) => !open)} className="absolute bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#165B43] text-white shadow-lg ring-4 ring-white/80 hover:bg-[#114835]">
@@ -408,7 +460,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
             demoOnly={kind === "demo_moderator"}
             bn={bn}
             areas={state?.areas ?? []}
-            teams={state?.teams ?? []}
+            teams={listedTeams}
             forecast={forecast}
             focus={focus}
             hot={hot}
@@ -432,6 +484,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
               {tr("Drag to move · Click a district to focus on it", "সরাতে টানুন · জেলায় ক্লিক করুন")}
             </span>
           </div>
+          <MapPriorityGuide bn={bn} />
           <div className="relative min-h-0 flex-1">
             <CommandMap
               ref={mapRef}
@@ -444,6 +497,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
               preview={sending || rightTab === "ops" ? preview : null}
               hot={hot}
               onHover={setHot}
+              teamIds={mapTeamIds}
               clean
             />
           </div>
@@ -577,7 +631,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0">
-        <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} externalFocusBar preview={sending ? preview : null} />
+        <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} externalFocusBar preview={sending ? preview : null} teamIds={mapTeamIds} />
       </div>
       <div className="pointer-events-none absolute inset-0 z-10 flex flex-col gap-2 p-2 sm:p-3">
         <div className="pr-12">

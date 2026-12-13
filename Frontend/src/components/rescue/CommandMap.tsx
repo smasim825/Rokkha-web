@@ -66,6 +66,8 @@ interface Props {
   hot?: Hover | null;
   /** Told when the mouse moves onto or off a district or team on the map. */
   onHover?: (h: Hover | null) => void;
+  /** Restrict visible team markers to the ids presented in the adjacent list. */
+  teamIds?: ReadonlySet<string>;
   /** Side panels hold the controls: fitted views only keep clear of the map's own buttons. */
   clean?: boolean;
   /** Single-mission presentation for the full-screen Live Missions Map. */
@@ -159,7 +161,7 @@ const FOCUS_PADDING = { top: 120, bottom: 130, left: 70, right: 80 };
 const pad = (clean: boolean | undefined, overlay: { top: number; bottom: number; left: number; right: number }) => (clean ? CLEAN_PAD : overlay);
 
 export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMap(
-  { mode, selected, onSelect, onPickPoint, bn, onFocusChange, externalFocusBar, preview, hot, onHover, clean, missionView = false },
+  { mode, selected, onSelect, onPickPoint, bn, onFocusChange, externalFocusBar, preview, hot, onHover, teamIds, clean, missionView = false },
   ref
 ) {
   const { state } = useOpsState();
@@ -210,7 +212,10 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   const [locNotice, setLocNotice] = useState<string | null>(null);
   const [geoReady, setGeoReady] = useState(false);
 
-  const teams: AnyTeam[] = useMemo(() => state?.teams ?? [], [state]);
+  const teams: AnyTeam[] = useMemo(
+    () => (state?.teams ?? []).filter((team) => !teamIds || teamIds.has(team.id)),
+    [state, teamIds]
+  );
   const people: OpsPerson[] = useMemo(() => (mode !== "public" && state && "people" in state ? state.people : []), [state, mode]);
   const areas: AreaLike[] = useMemo(() => state?.areas ?? [], [state]);
   teamsRef.current = teams;

@@ -62,6 +62,8 @@ test("demo moderator sends a demo team to a demo person", async ({ page }) => {
 
   // Open the Teams list in the left panel and pick a demo team, preferring one that is free.
   await page.getByRole("tab", { name: /^Teams/ }).click();
+  await expect(page.locator("[data-cc-team]")).toHaveCount(3);
+  await expect(page.locator(".rk-cm-team")).toHaveCount(3);
   // Only a team with a known position (base or live) can be sent; a demo team without a base is listed but not drawn.
   const placed = '[data-cc-team][data-demo="true"][data-placed="true"]';
   const free = page.locator(`${placed}[data-status="available"], ${placed}[data-status="returning"]`);
