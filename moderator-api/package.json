@@ -1,0 +1,27 @@
+{
+  "name": "rokkha-moderator-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "next lint",
+    "test": "jest --runInBand --forceExit",
+    "test:watch": "jest --watch --runInBand"
+  },
+  "dependencies": {
+    "mongodb": "^6.12.0",
+    "next": "^14.2.24"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.13.4",
+    "@types/react": "19.3.3",
+    "jest": "^29.7.0",
+    "jest-environment-node": "^29.7.0",
+    "node-fetch": "^3.3.2",
+    "ts-jest": "^29.2.6",
+    "typescript": "^5.7.3"
+  }
+}
