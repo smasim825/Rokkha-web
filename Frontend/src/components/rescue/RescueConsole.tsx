@@ -10,10 +10,9 @@
 // "?view=live" opens the Live missions map directly.
 
 import React, { useEffect, useState } from "react";
-import { LayoutDashboard, ListChecks, Map as MapIcon, Radar, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { AccountUser } from "@/services/auth";
 import { Language } from "@/lib/translations";
-import { RescuePanel } from "../RescuePanel";
 import { QuickEntry } from "../QuickEntry";
 import { MemberMissions } from "./MemberMissions";
 import { OpsStateProvider } from "./useOpsState";
@@ -25,15 +24,15 @@ interface Props {
   user: AccountUser | null;
   lang: Language;
   onEntered: (user: AccountUser) => void;
-  onOpenLogin: () => void;
 }
 
-type View = "command" | "team" | "live" | "board";
+type View = "command" | "team" | "live";
 
-export function RescueConsole({ user, lang, onEntered, onOpenLogin }: Props) {
+export function RescueConsole({ user, lang, onEntered }: Props) {
   const bn = lang === "bn";
   const tr = (en: string, bnText: string) => (bn ? bnText : en);
   const moderator = user?.role === "admin";
+  const localPreview = user?.email === "moderator@local-demo.rokkha.app";
   const [view, setView] = useState<View>(() => {
     try {
       if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "live") return "live";
@@ -43,7 +42,7 @@ export function RescueConsole({ user, lang, onEntered, onOpenLogin }: Props) {
     return moderator ? "command" : "team";
   });
   useEffect(() => {
-    setView((v) => (v === "live" || v === "board" ? v : moderator ? "command" : "team"));
+    setView((v) => (v === "live" ? v : moderator ? "command" : "team"));
   }, [moderator]);
   useEffect(() => {
     const toLive = () => setView("live");
@@ -73,14 +72,11 @@ export function RescueConsole({ user, lang, onEntered, onOpenLogin }: Props) {
               </span>
               <div>
                 <h2 className="text-lg font-extrabold text-rk-forest">{tr("Rescue teams and moderators only", "শুধু উদ্ধারকারী দল ও মডারেটরদের জন্য")}</h2>
-                <p className="text-sm text-rk-muted">{tr("The moderator panel and the live missions map open after login.", "লগ ইনের পর মডারেটর প্যানেল ও লাইভ মিশন মানচিত্র খুলবে।")}</p>
+                <p className="text-sm text-rk-muted">{tr("Open the moderator UI preview without a server login.", "সার্ভার লগ-ইন ছাড়াই মডারেটর UI প্রিভিউ খুলুন।")}</p>
               </div>
             </div>
             {user && <p className="mb-3 text-sm text-rk-muted">{tr("This account is not a rescue account.", "এই অ্যাকাউন্টটি উদ্ধারকারীর নয়।")}</p>}
-            <QuickEntry lang={lang} roles={["rescue"]} onEntered={(u) => u && onEntered(u)} />
-            <button type="button" onClick={onOpenLogin} className="mt-3 block w-full text-center text-sm font-semibold text-rk-muted underline underline-offset-4 hover:text-rk-forest">
-              {tr("Sign in with your own rescue account", "নিজের উদ্ধার অ্যাকাউন্ট দিয়ে লগ ইন করুন")}
-            </button>
+            <QuickEntry lang={lang} roles={["rescue"]} localDemoRoles={["rescue"]} onEntered={(u) => u && onEntered(u)} />
           </div>
         )}
       </div>
@@ -88,51 +84,19 @@ export function RescueConsole({ user, lang, onEntered, onOpenLogin }: Props) {
   }
 
   const opsMode = moderator ? "moderator" : "member";
-  const tabs: { id: View; label: string; hint: string; Icon: typeof MapIcon }[] = [
-    moderator
-      ? { id: "command", label: tr("Moderator panel", "মডারেটর প্যানেল"), hint: tr("Assign teams with AI recommendations and track every mission", "এআই পরামর্শে দল দিন, প্রতিটি মিশন অনুসরণ করুন"), Icon: LayoutDashboard }
-      : { id: "team", label: tr("My team", "আমার দল"), hint: tr("Your team's order, route and chat", "আপনার দলের নির্দেশ, পথ ও চ্যাট"), Icon: MapIcon },
-    { id: "live", label: tr("Live missions map", "লাইভ মিশন মানচিত্র"), hint: tr("Every team and mission, read-only", "সব দল ও মিশন, শুধু দেখার জন্য"), Icon: Radar },
-    { id: "board", label: tr("SOS board", "SOS বোর্ড"), hint: tr("Real requests sent with the SOS button", "SOS বোতামে পাঠানো আসল অনুরোধ"), Icon: ListChecks },
-  ];
   // A rescuer who signs in after a moderator must not land on the moderators' panel (and the other way round).
   const shown: View = view === "command" && !moderator ? "team" : view === "team" && moderator ? "command" : view;
-  const current = tabs.find((t) => t.id === shown);
 
   return (
-    <OpsStateProvider mode={opsMode}>
-      <div className={shown === "live" ? "" : "space-y-2.5"}>
-        {shown !== "live" && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-rk-line bg-white p-1 shadow-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={tr("Rescue panel", "উদ্ধার প্যানেল")}>
-              {tabs.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={shown === t.id}
-                  onClick={() => setView(t.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-bold transition sm:px-3.5 sm:text-sm ${shown === t.id ? "bg-[#165B43] text-white" : "text-rk-muted hover:bg-rk-page"}`}
-                >
-                  <t.Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            {current && <span className="text-xs text-rk-muted">{current.hint}</span>}
-          </div>
-        )}
+    <OpsStateProvider mode={opsMode} localPreview={localPreview}>
+      <div>
         {shown === "command" ? (
-          <div className="h-[calc(100dvh-210px)] min-h-[540px] lg:h-[calc(100dvh-190px)] lg:min-h-[560px]">
+          <div className="h-[calc(100dvh-125px)] min-h-[640px] lg:h-[calc(100dvh-110px)] lg:min-h-[680px]">
             <CommandCentre bn={bn} />
           </div>
-        ) : shown === "team" ? (
-          <MemberMissions bn={bn} demo={/@(ops|demo)\.rokkha\.app$/i.test(user?.email ?? "")} />
         ) : shown === "live" ? (
           <PublicLiveMap bn={bn} mode={opsMode} fullscreen onExit={() => setView(moderator ? "command" : "team")} />
-        ) : (
-          <RescuePanel user={user} lang={lang} onOpenLogin={onOpenLogin} />
-        )}
+        ) : <MemberMissions bn={bn} demo={/@(ops|demo)\.rokkha\.app$/i.test(user?.email ?? "")} />}
       </div>
     </OpsStateProvider>
   );

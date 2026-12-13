@@ -50,7 +50,7 @@ export interface OpsContextValue {
 const OpsContext = createContext<OpsContextValue | null>(null);
 export const POLL_MS = 5000;
 
-export function OpsStateProvider({ mode, children }: { mode: OpsMode; children: React.ReactNode }) {
+export function OpsStateProvider({ mode, localPreview = false, children }: { mode: OpsMode; localPreview?: boolean; children: React.ReactNode }) {
   const [store, dispatch] = useReducer(opsReducer, initialOpsStore);
   const storeRef = useRef(store);
   storeRef.current = store;
@@ -60,6 +60,7 @@ export function OpsStateProvider({ mode, children }: { mode: OpsMode; children: 
   const alive = useRef(true);
 
   const fetchOnce = useCallback(async (force: boolean) => {
+    if (localPreview) return;
     try {
       const since = force ? undefined : versionRef.current;
       const res = mode === "public" ? await getPublicState(since) : await getOpsState(since);
@@ -72,7 +73,7 @@ export function OpsStateProvider({ mode, children }: { mode: OpsMode; children: 
     } catch {
       if (alive.current) dispatch({ type: "failed" });
     }
-  }, [mode]);
+  }, [mode, localPreview]);
 
   const refresh = useCallback(async (force = false): Promise<void> => {
     if (inflight.current) {
@@ -87,6 +88,9 @@ export function OpsStateProvider({ mode, children }: { mode: OpsMode; children: 
   useEffect(() => {
     alive.current = true;
     versionRef.current = undefined;
+    if (localPreview) {
+      return () => { alive.current = false; };
+    }
     void refresh(true);
     const timer = setInterval(() => {
       if (document.hidden || pendingWrites.current > 0) return;
@@ -99,7 +103,7 @@ export function OpsStateProvider({ mode, children }: { mode: OpsMode; children: 
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [refresh]);
+  }, [refresh, localPreview]);
 
   const act = useCallback(async <T,>(write: () => Promise<T>, optimistic?: (s: OpsData) => OpsData): Promise<T> => {
     const snapshot = storeRef.current.data;

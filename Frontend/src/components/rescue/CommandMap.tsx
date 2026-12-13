@@ -177,6 +177,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   const teamsRef = useRef<AnyTeam[]>([]);
   const peopleMarkers = useRef(new Map<string, maplibregl.Marker>());
   const districts = useRef(new Map<string, DistrictFeature>());
+  const pendingDistrictFocus = useRef<string | null | undefined>(undefined);
   const index = useRef<Place[]>([]);
   const labelMarkers = useRef<{ marker: maplibregl.Marker; level: number; pcode: string }[]>([]);
   const upazilaLabels = useRef<maplibregl.Marker[]>([]);
@@ -236,10 +237,14 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
 
   const focusDistrict = useCallback((pcode: string | null) => {
     const map = mapRef.current;
-    if (!map || !map.getSource("focus")) return;
+    if (!map || !map.getSource("focus")) {
+      pendingDistrictFocus.current = pcode;
+      return;
+    }
     const wrap = wrapRef.current;
     clearUpazilaLabels();
     if (!pcode) {
+      pendingDistrictFocus.current = undefined;
       focusRef.current = null;
       setFocus(null);
       live.current.onFocusChange?.(null);
@@ -253,7 +258,11 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
       return;
     }
     const f = districts.current.get(pcode);
-    if (!f) return;
+    if (!f) {
+      pendingDistrictFocus.current = pcode;
+      return;
+    }
+    pendingDistrictFocus.current = undefined;
     const b = geometryBounds(f.geometry);
     const info: MapFocus = { pcode, name: f.properties.name, division: f.properties.division, bbox: b };
     focusRef.current = { info, inside: insideFeature(f)! };
@@ -486,6 +495,11 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
             dists.features.forEach((f) => districts.current.set(String(f.properties?.pcode), f as DistrictFeature));
             index.current = idx;
             setGeoReady(true);
+            if (pendingDistrictFocus.current !== undefined) {
+              const pcode = pendingDistrictFocus.current;
+              pendingDistrictFocus.current = undefined;
+              focusDistrict(pcode);
+            }
           })
           .catch(() => {});
         map.resize();

@@ -15,6 +15,8 @@ interface Props {
   lang: Language;
   /** Which buttons to show, in order. */
   roles?: EntryRole[];
+  /** Roles that should enter a local UI preview instead of calling the backend. */
+  localDemoRoles?: EntryRole[];
   /** user is null for the citizen button (no account needed). */
   onEntered: (user: AccountUser | null, role: EntryRole) => void;
   compact?: boolean;
@@ -25,8 +27,8 @@ const TEXT: Record<EntryRole, { en: string; bn: string; subEn: string; subBn: st
   rescue: {
     en: "Rescue login",
     bn: "উদ্ধার লগ ইন",
-    subEn: "Moderator panel and live missions map — one click, no password",
-    subBn: "মডারেটর প্যানেল ও লাইভ মিশন মানচিত্র — এক ক্লিকে, পাসওয়ার্ড ছাড়া",
+    subEn: "Open the local moderator UI preview — no server sign-in",
+    subBn: "স্থানীয় মডারেটর UI প্রিভিউ খুলুন — সার্ভার লগ-ইন নেই",
     color: "#173D32",
     Icon: ShieldCheck,
   },
@@ -56,7 +58,7 @@ const TEXT: Record<EntryRole, { en: string; bn: string; subEn: string; subBn: st
   },
 };
 
-export function QuickEntry({ lang, roles = ["rescuer", "admin", "citizen"], onEntered, compact = false }: Props) {
+export function QuickEntry({ lang, roles = ["rescuer", "admin", "citizen"], localDemoRoles = [], onEntered, compact = false }: Props) {
   const bn = lang === "bn";
   const [busy, setBusy] = useState<EntryRole | null>(null);
   const [slow, setSlow] = useState(false);
@@ -72,6 +74,22 @@ export function QuickEntry({ lang, roles = ["rescuer", "admin", "citizen"], onEn
   const enter = async (role: EntryRole) => {
     setProblem(null);
     if (role === "citizen") return onEntered(null, role);
+    if (localDemoRoles.includes(role)) {
+      onEntered({
+        id: "local-demo-moderator",
+        name: "Demo Moderator",
+        email: "moderator@local-demo.rokkha.app",
+        role: "admin",
+        team: null,
+        location: null,
+        location_label: null,
+        district: null,
+        location_updated_at: null,
+        created_at: new Date().toISOString(),
+        status: "active",
+      }, role);
+      return;
+    }
     setBusy(role);
     try {
       onEntered(await demoLogin(role === "rescue" ? "admin" : role), role);

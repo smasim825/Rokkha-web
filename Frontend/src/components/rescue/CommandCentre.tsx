@@ -9,14 +9,14 @@
 // Teams / Assign / AI. Every write goes through `act`.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Eye, Hand, Lightbulb, Map as MapIcon, MessageSquare, MousePointerClick, Sparkles, UserPlus, Users } from "lucide-react";
+import { Expand, Eye, Hand, Lightbulb, Map as MapIcon, MessageSquare, MousePointerClick, Sparkles, UserPlus, Users, X } from "lucide-react";
 import { listPending, recallTeam, sendTeam, type LngLatPoint, type OpsState, type OpsSuggestion, type OpsTeam, type PendingAccount } from "@/services/operations";
 import { roadRoute } from "@/services/routing";
 import { CommandMap, FocusBar, type CommandMapHandle, type Hover, type MapFocus, type Selection } from "./CommandMap";
 import { districtOf } from "./commandMapLayers";
 import { useOpsState } from "./useOpsState";
 import { useHazards } from "./useHazards";
-import { SideRail } from "./SideRail";
+import { DistrictList, SideRail, SideStats } from "./SideRail";
 import { StatsBar } from "./panels/StatsBar";
 import { TeamsPanel, teamSummary } from "./panels/TeamsPanel";
 import { RescueOpsPanel } from "./panels/RescueOpsPanel";
@@ -27,6 +27,10 @@ import { TeamSettings } from "./panels/TeamSettings";
 import { ApproveDialog } from "./panels/ApproveDialog";
 import { CloseSosDialog, MoreMenu } from "./panels/MoreMenu";
 import { FacilitiesPanel } from "./panels/FacilitiesPanel";
+import { TeamAssignDialog } from "./panels/TeamAssignDialog";
+import { RokkhaAssistantPanel } from "./panels/RokkhaAssistantPanel";
+import { SampleTeamAssignDialog, SosRequestsPanel } from "./panels/SosRequestsPanel";
+import { UI_DEMO_TEAMS, UI_SOS_SAMPLES } from "./panels/rescueUiSamples";
 import {
   BTN_SOFT, PANEL, areaDestination, canDirect, errorText, makeTr, n, personDestination, pointDestination, readStore, showLiveMissions, teamPoint, useMedia, writeStore,
   type Destination,
@@ -37,6 +41,7 @@ const PENDING_POLL_MS = 30_000;
 type Notice = { kind: "ok" | "error"; text: string } | null;
 type Pick = { purpose: "base" | "facility"; done: (p: LngLatPoint) => void } | null;
 type SheetTab = "teams" | "ops" | "ai" | null;
+type DesktopTab = "teams" | "sos" | "districts";
 
 function useIsPhone(): boolean {
   const [phone, setPhone] = useState(false);
@@ -62,6 +67,9 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   const { forecast } = useHazards();
   const [hot, setHot] = useState<Hover | null>(null);
   const [rightTab, setRightTab] = useState<"details" | "ops">("ops");
+  const [desktopTab, setDesktopTab] = useState<DesktopTab>("teams");
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assignTarget, setAssignTarget] = useState<{ teamId: string | null; personId: string | null } | null>(null);
   const mapRef = useRef<CommandMapHandle>(null);
 
   const [selected, setSelected] = useState<Selection | null>(null);
@@ -244,7 +252,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     />
   ) : null;
 
-  const teams = state?.teams ?? [];
+  const teams = state?.teams ?? UI_DEMO_TEAMS;
   const focusWaiting = (() => {
     const inD = focus && state ? state.areas.filter((a) => districtOf(a) === focus.pcode) : [];
     return { waiting: inD.reduce((s, a) => s + a.waiting, 0), red: inD.filter((a) => a.state === "red").length };
@@ -254,7 +262,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     const t = teamById(s.team_id);
     return !!t && canDirect(kind, t);
   };
-  const teamsPanel = (embedded: boolean) => (
+  const teamsPanel = (embedded: boolean, onAssign?: (team: OpsTeam) => void) => (
     <TeamsPanel
       teams={teams}
       bn={bn}
@@ -266,6 +274,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
       pending={pending.length}
       onOpenPending={realModerator ? () => setApproveOpen(true) : undefined}
       embedded={embedded}
+      onAssign={onAssign}
     />
   );
   const empty = state && !state.demo_world && !state.teams.some((t) => !t.demo) && state.people.length === 0;
@@ -288,6 +297,94 @@ export function CommandCentre({ bn }: { bn: boolean }) {
       <button type="button" className={`${BTN_SOFT} ml-2 py-1`} onClick={() => window.location.reload()}>{tr("Reload", "আবার লোড")}</button>
     </div>
   ) : null;
+
+  if (wide) {
+    return (
+      <div className="grid h-full w-full grid-cols-[minmax(0,7fr)_minmax(0,13fr)] gap-3 overflow-hidden bg-transparent p-0.5">
+        <aside aria-label={tr("Rescue panel", "উদ্ধার প্যানেল")} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm">
+          <div className="flex items-center gap-2.5 border-b border-rk-line px-3.5 py-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#165B43] text-white shadow-xs"><Users className="h-5 w-5" aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[16px] font-extrabold leading-tight text-rk-forest">{tr("Rescue panel", "উদ্ধার প্যানেল")}</h2>
+              <p className="truncate text-[11px] text-rk-muted">{tr("Teams and SOS requests", "দল ও এসওএস অনুরোধ")}</p>
+            </div>
+            {pending.length > 0 && realModerator && <button type="button" onClick={() => setApproveOpen(true)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-rk-line px-2 text-xs font-bold text-rk-forest"><UserPlus className="h-4 w-4" />{n(pending.length, bn)}</button>}
+          </div>
+          <SideStats counts={state?.counts ?? null} offline={offline} bn={bn} demoOnly={kind === "demo_moderator"} />
+          <div className="border-b border-rk-line px-3 py-2">
+            <div className="flex gap-1 rounded-xl bg-[#F4F1EA] p-1" role="tablist" aria-label={tr("Rescue lists", "উদ্ধার তালিকা")}>
+              {(["teams", "sos", "districts"] as const).map((tab) => (
+                <button key={tab} type="button" role="tab" aria-selected={desktopTab === tab} onClick={() => setDesktopTab(tab)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${desktopTab === tab ? "bg-[#165B43] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}>
+                  {tab === "teams"
+                    ? `${tr("Teams", "দল")} (${n(teams.length, bn)})`
+                    : tab === "sos"
+                    ? `${tr("SOS", "এসওএস")} (${n(UI_SOS_SAMPLES.length, bn)})`
+                    : tr("Districts", "জেলা")}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto pt-3">
+            {desktopTab === "teams"
+              ? teamsPanel(true, (team) => setAssignTarget({ teamId: team.id, personId: null }))
+              : desktopTab === "sos"
+              ? <SosRequestsPanel bn={bn} />
+              : <DistrictList
+                  areas={state?.areas ?? []}
+                  forecast={forecast}
+                  bn={bn}
+                  focus={focus}
+                  hot={hot}
+                  onHover={setHot}
+                  onPick={(pcode) => mapRef.current?.focusDistrict(pcode)}
+                />}
+          </div>
+        </aside>
+
+        <section aria-label={tr("Rescue map", "উদ্ধার মানচিত্র")} className="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-[#B8CDC3] bg-white shadow-[0_8px_24px_rgba(23,61,50,0.14)]">
+          <div className="flex items-center justify-between gap-2 border-b border-rk-line bg-white px-3.5 py-2">
+            <h2 className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-rk-forest"><MapIcon className="h-4 w-4 text-[#165B43]" aria-hidden="true" />{tr("Bangladesh Map", "বাংলাদেশ মানচিত্র")}</h2>
+            <div className="flex items-center gap-2">
+              {pending.length > 0 && realModerator && <button type="button" onClick={() => setApproveOpen(true)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-rk-line px-2 text-xs font-bold text-rk-forest"><UserPlus className="h-4 w-4" />{n(pending.length, bn)}</button>}
+              <button type="button" onClick={showLiveMissions} aria-label={tr("Expand live missions map", "লাইভ মিশন মানচিত্র বড় করুন")} title={tr("Expand live missions map", "লাইভ মিশন মানচিত্র বড় করুন")} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rk-line bg-white text-rk-forest hover:bg-rk-page">
+                <Expand className="h-4 w-4" aria-hidden="true" />
+              </button>
+              {menu}
+            </div>
+          </div>
+          <div className="relative min-h-0 flex-1">
+            <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" ? preview : null} hot={hot} onHover={setHot} clean />
+            {(hint || notice) && (
+              <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-1.5 px-8">
+                {hint && <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl bg-rk-forest px-3 py-2 text-sm font-semibold text-white shadow-md"><MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{hint}</span><button type="button" className="rounded-lg bg-white/15 px-2 py-0.5 text-xs font-bold" onClick={() => { setArmed(null); setPick(null); }}>{tr("Cancel", "বাতিল")}</button></div>}
+                {notice && <div role={notice.kind === "error" ? "alert" : "status"} className={`pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold shadow-md ${notice.kind === "error" ? "bg-rk-danger-soft text-rk-danger" : "bg-rk-success-soft text-rk-success"}`}><span>{notice.text}</span><button type="button" className="text-xs underline" onClick={() => setNotice(null)}>{tr("Close", "বন্ধ")}</button></div>}
+              </div>
+            )}
+            {facilities && realModerator && <div className="absolute inset-3 z-30"><FacilitiesPanel bn={bn} onClose={() => setFacilities(false)} picking={pick?.purpose === "facility"} onPickPoint={(done) => setPick({ purpose: "facility", done })} /></div>}
+            {assistantOpen && (
+              <div className="absolute bottom-20 right-4 z-40 flex max-h-[75%] w-[min(390px,calc(100%-2rem))] flex-col overflow-hidden rounded-2xl shadow-2xl">
+                <RokkhaAssistantPanel bn={bn} onClose={() => setAssistantOpen(false)} />
+              </div>
+            )}
+            <button type="button" aria-label={tr("Open Rokkha AI Assistant", "রক্ষা এআই সহকারী খুলুন")} aria-expanded={assistantOpen} onClick={() => setAssistantOpen((open) => !open)} className="absolute bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#165B43] text-white shadow-lg ring-4 ring-white/80 hover:bg-[#114835]">
+              {assistantOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
+            </button>
+          </div>
+          {reconnecting}
+        </section>
+        {assignTarget && state && <TeamAssignDialog open onOpenChange={(open) => { if (!open) setAssignTarget(null); }} state={state} bn={bn} teamId={assignTarget.teamId} personId={assignTarget.personId} onNotice={say} />}
+        {assignTarget && !state && (
+          <SampleTeamAssignDialog
+            teamName={UI_DEMO_TEAMS.find((team) => team.id === assignTarget.teamId)?.name ?? tr("Demo team", "ডেমো দল")}
+            bn={bn}
+            onClose={() => setAssignTarget(null)}
+            onPreview={(text) => say("ok", text)}
+          />
+        )}
+        {dialogs}
+      </div>
+    );
+  }
 
   if (wide) {
     const tabBtn = (id: "details" | "ops", label: React.ReactNode) => (
