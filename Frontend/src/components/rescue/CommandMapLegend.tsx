@@ -28,21 +28,72 @@ const Heading = ({ children }: { children: React.ReactNode }) => (
   <li className="mt-1.5 text-[10.5px] font-bold uppercase tracking-wide text-slate-400 first:mt-0">{children}</li>
 );
 
-export function CommandMapLegend({ mode, bn }: { mode: OpsMode; bn: boolean }) {
+export function CommandMapLegend({ mode, bn, hasRoutes = false, routeCount = 0, missionView = false }: { mode: OpsMode; bn: boolean; hasRoutes?: boolean; routeCount?: number; missionView?: boolean }) {
   const [open, setOpen] = useState(false);
   const title = bn ? "চিহ্নের ব্যাখ্যা" : "Legend";
 
+  if (missionView) {
+    const count = Math.min(3, routeCount);
+    if (!count) return null;
+    return (
+      <div
+        className="pointer-events-none absolute bottom-5 left-5 z-10 inline-flex max-w-[calc(100%-150px)] flex-wrap items-center gap-6 rounded-full border border-slate-200/90 bg-white/95 px-5 py-3.5 text-[16px] font-bold text-slate-800 shadow-md backdrop-blur"
+        aria-label={bn ? "পথের ধরন" : "Route legend"}
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-[8px] w-7 rounded-full bg-[#EF4444]" aria-hidden="true" />
+          {bn ? "প্রস্তাবিত পথ" : "Recommended Route"}
+        </span>
+        {count >= 2 && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-[8px] w-7 rounded-full bg-[#3B82F6]" aria-hidden="true" />
+            {bn ? "বিকল্প পথ" : "Alternative Route"}
+          </span>
+        )}
+        {count >= 3 && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-[8px] w-7 rounded-full bg-[#94A3B8]" aria-hidden="true" />
+            {bn ? "অন্য পথ" : "Another Route"}
+          </span>
+        )}
+      </div>
+    );
+  }
+
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-expanded={false}
-        className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-md hover:bg-white"
-      >
-        <Info className="h-3.5 w-3.5" />
-        {title}
-      </button>
+      <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex items-end gap-2 px-3">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={false}
+          className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-md hover:bg-white"
+        >
+          <Info className="h-3.5 w-3.5" />
+          {title}
+        </button>
+        {hasRoutes && (
+          <div className="flex min-w-0 flex-1 justify-center pr-16">
+            <div
+              className="pointer-events-auto inline-flex flex-wrap items-center gap-4 rounded-full border border-slate-200/90 bg-white/95 px-4 py-2 text-[12px] font-bold text-slate-700 shadow-md backdrop-blur"
+              aria-label={bn ? "পথের ধরন" : "Route legend"}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-[3px] w-5 rounded-full bg-[#EF4444]" aria-hidden="true" />
+                {bn ? "প্রস্তাবিত পথ" : "Suggested Route"}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-[3px] w-5 rounded-full bg-[#3B82F6]" aria-hidden="true" />
+                {bn ? "বিকল্প পথ" : "Alternative Route"}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-0 w-5 border-t-[3px] border-dashed border-[#94A3B8]" aria-hidden="true" />
+                {bn ? "অন্য পথ" : "Another Route"}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
 

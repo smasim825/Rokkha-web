@@ -9,7 +9,7 @@
 // Teams / Assign / AI. Every write goes through `act`.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Eye, Lightbulb, Map as MapIcon, MessageSquare, MousePointerClick, Sparkles, UserPlus, Users } from "lucide-react";
+import { Eye, Hand, Lightbulb, Map as MapIcon, MessageSquare, MousePointerClick, Sparkles, UserPlus, Users } from "lucide-react";
 import { listPending, recallTeam, sendTeam, type LngLatPoint, type OpsState, type OpsSuggestion, type OpsTeam, type PendingAccount } from "@/services/operations";
 import { roadRoute } from "@/services/routing";
 import { CommandMap, FocusBar, type CommandMapHandle, type Hover, type MapFocus, type Selection } from "./CommandMap";
@@ -330,7 +330,8 @@ export function CommandCentre({ bn }: { bn: boolean }) {
               <MapIcon className="h-4 w-4 text-[#165B43]" aria-hidden="true" />
               {tr("Bangladesh Map", "বাংলাদেশ মানচিত্র")}
             </h2>
-            <span className="rounded-lg border border-rk-line bg-[#FAF8F2] px-2.5 py-1 text-[11px] font-medium text-rk-muted">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-rk-line bg-[#FAF8F2] px-2.5 py-1 text-[11px] font-medium text-rk-muted">
+              <Hand className="h-3.5 w-3.5 text-rk-muted" aria-hidden="true" />
               {tr("Drag to move · Click a district to focus on it", "সরাতে টানুন · জেলায় ক্লিক করুন")}
             </span>
           </div>
