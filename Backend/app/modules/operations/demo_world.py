@@ -46,14 +46,10 @@ NOTES = {
 }
 
 TEAM_NAMES = [
-    ("Jaago Boat Unit", "#0ea5e9", ["boat", "evacuation", "swimming"]),
-    ("Haor Relief Squad", "#f97316", ["food_water", "boat"]),
-    ("Medic Mercy Team", "#ef4444", ["medical", "first_aid"]),
-    ("Sylhet Flood Watch", "#8b5cf6", ["evacuation", "food_water", "first_aid"]),
-    ("Northern Char Rescue", "#10b981", ["boat", "medical", "swimming"]),
-    ("Brahmaputra Response", "#eab308", ["evacuation", "boat"]),
-    ("Riverbank Aid Corps", "#ec4899", ["food_water", "medical"]),
-    ("Delta Quick Response", "#14b8a6", ["evacuation", "medical", "food_water", "first_aid"]),
+    ("Rescue Team Alpha", "#0ea5e9", ["boat", "evacuation", "swimming"]),
+    ("Rescue Team Beta", "#f97316", ["food_water", "boat"]),
+    ("Rescue Team Gamma", "#ef4444", ["medical", "first_aid"]),
+
 ]
 # Each demo team's roster: rescuers on duty and what they carry.
 ROSTER = {

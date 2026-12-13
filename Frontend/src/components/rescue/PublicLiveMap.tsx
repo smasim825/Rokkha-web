@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Map as MapIcon, RefreshCw } from "lucide-react";
-import { type OpsMode } from "./useOpsState";
+import type { OpsMode } from "./useOpsState";
 import { CommandMap, type CommandMapHandle, type Selection } from "./CommandMap";
 import { useOpsState } from "./useOpsState";
-import type { OpsPerson, OpsState } from "@/services/operations";
 
 interface Props {
   bn: boolean;
@@ -15,46 +14,16 @@ interface Props {
   onExit?: () => void;
 }
 
-const PRIORITY_RANK: Record<OpsPerson["priority"], number> = {
-  critical: 0,
-  urgent: 1,
-  standard: 2,
-};
-const CLOSED_STATUSES = new Set(["rescued", "resolved", "closed", "cancelled", "done"]);
-
-function activeMission(full: OpsState | null): OpsPerson | null {
-  if (!full) return null;
-  return full.people
-    .filter((person) => !CLOSED_STATUSES.has(person.status.toLowerCase()))
-    .sort((a, b) => {
-      const activeAssignment = (person: OpsPerson) => person.assignment && ["assigned", "accepted"].includes(person.assignment.status) ? 0 : 1;
-      return Number(a.demo) - Number(b.demo)
-        || activeAssignment(a) - activeAssignment(b)
-        || PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
-    })[0] ?? null;
-}
-
 export function PublicLiveMap({ bn, mode = "public", fullscreen = false, onExit }: Props) {
-  const { state, offline, lastUpdated, refresh } = useOpsState();
-  const full = state && "people" in state ? state as OpsState : null;
+  const { offline, lastUpdated, refresh } = useOpsState();
   const mapRef = useRef<CommandMapHandle>(null);
-  const autoSelected = useRef(false);
   const [portalReady, setPortalReady] = useState(false);
   const [selected, setSelected] = useState<Selection | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const mission = useMemo(() => activeMission(full), [full]);
   const tr = (en: string, bnText: string) => bn ? bnText : en;
   const liveTime = lastUpdated
     ? new Date(lastUpdated).toLocaleTimeString(bn ? "bn-BD" : "en-US", { hour: "numeric", minute: "2-digit" })
     : null;
-
-  useEffect(() => {
-    if (!mission || autoSelected.current || selected) return;
-    autoSelected.current = true;
-    const selection: Selection = { kind: "person", id: mission.id };
-    setSelected(selection);
-    mapRef.current?.flyTo(selection);
-  }, [mission, selected]);
 
   const pick = (selection: Selection) => {
     setSelected(selection);

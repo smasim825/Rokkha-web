@@ -23,5 +23,8 @@ export const UI_DEMO_TEAMS: OpsTeam[] = [
   { id: "ui-team-2", name: "Demo Boat Unit", organization: "UI preview", color: "#2576A8", capabilities: ["boat", "evacuation"], base: null, status: "available", position: null, progress: null, eta_at: null, order: null, demo: true },
   { id: "ui-team-3", name: "Demo Relief Team", organization: "UI preview", color: "#B7791F", capabilities: ["food_water", "evacuation"], base: null, status: "available", position: null, progress: null, eta_at: null, order: null, demo: true },
   { id: "ui-team-4", name: "Demo Response Team", organization: "UI preview", color: "#64748B", capabilities: ["evacuation"], base: null, status: "available", position: null, progress: null, eta_at: null, order: null, demo: true },
+  { id: "team_alpha", name: "Rescue Team Alpha", organization: "UI preview", color: "#DC2626", capabilities: ["evacuation", "medical"], base: null, status: "available", position: null, progress: null, eta_at: null, order: null, demo: true },
+  { id: "team_beta", name: "Rescue Team Beta", organization: "UI preview", color: "#7C3AED", capabilities: ["evacuation", "boat"], base: null, status: "available", position: null, progress: null, eta_at: null, order: null, demo: true },
+  { id: "team_gamma", name: "Rescue Team Gamma", organization: "UI preview", color: "#D97706", capabilities: ["evacuation", "food_water"], base: null, status: "available", position: null, progress: null, eta_at: null, order: null, demo: true },
 ];
 

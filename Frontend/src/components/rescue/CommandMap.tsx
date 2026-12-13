@@ -66,6 +66,8 @@ interface Props {
   hot?: Hover | null;
   /** Told when the mouse moves onto or off a district or team on the map. */
   onHover?: (h: Hover | null) => void;
+  /** Restrict visible team markers to the ids presented in the adjacent list. */
+  teamIds?: ReadonlySet<string>;
   /** Side panels hold the controls: fitted views only keep clear of the map's own buttons. */
   clean?: boolean;
   /** Single-mission presentation for the full-screen Live Missions Map. */
@@ -159,7 +161,7 @@ const FOCUS_PADDING = { top: 120, bottom: 130, left: 70, right: 80 };
 const pad = (clean: boolean | undefined, overlay: { top: number; bottom: number; left: number; right: number }) => (clean ? CLEAN_PAD : overlay);
 
 export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMap(
-  { mode, selected, onSelect, onPickPoint, bn, onFocusChange, externalFocusBar, preview, hot, onHover, clean, missionView = false },
+  { mode, selected, onSelect, onPickPoint, bn, onFocusChange, externalFocusBar, preview, hot, onHover, teamIds, clean, missionView = false },
   ref
 ) {
   const { state } = useOpsState();
@@ -210,7 +212,10 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   const [locNotice, setLocNotice] = useState<string | null>(null);
   const [geoReady, setGeoReady] = useState(false);
 
-  const teams: AnyTeam[] = useMemo(() => state?.teams ?? [], [state]);
+  const teams: AnyTeam[] = useMemo(
+    () => (state?.teams ?? []).filter((team) => !teamIds || teamIds.has(team.id)),
+    [state, teamIds]
+  );
   const people: OpsPerson[] = useMemo(() => (mode !== "public" && state && "people" in state ? state.people : []), [state, mode]);
   const areas: AreaLike[] = useMemo(() => state?.areas ?? [], [state]);
   teamsRef.current = teams;
@@ -290,7 +295,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
           upazilaLabels.current.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(p.label).addTo(map));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     getRegisteredAssets(pcode)
       .then((assets) => {
         const added = assets.filter((a) => SHELTER_TYPES.has(a.asset_type)).map((a) => fromAssetShelter(a, pcode));
@@ -298,7 +303,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         sheltersRef.current = mergeShelters(sheltersRef.current, added);
         setSheltersVersion((v) => v + 1);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // ---------- the map, once ----------
@@ -501,7 +506,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
               focusDistrict(pcode);
             }
           })
-          .catch(() => {});
+          .catch(() => { });
         map.resize();
         setBand();
         setReady(true);
@@ -743,7 +748,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
           (map.getSource("people") as maplibregl.GeoJSONSource)
             .getClusterExpansionZoom(p.cluster_id)
             .then((z) => map.easeTo({ center: at, zoom: Math.min(z + 0.4, 16), duration: 650 }))
-            .catch(() => {});
+            .catch(() => { });
         });
       } else {
         el = missionView
@@ -935,11 +940,11 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         const f0 = focusRef.current;
         const links = on && ppl.length
           ? nearestLinks(
-              ppl,
-              teamsRef.current.filter(isFull).map((t) => ({ team: t, at: teamPos(t, now) })).filter((x): x is { team: OpsTeam; at: [number, number] } => !!x.at),
-              f0 ? f0.inside : null,
-              f0 ? 60 : 40
-            )
+            ppl,
+            teamsRef.current.filter(isFull).map((t) => ({ team: t, at: teamPos(t, now) })).filter((x): x is { team: OpsTeam; at: [number, number] } => !!x.at),
+            f0 ? f0.inside : null,
+            f0 ? 60 : 40
+          )
           : [];
         if (links.length || linksDrawn) (map.getSource("links") as maplibregl.GeoJSONSource | undefined)?.setData(linkFeatures(links));
         linksDrawn = links.length > 0;
@@ -1178,7 +1183,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         if (team.id === assignedTeamId || distKm(position, [p.lng, p.lat]) <= 3) bounds.extend(position);
       }
       map.fitBounds(bounds, { padding: pad(live.current.clean, { top: 110, bottom: 130, left: 160, right: 160 }), maxZoom: missionView ? 12.2 : 15.5, duration: 950, essential: true });
-    })().catch(() => {});
+    })().catch(() => { });
 
     return () => {
       ctrl.abort();
@@ -1211,15 +1216,15 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
     (map.getSource("evac-waypoints") as maplibregl.GeoJSONSource | undefined)?.setData(missionView
       ? EMPTY_FC
       : {
-          type: "FeatureCollection",
-          features: evacRoutes.flatMap((item, idx) =>
-            routeWaypoints(item.route.coords, idx === 0 ? 8 : 6).map((pt) => ({
-              type: "Feature" as const,
-              properties: { idx },
-              geometry: { type: "Point" as const, coordinates: pt },
-            }))
-          ),
-        });
+        type: "FeatureCollection",
+        features: evacRoutes.flatMap((item, idx) =>
+          routeWaypoints(item.route.coords, idx === 0 ? 8 : 6).map((pt) => ({
+            type: "Feature" as const,
+            properties: { idx },
+            geometry: { type: "Point" as const, coordinates: pt },
+          }))
+        ),
+      });
 
     if (missionView) return;
 
@@ -1305,9 +1310,9 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
     (map.getSource("shelters") as maplibregl.GeoJSONSource | undefined)?.setData(
       showShelters
         ? {
-            type: "FeatureCollection",
-            features: allShelters.map((s) => ({ type: "Feature", geometry: { type: "Point", coordinates: [s.lng, s.lat] }, properties: { ...s } })),
-          }
+          type: "FeatureCollection",
+          features: allShelters.map((s) => ({ type: "Feature", geometry: { type: "Point", coordinates: [s.lng, s.lat] }, properties: { ...s } })),
+        }
         : EMPTY_FC
     );
 
@@ -1505,6 +1510,12 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   useEffect(() => {
     if (!ready || fittedLive.current) return;
     if (focusRef.current) return;
+    // In the standard rescue/command view, keep the full-country overview on initial load.
+    // Only auto-fly when an item is explicitly selected by the user, or in mission-view mode.
+    if (!missionView && !selected) {
+      fittedLive.current = true;
+      return;
+    }
     if (selected) {
       const map = mapRef.current;
       if (!map) return;
@@ -1524,6 +1535,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
       }
       return;
     }
+    // missionView only: auto-fly to the most critical active incident or nearest team.
     if (!people.length && !teams.length) return;
     fittedLive.current = true;
     const t = window.setTimeout(() => {
@@ -1741,14 +1753,14 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
       ) : (
         <div className="pointer-events-auto absolute right-3 top-3 z-10 inline-flex rounded-full border border-slate-200 bg-white p-0.5 shadow-md">
           {(["map", "satellite"] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setMapType(t)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${mapType === t ? "bg-[#165B43] text-white shadow-xs" : "text-slate-600 hover:bg-slate-100"}`}
-          >
-            {t === "map" ? (bn ? "মানচিত্র" : "Map") : (bn ? "স্যাটেলাইট" : "Satellite")}
-          </button>
+            <button
+              key={t}
+              type="button"
+              onClick={() => setMapType(t)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${mapType === t ? "bg-[#165B43] text-white shadow-xs" : "text-slate-600 hover:bg-slate-100"}`}
+            >
+              {t === "map" ? (bn ? "মানচিত্র" : "Map") : (bn ? "স্যাটেলাইট" : "Satellite")}
+            </button>
           ))}
         </div>
       )}
