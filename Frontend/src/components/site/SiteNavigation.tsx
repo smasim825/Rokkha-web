@@ -12,7 +12,6 @@ import {
   Menu,
   Phone,
   ShieldCheck,
-  Siren,
   X,
 } from "lucide-react";
 import type { CitizenView } from "../SideDashboard";
@@ -74,7 +73,6 @@ function sectionsFor(): NavSection[] {
       ],
     },
     { id: "intelligence", label: { en: "AI performance", bn: "এআই পূর্বাভাসের নির্ভুলতা" }, action: { kind: "view", view: "intelligence" } },
-    { id: "rescuers", label: { en: "For rescuers", bn: "উদ্ধারকর্মীদের জন্য" }, action: { kind: "view", view: "login" } },
   ];
 }
 
@@ -197,7 +195,7 @@ const DesktopSection: React.FC<{
 const ROLE_WORDS: Record<AccountUser["role"], Words> = {
   user: { en: "User", bn: "সাধারণ ব্যবহারকারী" },
   rescuer: { en: "Rescuer", bn: "উদ্ধারকারী" },
-  admin: { en: "Admin", bn: "অ্যাডমিন" },
+  admin: { en: "Moderator", bn: "মডারেটর" },
 };
 
 export function initialsOf(name: string): string {
@@ -214,8 +212,8 @@ function accountItems(user: AccountUser): Array<{ label: Words; icon: React.Elem
     { label: { en: "My place and flood report", bn: "আমার স্থান ও বন্যা প্রতিবেদন" }, icon: FileText, action: { kind: "anchor", view: "alerts", id: "my-report" } },
     { label: { en: "My help requests", bn: "আমার সাহায্যের অনুরোধ" }, icon: ListChecks, action: { kind: "track" } },
   ];
-  if (user.role === "rescuer" || user.role === "admin") items.push({ label: { en: "Rescue board", bn: "উদ্ধার বোর্ড" }, icon: Siren, action: { kind: "view", view: "rescue" } });
-  if (user.role === "admin") items.push({ label: { en: "Admin Control Centre", bn: "অ্যাডমিন কন্ট্রোল সেন্টার" }, icon: ShieldCheck, action: { kind: "view", view: "admin" } });
+  // Live missions live only inside the rescue panel (not in the main menu).
+  if (user.role === "admin" || user.role === "rescuer") items.unshift({ label: { en: "Rescue panel", bn: "উদ্ধার প্যানেল" }, icon: ShieldCheck, action: { kind: "view", view: "rescue" } });
   return items;
 }
 
@@ -382,7 +380,18 @@ export const SiteHeader: React.FC<{
             <LifeBuoy className="w-5 h-5" aria-hidden="true" />
             {isBn ? "সাহায্য চান" : "Request help"}
           </button>
-          {user && <AccountMenu user={user} isBn={isBn} onAction={run} onLogOut={onLogOut} />}
+          {user ? (
+            <AccountMenu user={user} isBn={isBn} onAction={run} onLogOut={onLogOut} />
+          ) : (
+            <button
+              type="button"
+              onClick={() => run({ kind: "view", view: "login" })}
+              className="hidden md:inline-flex h-11 px-3.5 rounded-xl border border-rk-line bg-rk-surface text-sm font-bold text-rk-forest items-center gap-2 whitespace-nowrap hover:bg-rk-brand-soft"
+            >
+              <ShieldCheck className="w-4 h-4 text-rk-brand" aria-hidden="true" />
+              {isBn ? "উদ্ধার লগ ইন" : "Rescue login"}
+            </button>
+          )}
           <button
             ref={menuButton}
             type="button"
@@ -485,7 +494,7 @@ export const SiteHeader: React.FC<{
               ) : (
                 <button type="button" onClick={() => run({ kind: "view", view: "login" })} className="w-full h-12 text-left px-3 rounded-lg text-base font-semibold text-rk-ink inline-flex items-center gap-2">
                   <LogIn className="w-5 h-5" aria-hidden="true" />
-                  {isBn ? "লগ ইন" : "Log in"}
+                  {isBn ? "উদ্ধার লগ ইন" : "Rescue login"}
                 </button>
               )}
             </li>

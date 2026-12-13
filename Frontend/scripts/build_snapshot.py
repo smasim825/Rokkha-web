@@ -39,11 +39,33 @@ def write(name, content):
     print(f"wrote {name}: {path.stat().st_size / 1024:.0f} KB")
 
 
+def scenario(api):
+    """The scenario week (GET /scenario), each day's extras and the river series, saved together.
+
+    The portal reads it only when the backend cannot be reached, so the same simulated week still
+    shows on every screen. The backend must be in demo mode when this runs.
+    """
+    week = get(api, "/scenario")
+    if week["mode"] != "demo":
+        raise SystemExit("The backend is in live mode; switch the demo world on to save the scenario.")
+    days = {}
+    for day in week["days"]:
+        view = get(api, f"/scenario/day?day={day['date']}")
+        days[day["date"]] = {key: view[key] for key in ("alerts", "satellite", "rain", "facilities")}
+    write("scenario_snapshot.json", {"week": week, "days": days, "rivers": get(api, "/scenario/rivers")["stations"]})
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--api", default="http://127.0.0.1:8000/api/v1")
-    api = parser.parse_args().api.rstrip("/")
+    parser.add_argument("--scenario-only", action="store_true", help="only save the scenario week")
+    args = parser.parse_args()
+    api = args.api.rstrip("/")
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    scenario(api)
+    if args.scenario_only:
+        return
 
     model = get(api, "/predictions/model")
     if model.get("status") != "ready":

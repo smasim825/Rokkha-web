@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.core.config import settings
 from app.core.database import Database
@@ -17,6 +18,8 @@ from app.modules.alerts.router import router as alerts_router
 from app.modules.admin.router import router as admin_center_router, public_router as announcements_router
 from app.modules.accounts.router import router as accounts_router, admin_router
 from app.modules.rescue.router import router as rescue_router, teams_router
+from app.modules.operations.router import router as operations_router
+from app.modules.scenario.router import router as scenario_router
 
 
 @asynccontextmanager
@@ -92,6 +95,8 @@ READ_ONLY_ALLOWED = (
     # Rescue requests are the reason the public server exists; the routes check
     # who may read or change them.
     "/sos",
+    # Moderator actions (approve volunteers, ...) check for a moderator login themselves.
+    "/ops/",
     # Admin routes and asset changes check for an admin login themselves.
     "/admin/",
     "/assets",
@@ -137,6 +142,10 @@ async def security_headers(request: Request, call_next):
     for name, value in SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)
     return response
+
+
+# Compress larger answers (the scenario week is ~190 KB of JSON, ~25 KB gzipped).
+app.add_middleware(GZipMiddleware, minimum_size=2048)
 
 
 # Let the frontend (running on another address) call this API from a browser.
@@ -207,5 +216,16 @@ app.include_router(
 
 app.include_router(
     teams_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    operations_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+# One picture (day, district levels, demo/live) for every screen.
+app.include_router(
+    scenario_router,
     prefix=settings.API_V1_PREFIX
 )

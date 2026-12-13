@@ -75,6 +75,12 @@ const config: Config = {
         }
       },
       fontSize: {
+        // The five Rokkha text sizes (design-system/rokkha/MASTER.md §3). New code uses these only.
+        "rk-display": ["2rem", { lineHeight: "2.5rem", fontWeight: "800" }],
+        "rk-title": ["1.5rem", { lineHeight: "2rem", fontWeight: "800" }],
+        "rk-heading": ["1.125rem", { lineHeight: "1.625rem", fontWeight: "700" }],
+        "rk-body": ["1rem", { lineHeight: "1.5rem" }],
+        "rk-small": ["0.875rem", { lineHeight: "1.25rem" }],
         'main-heading': ['40px', { lineHeight: '48px', fontWeight: '800' }],
         'section-heading': ['32px', { lineHeight: '40px', fontWeight: '700' }],
         'body-text': ['16px', { lineHeight: '24px', fontWeight: '400' }],

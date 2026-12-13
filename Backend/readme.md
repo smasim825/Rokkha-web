@@ -310,6 +310,9 @@ What the hosted copy is set to do (all in `render.yaml`):
 | Setting | Value | Why |
 | --- | --- | --- |
 | `PUBLIC_READ_ONLY` | `true` | Anyone on the internet can reach this server. In this mode ingestion runs, new predictions, weather records and saved locations are refused with **403**, and changing assets needs an admin login. Reading, the point checks, user accounts and rescue requests work normally |
+| `DEMO_TEAMS_SELF_DISPATCH` | `false` (default) | `true`: demo teams go to demo people on their own (the old behaviour). `false`: only moderator assignments move them |
+| `OPS_ROAD_ROUTING` / `OPS_ROUTER_URL` | `true` / OSRM public server | Road distances for rescue recommendations; off (tests) or unreachable: straight line × 1.3, marked estimated |
+| `DEMO_WORLD_ENABLED` | `true` (default) | The Command centre's simulated people in need and 8 demo teams with rosters (same for every viewer, nothing stored per tick). Demo teams move when a moderator assigns them (see `DEMO_TEAMS_SELF_DISPATCH`) and answer assignments on their own. `false` switches them off; a real moderator can also toggle them with `PUT /ops/demo-world` |
 | `CORS_ORIGINS` | the Vercel address and localhost | Only these websites may call the API from a browser. Add the address here if the frontend moves |
 | Start command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` | One process, no `--reload` |
 | Region | Singapore | Closest to Bangladesh |
@@ -432,6 +435,23 @@ confident (section 13).
 | --- | --- | --- |
 | POST | `/auth/register` | Create an account from `{"name", "email", "password"}` (password at least 8 characters). Returns a login token |
 | POST | `/auth/login` | Log in with `{"email", "password"}`. Returns a login token valid for 30 days |
+| POST | `/auth/demo` | One-click demo entry: `{"role": "rescuer"}` (or `"admin"`, `"user"`) returns a login for a ready-made demo account, no password. The demo rescuer is in "Rokkha Rapid Response Team". Nobody can log in to the demo accounts with a password; always switched on |
+| - | demo moderator limits | The one-click demo admin is read-only on real data: `POST /admin/teams`, `PATCH /admin/users/{id}/team`, `PATCH /admin/users/{id}/role`, `PATCH /admin/users/{id}/status`, announcements (publish, correct, withdraw), `POST /sos/{id}/release`, `POST /sos/{id}/close`, `POST /ops/accounts/{id}/approve` and assets writes on a public server answer 403 `"Demo moderators can only direct demo teams."` (and are audited). All GET routes and the demo teams under `/ops` still work |
+| PATCH | `/ops/teams/{id}` | Moderator (demo moderator: demo teams only): `color`, `capabilities` (`boat`, `evacuation`, `swimming`, `medical`, `first_aid`, `food_water`), `size` (rescuers on duty, 1-200), `equipment` (up to 20 short items) and `base`. Size and equipment feed the rescue recommendations; when not set they are reported as unknown, never guessed |
+| POST | `/ops/teams/{id}/order` | Moderator (demo moderator: demo teams only) sends a team to an SOS, demo person, area or point; a real SOS is accepted for that team and set "en route" on the board (409 if another team has it; demo teams never get real SOS). No route given: straight line ×1.3 at 15 km/h, marked estimated. `as_support: true` (SOS targets only): the team joins an SOS another team already has as support (`support_teams`, history "support_joined", no open support request needed); the primary team keeps it, and the support team's on site / done do not move the SOS |
+| POST | `/ops/teams/{id}/recall` | Moderator calls a team back to base; an SOS it had not reached yet goes back on the board ("unable to reach", "recalled by moderator") |
+| POST | `/ops/teams/me/status` | A team member reports `on_site` (SOS → arrived), `done` (SOS → completed, with outcome; team returns), `returning` or `available`, optionally with the phone's location |
+| GET | `/ops/chat?channel=&after=` | Team members and moderators: messages of one channel (`all`, `team:{id}`, `demo`, `public`), oldest first, max 200; `after` = ISO time of the last message seen. A member reads `all` and their own team; the demo moderator only `demo` (which also shows automatic "Reached ..." / "Returning to base" messages from the demo teams in the last 2 hours, never stored); a real moderator any |
+| POST | `/ops/chat` | `{channel, text}` (1-1,000 chars) → the message (201). Same rights as reading. `public` (real moderator) publishes an announcement (title = first 60 chars, level info, all districts; official-warning claims refused with 422) and echoes into `all` |
+| GET | `/ops/recommendations?group_id=` | Moderator: free teams ranked for one group of people (capability fit, travel time, capacity, care, reach for urgency), each with reasons and warnings; route safety is always `unverified`. Busy teams listed with the reason. See `docs/RESCUE_ASSIGNMENTS_API.md` |
+| POST | `/ops/assignments` | Moderator assigns one free team to one group → `assigned` (201). The database refuses a second active assignment for the same team or group (409). The team is notified once |
+| POST | `/ops/assignments/{id}/accept` · `/reject` · `/complete` | The assigned team's members: `assigned` → `accepted` (team moves, SOS en route) / `rejected` (group unassigned again) / `accepted` → `rescued` (SOS completed). A moderator may record `complete` with a note saying how the team confirmed |
+| POST | `/ops/assignments/{id}/cancel` · `/reassign` | Moderator: cancel (an accepted mission recalls the team and reopens the SOS), or cancel and assign another team (`replaces` / `replaced_by`) |
+| GET | `/ops/assignments`, `/ops/assignments/mine`, `/ops/assignments/{id}` | Moderators: all; team members: their own team's. Each has its full history (who, when, why) |
+| GET | `/ops/notifications?unread=` · POST `/ops/notifications/{id}/read` | Team: new / cancelled assignments. Moderators: accepted / rejected / rescued. One per assignment, event and recipient |
+| PUT | `/ops/demo-world` | Real admin only: `{"enabled": bool}` switches the simulated demo people and demo teams on or off |
+| GET | `/ops/state?since=` | Team members and moderators: the one shared picture (teams with live positions, real SOS + demo people with details per viewer rights, area coverage, suggestions, counts). `since` = last `version` → 304 when nothing changed. An SOS without GPS is drawn at its upazila (else district) centre, marked approximate |
+| GET | `/ops/public?since=` | Anyone: teams, area coverage and counts (real and demo apart) only, for the public live map. No people, no personal data; a real team at or heading to an SOS is shown at the upazila centre, not the person's point |
 | POST | `/auth/logout` | End this login |
 | GET | `/auth/me` | The logged-in user |
 | DELETE | `/auth/me` | Delete the account, its saved location and all its logins |
@@ -542,6 +562,58 @@ How it is built:
 
 Not covered: requests are kept until someone deletes them (no retention period is set), there is no SMS or
 push notification to teams (they must look at the board), and nothing verifies that a request is genuine.
+
+### One scenario for every screen (demo / live)
+
+`Backend/app/modules/scenario/` gives every screen the same picture: the day, each district's flood level and
+chance, alerts, and (demo) satellite passes, rain, river flow and facility estimates. Home, the flood map, Warnings,
+the district report and the rescue panel all read it, so they always agree for a given day and district.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/scenario` | Mode (`demo` / `live`), the scenario's `today`, and every day of the week (today −2 … +5) with each district's `level` and the day's `counts` |
+| GET | `/scenario/day?day=YYYY-MM-DD` | One day: the same rows and counts, plus `alerts`, and in demo mode `satellite`, `rain` and `facilities` |
+| GET | `/scenario/rivers` | Daily river flow for the followed river sites (demo only; empty in live mode) |
+| GET | `/scenario/shelters` | Demo shelters near each demo rescue area (`demo: true`, name in English and Bangla, capacity, status); empty in live mode |
+
+- **Three levels** (`scenario/levels.py`, mirrored by `Frontend/src/lib/levels.ts`): `low` "Low risk", `get_ready`
+  "Get ready", `danger` "Danger", plus `no_data`. They are the model's own `none` / `watch` / `alert` (cut-offs
+  0.1818 and 0.375). Low risk is never called "safe".
+- **One switch**: demo mode is on when the demo world is on (`DEMO_WORLD_ENABLED` and the moderator's switch).
+  Demo = a fixed, labelled **simulated monsoon day, 14 July 2026** (`scenario/clock.py`); every answer says
+  `"simulated": true`. Live = today in Bangladesh from the real model's stored predictions; nothing simulated is
+  mixed in. The real `/predictions` and `/alerts` endpoints are unchanged.
+- **Observed satellite never comes from the future**: on a forecast day the latest pass is still the one on or before
+  the scenario's today.
+- **Rescue demo world follows the levels**: simulated people are in the six districts the scenario puts most in
+  danger on its day (more people where the chance is higher); each rescue area carries its district's
+  `flood_level` and `flood_chance`.
+- **Offline copy**: `Frontend/scripts/build_snapshot.py --scenario-only` saves the demo week to
+  `Frontend/src/data/scenario_snapshot.json`; the portal uses it only when the backend cannot be reached.
+- **People, not requests**: rescue counts carry `people_waiting` (`{real, demo}`, the sum of `people` on requests no
+  team has taken yet). An area's `waiting` counts only people still waiting; people with a team coming are in
+  `being_helped`.
+- **Suggestions ask one question**: `reason_en` / `reason_bn` read like "Sunamganj Sadar: 18 people, no team. Send
+  Jaago Boat 1 (66.4 km, has food and water)?".
+- **Demo notes match their flags**: a demo person's note ("Family on the roof, need a boat.") sets the needs and
+  "water rising" that decide the priority, so the words and the priority badge agree.
+- Answers over 2 KB are gzip-compressed (the week is ~190 KB of JSON, ~11 KB sent).
+
+### Rescue Command centre (moderator mode, shared live map)
+
+One shared picture for NGOs and volunteer teams (design: `docs/superpowers/specs/2026-12-07-rescue-command-centre-design.md`):
+
+- **Moderator** (stored role `admin`, shown as "Moderator"): the Command centre on `/rescue` — every team and every person in need on one live map, areas coloured red (needs help), amber (help coming), green (covered) or purple (too many teams), one-click "Send" / "Recall", the **Rescue ops** panel (replaces the moderator chat; see below), approval of new volunteers, and a small "More" menu (Facilities, close a fake SOS). The old admin panel is gone.
+- **Team member** (active rescuer in a team): the same map with their own order and big status buttons (On site, Done, Returning, I'm here), and the team chat. A team's status moves its linked SOS on the board. The rescue-team mobile app answers assignments through `/ops/assignments/*` (`docs/RESCUE_ASSIGNMENTS_API.md`).
+- **Rescue ops panel** (moderators): A overview (unassigned groups, assigned, accepted, rescued in 24 h, free and busy teams), B victim groups (unassigned / assigned / all), C AI recommendations for the chosen group (ranked free teams with score, rescuers, capabilities, equipment, road distance and time, route preview, reasons and warnings, Assign), D active missions (team, group, status, times, Cancel / Reassign / Record rescue, full history) and the last day's closed ones. Lifecycle assigned → accepted → rescued (or rejected / cancelled, reassignment = cancel + new), every step checked by the backend with who and when; one active assignment per team and per group is enforced by unique indexes; one notification per assignment, event and recipient. On the map, groups and teams with an assignment are muted and linked by the team's colour; unassigned groups and free teams stay strong.
+- **Rescue panel only**: `/rescue` is for rescue teams and moderators. Visitors see one **Rescue login** button (one click, no password; it enters as the demo moderator) and the folded-away email sign-in. "Live missions" is no longer in the main menu; the header shows "Rescue login" (logged out) or "Rescue panel" in the account menu (staff). Inside, the panels are **Moderator panel** (moderators) or **My team** (rescue teams), **Live missions map** (every team and mission, read-only) and **SOS board**. `GET /ops/public` is still served (aggregated, no personal data) but the portal no longer shows it to visitors.
+- **The map** (all panels): opens on the whole of Bangladesh, each division softly coloured with district borders and names (division names when zoomed out, district names closer in, a red/amber dot by a district with a high flood forecast). Click a district: the map flies there, darkens everything outside it, draws and names its upazilas and keeps the view on it (breadcrumb "Bangladesh › Sylhet › Sunamganj", Esc or "All Bangladesh" to go back). Own zoom buttons, "whole country", "show all activity here", plus two switches: **distance lines** (each waiting person to the nearest team that may go, with km) and **route safety**.
+- **Route safety (simulated)**: flood zones drawn from our district forecast and from where people are waiting (more and more "blocked" zones where the forecast is high; same zones for every viewer on the same day). Every team route, the send preview and a selected person's road route from the nearest team are coloured stretch by stretch: blue "no forecast flood zone (unverified)", amber risky (water likely), red blocked (road likely under water). A route is never called safe. The send card says how many km are affected and whether the team has a boat. Labelled "simulated from our flood forecast" wherever shown; there is no live road-closure data.
+- **Team list**: grouped by status or by organisation, each team with the district it is in now and, while a district is focused, its distance from it (nearest first).
+- **One-click demo Moderator**: directs only demo teams and demo people, sees no personal details of real requests, cannot touch real accounts or teams.
+- **Everything stays in sync**: the SOS board, My team, the Moderator panel and the Live missions map read the same `GET /ops/state` (or `/ops/public`) snapshot, polled every 5 s with a `version` (`304` when nothing changed); after any own action the page refreshes at once.
+- **Demo world** (`DEMO_WORLD_ENABLED`, default on): 8 demo teams (with size, equipment and capabilities) and simulated people, the same for every viewer. Demo teams stay at base until a moderator assigns them (`DEMO_TEAMS_SELF_DISPATCH=true` brings back self-dispatch); they accept about 20 s after an assignment and confirm the rescue 4 min after arriving. People and team bases are in the districts the scenario marks as danger on its simulated day (see "One scenario for every screen"). Demo teams never count as help for real people.
+- **AI-assisted scoring** (not a trained model): area need = people waiting weighted by priority (critical 5, urgent 3, standard 1), ×1.5 for children / elderly / pregnant / disability, raised by the district's flood forecast; help = teams on site (1.0) and on the way (0.6, less when far). Area suggestions pick the nearest capable free team by straight-line distance ×1.3 at 15 km/h. **Group recommendations** (`GET /ops/recommendations`): score = (40 capability fit + 35 travel time + 15 capacity at 3 people per rescuer + 10 care for vulnerable people) × reach, where reach falls from 1 to 0.4 once the travel time passes the group's limit (critical 60 min, urgent 120, standard 180); road distances from OSRM when it answers, else straight line ×1.3 marked estimated. Reasons and warnings in English and Bangla. The moderator always decides; choosing a lower-ranked team is recorded as an override.
 
 ## 7. Try the API without writing code
 
@@ -759,7 +831,7 @@ Allowed by default: `http://localhost:3000` and `http://localhost:5173`. Add oth
 python -m pytest -v
 ```
 
-Expected: **442 passed**.
+Expected: **590 passed** and 1 known failure, `test_api_satellite_observations.py::test_rows_are_valid_shares_in_date_order` (it depends on the daily satellite data). Rescue assignments alone: `python -m pytest tests/test_ops_assignments.py -v` (25 tests: assignment, acceptance, rejection, completion, cancellation, reassignment, duplicate notifications, concurrent assignment, closed requests, sync, team app view, simulated teams).
 
 Tests that store data use a **separate local test MongoDB in Docker**, never Atlas:
 
@@ -930,7 +1002,7 @@ secret**, name `MONGODB_URI`, value the Atlas connection string. It can also be 
 **Actions** tab. Rehearsed on 13 November 2026 in a clean copy of the repository: 2 minutes 19 seconds, and the
 56 predictions were identical to the ones made on the developer's machine.
 
-New satellite passes are files, not database rows, so the job commits them to `main`
+New satellite passes are files, not database rows, so the job commits them to `production` (the default branch since 7 December 2026; before that `main`)
 (`data/labels/.cache/` month files and `district_flood_observations.json`, as the user
 `rokkha-daily-update`). Render redeploys from that commit, which keeps the satellite timeline and the
 "observed" map of the hosted backend up to date. **Run `git pull` before you start work**: there is usually
@@ -967,7 +1039,7 @@ else, including chats):
    - URL `https://api.github.com/repos/yunuszoro46-sketch/Rokkha/actions/workflows/daily-update.yml/dispatches`
    - Schedule: every day at **09:30**, time zone **Asia/Dhaka** (= 03:30 UTC).
    - **Advanced**: request method **POST**; headers `Authorization: Bearer <the token>`,
-     `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`; request body `{"ref":"main"}`.
+     `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`; request body `{"ref":"production"}` (was `{"ref":"main"}` until 7 December 2026).
    - Save, then press **Test run**: GitHub answers `204 No Content`, and a run started by `workflow_dispatch`
      appears in the **Actions** tab within a minute.
 3. If the token expires the timer's runs fail (401) and the GitHub backups take over, late again. Make a new

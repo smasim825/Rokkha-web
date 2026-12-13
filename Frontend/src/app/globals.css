@@ -350,9 +350,6 @@ main {
   isolation: isolate;
   position: relative;
   background-color: var(--rk-page);
-  background-image: url("/hero.png");
-  background-position: center 54%;
-  background-size: cover;
 }
 
 .rk-home-hero::before {

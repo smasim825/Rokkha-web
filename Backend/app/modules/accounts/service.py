@@ -160,7 +160,8 @@ async def register(name: str, email: str, password: str, role: str = "user") -> 
     # Hashing is slow on purpose: run it in a thread so other requests are not held up.
     password_hash = await asyncio.to_thread(hash_password, password)
 
-    user = await repository.create_user(name, email, password_hash, role)
+    # A volunteer is "pending" until a moderator approves them into a team.
+    user = await repository.create_user(name, email, password_hash, role, "pending" if role == "rescuer" else None)
 
     if user is None:
         raise EmailTaken()
@@ -193,6 +194,67 @@ async def login(email: str, password: str) -> dict:
         raise AccountSuspended()
 
     user = await repository.update_user(user["id"], {"last_login_at": repository.now()})
+
+    return await _open_session(user)
+
+
+# ==========================================
+# DEMO ENTRY (one click, no password)
+# ==========================================
+
+# One fixed account per role. Their stored "password hash" is not a valid
+# hash, so nobody can log in to them with a password: only through demo_login,
+# which is always enabled on the server.
+DEMO_ACCOUNTS = {
+    "rescuer": ("Rescue team member", "rescue-team@ops.rokkha.app"),
+    "admin": ("Duty officer", "duty-officer@ops.rokkha.app"),
+    "user": ("Citizen", "citizen@ops.rokkha.app"),
+}
+DEMO_TEAM = ("Rokkha Rapid Response Team", "Rokkha Response Network")
+_NO_PASSWORD = "demo$no-password-login"
+# The one-click accounts' domain, and the one they used before (sessions of those accounts stay demo).
+DEMO_EMAIL_DOMAINS = ("@ops.rokkha.app", "@demo.rokkha.app")
+
+
+def is_demo(user: dict | None) -> bool:
+
+    # Demo accounts (one-click entry) are told apart by their email address.
+    return bool(user) and str(user.get("email", "")).lower().endswith(DEMO_EMAIL_DOMAINS)
+
+
+async def _demo_team_id() -> str:
+
+    from app.modules.rescue import repository as rescue_repository
+
+    name, organization = DEMO_TEAM
+    team = await rescue_repository.insert_team(name, organization)
+    if team is None:  # already there
+        team = next(t for t in await rescue_repository.list_teams() if t["name"] == name and t["organization"] == organization)
+
+    # Mark it (also on teams made before the flag existed): real accounts must never join it.
+    from app.core.database import get_db
+    await get_db()["rescue_teams"].update_one(
+        {"_id": team["id"], "demo": {"$ne": True}}, {"$set": {"demo": True, "updated_at": rescue_repository.now()}}
+    )
+
+    return team["id"]
+
+
+async def demo_login(role: str) -> dict:
+
+    name, email = DEMO_ACCOUNTS[role]
+
+    found = await repository.find_password_hash(email)
+    if found is None:
+        await repository.create_user(name, email, _NO_PASSWORD, role)
+        found = await repository.find_password_hash(email)
+
+    # Put the account back the way the demo needs it, whatever someone changed
+    # with it last time (role, suspension, team).
+    changes = {"role": role, "status": "active", "last_login_at": repository.now()}
+    changes["team_id"] = await _demo_team_id() if role == "rescuer" else None
+
+    user = await repository.update_user(found[0], changes)
 
     return await _open_session(user)
 

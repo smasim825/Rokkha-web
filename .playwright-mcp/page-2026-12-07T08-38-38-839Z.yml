@@ -1,0 +1,127 @@
+- generic [active] [ref=f8e1]:
+  - main [ref=f8e4]:
+    - generic [ref=f8e5]:
+      - generic [ref=f8e6]:
+        - generic [ref=f8e7]:
+          - button "Rokkha home" [ref=f8e8] [cursor=pointer]:
+            - img "Rokkha" [ref=f8e9]
+          - generic [ref=f8e10]:
+            - button "বাংলায় দেখুন" [ref=f8e11] [cursor=pointer]: বাংলা
+            - button "Open menu" [ref=f8e12] [cursor=pointer]
+        - button "Request help" [ref=f8e15] [cursor=pointer]
+      - generic [ref=f8e25]:
+        - region "Interactive flood map of Bangladesh" [ref=f8e27]:
+          - region "Map" [ref=f8e28]
+          - generic:
+            - generic:
+              - generic [ref=f8e29]:
+                - button "Zoom in" [ref=f8e30] [cursor=pointer]
+                - button "Zoom out" [ref=f8e32] [cursor=pointer]
+              - button "Enter fullscreen" [ref=f8e35] [cursor=pointer]
+            - generic:
+              - group [ref=f8e37]:
+                - generic "Toggle attribution" [ref=f8e38] [cursor=pointer]
+                - generic [ref=f8e39]:
+                  - text: Boundaries © BBS & UN OCHA (COD-AB v03, 2023), CC BY-IGO | ©
+                  - link "OpenStreetMap" [ref=f8e40] [cursor=pointer]:
+                    - /url: https://www.openstreetmap.org/copyright
+                  - text: contributors
+              - generic [ref=f8e41]: 100 km
+        - status [ref=f8e42]:
+          - generic [ref=f8e45]: Loading the map of Bangladesh…
+        - combobox "Search a division, district, upazila or river station" [ref=f8e48]
+        - generic [ref=f8e51]:
+          - generic [ref=f8e52]: Try a demo location
+          - generic [ref=f8e53]:
+            - button "Sylhet" [ref=f8e54] [cursor=pointer]
+            - button "Sunamganj" [ref=f8e55] [cursor=pointer]
+            - button "Kurigram" [ref=f8e56] [cursor=pointer]
+            - button "Sirajganj" [ref=f8e57] [cursor=pointer]
+            - button "Dhaka" [ref=f8e58] [cursor=pointer]
+            - button "Barishal" [ref=f8e59] [cursor=pointer]
+        - generic [ref=f8e60]:
+          - button "Show all of Bangladesh" [ref=f8e61] [cursor=pointer]
+          - button "Check my location" [ref=f8e65] [cursor=pointer]
+        - group "Choose a day of the simulated scenario" [ref=f8e68]:
+          - generic [ref=f8e69]:
+            - generic [ref=f8e70]: "Demo data: simulated scenario, not a real forecast"
+            - generic [ref=f8e73]: Not an official warning — see ffwc.gov.bd
+          - generic [ref=f8e74]:
+            - button "Play" [ref=f8e75] [cursor=pointer]
+            - list [ref=f8e78]:
+              - listitem [ref=f8e79]:
+                - 'button "−2, 5 Dec: 48 Normal, 6 Watch, 2 Warning, 0 Severe Warning" [ref=f8e80] [cursor=pointer]':
+                  - generic [ref=f8e81]:
+                    - generic [ref=f8e82]: −2
+                    - generic [ref=f8e83]: 5 Dec
+                  - generic [ref=f8e89]: 2 warning
+              - listitem [ref=f8e90]:
+                - 'button "−1, 6 Dec: 43 Normal, 9 Watch, 4 Warning, 0 Severe Warning" [ref=f8e91] [cursor=pointer]':
+                  - generic [ref=f8e92]:
+                    - generic [ref=f8e93]: −1
+                    - generic [ref=f8e94]: 6 Dec
+                  - generic [ref=f8e100]: 4 warning
+              - listitem [ref=f8e101]:
+                - 'button "Today, 7 Dec: 38 Normal, 11 Watch, 6 Warning, 1 Severe Warning" [ref=f8e102] [cursor=pointer]':
+                  - generic [ref=f8e103]:
+                    - generic [ref=f8e104]: Today
+                    - generic [ref=f8e105]: 7 Dec
+                  - generic [ref=f8e112]: 1 severe
+              - listitem [ref=f8e113]:
+                - 'button "+1, 8 Dec: 32 Normal, 13 Watch, 8 Warning, 3 Severe Warning" [ref=f8e114] [cursor=pointer]':
+                  - generic [ref=f8e115]:
+                    - generic [ref=f8e116]: "+1"
+                    - generic [ref=f8e117]: 8 Dec
+                  - generic [ref=f8e124]: 3 severe
+              - listitem [ref=f8e125]:
+                - 'button "+2, 9 Dec: 27 Normal, 13 Watch, 10 Warning, 6 Severe Warning" [ref=f8e126] [cursor=pointer]':
+                  - generic [ref=f8e127]:
+                    - generic [ref=f8e128]: "+2"
+                    - generic [ref=f8e129]: 9 Dec
+                  - generic [ref=f8e136]: 6 severe
+              - listitem [ref=f8e137]:
+                - 'button "+3, 10 Dec: 22 Normal, 13 Watch, 12 Warning, 9 Severe Warning" [ref=f8e138] [cursor=pointer]':
+                  - generic [ref=f8e139]:
+                    - generic [ref=f8e140]: "+3"
+                    - generic [ref=f8e141]: 10 Dec
+                  - generic [ref=f8e148]: 9 severe
+              - listitem [ref=f8e149]:
+                - 'button "+4, 11 Dec: 20 Normal, 12 Watch, 13 Warning, 11 Severe Warning" [ref=f8e150] [cursor=pointer]':
+                  - generic [ref=f8e151]:
+                    - generic [ref=f8e152]: "+4"
+                    - generic [ref=f8e153]: 11 Dec
+                  - generic [ref=f8e160]: 11 severe
+              - listitem [ref=f8e161]:
+                - 'button "+5, 12 Dec: 28 Normal, 14 Watch, 9 Warning, 5 Severe Warning" [ref=f8e162] [cursor=pointer]':
+                  - generic [ref=f8e163]:
+                    - generic [ref=f8e164]: "+5"
+                    - generic [ref=f8e165]: 12 Dec
+                  - generic [ref=f8e172]: 5 severe
+        - generic [ref=f8e173]:
+          - button "Bangladesh Flood forecast (simulated) · 7 Dec 2026 Show details" [ref=f8e174] [cursor=pointer]:
+            - generic [ref=f8e176]:
+              - generic [ref=f8e177]:
+                - generic [ref=f8e178]: Bangladesh
+                - generic [ref=f8e179]: Flood forecast (simulated) · 7 Dec 2026
+              - generic [ref=f8e182]: Show details
+          - paragraph [ref=f8e184]: Choose a division or district, search a place, or tap the map for a Point Check.
+    - generic [ref=f8e186]:
+      - generic [ref=f8e187]:
+        - generic [ref=f8e188]:
+          - img "Rokkha" [ref=f8e189]
+          - generic [ref=f8e190]:
+            - generic [ref=f8e191]: Rokkha Flood Intelligence
+            - generic [ref=f8e192]: Citizen Portal · Open Climate Safety for Bangladesh
+        - paragraph [ref=f8e193]:
+          - text: If a life is in danger, call the national emergency number
+          - link "999" [ref=f8e194] [cursor=pointer]:
+            - /url: tel:999
+          - text: ". Recorded flood warnings:"
+          - link "1090" [ref=f8e195] [cursor=pointer]:
+            - /url: tel:1090
+          - text: (press 5).
+      - generic [ref=f8e196]:
+        - generic [ref=f8e197]: © 2026 Rokkha. Open Public Safety Intelligence.
+        - generic [ref=f8e198]: Rokkha is not a government emergency service.
+  - region "Notifications alt+T"
+  - alert [ref=f8e199]

@@ -1,0 +1,552 @@
+- generic [active] [ref=e1]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e7]:
+        - button "Rokkha home" [ref=e8] [cursor=pointer]:
+          - img "Rokkha" [ref=e9]
+        - navigation "Main" [ref=e10]:
+          - button "Home" [ref=e11] [cursor=pointer]
+          - button "Check your safety" [ref=e12] [cursor=pointer]
+          - button "Current warnings" [ref=e13] [cursor=pointer]
+          - button "Emergency Aid" [ref=e15] [cursor=pointer]
+          - button "AI performance" [ref=e19] [cursor=pointer]
+          - button "For rescuers" [ref=e20] [cursor=pointer]
+        - generic [ref=e21]:
+          - button "বাংলায় দেখুন" [ref=e22] [cursor=pointer]: বাংলা
+          - button "Request help" [ref=e23] [cursor=pointer]
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - region "Interactive flood map of Bangladesh" [ref=e50]:
+            - generic [ref=e429]:
+              - region "Map" [ref=e51] [cursor=pointer]
+              - generic [aria-hidden]: Surma near Sunamganj
+              - generic [aria-hidden]: Kushiyara near Sherpur (Moulvibazar)
+              - generic [aria-hidden]: Jamuna (Brahmaputra) near Bahadurabad (Jamalpur)
+              - generic [aria-hidden]: Jamuna (Brahmaputra) near Sirajganj
+              - generic [aria-hidden]: Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)
+              - generic [aria-hidden]: Padma near Goalundo (Rajbari)
+              - generic [aria-hidden]: Meghna near Bhairab Bazar (Kishoreganj)
+              - generic [aria-hidden]: Teesta near Kaunia (Rangpur)
+              - generic [aria-hidden]: Feni area river (name not verified) near Feni
+              - generic [aria-hidden]: Dhaka
+              - generic [aria-hidden]: Jhalokathi
+              - generic [aria-hidden]: Dinajpur
+              - generic [aria-hidden]: Chapainawabganj
+              - generic [aria-hidden]: Satkhira
+              - generic [aria-hidden]: Lalmonirhat
+              - generic [aria-hidden]: Kishoreganj
+              - generic [aria-hidden]: Faridpur
+              - generic [aria-hidden]: Jashore
+              - generic [aria-hidden]: Cox's Bazar
+              - generic [aria-hidden]: Netrokona
+              - generic [aria-hidden]: Joypurhat
+              - generic [aria-hidden]: Naogaon
+              - generic [aria-hidden]: Sunamganj
+              - generic [aria-hidden]: Habiganj
+              - generic [aria-hidden]: Sirajganj
+              - generic [aria-hidden]: Jamalpur
+              - generic [aria-hidden]: Panchagarh
+              - generic [aria-hidden]: Bogura
+              - generic [aria-hidden]: Gaibandha
+              - generic [aria-hidden]: Bandarban
+              - generic [aria-hidden]: Gopalganj
+              - generic [aria-hidden]: Madaripur
+              - generic [aria-hidden]: Narail
+              - generic [aria-hidden]: Magura
+              - generic [aria-hidden]: Rajbari
+              - generic [aria-hidden]: Rangamati
+              - generic [aria-hidden]: Narsingdi
+              - generic [aria-hidden]: Lakshmipur
+              - generic [aria-hidden]: Chandpur
+              - generic [aria-hidden]: Khagrachhari
+              - generic [aria-hidden]: Bhola
+              - generic [aria-hidden]: Meherpur
+              - generic [aria-hidden]: Manikganj
+              - generic [aria-hidden]: Munshiganj
+              - generic [aria-hidden]: Pirojpur
+              - generic [aria-hidden]: Patuakhali
+              - generic [aria-hidden]: Thakurgaon
+              - generic [aria-hidden]: Bagerhat
+              - generic [aria-hidden]: Sherpur
+              - generic [aria-hidden]: Nilphamari
+              - generic [aria-hidden]: Feni
+              - generic [aria-hidden]: Barguna
+              - generic [aria-hidden]: Shariatpur
+              - generic [aria-hidden]: Jhenaidah
+              - generic [aria-hidden]: Moulvibazar
+              - generic [aria-hidden]: Brahmanbaria
+              - generic [aria-hidden]: Natore
+              - generic [aria-hidden]: Pabna
+              - generic [aria-hidden]: Gazipur
+              - generic [aria-hidden]: Cumilla
+              - generic [aria-hidden]: Narayanganj
+              - generic [aria-hidden]: Kushtia
+              - generic [aria-hidden]: Kurigram
+              - generic [aria-hidden]: Chuadanga
+              - generic [aria-hidden]: Tangail
+              - generic [aria-hidden]: Noakhali
+              - generic [aria-hidden]: Barisal
+              - generic [aria-hidden]: Chattogram
+              - generic [aria-hidden]: Khulna
+              - generic [aria-hidden]: Mymensingh
+              - generic [aria-hidden]: Rajshahi
+              - generic [aria-hidden]: Rangpur
+              - generic [aria-hidden]: Sylhet
+              - generic "Map marker": You are here
+              - button "Map marker" [ref=e430] [cursor=pointer]:
+                - generic [ref=e437]: "6"
+                - generic: Full · 7.8 km
+              - button "Map marker" [ref=e438] [cursor=pointer]:
+                - generic [ref=e445]: "5"
+                - generic: 5.9 km
+              - button "Map marker" [ref=e446] [cursor=pointer]:
+                - generic [ref=e453]: "4"
+                - generic: 4.0 km
+              - button "Map marker" [ref=e454] [cursor=pointer]:
+                - generic [ref=e461]: "3"
+                - generic: 2.6 km
+              - button "Map marker" [ref=e462] [cursor=pointer]:
+                - generic [ref=e469]: "2"
+                - generic: 2.3 km
+              - button "Map marker" [ref=e470] [cursor=pointer]:
+                - generic [ref=e477]: "1"
+                - generic:
+                  - generic:
+                    - generic: Nearest shelter
+                    - generic: Uttar Para Multipurpose Cyclone Shelter
+                    - generic: 1.4 km · 19 min
+              - generic [aria-hidden]:
+                - generic: 1.4 km · ~19 min
+              - generic [aria-hidden]: Balaganj
+              - generic [aria-hidden]: Beanibazar
+              - generic [aria-hidden]: Bishwanath
+              - generic [aria-hidden]: Companiganj
+              - generic [aria-hidden]: Dakkhin Surma
+              - generic [aria-hidden]: Fenchuganj
+              - generic [aria-hidden]: Golapganj
+              - generic [aria-hidden]: Gowainghat
+              - generic [aria-hidden]: Jaintapur
+              - generic [aria-hidden]: Kanaighat
+              - generic [aria-hidden]: Osmaninagar
+              - generic [aria-hidden]: Sylhet Sadar
+              - generic [aria-hidden]: Zakiganj
+              - generic [aria-hidden]: Sylhet City Corporation
+            - generic:
+              - generic:
+                - generic [ref=e52]:
+                  - button "Zoom in" [disabled] [ref=e53]
+                  - button "Zoom out" [ref=e55] [cursor=pointer]
+                - button "Enter fullscreen" [ref=e58] [cursor=pointer]
+              - generic:
+                - group [ref=e60]:
+                  - generic "Toggle attribution" [ref=e61] [cursor=pointer]
+                  - generic [ref=e62]:
+                    - text: Boundaries © BBS & UN OCHA (COD-AB v03, 2023), CC BY-IGO | ©
+                    - link "OpenStreetMap" [ref=e63] [cursor=pointer]:
+                      - /url: https://www.openstreetmap.org/copyright
+                    - text: contributors
+                - generic [ref=e64]: 200 m
+            - generic [ref=e478]:
+              - strong [ref=e479]: Sylhet City Corporation Upazila
+              - emphasis [ref=e480]: "Forecast (district): Severe Warning · 82 %"
+          - combobox "Search a division, district, upazila or river station" [ref=e67]
+          - generic [ref=e70]:
+            - generic [ref=e71]: Try a demo location
+            - generic [ref=e72]:
+              - button "Sylhet" [pressed] [ref=e73] [cursor=pointer]
+              - button "Sunamganj" [ref=e74] [cursor=pointer]
+              - button "Kurigram" [ref=e75] [cursor=pointer]
+              - button "Sirajganj" [ref=e76] [cursor=pointer]
+              - button "Dhaka" [ref=e77] [cursor=pointer]
+              - button "Barishal" [ref=e78] [cursor=pointer]
+          - status [ref=e483]:
+            - generic [ref=e490]:
+              - paragraph [ref=e491]: Go to the nearest shelter
+              - paragraph [ref=e492]: Uttar Para Multipurpose Cyclone Shelter
+              - paragraph [ref=e493]:
+                - text: 1.4 km · ~19 min on foot
+                - generic [ref=e498]: Open
+            - paragraph [ref=e499]:
+              - text: Follow the blue line from you to the shelter.
+              - strong [ref=e500]: Roads may be flooded. Move early.
+          - generic [ref=e79]:
+            - button "Show all of Bangladesh" [ref=e80] [cursor=pointer]
+            - button "Check my location" [ref=e84] [cursor=pointer]
+          - group "Choose a day of the simulated scenario" [ref=e87]:
+            - generic [ref=e88]:
+              - generic [ref=e89]: "Demo data: simulated scenario, not a real forecast"
+              - generic [ref=e92]: Not an official warning — see ffwc.gov.bd
+              - generic [ref=e93]:
+                - generic [ref=e94]: Normal
+                - generic [ref=e96]: Watch
+                - generic [ref=e98]: Warning
+                - generic [ref=e100]: Severe Warning
+            - generic [ref=e102]:
+              - button "Play" [ref=e103] [cursor=pointer]
+              - list [ref=e106]:
+                - listitem [ref=e107]:
+                  - 'button "−2, 5 Dec: 48 Normal, 6 Watch, 2 Warning, 0 Severe Warning" [ref=e108] [cursor=pointer]':
+                    - generic [ref=e109]:
+                      - generic [ref=e110]: −2
+                      - generic [ref=e111]: 5 Dec
+                    - generic [ref=e117]: 2 warning
+                - listitem [ref=e118]:
+                  - 'button "−1, 6 Dec: 43 Normal, 9 Watch, 4 Warning, 0 Severe Warning" [ref=e119] [cursor=pointer]':
+                    - generic [ref=e120]:
+                      - generic [ref=e121]: −1
+                      - generic [ref=e122]: 6 Dec
+                    - generic [ref=e128]: 4 warning
+                - listitem [ref=e129]:
+                  - 'button "Today, 7 Dec: 38 Normal, 11 Watch, 6 Warning, 1 Severe Warning" [ref=e130] [cursor=pointer]':
+                    - generic [ref=e131]:
+                      - generic [ref=e132]: Today
+                      - generic [ref=e133]: 7 Dec
+                    - generic [ref=e140]: 1 severe
+                - listitem [ref=e141]:
+                  - 'button "+1, 8 Dec: 32 Normal, 13 Watch, 8 Warning, 3 Severe Warning" [ref=e142] [cursor=pointer]':
+                    - generic [ref=e143]:
+                      - generic [ref=e144]: "+1"
+                      - generic [ref=e145]: 8 Dec
+                    - generic [ref=e152]: 3 severe
+                - listitem [ref=e153]:
+                  - 'button "+2, 9 Dec: 27 Normal, 13 Watch, 10 Warning, 6 Severe Warning" [ref=e154] [cursor=pointer]':
+                    - generic [ref=e155]:
+                      - generic [ref=e156]: "+2"
+                      - generic [ref=e157]: 9 Dec
+                    - generic [ref=e164]: 6 severe
+                - listitem [ref=e165]:
+                  - 'button "+3, 10 Dec: 22 Normal, 13 Watch, 12 Warning, 9 Severe Warning" [ref=e166] [cursor=pointer]':
+                    - generic [ref=e167]:
+                      - generic [ref=e168]: "+3"
+                      - generic [ref=e169]: 10 Dec
+                    - generic [ref=e176]: 9 severe
+                - listitem [ref=e177]:
+                  - 'button "+4, 11 Dec: 20 Normal, 12 Watch, 13 Warning, 11 Severe Warning" [ref=e178] [cursor=pointer]':
+                    - generic [ref=e179]:
+                      - generic [ref=e180]: "+4"
+                      - generic [ref=e181]: 11 Dec
+                    - generic [ref=e188]: 11 severe
+                - listitem [ref=e189]:
+                  - 'button "+5, 12 Dec: 28 Normal, 14 Watch, 9 Warning, 5 Severe Warning" [ref=e190] [cursor=pointer]':
+                    - generic [ref=e191]:
+                      - generic [ref=e192]: "+5"
+                      - generic [ref=e193]: 12 Dec
+                    - generic [ref=e200]: 5 severe
+          - generic [ref=e201]:
+            - generic [ref=e505]:
+              - generic [ref=e506]:
+                - paragraph [ref=e507]: Severe flood warning
+                - generic [ref=e508]: Severe Warning
+              - paragraph [ref=e509]: Simulated flood chance 82% on 7 Dec 2026. Move to safety if told to. Follow local official advice.
+              - paragraph [ref=e510]: Sylhet, Sylhet
+            - generic [ref=e214]:
+              - paragraph [ref=e215]: Shelter map key
+              - list [ref=e216]:
+                - listitem [ref=e514]: You
+                - listitem [ref=e519]: Shortest route
+                - listitem [ref=e521]: Shelter · Open
+                - listitem [ref=e528]: Shelter · Filling up
+                - listitem [ref=e535]: Shelter · Almost full
+                - listitem [ref=e542]: Shelter · Full
+                - listitem [ref=e549]: Route you looked at before
+        - complementary "Map details" [ref=e227]:
+          - generic [ref=e228]:
+            - paragraph [ref=e229]: Flood intelligence map
+            - paragraph [ref=e230]:
+              - generic [ref=e231]: "Demo data: simulated scenario, not a real forecast"
+            - heading "Sylhet City Corporation" [level=1] [ref=e551]
+            - navigation "Where you are on the map" [ref=e552]:
+              - button "Back" [ref=e553] [cursor=pointer]
+              - list [ref=e556]:
+                - listitem [ref=e557]:
+                  - button "Bangladesh" [ref=e558] [cursor=pointer]
+                - listitem [ref=e559]:
+                  - generic [aria-hidden] [ref=e560]: /
+                  - button "Sylhet" [ref=e561] [cursor=pointer]
+                - listitem [ref=e562]:
+                  - generic [aria-hidden] [ref=e563]: /
+                  - button "Sylhet" [ref=e564] [cursor=pointer]
+                - listitem [ref=e565]:
+                  - generic [aria-hidden] [ref=e566]: /
+                  - button "Sylhet City Corporation" [ref=e567] [cursor=pointer]
+                - listitem [ref=e568]:
+                  - generic [aria-hidden] [ref=e569]: /
+                  - generic [ref=e570]: Point
+          - generic [ref=e238]:
+            - generic [ref=e239]:
+              - button "Status" [ref=e240] [cursor=pointer]
+              - button "Map layers" [ref=e241] [cursor=pointer]
+            - generic [ref=e242]:
+              - region "Sylhet, Sylhet" [ref=e571]:
+                - generic [ref=e572]:
+                  - generic [ref=e573]:
+                    - paragraph [ref=e574]: Point check
+                    - heading "Sylhet, Sylhet" [level=2] [ref=e575]
+                    - paragraph [ref=e576]: Upazila Sylhet City Corporation · District Sylhet · Division Sylhet
+                    - paragraph [ref=e577]:
+                      - generic [ref=e578]: Severe Warning
+                      - generic [ref=e579]: Simulated chance 82% · 7 Dec 2026
+                  - button "Clear the point" [ref=e580] [cursor=pointer]
+                - generic [ref=e584]:
+                  - 'button "Nearest shelter Uttar Para Multipurpose Cyclone Shelter 1.4 km by road · ~19 min on foot Multipurpose cyclone shelter · room for 1,200 Open Closest on the map is #2, but the road is 2.3 km. Roads may be flooded. Move early." [pressed] [ref=e585] [cursor=pointer]':
+                    - generic [ref=e586]:
+                      - generic [ref=e587]: "1"
+                      - generic [ref=e596]:
+                        - generic [ref=e597]: Nearest shelter
+                        - generic [ref=e598]: Uttar Para Multipurpose Cyclone Shelter
+                        - generic [ref=e599]: 1.4 km by road · ~19 min on foot
+                        - generic [ref=e604]:
+                          - text: Multipurpose cyclone shelter · room for 1,200
+                          - generic [ref=e605]: Open
+                    - generic [ref=e607]: "Closest on the map is #2, but the road is 2.3 km."
+                    - generic [ref=e608]: Roads may be flooded. Move early.
+                  - list "Other shelters, by route length" [ref=e611]:
+                    - listitem [ref=e612]:
+                      - button "Dakshin Para Govt. Primary School Primary school 2.3 km ~31 min Open" [ref=e613] [cursor=pointer]:
+                        - generic [ref=e621]: "2"
+                        - generic [ref=e622]:
+                          - generic [ref=e623]: Dakshin Para Govt. Primary School
+                          - generic [ref=e624]: Primary school
+                        - generic [ref=e625]:
+                          - generic [ref=e626]: 2.3 km
+                          - generic [ref=e627]: ~31 min
+                        - generic [ref=e628]: Open
+                    - listitem [ref=e631]:
+                      - button "Madhya Para High School High school 2.6 km ~35 min Filling up" [ref=e632] [cursor=pointer]:
+                        - generic [ref=e640]: "3"
+                        - generic [ref=e641]:
+                          - generic [ref=e642]: Madhya Para High School
+                          - generic [ref=e643]: High school
+                        - generic [ref=e644]:
+                          - generic [ref=e645]: 2.6 km
+                          - generic [ref=e646]: ~35 min
+                        - generic [ref=e647]: Filling up
+                    - listitem [ref=e650]:
+                      - button "Purba Para Madrasa Madrasa 4.0 km ~53 min Open" [ref=e651] [cursor=pointer]:
+                        - generic [ref=e659]: "4"
+                        - generic [ref=e660]:
+                          - generic [ref=e661]: Purba Para Madrasa
+                          - generic [ref=e662]: Madrasa
+                        - generic [ref=e663]:
+                          - generic [ref=e664]: 4.0 km
+                          - generic [ref=e665]: ~53 min
+                        - generic [ref=e666]: Open
+                    - listitem [ref=e669]:
+                      - button "Bazar Raised Ground (killa) Raised ground (killa) 5.9 km ~79 min Almost full" [ref=e670] [cursor=pointer]:
+                        - generic [ref=e678]: "5"
+                        - generic [ref=e679]:
+                          - generic [ref=e680]: Bazar Raised Ground (killa)
+                          - generic [ref=e681]: Raised ground (killa)
+                        - generic [ref=e682]:
+                          - generic [ref=e683]: 5.9 km
+                          - generic [ref=e684]: ~79 min
+                        - generic [ref=e685]: Almost full
+                    - listitem [ref=e688]:
+                      - button "Paschim Para College Shelter College 7.8 km ~104 min Full" [ref=e689] [cursor=pointer]:
+                        - generic [ref=e697]: "6"
+                        - generic [ref=e698]:
+                          - generic [ref=e699]: Paschim Para College Shelter
+                          - generic [ref=e700]: College
+                        - generic [ref=e701]:
+                          - generic [ref=e702]: 7.8 km
+                          - generic [ref=e703]: ~104 min
+                        - generic [ref=e704]: Full
+                  - paragraph [ref=e707]:
+                    - text: "Demo: shelter locations and routes are simulated, not real."
+                    - link "In an emergency call 999." [ref=e708] [cursor=pointer]:
+                      - /url: tel:999
+                - generic [ref=e709]:
+                  - generic [ref=e710]:
+                    - generic [ref=e711]:
+                      - heading "Immediate Safety Actions" [level=3] [ref=e714]
+                      - generic [ref=e715]: Severe Warning
+                    - list [ref=e716]:
+                      - listitem [ref=e717]:
+                        - generic [ref=e718]: 🎒
+                        - generic [ref=e719]:
+                          - strong [ref=e720]: "Emergency Go-Bag:"
+                          - text: Pack drinking water, dry food, oral saline, flashlight, and vital medicines in a waterproof bag.
+                      - listitem [ref=e721]:
+                        - generic [ref=e722]: 🏃
+                        - generic [ref=e723]:
+                          - strong [ref=e724]: "Shelter & High Ground:"
+                          - text: Identify nearest flood shelter or high ground; assist elderly and children first.
+                      - listitem [ref=e725]:
+                        - generic [ref=e726]: ⚡
+                        - generic [ref=e727]:
+                          - strong [ref=e728]: "Power & Phones:"
+                          - text: Fully charge mobile phones and power banks; store essential numbers offline.
+                      - listitem [ref=e729]:
+                        - generic [ref=e730]: ⚠️
+                        - generic [ref=e731]:
+                          - strong [ref=e732]: "Water Safety:"
+                          - text: Never walk or drive through flowing floodwaters; stay away from electric poles.
+                  - generic [ref=e733]:
+                    - paragraph [ref=e734]: 24/7 Emergency Helplines
+                    - generic [ref=e737]:
+                      - link "999 Emergency" [ref=e738] [cursor=pointer]:
+                        - /url: tel:999
+                        - generic [ref=e739]: "999"
+                        - generic [ref=e740]: Emergency
+                      - link "1090 Disaster Info" [ref=e741] [cursor=pointer]:
+                        - /url: tel:1090
+                        - generic [ref=e742]: "1090"
+                        - generic [ref=e743]: Disaster Info
+                      - link "10941 Flood Centre" [ref=e744] [cursor=pointer]:
+                        - /url: tel:10941
+                        - generic [ref=e745]: "10941"
+                        - generic [ref=e746]: Flood Centre
+                  - generic [ref=e747]:
+                    - generic [ref=e748]:
+                      - paragraph [ref=e749]: Rain (7d)
+                      - paragraph [ref=e750]: 264 mm
+                    - generic [ref=e751]:
+                      - paragraph [ref=e752]: Nearest River
+                      - paragraph [ref=e753]: Kushiyara near Sherpur (Moulvibazar)
+                      - paragraph [ref=e754]: 39 km
+                    - generic [ref=e755]:
+                      - paragraph [ref=e756]: Elevation
+                      - paragraph [ref=e757]: 11 m
+                - group [ref=e758]:
+                  - generic "Technical breakdown (satellite, GloFAS river, return periods)" [ref=e759] [cursor=pointer]
+              - generic [ref=e243]:
+                - generic [ref=e244]:
+                  - button "Previous day" [ref=e245] [cursor=pointer]
+                  - button "Select forecast date from calendar" [ref=e248] [cursor=pointer]:
+                    - paragraph [ref=e249]:
+                      - generic [ref=e252]: Forecast day
+                    - paragraph [ref=e253]: 7 Dec 2026 · Today
+                  - button "Next day" [ref=e254] [cursor=pointer]
+                - paragraph [ref=e257]: Simulated scenario for this day, issued 7 Dec, 06:00 (Bangladesh time)
+                - paragraph [ref=e258]:
+                  - generic [ref=e259]: "Demo data: simulated scenario, not a real forecast"
+              - region "District information" [ref=e762]:
+                - heading "District information" [level=2] [ref=e763]
+                - paragraph [ref=e764]: Rokkha's data is made per district. Sylhet City Corporation shows Sylhet district's values; tap a spot to check modelled depth and past flooding there.
+                - generic [ref=e388]:
+                  - generic [ref=e765]:
+                    - generic [ref=e766]:
+                      - paragraph [ref=e767]: Simulated flood level · 7 Dec
+                      - generic [ref=e768]: Severe Warning
+                    - paragraph [ref=e769]:
+                      - text: Severe Warning
+                      - generic [ref=e770]: · 82%
+                    - paragraph [ref=e771]: Up from Warning the day before
+                    - 'list "Sylhet: level for each day" [ref=e775]':
+                      - listitem [ref=e776]:
+                        - button "−2 Warning" [ref=e777] [cursor=pointer]:
+                          - text: −2
+                          - generic [ref=e778]: Warning
+                      - listitem [ref=e779]:
+                        - button "−1 Warning" [ref=e780] [cursor=pointer]:
+                          - text: −1
+                          - generic [ref=e781]: Warning
+                      - listitem [ref=e782]:
+                        - button "Today Severe Warning" [ref=e783] [cursor=pointer]:
+                          - text: Today
+                          - generic [ref=e784]: Severe Warning
+                      - listitem [ref=e785]:
+                        - button "+1 Severe Warning" [ref=e786] [cursor=pointer]:
+                          - text: "+1"
+                          - generic [ref=e787]: Severe Warning
+                      - listitem [ref=e788]:
+                        - button "+2 Severe Warning" [ref=e789] [cursor=pointer]:
+                          - text: "+2"
+                          - generic [ref=e790]: Severe Warning
+                      - listitem [ref=e791]:
+                        - button "+3 Warning" [ref=e792] [cursor=pointer]:
+                          - text: "+3"
+                          - generic [ref=e793]: Warning
+                      - listitem [ref=e794]:
+                        - button "+4 Watch" [ref=e795] [cursor=pointer]:
+                          - text: "+4"
+                          - generic [ref=e796]: Watch
+                      - listitem [ref=e797]:
+                        - button "+5 Normal" [ref=e798] [cursor=pointer]:
+                          - text: "+5"
+                          - generic [ref=e799]: Normal
+                  - button "Open district report" [ref=e800] [cursor=pointer]
+                  - generic [ref=e804]:
+                    - heading "Conditions now" [level=4] [ref=e805]
+                    - button "Satellite-observed flooding 41 % water · 0 d ago" [ref=e807] [cursor=pointer]:
+                      - generic [ref=e809]:
+                        - generic [ref=e810]: Satellite-observed flooding
+                        - generic [ref=e811]: 41 % water · 0 d ago
+                  - generic [ref=e812]:
+                    - heading "Forecast" [level=4] [ref=e813]
+                    - button "Flood forecast (simulated) Severe Warning · 82 %" [pressed] [ref=e815] [cursor=pointer]:
+                      - generic [ref=e817]:
+                        - generic [ref=e818]: Flood forecast (simulated)
+                        - generic [ref=e819]: Severe Warning · 82 %
+                  - generic [ref=e820]:
+                    - heading "Rain and rivers" [level=4] [ref=e821]
+                    - generic [ref=e822]:
+                      - button "Rain in the past 7 days 264 mm" [ref=e823] [cursor=pointer]:
+                        - generic [ref=e825]:
+                          - generic [ref=e826]: Rain in the past 7 days
+                          - generic [ref=e827]: 264 mm
+                      - button "Rain forecast, next 3 days 228 mm" [ref=e828] [cursor=pointer]:
+                        - generic [ref=e830]:
+                          - generic [ref=e831]: Rain forecast, next 3 days
+                          - generic [ref=e832]: 228 mm
+                      - button "River flow vs usual ×2.22 of usual" [ref=e833] [cursor=pointer]:
+                        - generic [ref=e835]:
+                          - generic [ref=e836]: River flow vs usual
+                          - generic [ref=e837]: ×2.22 of usual
+                  - generic [ref=e838]:
+                    - heading "Background" [level=4] [ref=e839]
+                    - generic [ref=e840]:
+                      - button "Past floods 2016–2024 5 of 5 events" [ref=e841] [cursor=pointer]:
+                        - generic [ref=e843]:
+                          - generic [ref=e844]: Past floods 2016–2024
+                          - generic [ref=e845]: 5 of 5 events
+                      - button "Modelled river-flood zone 66 % of land" [ref=e846] [cursor=pointer]:
+                        - generic [ref=e848]:
+                          - generic [ref=e849]: Modelled river-flood zone
+                          - generic [ref=e850]: 66 % of land
+                  - generic [ref=e851]:
+                    - heading "Facilities (demo estimate)" [level=4] [ref=e852]
+                    - generic [ref=e853]:
+                      - paragraph [ref=e854]:
+                        - text: About 211 schools, clinics and other public facilities;
+                        - strong [ref=e855]: "68"
+                        - text: in areas at simulated risk on this day,
+                        - strong [ref=e856]: "139"
+                        - text: inside the modelled 100-year flood zone.
+                      - paragraph [ref=e857]: Demo numbers generated for this scenario, scaled by the simulated level. Not a facility register; no people count is estimated.
+                  - paragraph [ref=e858]: Simulated forecast for 7 Dec 2026 · inputs through 6 Dec 2026 · issued 7 Dec, 06:00
+              - generic [ref=e407]:
+                - heading "Check a spot" [level=2] [ref=e408]
+                - button "Use my location" [ref=e412] [cursor=pointer]
+                - generic [ref=e416]:
+                  - generic [ref=e417]: Try a demo location
+                  - generic [ref=e418]:
+                    - button "Sylhet" [pressed] [ref=e419] [cursor=pointer]
+                    - button "Sunamganj" [ref=e420] [cursor=pointer]
+                    - button "Kurigram" [ref=e421] [cursor=pointer]
+                    - button "Sirajganj" [ref=e422] [cursor=pointer]
+                    - button "Dhaka" [ref=e423] [cursor=pointer]
+                    - button "Barishal" [ref=e424] [cursor=pointer]
+                - group [ref=e425]:
+                  - generic "Enter coordinates" [ref=e426] [cursor=pointer]
+          - paragraph [ref=e427]: Boundaries © BBS & UN OCHA (COD-AB v03, 2023), CC BY-IGO · © OpenStreetMap contributors
+    - generic [ref=e34]:
+      - generic [ref=e35]:
+        - generic [ref=e36]:
+          - img "Rokkha" [ref=e37]
+          - generic [ref=e38]:
+            - generic [ref=e39]: Rokkha Flood Intelligence
+            - generic [ref=e40]: Citizen Portal · Open Climate Safety for Bangladesh
+        - paragraph [ref=e41]:
+          - text: If a life is in danger, call the national emergency number
+          - link "999" [ref=e42] [cursor=pointer]:
+            - /url: tel:999
+          - text: ". Recorded flood warnings:"
+          - link "1090" [ref=e43] [cursor=pointer]:
+            - /url: tel:1090
+          - text: (press 5).
+      - generic [ref=e44]:
+        - generic [ref=e45]: © 2026 Rokkha. Open Public Safety Intelligence.
+        - generic [ref=e46]: Rokkha is not a government emergency service.
+  - region "Notifications alt+T"
+  - alert [ref=e428]

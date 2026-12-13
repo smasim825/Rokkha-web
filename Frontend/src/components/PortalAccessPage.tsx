@@ -6,14 +6,14 @@ import {
   MapPin,
   Eye,
   EyeOff,
-  X, Sparkles, ArrowRight,
+  X, ChevronDown,
 } from "lucide-react";
+import { QuickEntry } from "@/components/QuickEntry";
 import {
   Card,
   CardHeader,
   CardDescription,
   CardContent,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   Tabs,
@@ -43,14 +43,6 @@ interface PortalAccessPageProps {
   onToggleLanguage?: () => void;
 }
 
-// This public build-time value is visible in the browser bundle; use only a disposable demo account.
-const demoRescuerLogin = (() => {
-  const raw = process.env.NEXT_PUBLIC_DEMO_RESCUER;
-  const separator = raw?.indexOf("|") ?? -1;
-  if (!raw || separator <= 0 || separator === raw.length - 1) return null;
-  return { email: raw.slice(0, separator), password: raw.slice(separator + 1) };
-})();
-
 export function PortalAccessPage({
   isOpen = true,
   onClose,
@@ -59,6 +51,8 @@ export function PortalAccessPage({
   onToggleLanguage,
 }: PortalAccessPageProps) {
   const [tab, setTab] = useState<string>("login");
+  // The email form is the second way in; one-click entry comes first.
+  const [showEmail, setShowEmail] = useState(false);
   const [fullName, setFullName] = useState("");
   const [contact, setContact] = useState("");
   // GPS position [longitude, latitude] the user chose to share, saved after registering.
@@ -138,10 +132,6 @@ export function PortalAccessPage({
     }
   };
 
-  const handleGuestAccess = () => {
-    onLoginSuccess(null);
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -192,7 +182,28 @@ export function PortalAccessPage({
         </CardHeader>
 
         <CardContent className="p-0">
-          {/* shadcn Tabs for LOG IN vs REGISTER / JOIN */}
+          <div className="mb-4 text-center">
+            <h1 className="text-xl font-extrabold text-rk-forest">{isBn ? "উদ্ধার প্যানেলে প্রবেশ" : "Rescue panel login"}</h1>
+            <p className="mt-1 text-sm text-rk-muted">{isBn ? "উদ্ধারকারী দল ও মডারেটরদের জন্য।" : "For rescue teams and moderators."}</p>
+          </div>
+          <QuickEntry lang={currentLang} roles={["rescue"]} onEntered={(user) => onLoginSuccess(user)} />
+          <p className="mt-3 text-center text-xs text-rk-muted">
+            {isBn
+              ? "নাগরিকদের কোনো অ্যাকাউন্ট লাগে না: বন্যার মানচিত্র, সতর্কতা ও \"সাহায্য চান\" সবার জন্য খোলা।"
+              : "Citizens need no account: the flood map, warnings and \"Request help\" are open to everyone."}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setShowEmail((v) => !v)}
+            aria-expanded={showEmail}
+            className="mt-5 flex w-full items-center justify-center gap-1.5 border-t border-rk-line pt-4 text-sm font-semibold text-rk-muted hover:text-rk-forest"
+          >
+            {isBn ? "নিজের অ্যাকাউন্ট দিয়ে ইমেইলে লগ ইন" : "Sign in with your own account (email)"}
+            <ChevronDown className={`h-4 w-4 transition ${showEmail ? "rotate-180" : ""}`} />
+          </button>
+
+          {showEmail && (
           <Tabs
             value={tab}
             onValueChange={setTab}
@@ -346,43 +357,12 @@ export function PortalAccessPage({
                 </Button>
 
 
-                {tab === "login" && demoRescuerLogin && (
-                    <div className="flex justify-center -mt-2">
-                      <button
-                          type="button"
-                          onClick={() => {
-                            setContact(demoRescuerLogin.email);
-                            setPassword(demoRescuerLogin.password);
-                            setFormError(null);
-                          }}
-                          className="inline-flex items-center justify-center gap-2 rounded-full border border-rk-brand/30 bg-rk-brand/5 px-4 py-2 text-xs font-semibold text-rk-brand shadow-sm transition-all duration-200 hover:border-rk-brand/60 hover:bg-rk-brand/10 hover:shadow-md active:scale-95"
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        {isBn ? "ডেমো লগইন তথ্য পূরণ করুন" : "Fill Demo Login Details"}
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                )}
-
               </form>
             </TabsContent>
           </Tabs>
+          )}
         </CardContent>
 
-        {/* Card Footer with Guest Link */}
-        <CardFooter className="p-0 flex flex-col items-center mt-5 pt-4 border-t border-rk-line space-y-2">
-          <div>
-            <button
-              type="button"
-              onClick={handleGuestAccess}
-              className="min-h-11 text-sm font-semibold text-rk-muted hover:text-rk-forest underline underline-offset-4 transition cursor-pointer"
-            >
-              {isBn
-                ? "অ্যাকাউন্ট ছাড়াই বন্যার মানচিত্র দেখুন"
-                : "Continue to the flood map without an account"}
-            </button>
-          </div>
-        </CardFooter>
       </Card>
     </div>
 

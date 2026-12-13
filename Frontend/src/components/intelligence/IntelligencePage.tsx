@@ -7,16 +7,20 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   BrainCircuit,
+  Calendar,
   CheckCircle2,
+  Crosshair,
   Database,
   ExternalLink,
   Layers,
   Map as MapIcon,
   MapPin,
   Radar,
+  Shield,
   ShieldAlert,
   TrendingUp,
   Waves,
+  XCircle,
 } from "lucide-react";
 import type { Language } from "../../lib/translations";
 import { getFloodEvents, getModelStatus } from "../../services/api";
@@ -258,7 +262,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
           </div>
 
           {/* ── Modern Tab Navigation Bar (Starts with Methodology) ── */}
-          <div className="mt-6 flex overflow-x-auto p-1.5 bg-rk-secondary rounded-2xl border border-rk-line gap-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div role="tablist" aria-label={tr("Sections", "বিভাগ")} className="mt-6 flex overflow-x-auto p-1.5 bg-rk-secondary rounded-2xl border border-rk-line gap-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {SECTIONS.map((s) => {
               const isSelected = active === s.id;
               const Icon = s.icon;
@@ -818,16 +822,19 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
 
               {/* Prominent Weakness Callout: Onset Days */}
               {t?.onset_days && (
-                <div className="mt-8 rounded-2xl border-2 border-rk-warning-accent bg-rk-warning-soft/80 p-5 shadow-sm">
-                  <div className="flex items-start gap-3">
-                    <AlertTriangle className="h-6 w-6 text-rk-warning-accent shrink-0 mt-0.5" aria-hidden="true" />
-                    <div className="flex-1">
+                <div className="mt-8 rounded-2xl border border-[#F3D89A] bg-[#FFFBEB] p-5 shadow-sm">
+                  <div className="flex items-start gap-3.5">
+                    <div className="h-10 w-10 rounded-full bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                      <AlertTriangle className="h-5 w-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-lg font-extrabold text-rk-forest">
+                        <h3 className="text-[17px] font-extrabold text-rk-forest">
                           {tr("Primary Known Weakness: Flood Onset Days", "প্রধান পরিচিত দুর্বলতা: প্লাবনের শুরুর দিন")}
                         </h3>
-                        <span className="font-mono text-xs font-bold rounded bg-rk-warning-accent/20 px-2.5 py-1 text-rk-forest border border-rk-warning-accent/40">
-                          PR-AUC Drops to {t.onset_days.model.pr_auc}
+                        <span className="inline-flex items-center gap-2 rounded-xl border border-[#F3D89A] bg-white px-3 py-1.5 text-xs shadow-xs">
+                          <span className="text-rk-muted font-medium">{tr("PR-AUC Drops to", "PR-AUC নেমে আসে")}</span>
+                          <strong className="font-mono font-extrabold text-[#D97706]">{t.onset_days.model.pr_auc}</strong>
                         </span>
                       </div>
                       <p className="mt-2 text-[14px] leading-relaxed text-rk-ink">
@@ -836,16 +843,34 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                           `যখন আগের সেন্টিনেল-১ পাসে কোনো প্লাবন ছিল না (${t.onset_days.model.rows.toLocaleString("en-GB")} টেস্ট দিন, ${t.onset_days.model.floods}টি প্লাবন), তখন মডেলের পিআর-এইউসি নেমে আসে ${t.onset_days.model.pr_auc}-এ। নজরদারি স্তরে মডেলটি ${t.onset_days.model.at_watch.floods_caught}টি শুরুর ঘটনা সফলভাবে শনাক্ত করলেও ${t.onset_days.model.at_watch.floods_missed}টি মিস করেছে।`
                         )}
                       </p>
-                      <div className="mt-3 flex flex-wrap gap-2 text-xs font-mono">
-                        <span className="rounded-md bg-white px-2.5 py-1 text-rk-forest border border-rk-line shadow-xs">
-                          {tr("Onset Caught at Watch:", "নজরদারিতে ধরা:")} <strong>{t.onset_days.model.at_watch.floods_caught}</strong>
-                        </span>
-                        <span className="rounded-md bg-white px-2.5 py-1 text-rk-forest border border-rk-line shadow-xs">
-                          {tr("Onset Missed at Watch:", "নজরদারিতে মিস:")} <strong>{t.onset_days.model.at_watch.floods_missed}</strong>
-                        </span>
-                        <span className="rounded-md bg-white px-2.5 py-1 text-rk-forest border border-rk-line shadow-xs">
-                          {tr("Total Onset Flood Events:", "মোট শুরুর প্লাবন:")} <strong>{t.onset_days.model.floods}</strong>
-                        </span>
+                      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="rounded-xl border border-rk-line bg-white px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-xs">
+                          <span className="inline-flex items-center gap-2 text-xs font-semibold text-rk-forest">
+                            <span className="h-7 w-7 rounded-full bg-[#EAF7EF] text-[#156B3D] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                              <Crosshair className="h-3.5 w-3.5" />
+                            </span>
+                            {tr("Onset Caught at Watch", "নজরদারিতে ধরা")}
+                          </span>
+                          <strong className="text-lg font-extrabold text-[#156B3D]">{t.onset_days.model.at_watch.floods_caught}</strong>
+                        </div>
+                        <div className="rounded-xl border border-rk-line bg-white px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-xs">
+                          <span className="inline-flex items-center gap-2 text-xs font-semibold text-rk-forest">
+                            <span className="h-7 w-7 rounded-full bg-[#FDECEC] text-[#DC2626] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                              <XCircle className="h-3.5 w-3.5" />
+                            </span>
+                            {tr("Onset Missed at Watch", "নজরদারিতে মিস")}
+                          </span>
+                          <strong className="text-lg font-extrabold text-[#DC2626]">{t.onset_days.model.at_watch.floods_missed}</strong>
+                        </div>
+                        <div className="rounded-xl border border-rk-line bg-white px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-xs">
+                          <span className="inline-flex items-center gap-2 text-xs font-semibold text-rk-forest">
+                            <span className="h-7 w-7 rounded-full bg-[#EAF7EF] text-[#165B43] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                              <Waves className="h-3.5 w-3.5" />
+                            </span>
+                            {tr("Total Onset Flood Events", "মোট শুরুর প্লাবন")}
+                          </span>
+                          <strong className="text-lg font-extrabold text-[#165B43]">{t.onset_days.model.floods}</strong>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -856,13 +881,12 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 {[
                   {
-                    icon: ShieldAlert,
+                    icon: Shield,
                     t: tr("Not an Official Warning (Regulatory Precedence)", "সরকারি সতর্কবার্তা নয় (আইনি মর্যাদা)"),
                     d: tr(
-                      "Rokkha is a community preparedness and early anticipation tool. Official flood warnings and danger levels in Bangladesh are legally issued solely by FFWC (BWDB, ffwc.gov.bd). Evacuation orders are issued by national and local government authorities.",
-                      "রক্ষা একটি আগাম প্রস্তুতিমূলক প্রযুক্তি। বাংলাদেশে সরকারি বন্যার সতর্কবার্তা এবং বিপদসীমা কেবলমাত্র বন্যা পূর্বাভাস ও সতর্কীকরণ কেন্দ্র (FFWC/BWDB) প্রদান করে থাকে।"
+                      "Rokkha is a community preparedness and early anticipation tool. Official flood warnings and evacuation orders are issued by national and local government authorities.",
+                      "রক্ষা একটি আগাম প্রস্তুতিমূলক প্রযুক্তি। সরকারি বন্যা সতর্কবার্তা ও সরে যাওয়ার নির্দেশ দেয় সরকারি কর্তৃপক্ষ।"
                     ),
-                    color: "text-rk-forest",
                   },
                   {
                     icon: Radar,
@@ -871,7 +895,6 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                       "Synthetic Aperture Radar cannot penetrate dense tree canopy, steep hills, or narrow urban concrete corridors. Rapid urban flash waterlogging (e.g. Dhaka street floods) is not reliably detected. 8 hilly/forested districts are explicitly excluded from daily forecasts.",
                       "ঘন বন, পাহাড়ি এলাকা ও শহরের কংক্রিট বিল্ডিংয়ে রাডার সিগন্যাল বাধাগ্রস্ত হয়। তাই দ্রুতগতির শহুরে জলাবদ্ধতা রাডারে ধরা পড়ে না। ৮টি জেলা মডেলের আওতামুক্ত রাখা হয়েছে।"
                     ),
-                    color: "text-rk-brand",
                   },
                   {
                     icon: Waves,
@@ -880,24 +903,24 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                       "River inputs rely on GloFAS numerical model discharge at 9 global grid points rather than real-time physical telemetry river gauges. Measured river water levels will only be surfaced when authorized direct sensor APIs are integrated.",
                       "নদীর তথ্য মূলত গ্লোফাস বৈশ্বিক নিউমেরিক্যাল মডেল থেকে সংগৃহীত, যা সরাসরি নদীর গেজ মাপ নয়। অনুমোদিত সরকারি সেন্সর ডেটা যুক্ত হলে সরাসরি গেজ রিডিং প্রদর্শিত হবে।"
                     ),
-                    color: "text-rk-forest",
                   },
                   {
-                    icon: Database,
+                    icon: Calendar,
                     t: tr("Spatial Granularity & 1-Day Forecast Horizon", "স্থানিক রেজোলিউশন ও ১-দিনের পূর্বাভাস সীমা"),
                     d: tr(
                       "Predictions are produced once daily at district aggregate level (~90m Point Check raster). Micro-topography differences (such as individual houses or raised plinths) require on-ground local inspection.",
                       "পূর্বাভাস দৈনিক একবার জেলা পর্যায়ে দেওয়া হয়। কোনো সুনির্দিষ্ট বাড়ি বা উঁচু ভিটার অবস্থা জানতে স্থানীয় পর্যায়ে যাচাই আবশ্যক।"
                     ),
-                    color: "text-rk-brand",
                   },
                 ].map((c) => (
-                  <div key={c.t} className="rounded-2xl border border-rk-line bg-rk-surface p-5 shadow-xs">
-                    <div className="flex items-center gap-2.5 text-[15px] font-extrabold text-rk-forest">
-                      <c.icon className={`h-5 w-5 ${c.color} shrink-0`} aria-hidden="true" />
-                      <span>{c.t}</span>
+                  <div key={c.t} className="rounded-2xl border border-rk-line bg-white p-5 shadow-sm flex items-start gap-3.5">
+                    <div className="h-10 w-10 rounded-full bg-[#EAF7EF] border border-[#CBEAD7] text-[#165B43] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                      <c.icon className="h-5 w-5" />
                     </div>
-                    <p className="mt-2.5 text-[13.5px] leading-relaxed text-rk-ink">{c.d}</p>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[15px] font-extrabold text-rk-forest leading-snug">{c.t}</h3>
+                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-rk-ink">{c.d}</p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -907,19 +930,10 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                 <button
                   type="button"
                   onClick={() => onAction({ kind: "view", view: "map" })}
-                  className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-rk-forest px-6 text-[15px] font-bold text-white hover:bg-rk-forest/90 transition-colors shadow-sm"
+                  className="w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#165B43] px-5 text-[14px] font-bold text-white hover:bg-[#114835] transition-colors shadow-sm"
                 >
-                  <MapIcon className="h-4 w-4" aria-hidden="true" /> {tr("Explore the Live Flood Map", "লাইভ বন্যার মানচিত্র দেখুন")}
+                  <MapIcon className="h-4 w-4" aria-hidden="true" /> {tr("Explore the Live Flood Map →", "লাইভ বন্যার মানচিত্র দেখুন →")}
                 </button>
-                <a
-                  href="https://www.ffwc.gov.bd/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-rk-line bg-rk-surface px-6 text-[15px] font-bold text-rk-forest hover:bg-rk-secondary transition-colors"
-                >
-                  <span>{tr("Official FFWC Bulletins (ffwc.gov.bd)", "সরকারি বুলেটিন: ffwc.gov.bd")}</span>
-                  <ExternalLink className="h-4 w-4 text-rk-muted" aria-hidden="true" />
-                </a>
               </div>
             </div>
           </section>

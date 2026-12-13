@@ -8,6 +8,8 @@ import { Language, toBnNum, DISTRICTS_BN, localError } from "../lib/translations
 import { ALL_DISTRICTS } from "@/lib/districts";
 import { readPreciseLocation } from "../services/location";
 import { NEED_LABEL, NEED_ORDER, VULNERABLE_LABEL } from "../lib/rescueLabels";
+import { VoiceSos } from "./VoiceSos";
+import type { Understood } from "../lib/voiceSos";
 import {
   LocationSource,
   Need,
@@ -38,6 +40,7 @@ interface SosCenterProps {
 }
 
 
+const PROFILE_KEY = "rokkha_sos_profile";
 const SYNC_EVERY_MS = 20000;
 
 /**
@@ -122,6 +125,37 @@ export const SosCenter: React.FC<SosCenterProps> = ({
   const [name, setName] = useState(contactName);
   const [phone, setPhone] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  // "Remember my details on this phone": name, phone and household, kept only in this browser.
+  const [remember, setRemember] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(PROFILE_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (p.name) setName(p.name);
+      if (p.phone) setPhone(p.phone);
+      if (p.people) setPeople(p.people);
+      if (Array.isArray(p.vulnerable)) setVulnerable(p.vulnerable);
+      setRemember(true);
+      setProfileLoaded(true);
+    } catch {
+      /* ignore a damaged profile */
+    }
+  }, []);
+  const forgetProfile = () => {
+    window.localStorage.removeItem(PROFILE_KEY);
+    setRemember(false);
+    setProfileLoaded(false);
+  };
+  // What the person said: tick what was understood (never un-tick), and keep their words for the team.
+  const applyVoice = (said: string, found: Understood) => {
+    if (found.needs.length) setNeeds((list) => Array.from(new Set([...list, ...found.needs])));
+    if (found.vulnerable.length) setVulnerable((list) => Array.from(new Set([...list, ...found.vulnerable])));
+    if (found.people) setPeople(found.people);
+    if (found.seriousInjury) setSeriousInjury(true);
+    setNote((current) => (current ? `${current} ${said}` : said).slice(0, 500));
+  };
   // The request as it will be sent, shown for a last check before saving.
   const [review, setReview] = useState<SosDraft | null>(null);
 
@@ -240,6 +274,16 @@ export const SosCenter: React.FC<SosCenterProps> = ({
   /** Saved on the phone first: it survives a dead connection and a closed page. Then sent. */
   const confirmAndSend = async () => {
     if (!review) return;
+    if (remember) {
+      try {
+        window.localStorage.setItem(
+          PROFILE_KEY,
+          JSON.stringify({ name: review.contact_name, phone: review.contact_phone, people: review.people, vulnerable: review.vulnerable })
+        );
+      } catch {
+        /* storage full or private mode */
+      }
+    } else window.localStorage.removeItem(PROFILE_KEY);
     saveSos(review);
     setQueue(readQueue());
     setReview(null);
@@ -504,7 +548,15 @@ export const SosCenter: React.FC<SosCenterProps> = ({
                 </div>
               ) : (
                 <form onSubmit={prepare} className="space-y-5 border-t border-rk-line pt-4" noValidate>
-
+                  <VoiceSos isBn={isBn} onResult={applyVoice} />
+                  {profileLoaded && (
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-rk-brand-soft px-3 py-2 text-xs font-semibold text-rk-brand">
+                      <span>{tr("Your saved details (name, phone, household) are filled in.", "আপনার সংরক্ষিত তথ্য (নাম, ফোন, পরিবার) পূরণ করা হয়েছে।")}</span>
+                      <button type="button" onClick={forgetProfile} className="shrink-0 font-bold underline">
+                        {tr("Forget", "মুছে ফেলুন")}
+                      </button>
+                    </div>
+                  )}
 
                   <fieldset className="space-y-2">
                     <legend className="text-base sm:text-lg font-bold text-rk-ink mb-2">{tr("1. What help do you need?", "১. কী সাহায্য দরকার?")}</legend>
@@ -710,6 +762,15 @@ export const SosCenter: React.FC<SosCenterProps> = ({
                         rows={2}
                         className="mt-1 w-full rounded-xl border border-rk-line px-3 py-2 text-sm"
                       />
+                    </label>
+                    <label className="flex items-start gap-2 text-sm text-rk-ink">
+                      <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--rk-brand)]" />
+                      <span>
+                        <b>{tr("Remember my details on this phone", "আমার তথ্য এই ফোনে মনে রাখুন")}</b>
+                        <span className="block text-xs text-rk-muted">
+                          {tr("Name, phone and who lives with you, so the next request takes one tap. Stays only in this browser.", "নাম, ফোন ও আপনার সাথে কারা থাকেন — পরের অনুরোধ এক চাপে। শুধু এই ব্রাউজারে থাকে।")}
+                        </span>
+                      </span>
                     </label>
                   </fieldset>
 

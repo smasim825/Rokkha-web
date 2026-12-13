@@ -71,9 +71,11 @@ def test_a_user_cannot_make_themselves_admin(client):
     my_id = user_id(client, me)
     assert client.patch(f"{ADMIN}/users/{my_id}/role", json={"role": "admin"}, headers=me).status_code == 403
     assert client.get(f"{AUTH}/me", headers=me).json()["role"] == "user"
-    # Registering with a role in the body does not work either (new accounts are always users).
-    created = client.post(f"{AUTH}/register", json={"name": "x", "email": "x@example.org", "password": "monsoon-2026", "role": "admin"})
-    assert created.json()["user"]["role"] == "user"
+    # Nobody can sign up as an admin; a rescuer sign-up is stored as a pending rescuer.
+    refused = client.post(f"{AUTH}/register", json={"name": "x", "email": "x@example.org", "password": "monsoon-2026", "role": "admin"})
+    assert refused.status_code == 422
+    created = client.post(f"{AUTH}/register", json={"name": "y", "email": "y@example.org", "password": "monsoon-2026", "role": "rescuer"})
+    assert created.json()["user"]["role"] == "rescuer" and created.json()["user"]["status"] == "pending"
 
 
 def test_an_admin_cannot_change_their_own_role_or_status(client):

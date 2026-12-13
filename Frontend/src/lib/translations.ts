@@ -274,7 +274,7 @@ export const UI_TEXT = {
       "Districts where 24h satellite-observable flood probability exceeds watch or alert thresholds for {date}.",
     alerts_disclaimer_title: "Public Advisory & Institutional Limitation",
     alerts_disclaimer_desc:
-      "These alerts are machine learning estimations derived from precipitation and satellite backscatter. They are NOT official flood warnings. Official government flood forecasts and evacuation directives are issued exclusively by the Flood Forecasting and Warning Centre (FFWC) and Bangladesh Water Development Board (BWDB).",
+      "These alerts are machine learning estimations derived from precipitation and satellite backscatter. They are NOT official flood warnings. Official flood forecasts and evacuation directives are issued by government authorities.",
     alerts_checking: "Checking district early warnings...",
     alerts_district_suffix: "District",
     alerts_likelihood: "Likelihood",
@@ -337,7 +337,7 @@ export const UI_TEXT = {
     map_10yr_flood: "10-Year Return Period Flood",
     map_100yr_flood: "100-Year Return Period Extreme Flood",
     map_inspect_disclaimer:
-      "ML estimation for disaster awareness. FFWC issues official warnings.",
+      "ML estimation for disaster awareness. Not an official warning.",
 
     // Clean & Meaningful Footer
     footer_title: "Rokkha Flood Intelligence",
@@ -539,7 +539,7 @@ export const UI_TEXT = {
       "{date} তারিখে যেসকল জেলায় ২৪ ঘণ্টার স্যাটেলাইট প্লাবন সম্ভাবনা নজরদারি বা সতর্কতা সীমার ওপরে।",
     alerts_disclaimer_title: "নাগরিক পরামর্শ ও প্রাতিষ্ঠানিক সীমাবদ্ধতা",
     alerts_disclaimer_desc:
-      "এই সতর্কবার্তাগুলো বৃষ্টিপাত ও স্যাটেলাইট ব্যাকস্ক্যাটারের ওপর ভিত্তি করে তৈরি মেশিন লার্নিং অনুমান। এগুলো সরকারি কোনো আনুষ্ঠানিক ঘোষণা নয়। বাংলাদেশ পানি উন্নয়ন বোর্ডের (BWDB) বন্যা পূর্বাভাস ও সতর্কীকরণ কেন্দ্র (FFWC) থেকে আনুষ্ঠানিক বন্যা সতর্কতা ও নির্দেশনা প্রদান করা হয়।",
+      "এই সতর্কবার্তাগুলো বৃষ্টিপাত ও স্যাটেলাইট ব্যাকস্ক্যাটারের ওপর ভিত্তি করে তৈরি মেশিন লার্নিং অনুমান। এগুলো সরকারি কোনো আনুষ্ঠানিক ঘোষণা নয়। আনুষ্ঠানিক বন্যা সতর্কতা ও নির্দেশনা দেয় সরকারি কর্তৃপক্ষ।",
     alerts_checking: "জেলা পর্যায়ের আগাম সতর্কতা যাচাই করা হচ্ছে...",
     alerts_district_suffix: "জেলা",
     alerts_likelihood: "সম্ভাবনা",
@@ -602,7 +602,7 @@ export const UI_TEXT = {
     map_10yr_flood: "১০-বছরের বন্যা",
     map_100yr_flood: "১০০-বছরের চরম প্লাবন",
     map_inspect_disclaimer:
-      "দুর্যোগ সচেতনতার জন্য এআই পূর্বাভাস। সরকারি সতর্কবার্তা FFWC প্রদান করে।",
+      "দুর্যোগ সচেতনতার জন্য এআই পূর্বাভাস। সরকারি সতর্কবার্তা নয়।",
 
     // Clean & Meaningful Footer
     footer_title: "রক্ষা বন্যা বুদ্ধিমত্তা প্ল্যাটফর্ম",

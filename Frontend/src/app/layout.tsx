@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Manrope, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
-import "leaflet/dist/leaflet.css";
 import { Providers } from "./providers";
 
 // Self-hosted by Next at build time: no font request to Google from the visitor's phone.

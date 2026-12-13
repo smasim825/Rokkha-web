@@ -119,11 +119,11 @@ export const MyLocationReport: React.FC<MyLocationReportProps> = ({
   const level = forecast?.alert_level;
   const badge =
     level === "alert"
-      ? { text: isBn ? "সতর্কতা" : "ALERT", color: "bg-rk-danger text-white" }
+      ? { text: isBn ? "বিপদ" : "Danger", color: "bg-rk-risk-alert text-white" }
       : level === "watch"
-      ? { text: isBn ? "নজরদারি" : "WATCH", color: "bg-rk-warning-accent text-white" }
+      ? { text: isBn ? "প্রস্তুত থাকুন" : "Get ready", color: "bg-rk-risk-watch text-rk-forest" }
       : level === "none"
-      ? { text: isBn ? "কম সম্ভাবনা" : "LOW CHANCE", color: "bg-rk-risk-low text-rk-forest" }
+      ? { text: isBn ? "কম ঝুঁকি" : "Low risk", color: "bg-rk-risk-low text-rk-forest" }
       : forecast?.status === "unsupported"
       ? { text: isBn ? "এখানে পূর্বাভাস সম্ভব নয়" : "NO FORECAST POSSIBLE HERE", color: "bg-rk-muted text-white" }
       : { text: isBn ? "এই দিনের পূর্বাভাস নেই" : "NO FORECAST FOR THIS DAY", color: "bg-rk-muted text-white" };
@@ -255,8 +255,8 @@ export const MyLocationReport: React.FC<MyLocationReportProps> = ({
                   )}
                   <p className="text-[11px] text-rk-muted leading-snug">
                     {isBn
-                      ? "পূর্বাভাস পুরো জেলার জন্য, আপনার নির্দিষ্ট স্থানের জন্য নয়। এটি মডেলের অনুমান, সরকারি বন্যা সতর্কবার্তা নয় (FFWC দেখুন)।"
-                      : "The forecast is for the whole district, not your exact place. It is a model estimate, not an official flood warning (see FFWC)."}
+                      ? "পূর্বাভাস পুরো জেলার জন্য, আপনার নির্দিষ্ট স্থানের জন্য নয়। এটি মডেলের অনুমান, সরকারি বন্যা সতর্কবার্তা নয়।"
+                      : "The forecast is for the whole district, not your exact place. It is a model estimate, not an official flood warning."}
                   </p>
                 </div>
 

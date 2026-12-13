@@ -30,6 +30,8 @@ if "mongodb.net" in TEST_MONGODB_URI or TEST_MONGODB_URI.startswith("mongodb+srv
 # Environment variables beat .env, so this overrides the Atlas URI.
 os.environ["MONGODB_URI"] = TEST_MONGODB_URI
 os.environ["MONGODB_DATABASE"] = TEST_DATABASE
+# Never call the public road router from tests: recommendations fall back to straight-line estimates.
+os.environ["OPS_ROAD_ROUTING"] = "false"
 
 
 def _test_database_reachable() -> bool:

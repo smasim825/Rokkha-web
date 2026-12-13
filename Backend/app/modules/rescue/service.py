@@ -83,10 +83,11 @@ def _team_of(user: dict) -> dict:
     # The team an account works in, as stored on requests: {id, name, organization}.
     team = user.get("team")
 
-    if not team:
+    # A volunteer still waiting for approval ("pending") is not a member yet.
+    if not team or user.get("status", "active") != "active":
         raise NoTeam()
 
-    return {"id": team["id"], "name": team["name"], "organization": team["organization"]}
+    return _team_ref(team)
 
 
 def _step(event: str, status: str, at, team: dict | None = None, user: dict | None = None,
@@ -298,9 +299,17 @@ def _primary_check(request: dict, viewer: dict) -> dict:
     return team
 
 
-async def accept(request_id: str, viewer: dict) -> dict:
+def _team_ref(team: dict) -> dict:
 
-    team = _team_of(viewer)
+    # The team as stored on requests: {id, name, organization}.
+    return {"id": team["id"], "name": team["name"], "organization": team["organization"]}
+
+
+async def accept_for_team(request_id: str, team: dict, actor: dict) -> dict:
+
+    """Make `team` the primary team of an available request (atomic). Raw request back."""
+
+    team = _team_ref(team)
     await _get(request_id)  # 404 if the request does not exist
     moment = repository.now()
 
@@ -309,7 +318,7 @@ async def accept(request_id: str, viewer: dict) -> dict:
         {"status": "available"},
         {
             "$set": {"status": "accepted", "team": team, "updated_at": moment, "support_request": None},
-            "$push": {"history": _step("accepted", "accepted", moment, team, viewer)},
+            "$push": {"history": _step("accepted", "accepted", moment, team, actor)},
         },
     )
 
@@ -322,10 +331,16 @@ async def accept(request_id: str, viewer: dict) -> dict:
         )
         raise NotAllowed(latest, message)
 
-    return for_viewer(result, viewer)
+    return result
 
 
-async def progress(request_id: str, viewer: dict, status: str, message: str | None, outcome: dict | None) -> dict:
+async def accept(request_id: str, viewer: dict) -> dict:
+
+    return for_viewer(await accept_for_team(request_id, _team_of(viewer), viewer), viewer)
+
+
+async def progress_for_team(request_id: str, team: dict, actor: dict, status: str,
+                            message: str | None = None, outcome: dict | None = None) -> dict:
 
     request = await _get(request_id)
     allowed_from = PROGRESS_FROM[status]
@@ -337,7 +352,10 @@ async def progress(request_id: str, viewer: dict, status: str, message: str | No
             f"The request is {request['status'].replace('_', ' ')}; it cannot become {status.replace('_', ' ')}.",
         )
 
-    team = _primary_check(request, viewer)
+    team = _team_ref(team)
+
+    if (request.get("team") or {}).get("id") != team["id"]:
+        raise NotYourRequest()
 
     moment = repository.now()
     changes = {"status": status, "updated_at": moment}
@@ -352,22 +370,87 @@ async def progress(request_id: str, viewer: dict, status: str, message: str | No
     result = await repository.change_request(
         request_id,
         {"status": {"$in": allowed_from}, "team.id": team["id"]},
-        {"$set": changes, "$push": {"history": _step(status, status, moment, team, viewer, note=message)}},
+        {"$set": changes, "$push": {"history": _step(status, status, moment, team, actor, note=message)}},
     )
 
-    return for_viewer(await _changed_or_conflict(request_id, result, "The request changed in the meantime."), viewer)
+    return await _changed_or_conflict(request_id, result, "The request changed in the meantime.")
 
 
-async def release(request_id: str, viewer: dict, reason: str, note: str | None) -> dict:
+async def progress(request_id: str, viewer: dict, status: str, message: str | None, outcome: dict | None) -> dict:
+
+    team = _team_of(viewer)
+    return for_viewer(await progress_for_team(request_id, team, viewer, status, message, outcome), viewer)
+
+
+async def undo_progress_for_team(request_id: str, team: dict, status: str, previous: str) -> dict | None:
+
+    """Take back a progress step this team just made (used when the team's own record could not
+    be saved). Only while the request is still at `status` with this team; drops that history line."""
+
+    changes: dict = {"status": previous, "updated_at": repository.now()}
+
+    if status == "completed":
+        changes["outcome"] = None
+
+    return await repository.change_request(
+        request_id,
+        {"status": status, "team.id": team["id"]},
+        {"$set": changes, "$pop": {"history": 1}},
+    )
+
+
+async def join_support_for_team(request_id: str, team: dict, actor: dict) -> dict:
+
+    """A moderator sends `team` to support an active request (atomic). Unlike a team joining on its own, no
+    open support request is needed: the moderator is directing. The primary team keeps the request. Raw request back."""
+
+    team = _team_ref(team)
+    request = await _get(request_id)
+    moment = repository.now()
+
+    result = await repository.change_request(
+        request_id,
+        {"status": {"$in": ACTIVE}, "team.id": {"$ne": team["id"]}, "support_teams.id": {"$ne": team["id"]}},
+        {
+            "$push": {"support_teams": team, "history": _step("support_joined", request["status"], moment, team, actor)},
+            "$set": {"updated_at": moment},
+        },
+    )
+
+    if result is None:
+        latest = await _get(request_id)
+        if (latest.get("team") or {}).get("id") == team["id"]:
+            message = "This team is already the main team on this request."
+        elif any(t.get("id") == team["id"] for t in latest.get("support_teams") or []):
+            message = "This team is already supporting this request."
+        else:
+            message = f"This request is {latest['status'].replace('_', ' ')} and cannot take support."
+        raise NotAllowed(latest, message)
+
+    return result
+
+
+async def leave_support_for_team(request_id: str, team: dict) -> dict | None:
+
+    """Take back join_support_for_team (when the team's own record could not be saved): drops the team
+    and that history line."""
+
+    return await repository.change_request(
+        request_id,
+        {"support_teams.id": team["id"]},
+        {"$pull": {"support_teams": {"id": team["id"]}}, "$pop": {"history": 1}, "$set": {"updated_at": repository.now()}},
+    )
+
+
+async def release_for_team(request_id: str, team: dict, actor: dict, reason: str, note: str | None) -> dict:
 
     request = await _get(request_id)
 
     if request["status"] not in ACTIVE or not request.get("team"):
         raise NotAllowed(request, f"The request is {request['status'].replace('_', ' ')}; there is nothing to release.")
 
-    # The primary team releases its own request; an admin may release a stuck one.
-    if viewer["role"] != "admin":
-        _primary_check(request, viewer)
+    if request["team"]["id"] != team["id"]:
+        raise NotYourRequest()
 
     team = request["team"]
     moment = repository.now()
@@ -380,11 +463,24 @@ async def release(request_id: str, viewer: dict, reason: str, note: str | None) 
             "$set": {"status": "available", "team": None, "support_teams": [], "support_request": None,
                      "updated_at": moment},
             "$push": {"releases": record,
-                      "history": _step("released", "available", moment, team, viewer, reason, note)},
+                      "history": _step("released", "available", moment, team, actor, reason, note)},
         },
     )
 
-    return for_viewer(await _changed_or_conflict(request_id, result, "The request changed in the meantime."), viewer)
+    return await _changed_or_conflict(request_id, result, "The request changed in the meantime.")
+
+
+async def release(request_id: str, viewer: dict, reason: str, note: str | None) -> dict:
+
+    request = await _get(request_id)
+
+    if request["status"] not in ACTIVE or not request.get("team"):
+        raise NotAllowed(request, f"The request is {request['status'].replace('_', ' ')}; there is nothing to release.")
+
+    # The primary team releases its own request; an admin may release a stuck one.
+    team = request["team"] if viewer["role"] == "admin" else _primary_check(request, viewer)
+
+    return for_viewer(await release_for_team(request_id, team, viewer, reason, note), viewer)
 
 
 async def ask_support(request_id: str, viewer: dict, note: str | None) -> dict:

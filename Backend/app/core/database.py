@@ -1,5 +1,5 @@
 
-from pymongo import ASCENDING, GEOSPHERE, AsyncMongoClient
+from pymongo import ASCENDING, DESCENDING, GEOSPHERE, AsyncMongoClient
 
 from app.core.config import settings
 
@@ -102,6 +102,8 @@ class Database:
             partialFilterExpression={"reference": {"$type": "string"}},
         )
         await sos.create_index([("team.id", ASCENDING)], name="team_id")
+        # The newest change: part of the shared change version (GET /sos, /ops/state).
+        await sos.create_index([("updated_at", DESCENDING)], name="updated_at")
         await cls.db["rescue_teams"].create_index(
             [("organization", ASCENDING), ("name", ASCENDING)], name="organization_name_unique", unique=True
         )
@@ -117,6 +119,25 @@ class Database:
         await audit.create_index([("actor.id", ASCENDING), ("at", ASCENDING)], name="actor_at")
         await cls.db["announcements"].create_index([("status", ASCENDING), ("published_at", ASCENDING)], name="status_published")
         await cls.db["users"].create_index([("role", ASCENDING), ("status", ASCENDING)], name="role_status")
+
+        # Command centre chat: read by channel and time; the newest change is part of the shared change version.
+        await cls.db["ops_chat"].create_index([("channel", ASCENDING), ("at", ASCENDING)], name="channel_at")
+        await cls.db["ops_chat"].create_index([("updated_at", DESCENDING)], name="updated_at")
+
+        # Rescue assignments: the database refuses a second active assignment for one team or one group.
+        assignments = cls.db["ops_assignments"]
+        await assignments.create_index([("active_team", ASCENDING)], name="active_team_unique", unique=True,
+                                       partialFilterExpression={"active_team": {"$type": "string"}})
+        await assignments.create_index([("active_group", ASCENDING)], name="active_group_unique", unique=True,
+                                       partialFilterExpression={"active_group": {"$type": "string"}})
+        await assignments.create_index([("status", ASCENDING), ("updated_at", DESCENDING)], name="status_updated")
+        await assignments.create_index([("team.id", ASCENDING), ("updated_at", DESCENDING)], name="team_updated")
+        await assignments.create_index([("closed_at", DESCENDING)], name="closed_at")
+        await assignments.create_index([("updated_at", DESCENDING)], name="updated_at")
+        # One notification per assignment, event and recipient (retries never notify twice).
+        notes = cls.db["ops_notifications"]
+        await notes.create_index([("key", ASCENDING)], name="key_unique", unique=True)
+        await notes.create_index([("recipient", ASCENDING), ("created_at", DESCENDING)], name="recipient_created")
 
     @classmethod
     async def disconnect(cls):

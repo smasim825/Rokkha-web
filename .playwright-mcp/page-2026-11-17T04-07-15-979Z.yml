@@ -1,0 +1,132 @@
+- generic [active] [ref=f11e1]:
+  - status "Loading Rokkha" [ref=f11e2]:
+    - generic [ref=f11e3]:
+      - img "Rokkha" [ref=f11e5]
+      - paragraph [ref=f11e12]: Preparing flood intelligence
+  - generic:
+    - generic:
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - link "Rokkha home":
+                - /url: "#overview"
+                - img "Rokkha"
+              - navigation "Primary navigation":
+                - link "Home":
+                  - /url: "#overview"
+                - link "Live Risk Map":
+                  - /url: "#map"
+                - link "Early Warnings":
+                  - /url: "#alerts"
+                - link "Data & Coverage":
+                  - /url: "#satellite"
+                - button "About & Limits"
+              - generic:
+                - button "বাংলা | EN":
+                  - generic: বাংলা
+                  - generic: "|"
+                  - generic: EN
+                - button "Get Started"
+          - generic:
+            - generic:
+              - generic:
+                - generic: Climate Intelligence for a Safer Bangladesh
+                - generic:
+                  - heading "Predict. Prepare. Protect." [level=1]: Predict. Prepare.Protect.
+                - paragraph: Rokkha is a climate intelligence platform for flood analysis, risk mapping, and early prediction—helping communities and organizations stay one step ahead.
+                - generic:
+                  - button "Get Started"
+                  - button "See How It Works"
+              - generic:
+                - img "Illustrated flood risk map of Bangladesh with real-time river flow":
+                  - img "Flood risk map of Bangladesh"
+                  - generic:
+                    - generic: Flood Risk Level
+                    - generic:
+                      - generic: Low
+                      - generic: Moderate
+                      - generic: High
+                      - generic: Severe
+          - generic:
+            - region "Platform statistics":
+              - generic:
+                - strong: Previous
+                - generic: Historical Analysis
+              - generic:
+                - strong: "64"
+                - generic: Districts Covered (National)
+              - generic:
+                - strong: 3,160+
+                - generic: Hospitals, Clinics & Flood Shelters (OpenStreetMap)
+              - generic:
+                - strong: "352"
+                - generic: Automated Backend Tests
+          - generic:
+            - generic:
+              - generic:
+                - generic: END-TO-END ARCHITECTURE
+                - heading "How Rokkha Predicts & Protects" [level=2]
+                - paragraph: The model was tested on years it never saw (2023–2025) against simple baselines, and the backend is checked by 352 automated tests.
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: "01"
+                      - generic: Data Ingestion
+                    - heading "Rain, Rivers & Satellites" [level=3]
+                    - paragraph: Collects daily rain (ERA5 and GFS), modelled river flow (GloFAS) and Sentinel-1 satellite flood maps (Copernicus GFM) for all 64 districts.
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: "02"
+                      - generic: Machine Learning Model
+                    - heading "24-Hour Flood Forecast" [level=3]
+                    - paragraph: A model trained on 2016–2022 floods gives each district a flood probability for the day. Modelled flood-depth zones (JRC) show long-term risk at any point.
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: "03"
+                      - generic: Citizens & Rescuers
+                    - heading "Alerts and Help Requests" [level=3]
+                    - paragraph: Shows district alerts, nearby hospitals and shelters, and a personal location report. The SOS button sends help requests to volunteer rescuers.
+          - generic:
+            - generic:
+              - generic:
+                - img "Bangladesh flood resilience"
+                - generic:
+                  - generic: Building a more flood-resilient Bangladesh
+                  - paragraph: Data, prediction, and preparedness—together for safer communities.
+              - button "Get Started"
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - img "Rokkha"
+                - generic:
+                  - generic: Rokkha Flood Intelligence
+                  - generic: Citizen Portal · Open Climate Safety for Bangladesh
+              - generic:
+                - generic: "Emergency Helplines:"
+                - generic:
+                  - link "📞 999 (National Emergency)":
+                    - /url: tel:999
+                  - link "📞 1090 (Flood & Disaster IVR)":
+                    - /url: tel:1090
+                  - link "📞 109 (Women & Child Helpline)":
+                    - /url: tel:109
+            - generic:
+              - generic:
+                - generic: "Verified Data Feeds:"
+                - generic: Copernicus Sentinel-1 SAR
+                - generic: JRC GloFAS Hydrology
+                - generic: ECMWF ERA5 / NOAA GFS
+                - generic: UNOSAT Satellite Flood
+              - button "Data Transparency & Limits"
+            - generic:
+              - generic: © 2026 Rokkha. Open Public Safety Intelligence.
+              - generic: WGS84 Geodesic Coordinates
+    - button "Ask for emergency help":
+      - generic: SOS
+  - region "Notifications alt+T"
+  - alert [ref=f11e17]

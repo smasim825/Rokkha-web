@@ -1,0 +1,312 @@
+- generic [active] [ref=f4e1]:
+  - main [ref=f4e4]:
+    - generic [ref=f4e5]:
+      - generic [ref=f4e7]:
+        - button "Rokkha home" [ref=f4e8] [cursor=pointer]:
+          - img "Rokkha" [ref=f4e9]
+        - navigation "Main" [ref=f4e10]:
+          - button "Home" [ref=f4e11] [cursor=pointer]
+          - button "Check your safety" [ref=f4e12] [cursor=pointer]
+          - button "Current warnings" [ref=f4e13] [cursor=pointer]
+          - button "Emergency Aid" [ref=f4e15] [cursor=pointer]
+          - button "AI performance" [ref=f4e19] [cursor=pointer]
+          - button "For rescuers" [ref=f4e20] [cursor=pointer]
+        - generic [ref=f4e21]:
+          - button "বাংলায় দেখুন" [ref=f4e22] [cursor=pointer]: বাংলা
+          - button "Request help" [ref=f4e23] [cursor=pointer]
+      - generic [ref=f4e32]:
+        - generic [ref=f4e33]:
+          - region "Interactive flood map of Bangladesh" [ref=f4e35]:
+            - region "Map" [ref=f4e36]
+            - generic:
+              - generic:
+                - generic [ref=f4e37]:
+                  - button "Zoom in" [ref=f4e38] [cursor=pointer]
+                  - button "Zoom out" [ref=f4e40] [cursor=pointer]
+                - button "Enter fullscreen" [ref=f4e43] [cursor=pointer]
+              - generic:
+                - group [ref=f4e45]:
+                  - generic "Toggle attribution" [ref=f4e46] [cursor=pointer]
+                  - generic [ref=f4e47]:
+                    - text: Boundaries © BBS & UN OCHA (COD-AB v03, 2023), CC BY-IGO | ©
+                    - link "OpenStreetMap" [ref=f4e48] [cursor=pointer]:
+                      - /url: https://www.openstreetmap.org/copyright
+                    - text: contributors
+                - generic [ref=f4e49]: 50 km
+          - status [ref=f4e50]:
+            - generic [ref=f4e53]: Loading the map of Bangladesh…
+          - combobox "Search a division, district, upazila or river station" [ref=f4e56]
+          - generic [ref=f4e59]:
+            - generic [ref=f4e60]: Try a demo location
+            - generic [ref=f4e61]:
+              - button "Sylhet" [ref=f4e62] [cursor=pointer]
+              - button "Sunamganj" [ref=f4e63] [cursor=pointer]
+              - button "Kurigram" [ref=f4e64] [cursor=pointer]
+              - button "Sirajganj" [ref=f4e65] [cursor=pointer]
+              - button "Dhaka" [ref=f4e66] [cursor=pointer]
+              - button "Barishal" [ref=f4e67] [cursor=pointer]
+          - generic [ref=f4e68]:
+            - button "Show all of Bangladesh" [ref=f4e69] [cursor=pointer]
+            - button "Check my location" [ref=f4e73] [cursor=pointer]
+          - group "Choose a day of the simulated scenario" [ref=f4e76]:
+            - generic [ref=f4e77]:
+              - generic [ref=f4e78]: "Demo data: simulated scenario, not a real forecast"
+              - generic [ref=f4e81]: Not an official warning — see ffwc.gov.bd
+              - generic [ref=f4e82]:
+                - generic [ref=f4e83]: Normal
+                - generic [ref=f4e85]: Watch
+                - generic [ref=f4e87]: Warning
+                - generic [ref=f4e89]: Severe Warning
+            - generic [ref=f4e91]:
+              - button "Play" [ref=f4e92] [cursor=pointer]
+              - list [ref=f4e95]:
+                - listitem [ref=f4e96]:
+                  - 'button "−2, 5 Dec: 48 Normal, 6 Watch, 2 Warning, 0 Severe Warning" [ref=f4e97] [cursor=pointer]':
+                    - generic [ref=f4e98]:
+                      - generic [ref=f4e99]: −2
+                      - generic [ref=f4e100]: 5 Dec
+                    - generic [ref=f4e106]: 2 warning
+                - listitem [ref=f4e107]:
+                  - 'button "−1, 6 Dec: 43 Normal, 9 Watch, 4 Warning, 0 Severe Warning" [ref=f4e108] [cursor=pointer]':
+                    - generic [ref=f4e109]:
+                      - generic [ref=f4e110]: −1
+                      - generic [ref=f4e111]: 6 Dec
+                    - generic [ref=f4e117]: 4 warning
+                - listitem [ref=f4e118]:
+                  - 'button "Today, 7 Dec: 38 Normal, 11 Watch, 6 Warning, 1 Severe Warning" [ref=f4e119] [cursor=pointer]':
+                    - generic [ref=f4e120]:
+                      - generic [ref=f4e121]: Today
+                      - generic [ref=f4e122]: 7 Dec
+                    - generic [ref=f4e129]: 1 severe
+                - listitem [ref=f4e130]:
+                  - 'button "+1, 8 Dec: 32 Normal, 13 Watch, 8 Warning, 3 Severe Warning" [ref=f4e131] [cursor=pointer]':
+                    - generic [ref=f4e132]:
+                      - generic [ref=f4e133]: "+1"
+                      - generic [ref=f4e134]: 8 Dec
+                    - generic [ref=f4e141]: 3 severe
+                - listitem [ref=f4e142]:
+                  - 'button "+2, 9 Dec: 27 Normal, 13 Watch, 10 Warning, 6 Severe Warning" [ref=f4e143] [cursor=pointer]':
+                    - generic [ref=f4e144]:
+                      - generic [ref=f4e145]: "+2"
+                      - generic [ref=f4e146]: 9 Dec
+                    - generic [ref=f4e153]: 6 severe
+                - listitem [ref=f4e154]:
+                  - 'button "+3, 10 Dec: 22 Normal, 13 Watch, 12 Warning, 9 Severe Warning" [ref=f4e155] [cursor=pointer]':
+                    - generic [ref=f4e156]:
+                      - generic [ref=f4e157]: "+3"
+                      - generic [ref=f4e158]: 10 Dec
+                    - generic [ref=f4e165]: 9 severe
+                - listitem [ref=f4e166]:
+                  - 'button "+4, 11 Dec: 20 Normal, 12 Watch, 13 Warning, 11 Severe Warning" [ref=f4e167] [cursor=pointer]':
+                    - generic [ref=f4e168]:
+                      - generic [ref=f4e169]: "+4"
+                      - generic [ref=f4e170]: 11 Dec
+                    - generic [ref=f4e177]: 11 severe
+                - listitem [ref=f4e178]:
+                  - 'button "+5, 12 Dec: 28 Normal, 14 Watch, 9 Warning, 5 Severe Warning" [ref=f4e179] [cursor=pointer]':
+                    - generic [ref=f4e180]:
+                      - generic [ref=f4e181]: "+5"
+                      - generic [ref=f4e182]: 12 Dec
+                    - generic [ref=f4e189]: 5 severe
+          - generic [ref=f4e190]:
+            - generic [ref=f4e196]:
+              - paragraph [ref=f4e197]: Is your area safe?
+              - paragraph [ref=f4e198]: Tap any spot on the map to check flood risk.
+              - button "Check my location" [ref=f4e199] [cursor=pointer]
+            - generic [ref=f4e203]:
+              - paragraph [ref=f4e204]: Flood forecast (simulated)
+              - list [ref=f4e205]:
+                - listitem [ref=f4e206]: Severe Warning
+                - listitem [ref=f4e208]: Warning
+                - listitem [ref=f4e210]: Watch
+                - listitem [ref=f4e212]: Normal
+                - listitem [ref=f4e214]: Not covered
+        - complementary "Map details" [ref=f4e216]:
+          - generic [ref=f4e217]:
+            - paragraph [ref=f4e218]: Flood intelligence map
+            - paragraph [ref=f4e219]:
+              - generic [ref=f4e220]: "Demo data: simulated scenario, not a real forecast"
+            - heading "Bangladesh" [level=1] [ref=f4e223]
+            - paragraph [ref=f4e225]: Choose a division or district, search a place, or tap the map for a Point Check.
+          - generic [ref=f4e227]:
+            - generic [ref=f4e228]:
+              - button "Status" [ref=f4e229] [cursor=pointer]
+              - button "Map layers" [ref=f4e230] [cursor=pointer]
+            - generic [ref=f4e231]:
+              - generic [ref=f4e232]:
+                - generic [ref=f4e233]:
+                  - button "Previous day" [ref=f4e234] [cursor=pointer]
+                  - button "Select forecast date from calendar" [ref=f4e237] [cursor=pointer]:
+                    - paragraph [ref=f4e238]:
+                      - generic [ref=f4e241]: Forecast day
+                    - paragraph [ref=f4e242]: 7 Dec 2026 · Today
+                  - button "Next day" [ref=f4e243] [cursor=pointer]
+                - paragraph [ref=f4e246]: Simulated scenario for this day, issued 7 Dec, 06:00 (Bangladesh time)
+                - paragraph [ref=f4e247]:
+                  - generic [ref=f4e248]: "Demo data: simulated scenario, not a real forecast"
+              - region "Today · 7 Dec" [ref=f4e251]:
+                - generic [ref=f4e252]:
+                  - heading "Today · 7 Dec" [level=2] [ref=f4e253]
+                  - generic [ref=f4e254]: Simulated today
+                - list [ref=f4e255]:
+                  - listitem [ref=f4e256]:
+                    - generic [ref=f4e257]: "38"
+                    - generic [ref=f4e258]: Normal
+                  - listitem [ref=f4e259]:
+                    - generic [ref=f4e260]: "11"
+                    - generic [ref=f4e261]: Watch
+                  - listitem [ref=f4e262]:
+                    - generic [ref=f4e263]: "6"
+                    - generic [ref=f4e264]: Warning
+                  - listitem [ref=f4e265]:
+                    - generic [ref=f4e266]: "1"
+                    - generic [ref=f4e267]: Severe Warning
+                - paragraph [ref=f4e268]: 56 covered districts; 8 not covered.
+                - generic [ref=f4e269]:
+                  - heading "9 went up · 0 went down since the day before" [level=3] [ref=f4e270]:
+                    - text: 9 went up
+                    - generic [ref=f4e274]: ·
+                    - text: 0 went down
+                    - generic [ref=f4e278]: since the day before
+                  - list [ref=f4e279]:
+                    - listitem [ref=f4e280]:
+                      - button "Sylhet Severe Warning" [ref=f4e281] [cursor=pointer]:
+                        - text: Sylhet
+                        - generic [ref=f4e283]: Severe Warning
+                    - listitem [ref=f4e284]:
+                      - button "Habiganj Warning" [ref=f4e285] [cursor=pointer]:
+                        - text: Habiganj
+                        - generic [ref=f4e287]: Warning
+                    - listitem [ref=f4e288]:
+                      - button "Sherpur Warning" [ref=f4e289] [cursor=pointer]:
+                        - text: Sherpur
+                        - generic [ref=f4e291]: Warning
+                    - listitem [ref=f4e292]:
+                      - button "Kurigram Warning" [ref=f4e293] [cursor=pointer]:
+                        - text: Kurigram
+                        - generic [ref=f4e295]: Warning
+                    - listitem [ref=f4e296]:
+                      - button "Brahmanbaria Watch" [ref=f4e297] [cursor=pointer]:
+                        - text: Brahmanbaria
+                        - generic [ref=f4e299]: Watch
+                    - listitem [ref=f4e300]:
+                      - button "Sirajganj Watch" [ref=f4e301] [cursor=pointer]:
+                        - text: Sirajganj
+                        - generic [ref=f4e303]: Watch
+                    - listitem [ref=f4e304]:
+                      - button "Bogura Watch" [ref=f4e305] [cursor=pointer]:
+                        - text: Bogura
+                        - generic [ref=f4e307]: Watch
+                    - listitem [ref=f4e308]:
+                      - button "Nilphamari Watch" [ref=f4e309] [cursor=pointer]:
+                        - text: Nilphamari
+                        - generic [ref=f4e311]: Watch
+                    - listitem [ref=f4e312]:
+                      - button "Manikganj Watch" [ref=f4e313] [cursor=pointer]:
+                        - text: Manikganj
+                        - generic [ref=f4e315]: Watch
+                - generic [ref=f4e316]:
+                  - heading "Highest simulated risk" [level=3] [ref=f4e317]
+                  - list [ref=f4e318]:
+                    - listitem [ref=f4e319]:
+                      - button "1 Sylhet Severe Warning 82%" [ref=f4e320] [cursor=pointer]:
+                        - generic [ref=f4e321]: "1"
+                        - generic [ref=f4e322]: Sylhet
+                        - generic [ref=f4e323]: Severe Warning
+                        - generic [ref=f4e324]: 82%
+                    - listitem [ref=f4e327]:
+                      - button "2 Sunamganj Warning 59%" [ref=f4e328] [cursor=pointer]:
+                        - generic [ref=f4e329]: "2"
+                        - generic [ref=f4e330]: Sunamganj
+                        - generic [ref=f4e331]: Warning
+                        - generic [ref=f4e332]: 59%
+                    - listitem [ref=f4e335]:
+                      - button "3 Moulvibazar Warning 58%" [ref=f4e336] [cursor=pointer]:
+                        - generic [ref=f4e337]: "3"
+                        - generic [ref=f4e338]: Moulvibazar
+                        - generic [ref=f4e339]: Warning
+                        - generic [ref=f4e340]: 58%
+                    - listitem [ref=f4e343]:
+                      - button "4 Netrakona Warning 52%" [ref=f4e344] [cursor=pointer]:
+                        - generic [ref=f4e345]: "4"
+                        - generic [ref=f4e346]: Netrakona
+                        - generic [ref=f4e347]: Warning
+                        - generic [ref=f4e348]: 52%
+                    - listitem [ref=f4e351]:
+                      - button "5 Habiganj Warning 49%" [ref=f4e352] [cursor=pointer]:
+                        - generic [ref=f4e353]: "5"
+                        - generic [ref=f4e354]: Habiganj
+                        - generic [ref=f4e355]: Warning
+                        - generic [ref=f4e356]: 49%
+              - region "Across Bangladesh's 64 districts" [ref=f4e359]:
+                - heading "Across Bangladesh's 64 districts" [level=2] [ref=f4e360]
+                - list [ref=f4e361]:
+                  - listitem [ref=f4e362]:
+                    - strong [ref=f4e364]: "1"
+                    - text: Severe Warning
+                  - listitem [ref=f4e365]:
+                    - strong [ref=f4e367]: "6"
+                    - text: Warning
+                  - listitem [ref=f4e368]:
+                    - strong [ref=f4e370]: "11"
+                    - text: Watch
+                  - listitem [ref=f4e371]:
+                    - strong [ref=f4e373]: "38"
+                    - text: Normal
+                  - listitem [ref=f4e374]:
+                    - strong [ref=f4e376]: "8"
+                    - text: Not covered
+                - generic [ref=f4e377]:
+                  - heading "Explore a division" [level=3] [ref=f4e378]
+                  - list [ref=f4e379]:
+                    - listitem [ref=f4e380]:
+                      - button "Barishal" [ref=f4e381] [cursor=pointer]
+                    - listitem [ref=f4e382]:
+                      - button "Chattogram" [ref=f4e383] [cursor=pointer]
+                    - listitem [ref=f4e384]:
+                      - button "Dhaka" [ref=f4e385] [cursor=pointer]
+                    - listitem [ref=f4e386]:
+                      - button "Khulna" [ref=f4e387] [cursor=pointer]
+                    - listitem [ref=f4e388]:
+                      - button "Mymensingh" [ref=f4e389] [cursor=pointer]
+                    - listitem [ref=f4e390]:
+                      - button "Rajshahi" [ref=f4e391] [cursor=pointer]
+                    - listitem [ref=f4e392]:
+                      - button "Rangpur" [ref=f4e393] [cursor=pointer]
+                    - listitem [ref=f4e394]:
+                      - button "Sylhet" [ref=f4e395] [cursor=pointer]
+              - generic [ref=f4e396]:
+                - heading "Check a spot" [level=2] [ref=f4e397]
+                - button "Use my location" [ref=f4e401] [cursor=pointer]
+                - generic [ref=f4e405]:
+                  - generic [ref=f4e406]: Try a demo location
+                  - generic [ref=f4e407]:
+                    - button "Sylhet" [ref=f4e408] [cursor=pointer]
+                    - button "Sunamganj" [ref=f4e409] [cursor=pointer]
+                    - button "Kurigram" [ref=f4e410] [cursor=pointer]
+                    - button "Sirajganj" [ref=f4e411] [cursor=pointer]
+                    - button "Dhaka" [ref=f4e412] [cursor=pointer]
+                    - button "Barishal" [ref=f4e413] [cursor=pointer]
+                - group [ref=f4e414]:
+                  - generic "Enter coordinates" [ref=f4e415] [cursor=pointer]
+          - paragraph [ref=f4e416]: Boundaries © BBS & UN OCHA (COD-AB v03, 2023), CC BY-IGO · © OpenStreetMap contributors
+    - generic [ref=f4e418]:
+      - generic [ref=f4e419]:
+        - generic [ref=f4e420]:
+          - img "Rokkha" [ref=f4e421]
+          - generic [ref=f4e422]:
+            - generic [ref=f4e423]: Rokkha Flood Intelligence
+            - generic [ref=f4e424]: Citizen Portal · Open Climate Safety for Bangladesh
+        - paragraph [ref=f4e425]:
+          - text: If a life is in danger, call the national emergency number
+          - link "999" [ref=f4e426] [cursor=pointer]:
+            - /url: tel:999
+          - text: ". Recorded flood warnings:"
+          - link "1090" [ref=f4e427] [cursor=pointer]:
+            - /url: tel:1090
+          - text: (press 5).
+      - generic [ref=f4e428]:
+        - generic [ref=f4e429]: © 2026 Rokkha. Open Public Safety Intelligence.
+        - generic [ref=f4e430]: Rokkha is not a government emergency service.
+  - region "Notifications alt+T"
+  - alert [ref=f4e431]

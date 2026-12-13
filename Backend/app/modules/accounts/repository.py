@@ -43,7 +43,9 @@ def _to_api(document: dict | None) -> dict | None:
 # USERS
 # ==========================================
 
-async def create_user(name: str, email: str, password_hash: str, role: str = "user") -> dict | None:
+async def create_user(
+    name: str, email: str, password_hash: str, role: str = "user", status: str | None = None
+) -> dict | None:
 
     document = {
         "_id": str(uuid4()),
@@ -57,6 +59,10 @@ async def create_user(name: str, email: str, password_hash: str, role: str = "us
         "location_updated_at": None,
         "created_at": now(),
     }
+
+    # Only stored when it is not the default ("active").
+    if status:
+        document["status"] = status
 
     try:
         await get_db()[USERS].insert_one(document)
@@ -146,6 +152,13 @@ async def list_users(
 async def count_active_admins() -> int:
 
     return await get_db()[USERS].count_documents({"role": "admin", "status": {"$ne": "suspended"}})
+
+
+async def list_pending(limit: int = 200) -> list[dict]:
+
+    cursor = get_db()[USERS].find({"status": "pending"}).sort("created_at", 1).limit(limit)
+
+    return [_to_api(document) async for document in cursor]
 
 
 async def delete_sessions_of(user_id: str) -> int:

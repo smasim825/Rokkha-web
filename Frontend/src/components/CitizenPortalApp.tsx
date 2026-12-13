@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/dates";
 import React, { useState, useEffect, useMemo, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -45,12 +46,12 @@ import {
 // Live Engine Components (strictly adhering to FRONTEND_API_GUIDE.md)
 import type { CitizenView } from "@/components/SideDashboard";
 import { NavAction, SiteHeader } from "@/components/site/SiteNavigation";
+import { PageHeader } from "@/components/rk/PageHeader";
 import type { Need } from "@/services/rescue";
 import { HomePage, ForecastState } from "@/components/site/HomePage";
 import { ContactDirectory } from "@/components/site/ContactDirectory";
-import { useSampleParts } from "@/services/dataSource";
-import { AlertsFeed } from "@/components/AlertsFeed";
-import { AlertsContext } from "@/components/AlertsContext";
+import { useScenario } from "@/state/scenario";
+import { WarningsPage } from "@/components/warnings/WarningsPage";
 import { AnnouncementsList } from "@/components/AnnouncementsList";
 import { usePlaceLabel } from "@/lib/placeName";
 import { displayName } from "@/lib/facilities";
@@ -60,7 +61,8 @@ import { PortalAccessPage } from "@/components/PortalAccessPage";
 import { ALL_DISTRICTS } from "@/lib/districts";
 import districtFloodHistory from "@/data/district_flood_history.json";
 import benchmarkData from "@/data/benchmark_predictions.json";
-import mapAsset from "@/assets/map.png";
+import mapAsset from "@/assets/map.webp";
+import Image from "next/image";
 import logoAsset from "@/assets/logo.png";
 import { mapOutline } from "@/assets/bangladesh-map-outline";
 import { internalDivisionBorders } from "@/assets/bangladesh_division_borders";
@@ -80,8 +82,6 @@ import {
 } from "@/types/api";
 import {
   checkBackendHealth,
-  getPredictions,
-  getAlerts,
   checkPointFlood,
   getModelStatus,
   getNearestAssets,
@@ -89,7 +89,6 @@ import {
 import { AssetNearResult } from "@/types/api";
 import { MyLocationReport } from "@/components/MyLocationReport";
 import { SosCenter } from "@/components/SosCenter";
-import { RescuePanel } from "@/components/RescuePanel";
 import {
   AccountUser,
   SESSION_ENDED,
@@ -102,21 +101,6 @@ import {
   accuracyText,
   readPreciseLocation,
 } from "@/services/location";
-
-// Dynamically import Leaflet map for interactive exploration
-// Admin Control Centre: staff-only code, loaded only on /admin pages.
-const AdminConsole = dynamic(
-  () =>
-    import("@/components/admin/AdminConsole").then((mod) => mod.AdminConsole),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="py-16 text-center text-sm text-rk-muted" role="status">
-        Loading the control centre…
-      </div>
-    ),
-  },
-);
 
 // Rokkha Intelligence page (charts and long text): loaded only on /intelligence.
 const IntelligencePage = dynamic(
@@ -135,6 +119,12 @@ const IntelligencePage = dynamic(
       </div>
     ),
   },
+);
+
+// MapLibre needs the browser: load the rescue portal on the client only.
+const RescueConsole = dynamic(
+  () => import("@/components/rescue/RescueConsole").then((mod) => mod.RescueConsole),
+  { ssr: false, loading: () => <div className="h-[60vh] rounded-2xl border border-rk-line bg-white animate-pulse" /> },
 );
 
 // Bangladesh flood-intelligence map (MapLibre, docs/MAPPING_ARCHITECTURE.md). Loaded only on /map.
@@ -364,8 +354,8 @@ function MapArtwork({
       </div>
 
       {/* Base Bangladesh District & River Network Map (Natural, organic river flow without artificial vector overlays) */}
-      <img
-        src={mapAsset.src}
+      <Image
+        src={mapAsset}
         alt="Flood risk map of Bangladesh"
         className="w-full h-full object-contain relative z-10 select-none pointer-events-none"
       />
@@ -440,9 +430,9 @@ const PAGE_METADATA: Record<
     },
     rescue: {
       eyebrow: "RESCUE COORDINATION",
-      title: "Rescue board",
+      title: "Rescue panel",
       subtitle:
-        "Requests sent with the SOS button, longest-waiting first. For rescuer and admin accounts only.",
+        "Where rescue teams are going and which areas still need help. Teams and moderators coordinate here.",
     },
     contacts: {
       eyebrow: "CONTACTS",
@@ -454,12 +444,6 @@ const PAGE_METADATA: Record<
       title: "The data, model and limits behind Rokkha",
       subtitle:
         "How satellite, rain, river and geographic data become district flood forecasts.",
-    },
-    admin: {
-      eyebrow: "ADMINISTRATION",
-      title: "Teams, accounts and places",
-      subtitle:
-        "Give accounts the rescuer or admin role, and add or remove registered places. For admin accounts only.",
     },
   },
   bn: {
@@ -495,9 +479,9 @@ const PAGE_METADATA: Record<
     },
     rescue: {
       eyebrow: "উদ্ধার সমন্বয়",
-      title: "উদ্ধার বোর্ড",
+      title: "উদ্ধার প্যানেল",
       subtitle:
-        "জরুরি সাহায্য বোতাম দিয়ে পাঠানো অনুরোধ; যিনি সবচেয়ে বেশি অপেক্ষা করছেন তিনি আগে। শুধু উদ্ধারকারী ও অ্যাডমিন অ্যাকাউন্টের জন্য।",
+        "উদ্ধারকারী দল কোথায় যাচ্ছে আর কোন এলাকায় এখনো সাহায্য দরকার। দল ও মডারেটর এখানে সমন্বয় করেন।",
     },
     contacts: {
       eyebrow: "যোগাযোগ",
@@ -509,12 +493,6 @@ const PAGE_METADATA: Record<
       title: "রক্ষার পেছনের তথ্য, মডেল ও সীমাবদ্ধতা",
       subtitle:
         "স্যাটেলাইট, বৃষ্টি, নদী ও ভৌগোলিক তথ্য থেকে জেলাভিত্তিক পূর্বাভাস।",
-    },
-    admin: {
-      eyebrow: "প্রশাসন",
-      title: "দল, অ্যাকাউন্ট ও স্থান",
-      subtitle:
-        "অ্যাকাউন্টকে উদ্ধারকারী বা অ্যাডমিনের ভূমিকা দিন, এবং নিবন্ধিত স্থান যোগ করুন বা মুছুন। শুধু অ্যাডমিন অ্যাকাউন্টের জন্য।",
     },
   },
 };
@@ -568,35 +546,25 @@ function LoadingScreen({ lang = "en" }: { lang?: Language }) {
 
 export function CitizenPortalApp({
   initialView = "overview",
-  adminSection,
 }: {
   initialView?: CitizenView;
-  /** Admin Control Centre section from the URL (/admin/<section>). */
-  adminSection?: string;
 }) {
   const [activeView, setActiveView] = useState<CitizenView>(initialView);
   // No artificial splash: on a help platform nothing may delay the "Request help" button.
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isBackendConnected, setIsBackendConnected] = useState(false);
-  // Today in Bangladesh, set after the page loads (a value fixed at build time
-  // would be an old day). The 2022 Sylhet flood stays one date-pick away.
-  const [targetDate, setTargetDate] = useState("");
-  useEffect(() => {
-    setTargetDate(
-      new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(
-        new Date(),
-      ),
-    );
-  }, []);
-  const [predictions, setPredictions] = useState<DistrictPrediction[]>([]);
-  const [alerts, setAlerts] = useState<AlertItem[]>([]);
-  // The date whose forecast has finished loading (null while the first one loads).
-  const [forecastLoadedFor, setForecastLoadedFor] = useState<string | null>(
-    null,
-  );
+  // The shared scenario: one day and one set of district levels for every screen (state/scenario.tsx).
+  // Demo mode = a fixed simulated monsoon day; live mode = the real model's stored forecast for today.
+  const scenario = useScenario();
+  const targetDate = scenario.day;
+  const setTargetDate = scenario.setDay;
+  const predictions: DistrictPrediction[] = useMemo(() => scenario.dayData?.predictions ?? [], [scenario.dayData]);
+  const alerts: AlertItem[] = useMemo(() => scenario.view?.alerts ?? [], [scenario.view]);
+  const forecastLoadedFor = scenario.dayData ? scenario.day : null;
   // Places registered in the backend near the selected district (never invented).
   const [reportAssets, setReportAssets] = useState<AssetNearResult[]>([]);
+  const [reportAssetsLoaded, setReportAssetsLoaded] = useState(false);
   // The logged-in account (null = guest). Set only from the backend's answers.
   const [accountUser, setAccountUser] = useState<AccountUser | null>(null);
   const [selectedPcode, setSelectedPcode] = useState("BD6090"); // Sunamganj default
@@ -712,8 +680,9 @@ export function CitizenPortalApp({
       ? DIVISIONS_BN[meta?.division || ""] || meta?.division || "বাংলাদেশ"
       : meta?.division || hist?.division || "Bangladesh";
 
-    const rank = hist?.rank ?? 1;
-    const eventsObserved = hist?.events_observed ?? 6;
+    // Rank among the 64 districts by past floods (2016-2024 satellite record); null when not computed.
+    const rank: number | null = typeof hist?.rank === "number" ? hist.rank : null;
+    const eventsObserved = hist?.events_observed ?? 0;
     const eventsFlooded = hist?.events_flooded ?? 0;
     const maxFloodedShare = hist?.max_flooded_share
       ? (hist.max_flooded_share * 100).toFixed(1) + "%"
@@ -735,17 +704,17 @@ export function CitizenPortalApp({
     const riskBadge =
       pred?.alert_level === "alert"
         ? {
-            text: isBn ? "সতর্কতা" : "ALERT",
-            color: "bg-rk-danger text-white",
+            text: isBn ? "বিপদ" : "Danger",
+            color: "bg-rk-risk-alert text-white",
           }
         : pred?.alert_level === "watch"
           ? {
-              text: isBn ? "নজরদারি" : "WATCH",
-              color: "bg-rk-warning-accent text-white",
+              text: isBn ? "প্রস্তুত থাকুন" : "Get ready",
+              color: "bg-rk-risk-watch text-rk-forest",
             }
           : pred?.alert_level === "none"
             ? {
-                text: isBn ? "কম সম্ভাবনা" : "LOW CHANCE",
+                text: isBn ? "কম ঝুঁকি" : "Low risk",
                 color: "bg-rk-risk-low text-rk-forest",
               }
             : pred?.status === "unsupported"
@@ -803,33 +772,23 @@ export function CitizenPortalApp({
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Fetch Predictions & Alerts when target date changes
-  useEffect(() => {
-    if (!targetDate) return;
-    let mounted = true;
-    getPredictions(targetDate).then((data) => {
-      if (!mounted) return;
-      setPredictions(data);
-      setForecastLoadedFor(targetDate);
-    });
-    getAlerts(targetDate).then((data) => {
-      if (mounted) setAlerts(data);
-    });
 
-    return () => {
-      mounted = false;
-    };
-  }, [targetDate]);
 
   // Registered places near the selected district's centre, from the backend only.
   useEffect(() => {
     let mounted = true;
     const center = DISTRICT_CENTERS[selectedPcode];
     setReportAssets([]);
+    setReportAssetsLoaded(false);
     if (!center) return;
-    getNearestAssets(center[1], center[0], 50000).then((data) => {
-      if (mounted) setReportAssets(data.slice(0, 5));
-    });
+    getNearestAssets(center[1], center[0], 50000)
+      .then((data) => {
+        if (mounted) setReportAssets(data.slice(0, 5));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setReportAssetsLoaded(true);
+      });
     return () => {
       mounted = false;
     };
@@ -892,8 +851,6 @@ export function CitizenPortalApp({
     logOut().finally(() => setAccountUser(null));
   };
 
-  // The backend makes one forecast per UTC day (daily update, about 09:30 in Bangladesh).
-  const todayUtc = new Date().toISOString().slice(0, 10);
 
   const isForecastLoading = forecastLoadedFor !== targetDate;
   const hasForecast = predictions.length > 0;
@@ -937,11 +894,10 @@ export function CitizenPortalApp({
     if (window.innerWidth < 768) setIsSidebarCollapsed(true);
   }, []);
 
-  const sampleParts = useSampleParts();
   const homeForecastState: ForecastState =
     !targetDate || isForecastLoading
       ? "loading"
-      : sampleParts.includes("predictions")
+      : scenario.failed
         ? "unavailable"
         : predictions.length === 0
           ? "none"
@@ -992,7 +948,8 @@ export function CitizenPortalApp({
       if (window.innerWidth < 768) setIsSidebarCollapsed(true);
       const targetPath = view === "overview" ? "/" : `/${view}`;
       if (window.location.pathname !== targetPath) {
-        window.history.pushState({ view }, "", targetPath);
+        // Keep the shared day and district (?day=&district=) when moving between pages.
+        window.history.pushState({ view }, "", targetPath + window.location.search);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1011,7 +968,6 @@ export function CitizenPortalApp({
         path === "hydro" ||
         path === "shelters" ||
         path === "rescue" ||
-        path === "admin" ||
         path === "contacts" ||
         path === "intelligence" ||
         path === "login"
@@ -1088,115 +1044,79 @@ export function CitizenPortalApp({
               {activeView !== "overview" &&
                 activeView !== "login" &&
                 activeView !== "intelligence" && (
-                  <section className="w-full max-w-[1360px] mx-auto px-3 sm:px-6 md:px-8 py-2 sm:py-3 space-y-2 sm:space-y-3">
+                  <section className={`w-full mx-auto py-2 sm:py-3 space-y-2 sm:space-y-3 ${activeView === "rescue" ? "max-w-[1840px] px-2 sm:px-3 lg:px-4" : activeView === "map" ? "max-w-[1360px] px-4 sm:px-6 md:px-8 lg:px-10" : "max-w-[1360px] px-3 sm:px-6 md:px-8"}`}>
                     {/* Page Header & Global Context Controls (hidden on Forecast & Early Warnings to avoid duplicate titles with the section header) */}
                     {activeView === "shelters" && (
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-0.5">
-                        <div className="max-w-xl">
-                          <h1 className="text-xl sm:text-2xl font-extrabold text-rk-ink tracking-tight leading-tight">
-                            {PAGE_METADATA[lang][activeView].title}
-                          </h1>
-                        </div>
-
-                        <Card className="p-2 border-rk-line bg-white rounded-xl shadow-xs flex flex-wrap items-center gap-2 sm:shrink-0">
-                          <div className="flex items-center gap-1.5 flex-1 min-w-0 sm:flex-none">
-                            <MapPin
-                              className="w-4 h-4 text-rk-muted shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span className="text-sm font-semibold text-rk-ink shrink-0">
-                              {t.label_district}
-                            </span>
-                            <Select
-                              value={selectedPcode}
-                              onValueChange={(val) => handleSelectDistrict(val)}
-                            >
-                              <SelectTrigger
-                                aria-label={t.label_district}
-                                className="h-10 w-full min-w-0 sm:w-56 text-sm font-semibold bg-rk-page border-rk-line rounded-lg"
-                              >
-                                <SelectValue
-                                  placeholder={t.placeholder_select_district}
-                                />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {ALL_DISTRICTS.map((d) => (
-                                  <SelectItem key={d.pcode} value={d.pcode}>
-                                    {lang === "bn"
-                                      ? `${DISTRICTS_BN[d.pcode] || d.name} (${DIVISIONS_BN[d.division] || d.division})`
-                                      : `${d.name} (${d.division})`}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Button
-                              onClick={() => setIsDistrictReportOpen(true)}
-                              className="bg-rk-brand hover:bg-rk-brand-strong text-white font-semibold text-sm px-3 h-10 rounded-lg flex items-center gap-1.5 shadow-xs transition-colors"
-                              title={`View comprehensive flood report for ${selectedName}`}
-                            >
-                              <FileText
-                                className="w-4 h-4 text-rk-mist"
-                                aria-hidden="true"
-                              />
-                              <span>{t.btn_my_district}</span>
-                              <span className="text-xs px-1.5 py-0.5 rounded bg-black/25 text-white font-semibold">
+                      <div className="space-y-2 pb-1">
+                        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-rk-muted">
+                          <button type="button" onClick={() => navigateToPage("overview")} className="hover:text-rk-forest">{lang === "bn" ? "হোম" : "Home"}</button>
+                          <span>/</span>
+                          <span>{lang === "bn" ? "জরুরি সহায়তা" : "Emergency Aid"}</span>
+                          <span>/</span>
+                          <span className="font-semibold text-rk-forest">{PAGE_METADATA[lang][activeView].title}</span>
+                        </nav>
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#165B43] shrink-0">
+                              <Shield className="w-5 h-5" aria-hidden="true" />
+                            </div>
+                            <div>
+                              <h1 className="text-[22px] sm:text-[24px] font-extrabold text-rk-forest leading-tight">
+                                {PAGE_METADATA[lang][activeView].title}
+                              </h1>
+                              <p className="text-xs text-rk-muted inline-flex items-center gap-1.5 mt-0.5">
+                                <span className="h-2 w-2 rounded-full bg-[#2E9E5B]" aria-hidden="true" />
                                 {lang === "bn"
-                                  ? DISTRICTS_BN[selectedPcode] || selectedName
-                                  : selectedName}
-                              </span>
-                            </Button>
-
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={handleDetectMyLocation}
-                              disabled={gpsState.kind === "locating"}
-                              className="h-10 px-3 border-rk-line text-rk-ink hover:bg-rk-page flex items-center gap-1.5 text-sm font-semibold rounded-lg"
-                              title={
-                                lang === "bn"
-                                  ? "আমার সঠিক অবস্থানের বন্যা তথ্য দেখুন"
-                                  : "Check the flood report for my exact location"
-                              }
-                            >
-                              <Crosshair
-                                aria-hidden="true"
-                                className={`w-4 h-4 text-rk-ink ${gpsState.kind === "locating" ? "motion-safe:animate-spin" : ""}`}
-                              />
-                              <span>
-                                {gpsState.kind === "locating"
-                                  ? lang === "bn"
-                                    ? "খোঁজা হচ্ছে..."
-                                    : "Locating..."
-                                  : t.btn_gps}
-                              </span>
-                            </Button>
+                                  ? `${DISTRICTS_BN[selectedPcode] || selectedName} জেলা`
+                                  : `${selectedName} District`}
+                              </p>
+                            </div>
                           </div>
-                          {gpsState.kind !== "idle" && (
-                            <p
-                              role="status"
-                              aria-live="polite"
-                              title={
-                                gpsState.kind === "error"
-                                  ? gpsState.message
-                                  : undefined
-                              }
-                              className={`text-[11px] leading-snug whitespace-nowrap truncate max-w-[220px] ${gpsState.kind === "error" ? "text-rk-danger font-semibold" : "text-rk-muted"}`}
-                            >
-                              {gpsState.kind === "locating" &&
-                                (lang === "bn"
-                                  ? "অবস্থান খোঁজা হচ্ছে..."
-                                  : "Locating...")}
-                              {gpsState.kind === "found" &&
-                                (lang === "bn"
-                                  ? `আপনার অবস্থান: ${currentPlace || "নাম খোঁজা হচ্ছে…"}`
-                                  : `Your location: ${currentPlace || "finding the place name…"}`)}
-                              {gpsState.kind === "error" && gpsState.message}
-                            </p>
-                          )}
-                        </Card>
+
+                          <Card className="p-2 border-rk-line bg-white rounded-xl shadow-xs flex flex-wrap items-center gap-2 lg:shrink-0">
+                            <div className="flex items-center gap-1.5 flex-1 min-w-0 sm:flex-none">
+                              <MapPin className="w-4 h-4 text-rk-muted shrink-0" aria-hidden="true" />
+                              <span className="text-xs font-semibold text-rk-muted shrink-0">{t.label_district}</span>
+                              <Select value={selectedPcode} onValueChange={(val) => handleSelectDistrict(val)}>
+                                <SelectTrigger aria-label={t.label_district} className="h-9 w-full min-w-0 sm:w-48 text-xs font-semibold bg-rk-page border-rk-line rounded-lg">
+                                  <SelectValue placeholder={t.placeholder_select_district} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {ALL_DISTRICTS.map((d) => (
+                                    <SelectItem key={d.pcode} value={d.pcode}>
+                                      {lang === "bn" ? `${DISTRICTS_BN[d.pcode] || d.name} (${DIVISIONS_BN[d.division] || d.division})` : `${d.name} (${d.division})`}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Button
+                                size="sm"
+                                onClick={handleDetectMyLocation}
+                                disabled={gpsState.kind === "locating"}
+                                className="h-9 px-3 bg-[#165B43] hover:bg-[#114835] text-white flex items-center gap-1.5 text-xs font-semibold rounded-lg"
+                              >
+                                <Crosshair aria-hidden="true" className={`w-3.5 h-3.5 ${gpsState.kind === "locating" ? "motion-safe:animate-spin" : ""}`} />
+                                <span>{gpsState.kind === "locating" ? (lang === "bn" ? "খোঁজা হচ্ছে..." : "Locating...") : t.btn_gps}</span>
+                              </Button>
+
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsDistrictReportOpen(true)}
+                                className="border-rk-line bg-white hover:bg-rk-page text-rk-forest font-semibold text-xs px-3 h-9 rounded-lg flex items-center gap-1.5"
+                              >
+                                <FileText className="w-3.5 h-3.5 text-[#165B43]" aria-hidden="true" />
+                                <span>{t.btn_my_district}</span>
+                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#EAF7EF] text-[#156B3D] font-bold">
+                                  {lang === "bn" ? DISTRICTS_BN[selectedPcode] || selectedName : selectedName}
+                                </span>
+                              </Button>
+                            </div>
+                          </Card>
+                        </div>
                       </div>
                     )}
 
@@ -1215,11 +1135,7 @@ export function CitizenPortalApp({
                     {activeView === "map" && (
                       <FloodMapExplorer
                         lang={lang}
-                        targetDate={targetDate}
-                        onChangeTargetDate={setTargetDate}
                         checkRequest={mapCheckRequest}
-                        predictions={predictions}
-                        isForecastLoading={isForecastLoading}
                         onOpenDistrictReport={(pcode, name) => {
                           handleSelectDistrict(pcode, name);
                           setIsDistrictReportOpen(true);
@@ -1231,24 +1147,12 @@ export function CitizenPortalApp({
                     {activeView === "alerts" && (
                       <div className="space-y-5">
                         <AnnouncementsList lang={lang} />
-                        <AlertsFeed
-                          alerts={alerts}
-                          targetDate={targetDate}
-                          isLoading={isForecastLoading}
-                          hasForecast={hasForecast}
-                          unreachable={sampleParts.includes("predictions")}
-                          lang={lang}
-                          selectedDistrictPcode={selectedPcode}
-                          onSelectDistrict={(pcode, name) => {
+                        <WarningsPage
+                          bn={lang === "bn"}
+                          onOpenReport={(pcode, name) => {
                             handleSelectDistrict(pcode, name);
+                            setIsDistrictReportOpen(true);
                           }}
-                          onChangeTargetDate={setTargetDate}
-                        />
-                        <AlertsContext
-                          lang={lang}
-                          predictions={predictions}
-                          isLoading={isForecastLoading}
-                          sample={sampleParts.includes("predictions")}
                           onNavigate={(view) => navigateToPage(view)}
                         />
                       </div>
@@ -1273,36 +1177,16 @@ export function CitizenPortalApp({
                       </div>
                     )}
 
-                    {/* Staff pages: their own title, no citizen controls. */}
-                    {activeView === "rescue" && (
-                      <h1 className="pt-2 text-2xl sm:text-[28px] font-extrabold text-rk-ink tracking-tight">
-                        {PAGE_METADATA[lang][activeView].title}
-                      </h1>
-                    )}
-
                     {/* Rescuers: requests for help */}
                     {activeView === "rescue" && (
-                      <RescuePanel
+                      <RescueConsole
                         user={accountUser}
                         lang={lang}
+                        onEntered={(user) => setAccountUser(user)}
                         onOpenLogin={() => navigateToPage("login")}
                       />
                     )}
 
-                    {/* Admins: roles and registered places */}
-                    {activeView === "admin" && (
-                      <AdminConsole
-                        user={accountUser}
-                        lang={lang}
-                        initialSection={adminSection}
-                        onOpenLogin={() => navigateToPage("login")}
-                        placesProps={{
-                          districtPcode: selectedPcode,
-                          districtName: selectedName,
-                          pickedPoint: inspectedPoint,
-                        }}
-                      />
-                    )}
                   </section>
                 )}
             </div>
@@ -1345,8 +1229,8 @@ export function CitizenPortalApp({
                       aria-hidden="true"
                     />
                     {aboutLang === "bn"
-                      ? "সরকারি সতর্কবার্তা নয়: সতর্কবার্তা ও বিপদসীমা দেয় FFWC (BWDB)।"
-                      : "Not an official warning: warnings and danger levels come from FFWC (BWDB)."}
+                      ? "সরকারি সতর্কবার্তা নয়।"
+                      : "Not an official government warning."}
                   </li>
                   <li className="flex gap-2">
                     <CheckCircle2
@@ -1412,13 +1296,19 @@ export function CitizenPortalApp({
                   <div className="text-[10px] sm:text-xs text-rk-muted">
                     {districtReport.division}{" "}
                     {lang === "bn" ? "বিভাগ" : "Division"} •{" "}
-                    {lang === "bn" ? "জাতীয় র‍্যাংক #" : "National Rank #"}
                     {lang === "bn"
-                      ? toBnNum(districtReport.rank)
-                      : districtReport.rank}{" "}
-                    / {lang === "bn" ? "৬৪" : "64"} •{" "}
-                    {lang === "bn" ? "পূর্বাভাস তারিখ:" : "Forecast Date:"}{" "}
-                    {lang === "bn" ? toBnNum(targetDate) : targetDate}
+                      ? `পূর্বাভাস: ${formatDay(targetDate, "bn")}`
+                      : `Forecast for ${formatDay(targetDate, "en")}`}
+                    {districtReport.rank !== null && (
+                      <>
+                        {" "}•{" "}
+                        <span title={lang === "bn" ? "২০১৬–২০২৪ সালের স্যাটেলাইটে দেখা বন্যার রেকর্ড অনুযায়ী ৬৪ জেলার মধ্যে অবস্থান (১ = সবচেয়ে বেশি বন্যা)" : "Where this district stands among all 64 by floods seen from satellite in 2016–2024 (1 = flooded most)"}>
+                          {lang === "bn"
+                            ? `অতীত বন্যার রেকর্ডে ৬৪ জেলার মধ্যে ${toBnNum(districtReport.rank)} নম্বর`
+                            : `Past floods: #${districtReport.rank} of 64 districts (1 = flooded most, 2016–2024)`}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </DialogHeader>
 
@@ -1460,6 +1350,13 @@ export function CitizenPortalApp({
                     assets={reportAssets}
                     isBn={lang === "bn"}
                   />
+                  {reportAssetsLoaded && reportAssets.length === 0 && (
+                    <p className="mt-2 text-[12px] text-rk-muted">
+                      {lang === "bn"
+                        ? "৫০ কিমির মধ্যে কোনো নিবন্ধিত আশ্রয়কেন্দ্র বা স্থাপনা নেই। জরুরি প্রয়োজনে ৯৯৯-এ ফোন করুন।"
+                        : "No registered shelters or assets within 50 km. In an emergency call 999."}
+                    </p>
+                  )}
                   {reportAssets.length > 0 && (
                     <div className="mt-2">
                       <p className="text-[11px] font-semibold text-rk-muted">
@@ -1809,12 +1706,8 @@ export function CitizenPortalApp({
           onLoginSuccess={(user) => {
             if (user) setAccountUser(user);
             setIsLoginOpen(false);
-            // Rescue teams and admins land on their board; everyone else on the forecast for their area.
-            navigateToPage(
-              user && (user.role === "rescuer" || user.role === "admin")
-                ? "rescue"
-                : "map",
-            );
+            // Moderators and rescue teams land on the rescue page, everyone else on the flood map.
+            navigateToPage(user?.role === "admin" || user?.role === "rescuer" ? "rescue" : "map");
           }}
           lang={lang}
           onToggleLanguage={toggleLanguage}

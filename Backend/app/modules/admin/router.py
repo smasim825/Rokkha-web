@@ -92,7 +92,7 @@ async def get_audit(
 # ---------- accounts ----------
 
 @router.patch("/users/{user_id}/status", response_model=UserResponse)
-async def change_status(user_id: str, data: StatusRequest, admin: dict = Depends(require_permission("users.manage"))):
+async def change_status(user_id: str, data: StatusRequest, admin: dict = Depends(require_permission("users.manage", real_only=True))):
     action = "account_suspended" if data.status == "suspended" else "account_reactivated"
     try:
         before, after = await accounts.set_status(admin, user_id, data.status)
@@ -147,7 +147,7 @@ async def all_announcements(user: dict = Depends(require_permission("announcemen
 
 
 @router.post("/announcements", status_code=201)
-async def publish(data: AnnouncementIn, admin: dict = Depends(require_permission("announcements.publish"))):
+async def publish(data: AnnouncementIn, admin: dict = Depends(require_permission("announcements.publish", real_only=True))):
     ann = await service.publish_announcement(admin, data.title, data.body, data.level, data.district_pcodes)
     await audit.record(admin, "announcement_published", "announcement", ann["id"], ann["title"],
                        details={"level": data.level, "districts": len(data.district_pcodes) or "all"})
@@ -155,7 +155,7 @@ async def publish(data: AnnouncementIn, admin: dict = Depends(require_permission
 
 
 @router.patch("/announcements/{ann_id}")
-async def correct(ann_id: str, data: AnnouncementFix, admin: dict = Depends(require_permission("announcements.publish"))):
+async def correct(ann_id: str, data: AnnouncementFix, admin: dict = Depends(require_permission("announcements.publish", real_only=True))):
     try:
         check_not_official(data.title)
         check_not_official(data.body)
@@ -171,7 +171,7 @@ async def correct(ann_id: str, data: AnnouncementFix, admin: dict = Depends(requ
 
 
 @router.post("/announcements/{ann_id}/withdraw")
-async def withdraw(ann_id: str, data: Reason, admin: dict = Depends(require_permission("announcements.publish"))):
+async def withdraw(ann_id: str, data: Reason, admin: dict = Depends(require_permission("announcements.publish", real_only=True))):
     try:
         after = await service.withdraw_announcement(admin, ann_id, data.reason)
     except service.AnnouncementNotFound:

@@ -1,0 +1,202 @@
+- generic [active] [ref=e1]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e7]:
+        - button "Rokkha home" [ref=e8] [cursor=pointer]:
+          - img "Rokkha" [ref=e9]
+        - navigation "Main" [ref=e10]:
+          - button "Home" [ref=e11] [cursor=pointer]
+          - button "Flood intelligence" [ref=e13] [cursor=pointer]
+          - button "Forecasts & alerts" [ref=e17] [cursor=pointer]
+          - button "Get help" [ref=e21] [cursor=pointer]
+          - button "Rescue teams" [ref=e25] [cursor=pointer]
+          - button "About" [ref=e29] [cursor=pointer]
+        - generic [ref=e32]:
+          - button "বাংলায় দেখুন" [ref=e33] [cursor=pointer]: বাংলা
+          - button "Request help" [ref=e34] [cursor=pointer]
+      - generic [ref=e42]:
+        - generic [ref=e44]:
+          - generic [ref=e45]:
+            - paragraph [ref=e46]: Flood intelligence & early warning
+            - heading "See the risk before the water rises." [level=1] [ref=e48]
+            - paragraph [ref=e49]: Rokkha brings flood forecasting, geographic intelligence and early warnings together to help people and communities in Bangladesh understand changing flood risk and prepare ahead.
+            - generic [ref=e50]:
+              - button "Explore flood intelligence" [ref=e51] [cursor=pointer]
+              - button "Request assistance" [ref=e54] [cursor=pointer]
+            - link "How Rokkha works" [ref=e62] [cursor=pointer]:
+              - /url: "#how"
+            - generic [ref=e65]:
+              - paragraph [ref=e66]: Today's model forecast · 19 Nov 2026
+              - generic [ref=e67]: Not issued yet for this day (usually ready in the morning).
+          - generic [ref=e71]:
+            - 'img "Illustration: how Rokkha reads a flood A drawing of Bangladesh with its main rivers. Rain moves in from the north-east, a shaded area grows along the rivers over 24 hours and a few places are marked to watch. It is an illustration, not a forecast." [ref=e72]':
+              - generic [ref=e139]:
+                - generic [ref=e140]: RAINFALL
+                - generic [ref=e141]: RIVER NETWORK
+                - generic [ref=e142]: AREA TO WATCH
+            - paragraph [ref=e145]: ILLUSTRATION · NOT A LIVE FORECAST
+            - generic [ref=e146]:
+              - group "Illustrative forecast time" [ref=e147]:
+                - button "Now" [pressed] [ref=e148] [cursor=pointer]
+                - button "+6 h" [ref=e149] [cursor=pointer]
+                - button "+24 h" [ref=e150] [cursor=pointer]
+              - paragraph [ref=e153]: Rain arriving over the hills
+        - region "Understand the changing risk" [ref=e154]:
+          - generic [ref=e155]:
+            - paragraph [ref=e156]: What Rokkha shows
+            - heading "Understand the changing risk" [level=2] [ref=e157]
+            - paragraph [ref=e158]: Floods build up from rain, rivers and the shape of the land. Rokkha puts these together every day so you can see where water may rise and when to get ready.
+          - generic [ref=e159]:
+            - button [ref=e161] [cursor=pointer]:
+              - heading "Daily flood forecasts" [level=3] [ref=e175]
+              - paragraph [ref=e176]: Every morning a machine-learning model estimates the chance of flooding in each district that day, from recent rain, river flow and satellite observations.
+              - generic [ref=e177]:
+                - list "Forecast levels" [ref=e178]:
+                  - listitem [ref=e179]: Low chance
+                  - listitem [ref=e181]: Watch
+                  - listitem [ref=e183]: Alert
+                - generic [ref=e185]: Open the forecast map
+            - button "Geographic risk view Tap any spot on the map to see its modelled flood depth and whether satellites saw it flooded before. Open" [ref=e189] [cursor=pointer]:
+              - generic [ref=e195]:
+                - generic [ref=e196]: Geographic risk view
+                - generic [ref=e197]: Tap any spot on the map to see its modelled flood depth and whether satellites saw it flooded before.
+                - generic [ref=e198]: Open
+            - button "Early warnings Districts move to Watch or Alert when the chance is high, with registered shelters and hospitals in each one. Open" [ref=e202] [cursor=pointer]:
+              - generic [ref=e209]:
+                - generic [ref=e210]: Early warnings
+                - generic [ref=e211]: Districts move to Watch or Alert when the chance is high, with registered shelters and hospitals in each one.
+                - generic [ref=e212]: Open
+          - generic [ref=e225]:
+            - heading "Environmental monitoring" [level=3] [ref=e226]
+            - paragraph [ref=e227]: Rain, river flow and radar-satellite flood observations are collected for every district each day. Missing data is shown as missing, never as safe.
+        - region "From environmental data to awareness" [ref=e228]:
+          - generic [ref=e229]:
+            - generic [ref=e230]:
+              - paragraph [ref=e231]: How Rokkha works
+              - heading "From environmental data to awareness" [level=2] [ref=e232]
+              - paragraph [ref=e233]: Four steps run every day. Each one uses open, named data sources.
+            - list [ref=e234]:
+              - listitem [ref=e236]:
+                - generic [ref=e240]:
+                  - paragraph [ref=e241]: "01"
+                  - heading "Environmental information" [level=3] [ref=e242]
+                  - paragraph [ref=e243]: Daily rain, river flow and satellite flood observations for each district.
+                  - list [ref=e244]:
+                    - listitem [ref=e245]: ERA5
+                    - listitem [ref=e246]: GFS
+                    - listitem [ref=e247]: GloFAS
+                    - listitem [ref=e248]: Sentinel-1
+              - listitem [ref=e249]:
+                - generic [ref=e254]:
+                  - paragraph [ref=e255]: "02"
+                  - heading "Geographic analysis" [level=3] [ref=e256]
+                  - paragraph [ref=e257]: Each district's distance to big rivers, its modelled flood hazard and how often it flooded before.
+                  - list [ref=e258]:
+                    - listitem [ref=e259]: JRC hazard
+                    - listitem [ref=e260]: district level
+              - listitem [ref=e261]:
+                - generic [ref=e275]:
+                  - paragraph [ref=e276]: "03"
+                  - heading "Forecast interpretation" [level=3] [ref=e277]
+                  - paragraph [ref=e278]: A machine-learning model, trained on floods seen by satellite since 2016, estimates the chance of flooding.
+                  - list [ref=e279]:
+                    - listitem [ref=e280]: XGBoost
+                    - listitem [ref=e281]: daily
+              - listitem [ref=e282]:
+                - generic [ref=e289]:
+                  - paragraph [ref=e290]: "04"
+                  - heading "Risk awareness and alerts" [level=3] [ref=e291]
+                  - paragraph [ref=e292]: When the chance is high a district goes to Watch or Alert. A model estimate, not an official warning.
+                  - list [ref=e293]:
+                    - listitem [ref=e294]: Watch
+                    - listitem [ref=e295]: Alert
+            - paragraph [ref=e297]:
+              - text: The model was checked on the 2023–2024 floods, which it never saw while learning. It can miss floods and give false alarms; it covers districts, not single villages.
+              - button "Read about the model and its limits" [ref=e298] [cursor=pointer]
+        - region "Explore flood intelligence" [ref=e299]:
+          - generic [ref=e300]:
+            - paragraph [ref=e301]: Explore
+            - heading "Explore flood intelligence" [level=2] [ref=e302]
+          - generic [ref=e303]:
+            - generic [ref=e305]:
+              - generic [ref=e306]:
+                - heading "Districts to watch today" [level=3] [ref=e307]
+                - generic [ref=e308]: 19 Nov 2026
+              - paragraph [ref=e309]:
+                - text: "Model estimate, not an official warning. Official warnings:"
+                - link "ffwc.gov.bd" [ref=e310] [cursor=pointer]:
+                  - /url: https://www.ffwc.gov.bd/
+              - status [ref=e312]:
+                - generic [ref=e315]:
+                  - generic [ref=e316]: No forecast for this day yet
+                  - generic [ref=e317]: The daily forecast is usually ready in the morning, Bangladesh time.
+              - button "All current warnings" [ref=e319] [cursor=pointer]
+            - generic [ref=e322]:
+              - button "Forecast map Every district coloured by today's forecast level." [ref=e324] [cursor=pointer]:
+                - generic [ref=e328]:
+                  - generic [ref=e329]: Forecast map
+                  - generic [ref=e330]: Every district coloured by today's forecast level.
+              - button "Check a place Use your location or tap the map for that exact spot." [ref=e334] [cursor=pointer]:
+                - generic [ref=e339]:
+                  - generic [ref=e340]: Check a place
+                  - generic [ref=e341]: Use your location or tap the map for that exact spot.
+              - button "Nearby shelters Registered shelters, schools and clinics near you." [ref=e345] [cursor=pointer]:
+                - generic [ref=e350]:
+                  - generic [ref=e351]: Nearby shelters
+                  - generic [ref=e352]: Registered shelters, schools and clinics near you.
+              - generic [ref=e356]:
+                - heading "Flood safety guidance" [level=3] [ref=e357]
+                - list [ref=e361]:
+                  - listitem [ref=e362]: "Keep a bag ready: papers in plastic, medicine, torch, charger, dry food."
+                  - listitem [ref=e363]: Do not walk, swim or drive through moving water.
+                  - listitem [ref=e364]: After the flood, drink only boiled or treated water.
+                - button "More safety advice" [ref=e365] [cursor=pointer]
+        - region "Preparedness and assistance" [ref=e368]:
+          - generic [ref=e369]:
+            - generic [ref=e370]:
+              - paragraph [ref=e371]: When flooding affects you
+              - heading "Preparedness and assistance" [level=2] [ref=e372]
+              - paragraph [ref=e373]: "If you are affected by flooding you can ask for help without an account. Choose what you need:"
+              - list [ref=e374]:
+                - listitem [ref=e375]:
+                  - button "Rescue and evacuation" [ref=e376] [cursor=pointer]
+                - listitem [ref=e380]:
+                  - button "Food and drinking water" [ref=e381] [cursor=pointer]
+                - listitem [ref=e385]:
+                  - button "Medical assistance" [ref=e386] [cursor=pointer]
+                - listitem [ref=e390]:
+                  - button "Shelter and housing safety" [ref=e391] [cursor=pointer]
+              - generic [ref=e395]:
+                - button "Track my request" [ref=e396] [cursor=pointer]
+                - button "Verified rescue and relief numbers" [ref=e399] [cursor=pointer]
+            - generic [ref=e403]:
+              - heading "For rescue and relief teams" [level=3] [ref=e410]
+              - paragraph [ref=e411]: Authorised organisations share one board of requests. One team accepts a request, confirms when it sets off and updates progress, so others can see it is handled and two teams do not go to the same home.
+              - button "Rescue team login" [ref=e412] [cursor=pointer]
+        - generic [ref=e422]:
+          - heading "Better awareness today can help communities prepare for tomorrow." [level=2] [ref=e423]
+          - generic [ref=e424]:
+            - button "Explore flood intelligence" [ref=e425] [cursor=pointer]
+            - button "Request assistance" [ref=e428] [cursor=pointer]
+          - 'link "Official flood warnings: Flood Forecasting and Warning Centre" [ref=e436] [cursor=pointer]':
+            - /url: https://www.ffwc.gov.bd/
+    - generic [ref=e442]:
+      - generic [ref=e443]:
+        - generic [ref=e444]:
+          - img "Rokkha" [ref=e445]
+          - generic [ref=e446]:
+            - generic [ref=e447]: Rokkha Flood Intelligence
+            - generic [ref=e448]: Citizen Portal · Open Climate Safety for Bangladesh
+        - paragraph [ref=e449]:
+          - text: If a life is in danger, call the national emergency number
+          - link "999" [ref=e450] [cursor=pointer]:
+            - /url: tel:999
+          - text: ". Recorded flood warnings:"
+          - link "1090" [ref=e451] [cursor=pointer]:
+            - /url: tel:1090
+          - text: (press 5).
+      - generic [ref=e452]:
+        - generic [ref=e453]: © 2026 Rokkha. Open Public Safety Intelligence.
+        - generic [ref=e454]: Rokkha is not a government emergency service.
+  - region "Notifications alt+T"
+  - alert [ref=e455]

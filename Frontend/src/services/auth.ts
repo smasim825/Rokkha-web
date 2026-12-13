@@ -34,7 +34,7 @@ export interface AccountUser {
   location_updated_at: string | null;
   created_at: string;
   /** "suspended" accounts cannot log in (set by an admin). Older backends do not send it. */
-  status?: "active" | "suspended";
+  status?: "active" | "suspended" | "pending";
   last_login_at?: string | null;
 }
 
@@ -70,9 +70,12 @@ export interface LocationReport {
 /** `status` 0 = the backend could not be reached at all. */
 export class AuthError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** The server's `detail` when it is an object (e.g. a 409 with `{message, owner}`). */
+  detail?: Record<string, unknown>;
+  constructor(status: number, message: string, detail?: Record<string, unknown>) {
     super(message);
     this.status = status;
+    this.detail = detail;
   }
 }
 
@@ -90,6 +93,7 @@ function setToken(token: string | null) {
 function readDetail(body: any, fallback: string): string {
   const detail = body?.detail;
   if (typeof detail === "string") return detail;
+  if (detail && typeof detail === "object" && typeof detail.message === "string") return detail.message;
   // Validation errors come as a list: show each message.
   if (Array.isArray(detail)) {
     return detail
@@ -104,7 +108,16 @@ function readDetail(body: any, fallback: string): string {
 export const SESSION_ENDED = "rokkha:session-ended";
 
 /** One call to the backend, with the login token when there is one. Throws AuthError. */
-export async function call<T>(path: string, init: RequestInit = {}, withToken = true): Promise<T> {
+export function call<T>(path: string, init: RequestInit = {}, withToken = true): Promise<T> {
+  return send<T>(path, init, withToken, false) as Promise<T>;
+}
+
+/** Like `call`, for polling with a version: a 304 (nothing changed) gives "unchanged" instead of a body. */
+export function callAllowNotModified<T>(path: string, init: RequestInit = {}, withToken = true): Promise<T | "unchanged"> {
+  return send<T>(path, init, withToken, true);
+}
+
+async function send<T>(path: string, init: RequestInit, withToken: boolean, allowNotModified: boolean): Promise<T | "unchanged"> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   const token = getToken();
   if (withToken && token) headers.Authorization = `Bearer ${token}`;
@@ -117,6 +130,7 @@ export async function call<T>(path: string, init: RequestInit = {}, withToken = 
   }
 
   if (res.status === 204) return undefined as T;
+  if (allowNotModified && res.status === 304) return "unchanged";
 
   let body: any = null;
   try {
@@ -132,7 +146,8 @@ export async function call<T>(path: string, init: RequestInit = {}, withToken = 
       // Tell the page at once (expired session, suspended account, logged out elsewhere).
       if (typeof window !== "undefined") window.dispatchEvent(new Event(SESSION_ENDED));
     }
-    throw new AuthError(res.status, readDetail(body, `Request failed (${res.status}).`));
+    const detail = body?.detail && typeof body.detail === "object" && !Array.isArray(body.detail) ? body.detail : undefined;
+    throw new AuthError(res.status, readDetail(body, `Request failed (${res.status}).`), detail);
   }
   return body as T;
 }
@@ -155,6 +170,13 @@ export async function logIn(email: string, password: string): Promise<AccountUse
     { method: "POST", body: JSON.stringify({ email, password }) },
     false
   );
+  setToken(session.token);
+  return session.user;
+}
+
+/** One-click entry as a ready-made demo account (no password). 404 when the server switched it off. */
+export async function demoLogin(role: "rescuer" | "admin" | "user"): Promise<AccountUser> {
+  const session = await call<Session>("/auth/demo", { method: "POST", body: JSON.stringify({ role }) }, false);
   setToken(session.token);
   return session.user;
 }

@@ -1,6 +1,10 @@
 "use client";
 
+import { useScenario } from "@/state/scenario";
 import React from "react";
+import Image from "next/image";
+import { BigAction } from "../rk/BigAction";
+import { EmptyState, ErrorState, Skeleton } from "../rk/States";
 import {
   ArrowRight,
   BrainCircuit,
@@ -71,18 +75,16 @@ export const HomePage: React.FC<HomePageProps> = ({
       year: "numeric",
     },
   );
+  const scenarioState = useScenario();
+  const isToday = !scenarioState.week || scenarioState.day === scenarioState.week.today;
   const onAlert = predictions.filter((p) => p.alert_level === "alert");
   const onWatch = predictions.filter((p) => p.alert_level === "watch");
-
-  const primaryBtn =
-    "min-h-[50px] px-6 rounded-xl bg-rk-brand hover:bg-rk-brand-strong text-white text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-all shadow-sm";
-  const secondaryBtn =
-    "min-h-[50px] px-6 rounded-xl border border-rk-forest/20 text-rk-forest bg-white/90 hover:bg-white text-[16px] font-bold inline-flex items-center justify-center gap-2 transition-all shadow-2xs";
 
   return (
     <div className="w-full bg-rk-page">
       {/* ── 1. HERO SECTION ── */}
       <section className="rk-home-hero relative overflow-hidden">
+        <Image src="/hero.webp" alt="" fill priority sizes="100vw" className="z-[-1] object-cover" style={{ objectPosition: "center 54%" }} />
         <div className={`${wrap} relative z-10 w-full`}>
           <div className="max-w-[620px]">
             <div className="inline-flex items-center gap-2 rounded-full border border-rk-brand/20 bg-rk-brand-soft/70 px-3.5 py-1 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-rk-brand-strong font-mono">
@@ -112,35 +114,21 @@ export const HomePage: React.FC<HomePageProps> = ({
             </p> */}
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                onClick={() => go("map")}
-                className={primaryBtn}
-              >
-                <MapIcon className="w-5 h-5" aria-hidden="true" />
-                {tr("Explore Live Flood Map", "লাইভ বন্যার মানচিত্র দেখুন")}
-              </button>
-              <button
-                type="button"
-                onClick={() => onAction({ kind: "help" })}
-                className={secondaryBtn}
-              >
-                <LifeBuoy
-                  className="w-5 h-5 text-rk-brand"
-                  aria-hidden="true"
-                />
-                {tr("Request Assistance", "জরুরি সাহায্য চান")}
-              </button>
+              <BigAction icon={MapIcon} onClick={() => go("map")}>
+                {tr("Open the flood map", "বন্যার মানচিত্র খুলুন")}
+              </BigAction>
+              <BigAction tone="danger" icon={LifeBuoy} onClick={() => onAction({ kind: "help" })}>
+                {tr("Get help now", "এখনই সাহায্য চান")}
+              </BigAction>
             </div>
 
             {/* Today's Forecast Status Badge */}
             <div className="mt-7 rounded-2xl border border-rk-line bg-white/90 p-4 max-w-xl shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-rk-muted">
-                  {tr(
-                    "Today's Nationwide Situation",
-                    "আজকের সার্বিক পরিস্থিতি",
-                  )}{" "}
+                  {isToday
+                    ? tr("Across Bangladesh today", "আজ সারা বাংলাদেশে")
+                    : tr("Across Bangladesh on", "সারা বাংলাদেশে, তারিখ")}{" "}
                   · {dateLabel}
                 </span>
                 {issued && (
@@ -152,50 +140,42 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px]">
                 {forecastState === "loading" && (
-                  <span className="text-rk-muted">
-                    {tr("Loading live forecast data…", "পূর্বাভাস লোড হচ্ছে…")}
-                  </span>
+                  <Skeleton className="h-5 w-64" label={tr("Loading the forecast…", "পূর্বাভাস লোড হচ্ছে…")} />
                 )}
                 {forecastState === "unavailable" && (
-                  <span className="text-rk-warning-accent font-semibold">
-                    {tr(
-                      "Forecast temporarily unavailable.",
-                      "পূর্বাভাস সাময়িকভাবে পাওয়া যাচ্ছে না।",
-                    )}
-                  </span>
+                  <ErrorState title={tr("Forecast temporarily unavailable.", "পূর্বাভাস সাময়িকভাবে পাওয়া যাচ্ছে না।")}>
+                    {tr("This does not mean there is no risk. In danger call 999.", "এর মানে ঝুঁকি নেই, তা নয়। বিপদে ৯৯৯ নম্বরে ফোন করুন।")}
+                  </ErrorState>
                 )}
                 {forecastState === "none" && (
-                  <span className="text-rk-muted">
-                    {tr(
-                      "Generating morning update…",
-                      "সকালের পূর্বাভাস প্রস্তুত হচ্ছে…",
-                    )}
-                  </span>
+                  <EmptyState title={tr("No forecast for this day yet.", "এই দিনের পূর্বাভাস এখনো নেই।")}>
+                    {tr("That does not mean there is no risk.", "এর মানে ঝুঁকি নেই, তা নয়।")}
+                  </EmptyState>
                 )}
                 {forecastState === "ready" && (
                   <>
                     <span className="inline-flex items-center gap-1.5">
                       <span
-                        className="h-3 w-3 rounded-[3px] bg-[#9C3024]"
+                        className="h-3 w-3 rounded-[3px] bg-rk-risk-alert"
                         aria-hidden="true"
                       />
                       <strong className="text-rk-forest">
                         {num(onAlert.length)}
                       </strong>{" "}
                       <span className="text-rk-ink">
-                        {tr("Districts on Alert", "জেলায় সতর্কতা")}
+                        {tr("districts in Danger", "জেলায় বিপদ")}
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span
-                        className="h-3 w-3 rounded-[3px] bg-[#D68C27]"
+                        className="h-3 w-3 rounded-[3px] bg-rk-risk-watch"
                         aria-hidden="true"
                       />
                       <strong className="text-rk-forest">
                         {num(onWatch.length)}
                       </strong>{" "}
                       <span className="text-rk-ink">
-                        {tr("on Watch", "জেলায় নজরদারি")}
+                        {tr("to Get ready", "জেলায় প্রস্তুত থাকুন")}
                       </span>
                     </span>
                     <button
@@ -274,7 +254,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
               <p className="mt-2 text-[14.5px] text-rk-muted leading-relaxed">
                 {tr(
-                  "Tap anywhere on the map or use GPS to inspect simulated flood depths (~90m grid) and verify historical UNOSAT satellite flood inundation records.",
+                  "Tap anywhere on the map or use GPS to inspect modelled flood depths (~90m grid) and verify historical UNOSAT satellite flood inundation records.",
                   "মানচিত্রে যেকোনো স্থানে ট্যাপ করে বা জিপিএস দিয়ে ৯০ মিটার গ্রিডে পানির সম্ভাব্য গভীরতা ও অতীতের প্লাবন রেকর্ড যাচাই করুন।",
                 )}
               </p>
@@ -380,21 +360,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             <div className="mt-6 pt-5 border-t border-rk-line flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-rk-muted">
-              <a
-                href="https://www.ffwc.gov.bd/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-rk-forest hover:text-rk-brand transition-colors"
-              >
-                <span>
-                  {tr(
-                    "Official Flood Warnings: FFWC (ffwc.gov.bd)",
-                    "সরকারি বন্যা সতর্কবার্তা: এফএফডব্লিউসি (ffwc.gov.bd)",
-                  )}
-                </span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-
               <div className="flex items-center gap-4">
                 <button
                   type="button"

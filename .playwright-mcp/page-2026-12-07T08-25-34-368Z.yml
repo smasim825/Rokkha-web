@@ -1,0 +1,39 @@
+- generic [active] [ref=e1]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - button "Rokkha home" [ref=e8]:
+            - img "Rokkha" [ref=e9]
+          - navigation "Main" [ref=e10]:
+            - button "Home" [ref=e11]
+            - button "Check your safety" [ref=e12]
+            - button "Current warnings" [ref=e13]
+            - button "Emergency Aid" [ref=e15]
+            - button "AI performance" [ref=e18]
+            - button "For rescuers" [ref=e19]
+          - generic [ref=e20]:
+            - button "বাংলায় দেখুন" [ref=e21]: বাংলা
+            - button "Request help" [ref=e22]
+            - button "Open menu" [ref=e30]
+        - button "Request help" [ref=e33]
+      - status [ref=e42]: Loading the map…
+    - generic [ref=e44]:
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - img "Rokkha" [ref=e47]
+          - generic [ref=e48]:
+            - generic [ref=e49]: Rokkha Flood Intelligence
+            - generic [ref=e50]: Citizen Portal · Open Climate Safety for Bangladesh
+        - paragraph [ref=e51]:
+          - text: If a life is in danger, call the national emergency number
+          - link "999" [ref=e52] [cursor=pointer]:
+            - /url: tel:999
+          - text: ". Recorded flood warnings:"
+          - link "1090" [ref=e53] [cursor=pointer]:
+            - /url: tel:1090
+          - text: (press 5).
+      - generic [ref=e54]:
+        - generic [ref=e55]: © 2026 Rokkha. Open Public Safety Intelligence.
+        - generic [ref=e56]: Rokkha is not a government emergency service.
+  - region "Notifications alt+T"

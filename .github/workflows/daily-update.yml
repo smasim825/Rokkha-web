@@ -2,7 +2,7 @@
 # new rain, river and satellite data, then today's predictions and alerts.
 # Rain, river flow and predictions are stored in MongoDB Atlas, where the hosted
 # backend (Render) reads them. New satellite passes are files, so the job commits
-# them (Backend/data/labels) back to main; Render then redeploys with them.
+# them (Backend/data/labels) back to production; Render then redeploys with them.
 #
 # One-time setup: GitHub > repository Settings > Secrets and variables >
 # Actions > New repository secret, name MONGODB_URI, value = the Atlas
@@ -137,7 +137,7 @@ jobs:
           git commit -m "Daily update: satellite passes to $(date -u +%Y-%m-%d)"
           # Someone may have pushed while the job ran: put this commit on top and try again.
           for attempt in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git pull --rebase origin production && git push origin HEAD:production && exit 0
             sleep 5
           done
           echo "::error::Could not push the new satellite passes."

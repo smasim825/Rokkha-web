@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { useOpsState } from "./rescue/useOpsState";
 import { ExternalLink, Phone, RefreshCw, Users } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
@@ -72,6 +73,10 @@ export const RescuePanel: React.FC<RescuePanelProps> = ({ user, lang = "en", onO
   const [messages, setMessages] = useState<Record<string, string>>({});
   const [helped, setHelped] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  // The shared live store (spec 6.10): when anyone changes a team or a request,
+  // its version moves and the board reloads at once instead of waiting 30 s.
+  const ops = useOpsState();
+  const sharedVersion = ops.state?.version;
 
   const load = useCallback(async () => {
     if (!allowed) return;
@@ -95,6 +100,11 @@ export const RescuePanel: React.FC<RescuePanelProps> = ({ user, lang = "en", onO
     return () => window.clearInterval(timer);
   }, [load]);
 
+  useEffect(() => {
+    if (sharedVersion) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sharedVersion]);
+
   /** Run one action; a 409 means someone else changed the request first: say so and refresh. */
   const act = async (request: SosRequest, action: () => Promise<SosRequest>, done: string) => {
     setBusyId(request.id);
@@ -115,6 +125,8 @@ export const RescuePanel: React.FC<RescuePanelProps> = ({ user, lang = "en", onO
     } finally {
       setBusyId(null);
       load();
+      // Tell the maps too: the request and the team move together.
+      void ops.refresh();
     }
   };
 
@@ -194,6 +206,11 @@ export const RescuePanel: React.FC<RescuePanelProps> = ({ user, lang = "en", onO
         <div className="text-sm font-semibold text-rk-ink">
           {myTeam
             ? tr(`Your team: ${myTeam.name} (${myTeam.organization})`, `আপনার দল: ${myTeam.name} (${myTeam.organization})`)
+            : user?.role === "admin"
+            ? tr(
+                "You are a moderator: you see every request here and direct teams from the Moderator panel.",
+                "আপনি মডারেটর: এখানে সব অনুরোধ দেখবেন, আর মডারেটর প্যানেল থেকে দল পাঠাবেন।"
+              )
             : tr(
                 "Your account is not in a team yet, so you can look but not accept requests. Ask an admin to add you to a team.",
                 "আপনার অ্যাকাউন্ট এখনো কোনো দলে নেই, তাই আপনি দেখতে পারবেন কিন্তু অনুরোধ গ্রহণ করতে পারবেন না। একজন অ্যাডমিনকে দলে যুক্ত করতে বলুন।"

@@ -237,14 +237,22 @@ def test_a_normal_user_cannot_change_a_request(client):
 # ROLES AND ADMIN
 # ==========================================
 
-def test_a_new_account_is_always_a_user_whatever_it_asks_for(client):
+def test_a_sign_up_never_makes_an_admin_and_a_rescuer_waits_for_approval(client):
 
-    created = client.post(f"{AUTH}/register", json={
+    admin = client.post(f"{AUTH}/register", json={
         "name": "Sneaky", "email": "sneaky@example.org", "password": "monsoon-2026", "role": "admin",
     })
+    assert admin.status_code == 422
 
-    assert created.status_code == 201
-    assert created.json()["user"]["role"] == "user"
+    plain = client.post(f"{AUTH}/register", json={"name": "Plain", "email": "plain@example.org", "password": "monsoon-2026"})
+    assert plain.json()["user"]["role"] == "user" and plain.json()["user"]["status"] == "active"
+
+    rescuer = client.post(f"{AUTH}/register", json={
+        "name": "Volunteer", "email": "vol@example.org", "password": "monsoon-2026", "role": "rescuer",
+    })
+    assert rescuer.status_code == 201
+    assert rescuer.json()["user"]["role"] == "rescuer"
+    assert rescuer.json()["user"]["status"] == "pending"
 
 
 def test_admin_lists_users_and_changes_roles(client):

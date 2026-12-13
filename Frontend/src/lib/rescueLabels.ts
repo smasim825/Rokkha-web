@@ -2,6 +2,7 @@
 // teams' board (RescuePanel). English first, Bangla second.
 
 import { Need, ReleaseReason, SosStatus, Vulnerable } from "../services/rescue";
+import type { Priority } from "../services/operations";
 
 export type Words = { en: string; bn: string };
 
@@ -36,4 +37,30 @@ export const RELEASE_LABEL: Record<ReleaseReason, Words> = {
   unable_to_reach: { en: "Could not reach the place", bn: "জায়গায় পৌঁছানো যায়নি" },
   lacks_resources: { en: "Not enough resources", bn: "প্রয়োজনীয় সামগ্রী নেই" },
   other: { en: "Other reason", bn: "অন্য কারণ" },
+};
+
+// ---- Priority and short need words for the rescue panel (one place; the backend uses the same rules) ----
+export type { Priority };
+export type ShortNeed = Exclude<Need, "other">;
+
+export const PRIORITY_RANK: Record<Priority, number> = { critical: 0, urgent: 1, standard: 2 };
+
+export const PRIORITY_STYLE: Record<Priority, { color: string; soft: string; en: string; bn: string }> = {
+  critical: { color: "#C62828", soft: "#FDECEA", en: "Critical", bn: "সংকটাপন্ন" },
+  urgent: { color: "#E07B00", soft: "#FFF3E0", en: "Urgent", bn: "জরুরি" },
+  standard: { color: "#1565C0", soft: "#E8F0FB", en: "Standard", bn: "সাধারণ" },
+};
+
+export const NEED_TEXT: Record<ShortNeed, { en: string; bn: string }> = {
+  medical: { en: "Medical", bn: "চিকিৎসা" },
+  evacuation: { en: "Evacuation", bn: "উদ্ধার/সরানো" },
+  food_water: { en: "Food & water", bn: "খাবার ও পানি" },
+  house_danger: { en: "House unsafe", bn: "ঘর ঝুঁকিতে" },
+};
+
+export const VULNERABLE_TEXT: Record<Vulnerable, { en: string; bn: string }> = {
+  children: { en: "Children", bn: "শিশু" },
+  elderly: { en: "Elderly", bn: "বয়স্ক" },
+  pregnant: { en: "Pregnant", bn: "গর্ভবতী" },
+  disability: { en: "Disability", bn: "প্রতিবন্ধী" },
 };

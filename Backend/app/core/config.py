@@ -38,6 +38,15 @@ class Settings(BaseSettings):
     # stranger from deleting assets or using up the Open-Meteo call budget.
     PUBLIC_READ_ONLY: bool = False
 
+    # The Command centre's simulated people in need and moving demo teams.
+    # A real moderator can also switch them off at run time (PUT /ops/demo-world).
+    DEMO_WORLD_ENABLED: bool = True
+    # Demo teams dispatch themselves to demo people (old behaviour); off: only moderator assignments move them.
+    DEMO_TEAMS_SELF_DISPATCH: bool = False
+    # Road distances for rescue recommendations (OSRM table API); off in tests.
+    OPS_ROAD_ROUTING: bool = True
+    OPS_ROUTER_URL: str = "https://router.project-osrm.org"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"

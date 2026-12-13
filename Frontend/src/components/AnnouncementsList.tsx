@@ -29,7 +29,7 @@ export const AnnouncementsList: React.FC<{ lang: Language }> = ({ lang }) => {
         {bn ? "রক্ষা প্রশাসকদের ঘোষণা" : "Announcements from Rokkha administrators"}
       </h2>
       <p className="mt-0.5 text-xs text-rk-muted">
-        {bn ? "সরকারি সতর্কবার্তা নয় এবং মডেলের পূর্বাভাসও নয়। সরকারি সতর্কবার্তা: ffwc.gov.bd" : "Not an official warning and not a model forecast. Official warnings: ffwc.gov.bd"}
+        {bn ? "সরকারি সতর্কবার্তা নয় এবং মডেলের পূর্বাভাসও নয়।" : "Not an official warning and not a model forecast."}
       </p>
       <ul className="mt-3 space-y-3">
         {items.map((a) => (

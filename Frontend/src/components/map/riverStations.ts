@@ -115,9 +115,3 @@ export function loadStations(today: string): Promise<Station[]> {
   return cached;
 }
 
-/** Great-circle distance in km. */
-export function distanceKm(aLng: number, aLat: number, bLng: number, bLat: number): number {
-  const r = (d: number) => (d * Math.PI) / 180;
-  const h = Math.sin(r(bLat - aLat) / 2) ** 2 + Math.cos(r(aLat)) * Math.cos(r(bLat)) * Math.sin(r(bLng - aLng) / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
-}

@@ -288,6 +288,8 @@ class SosListResponse(BaseModel):
     # How many requests of each status exist in total (not only on this page).
     by_status: dict[str, int]
     requests: list[SosResponse]
+    # Changes whenever any SOS, team, chat message or setting changes (same as GET /ops/state).
+    version: str
 
 
 # ==========================================

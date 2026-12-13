@@ -7,6 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.core.config import settings
 from app.modules.accounts import service
 from app.modules.accounts.schemas import (
+    DemoLoginRequest,
     LocationReportResponse,
     LocationRequest,
     LoginRequest,
@@ -86,6 +87,31 @@ def require_role(*roles: str):
     return check
 
 
+DEMO_REFUSED = "Demo moderators can only direct demo teams."
+
+
+async def refuse_demo(user: dict, what: str) -> None:
+
+    # The one-click demo moderator may look but never change real data.
+    if service.is_demo(user):
+        from app.modules.admin import audit
+        await audit.record(user, "permission_denied", result="denied", details={"required": what, "why": "demo account"})
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=DEMO_REFUSED)
+
+
+def require_real_admin():
+
+    # Like require_role("admin"), but the demo moderator is refused too.
+    admin_only = require_role("admin")
+
+    async def check(user: dict = Depends(admin_only)) -> dict:
+
+        await refuse_demo(user, "real admin")
+        return user
+
+    return check
+
+
 async def admin_on_public_server(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer)
 ) -> None:
@@ -108,6 +134,8 @@ async def admin_on_public_server(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only an admin can change this on the public server.",
         )
+
+    await refuse_demo(user, "real admin")
 
 
 @router.post(
@@ -147,6 +175,18 @@ async def login(data: LoginRequest):
     except service.AccountSuspended:
         # Only reached with the correct password, so it reveals nothing to someone guessing.
         raise HTTPException(status_code=403, detail="This account is suspended. Contact a Rokkha administrator.")
+
+
+@router.post(
+    "/demo",
+    response_model=SessionResponse
+)
+async def demo_login(data: DemoLoginRequest):
+
+    # One-click entry for demos and judging: a session for a ready-made demo
+    # account of the chosen role (the rescuer one is in a demo team). No
+    # password. Always switched on.
+    return await service.demo_login(data.role)
 
 
 @router.post(
@@ -260,7 +300,7 @@ async def list_users(
 async def change_role(
     user_id: str,
     data: RoleRequest,
-    admin: dict = Depends(require_role("admin")),
+    admin: dict = Depends(require_real_admin()),
 ):
 
     from app.modules.admin import audit
