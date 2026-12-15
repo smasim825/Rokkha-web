@@ -30,6 +30,7 @@ import { DISTRICTS_BN, DIVISIONS_BN, toBnNum } from "@/lib/translations";
 import { LevelBadge } from "../rk/LevelBadge";
 import { ChanceLegend } from "../rk/ChanceLegend";
 import { DataStatusPill } from "../rk/DataStatusPill";
+import { RainOutlook } from "../rk/RainOutlook";
 import { dataStatusOf, freshnessText, scopeNote } from "@/lib/dataStatus";
 import { PageHeader } from "../rk/PageHeader";
 import { StatTile } from "../rk/StatTile";
@@ -457,6 +458,8 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
           })}
         </div>
       </section>
+
+      <RainOutlook bn={bn} />
 
       {/* District-wise Flood Trends */}
       {days.length > 1 && topTrendDistricts.length > 0 && (
