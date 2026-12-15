@@ -42,6 +42,7 @@ import {
   type Series,
 } from "./charts";
 import { GLOSSARY } from "./glossary";
+import { LiveDataSources } from "../rk/LiveDataSources";
 
 interface Props {
   lang: Language;
@@ -260,6 +261,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
               <MapIcon className="h-4 w-4" aria-hidden="true" /> {tr("Open Flood Map", "বন্যার মানচিত্র")}
             </button>
           </div>
+          <div className="mt-4"><LiveDataSources bn={bn} /></div>
 
           {/* ── Modern Tab Navigation Bar (Starts with Methodology) ── */}
           <div role="tablist" aria-label={tr("Sections", "বিভাগ")} className="mt-6 flex overflow-x-auto p-1.5 bg-rk-secondary rounded-2xl border border-rk-line gap-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
