@@ -367,3 +367,12 @@ def test_the_state_says_why_and_how_long_but_not_to_the_anonymous_demo_moderator
 
     anonymous = person(state(client, demo_moderator(client)), receipt["id"])
     assert anonymous["priority_why"] == [] and anonymous["waiting_min"] is None
+
+
+def test_public_view_survives_a_demo_team_missing_from_the_roster(client, monkeypatch):
+    # Hosted failure: /ops/public returned 500 (KeyError 'Rescue Team Alpha') when a team name had no roster entry.
+    from app.modules.operations import demo_world
+    monkeypatch.setattr(demo_world, "ROSTER", {})
+    monkeypatch.setattr(demo_world, "_ensured_for", None)
+    r = client.get(f"{OPS}/public")
+    assert r.status_code == 200, r.text
