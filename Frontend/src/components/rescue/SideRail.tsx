@@ -60,7 +60,8 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
   );
 }
 
-export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick }: {
+export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick, demoOnly = false }: {
+  demoOnly?: boolean;
   areas: AreaRow[]; forecast: Map<string, DistrictForecast>; bn: boolean; focus: MapFocus | null;
   hot: Hover | null; onHover: (h: Hover | null) => void; onPick: (pcode: string) => void;
 }) {
@@ -83,8 +84,11 @@ export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick 
     for (const a of areas) {
       const d = districtOf(a);
       const r = by.get(d) ?? { waiting: 0, red: 0, help: 0 };
-      r.waiting += a.waiting;
-      if (a.state === "red") r.red++;
+      // Demo-world areas never add to the real numbers.
+      if (demoOnly ? a.demo : !a.demo) {
+        r.waiting += a.waiting;
+        if (a.state === "red") r.red++;
+      }
       r.help += (a.teams_on_site?.length ?? 0) + (a.teams_coming?.length ?? 0);
       by.set(d, r);
     }
@@ -97,7 +101,7 @@ export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick 
         return { d, ...s, risk, level, name: placeName({ level: 2, pcode: d.pcode, name: d.name }, bn) };
       })
       .sort((a, b) => b.waiting - a.waiting || b.risk - a.risk || a.name.localeCompare(b.name));
-  }, [districts, areas, forecast, bn]);
+  }, [districts, areas, forecast, bn, demoOnly]);
 
   const term = q.trim().toLowerCase();
   const shown = rows.filter((r) =>
@@ -227,7 +231,7 @@ export function SideRail(p: RailProps) {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pt-3">
         {tab === "districts" ? (
-          <DistrictList areas={p.areas} forecast={p.forecast} bn={p.bn} focus={p.focus} hot={p.hot} onHover={p.onHover} onPick={p.onPickDistrict} />
+          <DistrictList areas={p.areas} forecast={p.forecast} bn={p.bn} focus={p.focus} hot={p.hot} onHover={p.onHover} onPick={p.onPickDistrict} demoOnly={p.demoOnly} />
         ) : (
           <TeamsPanel
             teams={p.teams}

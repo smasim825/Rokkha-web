@@ -30,3 +30,39 @@ export function realScope<T extends { demo?: boolean }>(items: readonly T[], dem
 export function realFirst<T extends { demo?: boolean }>(items: readonly T[]): T[] {
   return [...items.filter((i) => !i.demo), ...items.filter((i) => i.demo)];
 }
+
+export interface AreaCountsInput {
+  demo?: boolean;
+  state: string;
+  waiting: number;
+  district_pcode?: string | null;
+  pcode: string;
+}
+
+export interface AreaTotals {
+  /** People nobody is helping yet. */
+  waiting: number;
+  /** Coverage areas in the red state ("need help"). */
+  red: number;
+  /** Demo-world people waiting, kept apart: never added to `waiting`. */
+  demoWaiting: number;
+}
+
+/** The district a coverage area belongs to (same rule everywhere on the map). */
+export const areaDistrict = (a: { district_pcode?: string | null; pcode: string }) => a.district_pcode || a.pcode.slice(0, 6);
+
+/**
+ * Totals for one district (or all areas when `district` is null), from the same /ops areas every screen reads.
+ * Demo-world areas never add to the real numbers; they are only reported in `demoWaiting`.
+ * The demo moderator's own world is all there is for them, so for them the demo areas are the main number.
+ */
+export function areaTotals(areas: readonly AreaCountsInput[], district: string | null, demoOnly = false): AreaTotals {
+  const inD = district ? areas.filter((a) => areaDistrict(a) === district) : [...areas];
+  const main = inD.filter((a) => (demoOnly ? !!a.demo : !a.demo));
+  const other = demoOnly ? [] : inD.filter((a) => !!a.demo);
+  return {
+    waiting: main.reduce((s, a) => s + a.waiting, 0),
+    red: main.filter((a) => a.state === "red").length,
+    demoWaiting: other.reduce((s, a) => s + a.waiting, 0),
+  };
+}

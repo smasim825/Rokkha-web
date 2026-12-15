@@ -21,6 +21,7 @@ from app.modules.rescue.router import router as rescue_router, teams_router
 from app.modules.operations.router import router as operations_router
 from app.modules.scenario.router import router as scenario_router
 from app.modules.assistant.router import router as assistant_router
+from app.modules.hydro.router import router as hydro_router
 
 
 @asynccontextmanager
@@ -104,6 +105,8 @@ READ_ONLY_ALLOWED = (
     "/geospatial/flood/check",
     # Only words facts the page sent; stores nothing.
     "/assistant/explain",
+    # Coordinator question to the assistant: checks for an admin login itself; stores nothing.
+    "/assistant/ask",
     "/geospatial/boundaries/locate",
     "/geospatial/waterways/nearest",
     "/geospatial/spatial-analysis/",
@@ -173,6 +176,11 @@ app.include_router(
 
 app.include_router(
     assets_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    hydro_router,
     prefix=settings.API_V1_PREFIX
 )
 

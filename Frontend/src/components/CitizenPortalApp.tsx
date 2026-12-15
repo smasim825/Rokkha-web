@@ -57,12 +57,11 @@ import { WarningsPage } from "@/components/warnings/WarningsPage";
 import { AnnouncementsList } from "@/components/AnnouncementsList";
 import { usePlaceLabel } from "@/lib/placeName";
 import { displayName } from "@/lib/facilities";
-import { NearestShelters } from "@/components/NearestShelters";
 import { AttributionFooter } from "@/components/AttributionFooter";
 import { PortalAccessPage } from "@/components/PortalAccessPage";
 import { ALL_DISTRICTS } from "@/lib/districts";
 import districtFloodHistory from "@/data/district_flood_history.json";
-import benchmarkData from "@/data/benchmark_predictions.json";
+import sitesData from "@/data/sites.json";
 import mapAsset from "@/assets/map.webp";
 import Image from "next/image";
 import logoAsset from "@/assets/logo.png";
@@ -148,6 +147,20 @@ const FloodMapExplorer = dynamic(
   },
 );
 
+// The shelters page draws a MapLibre map (about 0.8 MB of script). Load it only when that page is opened, so the
+// home, warnings, contacts and login pages open without it.
+const NearestShelters = dynamic(
+  () => import("@/components/NearestShelters").then((mod) => mod.NearestShelters),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[60vh] w-full rounded-2xl border border-rk-line bg-rk-page flex items-center justify-center text-sm text-rk-muted" role="status">
+        Loading shelters… / আশ্রয়কেন্দ্র লোড হচ্ছে…
+      </div>
+    ),
+  },
+);
+
 // Dynamically import focused district map for the details modal
 const DistrictDetailMap = dynamic(
   () =>
@@ -164,13 +177,15 @@ const DistrictDetailMap = dynamic(
   },
 );
 
-const DISTRICT_CENTERS: Record<string, [number, number]> = (
-  benchmarkData as any
-).centroids || {
-  BD6090: [24.9602, 91.3992], // Sunamganj
-  BD3026: [23.8103, 90.4125], // Dhaka
-  BD6091: [24.8949, 91.8687], // Sylhet
-};
+// The point used when a district is chosen (safety check, nearest places, map focus): the backend's own district
+// site, a representative point of the COD-AB polygon that is always INSIDE the district (sites.json, same points as
+// GET /ingestion/sites). The old label centroids (benchmark_predictions.json) fell outside 3 districts: Dhaka's was in
+// Manikganj, Patuakhali's in Barguna, Lalmonirhat's outside every district, so the check reported the wrong place.
+const DISTRICT_CENTERS: Record<string, [number, number]> = Object.fromEntries(
+  ((sitesData as any).sites || [])
+    .filter((s: any) => s.kind === "district" && s.district_pcode && s.location?.coordinates)
+    .map((s: any) => [s.district_pcode, [s.location.coordinates[1], s.location.coordinates[0]]]),
+);
 
 type IconName =
   | "arrow"

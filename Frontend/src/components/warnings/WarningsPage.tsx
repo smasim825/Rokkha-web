@@ -343,7 +343,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
             </label>
             <label className="inline-flex items-center gap-1">
               <Filter className="h-3.5 w-3.5 text-rk-muted" aria-hidden="true" />
-              <select value={division} onChange={(e) => setDivision(e.target.value)} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#165B43] focus:outline-none">
+              <select aria-label={tr("Filter by division", "বিভাগ অনুযায়ী ছাঁকুন")} value={division} onChange={(e) => setDivision(e.target.value)} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#165B43] focus:outline-none">
                 <option value="">{tr("All Districts", "সব জেলা")}</option>
                 {divisions.map((d) => <option key={d} value={d}>{divName(d)}</option>)}
               </select>

@@ -115,7 +115,9 @@ export interface StoredSos {
   saved_at: string;
   // "saved" = only on this phone. "received" = the server answered and holds it.
   // "refused" = the server will never accept it as it is (e.g. outside Bangladesh).
-  delivery: "saved" | "received" | "refused";
+  // unknown: the server answered 404 for this request (sent to another server, or that server's data was reset).
+  // It is NOT re-sent by itself: an old request must not reappear as a new emergency. The person is told to send again.
+  delivery: "saved" | "received" | "refused" | "unknown";
   receipt: SosReceipt | null;
   // Why the last try did not get through (shown to the person).
   last_problem: string | null;
@@ -198,7 +200,7 @@ export function forgetSos(clientId: string) {
 const FINAL: SosStatus[] = ["completed", "cancelled"];
 
 export function isOpen(item: StoredSos): boolean {
-  if (item.delivery === "refused") return false;
+  if (item.delivery === "refused" || item.delivery === "unknown") return false;
   return !item.receipt || !FINAL.includes(item.receipt.status);
 }
 
@@ -239,7 +241,11 @@ async function refreshOne(item: StoredSos): Promise<StoredSos> {
   try {
     const receipt = await call<SosReceipt>(`/sos/status/${item.client_id}`, {}, false);
     return { ...item, receipt, last_problem: null };
-  } catch {
+  } catch (error) {
+    // 404: this server has no record of the request. Stop asking (it was asking on every page load).
+    if (error instanceof AuthError && error.status === 404) {
+      return { ...item, delivery: "unknown", last_problem: "The server has no record of this request." };
+    }
     return item; // keep the last known status; its time is shown
   }
 }

@@ -329,3 +329,41 @@ def test_repeated_polls_of_one_version_build_the_picture_once(client, monkeypatc
     send(client)  # a change: a new version, built once more
     client.get(f"{OPS}/public")
     assert len(builds) == 2
+
+
+# ==========================================
+# WHY A REQUEST HAS ITS PRIORITY
+# ==========================================
+
+def test_priority_reasons_spell_out_the_same_rules_as_the_priority(client):
+
+    from app.modules.operations import coverage, demo_world
+
+    def case(**over):
+        base = {"serious_injury": False, "vulnerable": [], "needs": ["food_water"], "water_rising": False, "waited_min": 10}
+        return {**base, **over}
+
+    cases = [
+        case(), case(serious_injury=True), case(vulnerable=["children"]), case(water_rising=True),
+        case(waited_min=200), case(vulnerable=["pregnant"], needs=["medical"]),
+        case(needs=["house_danger"], water_rising=True),
+    ]
+    for c in cases:
+        why = demo_world.priority_reasons(c)
+        critical = {"serious_injury", "pregnant_medical", "house_danger_water_rising"} & set(why)
+        urgent = {"vulnerable", "water_rising", "waited_3h"} & set(why)
+        expected = "critical" if critical else "urgent" if urgent else "standard"
+        assert coverage.priority(c) == expected, (c, why)
+
+
+def test_the_state_says_why_and_how_long_but_not_to_the_anonymous_demo_moderator(client):
+
+    admin = account(client, "admin@example.org", "admin")
+    _, receipt = send(client)  # serious injury, children and elderly, from the board's own sample request
+
+    real = person(state(client, admin), receipt["id"])
+    assert real["priority"] == "critical" and "serious_injury" in real["priority_why"] and "vulnerable" in real["priority_why"]
+    assert isinstance(real["waiting_min"], int) and real["waiting_min"] >= 0
+
+    anonymous = person(state(client, demo_moderator(client)), receipt["id"])
+    assert anonymous["priority_why"] == [] and anonymous["waiting_min"] is None

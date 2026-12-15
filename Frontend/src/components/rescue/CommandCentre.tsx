@@ -14,6 +14,7 @@ import { listPending, recallTeam, sendTeam, type LngLatPoint, type OpsState, typ
 import { roadRoute } from "@/services/routing";
 import { CommandMap, FocusBar, type CommandMapHandle, type Hover, type MapFocus, type Selection } from "./CommandMap";
 import { districtOf } from "./commandMapLayers";
+import { areaTotals } from "@/lib/opsCounts";
 import { useOpsState } from "./useOpsState";
 import { useHazards } from "./useHazards";
 import { DistrictList, SideStats } from "./SideRail";
@@ -29,6 +30,7 @@ import { CloseSosDialog, MoreMenu } from "./panels/MoreMenu";
 import { FacilitiesPanel } from "./panels/FacilitiesPanel";
 import { TeamAssignDialog } from "./panels/TeamAssignDialog";
 import { RokkhaAssistantPanel } from "./panels/RokkhaAssistantPanel";
+import { DistrictIntelPanel } from "./panels/DistrictIntelPanel";
 import { SampleTeamAssignDialog, SosRequestsPanel, type SosStatus } from "./panels/SosRequestsPanel";
 import { UI_DEMO_TEAMS } from "./panels/rescueUiSamples";
 import { PRIORITY_STYLE } from "@/lib/rescueLabels";
@@ -74,7 +76,7 @@ function useIsPhone(): boolean {
 
 export function CommandCentre({ bn }: { bn: boolean }) {
   const tr = makeTr(bn);
-  const { state: data, offline, act, refresh, localPreview } = useOpsState();
+  const { state: data, offline, act, refresh, localPreview, lastUpdated } = useOpsState();
   const state = data && "viewer" in data ? (data as OpsState) : null;
   const kind = state?.viewer.kind;
   const realModerator = kind === "moderator";
@@ -87,6 +89,24 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<{ teamId: string | null; personId: string | null } | null>(null);
   const mapRef = useRef<CommandMapHandle>(null);
+  // The numbers and the focus bar float over the top of the map and wrap on a narrow screen. The map's own
+  // controls (zoom, Map/Satellite) start below whatever height they really take, so nothing sits under them.
+  const [controlsTop, setControlsTop] = useState(12);
+  const stackObserver = useRef<ResizeObserver | null>(null);
+  // A callback ref: the stack only exists while the narrow layout is showing (not while loading or on desktop).
+  const topStackRef = useCallback((el: HTMLDivElement | null) => {
+    stackObserver.current?.disconnect();
+    stackObserver.current = null;
+    if (!el || typeof ResizeObserver === "undefined") {
+      setControlsTop(12);
+      return;
+    }
+    // overlay padding (8 or 12) + the stack's own height + a small gap
+    const measure = () => setControlsTop(Math.round(el.offsetHeight + (window.innerWidth >= 640 ? 12 : 8) + 8));
+    measure();
+    stackObserver.current = new ResizeObserver(measure);
+    stackObserver.current.observe(el);
+  }, []);
 
   const [selected, setSelected] = useState<Selection | null>(null);
   const [armed, setArmed] = useState<string | null>(null);
@@ -115,6 +135,11 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   useEffect(() => {
     if (wide && selected?.kind === "person") setDesktopTab("sos");
   }, [wide, selected]);
+
+  // Choosing a district on the map opens its briefing (Districts tab).
+  useEffect(() => {
+    if (wide && focus?.pcode) setDesktopTab("districts");
+  }, [wide, focus?.pcode]);
 
   // Any finished action (save, recall, send, close) ends "pick a place to send this team".
   const say = useCallback((kindOf: "ok" | "error", text: string) => {
@@ -272,6 +297,19 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     />
   ) : null;
 
+  // One district at a time: what is happening, why, what is missing, what to do (needs a focused district).
+  const districtIntel = focus ? (
+    <DistrictIntelPanel
+      focus={focus}
+      bn={bn}
+      state={state}
+      onClose={() => mapRef.current?.focusDistrict(null)}
+      onOpenSos={() => (phone ? setSheet("ops") : setDesktopTab("sos"))}
+      onOpenTeams={() => (phone ? setSheet("teams") : setDesktopTab("teams"))}
+      staleSince={sosStale ? (lastUpdated ?? null) : undefined}
+    />
+  ) : null;
+
   const teams = state?.teams ?? UI_DEMO_TEAMS;
   const priorityTeamIds = useMemo(() => {
     const suggested = new Map((state?.suggestions ?? []).map((s, index) => [s.team_id, index]));
@@ -300,10 +338,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   const [showAllTeams, setShowAllTeams] = useState(false);
   const listedTeams = showAllTeams ? teams : priorityTeams;
   const mapTeamIds = useMemo(() => new Set(priorityTeamIds), [priorityTeamIds]);
-  const focusWaiting = (() => {
-    const inD = focus && state ? state.areas.filter((a) => districtOf(a) === focus.pcode) : [];
-    return { waiting: inD.reduce((s, a) => s + a.waiting, 0), red: inD.filter((a) => a.state === "red").length };
-  })();
+  const focusWaiting = focus && state ? areaTotals(state.areas, focus.pcode, kind === "demo_moderator") : { waiting: 0, red: 0, demoWaiting: 0 };
   const suggestions = state?.suggestions ?? [];
   const canSendSuggestion = (s: OpsSuggestion) => {
     const t = teamById(s.team_id);
@@ -379,7 +414,9 @@ export function CommandCentre({ bn }: { bn: boolean }) {
               ? teamsPanel(true, (team) => setAssignTarget({ teamId: team.id, personId: null }))
               : desktopTab === "sos"
                 ? opsPanel
-                : <DistrictList
+                : <>
+                {districtIntel}
+                <DistrictList
                   areas={state?.areas ?? []}
                   forecast={forecast}
                   bn={bn}
@@ -387,7 +424,9 @@ export function CommandCentre({ bn }: { bn: boolean }) {
                   hot={hot}
                   onHover={setHot}
                   onPick={(pcode) => mapRef.current?.focusDistrict(pcode)}
-                />}
+                  demoOnly={kind === "demo_moderator"}
+                />
+                </>}
           </div>
         </aside>
 
@@ -404,7 +443,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
           </div>
           <MapPriorityGuide bn={bn} />
           <div className="relative min-h-0 flex-1">
-            <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" ? preview : null} hot={hot} onHover={setHot} teamIds={mapTeamIds} clean />
+            <CommandMap ref={mapRef} demoOnly={kind === "demo_moderator"} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" ? preview : null} hot={hot} onHover={setHot} teamIds={mapTeamIds} clean />
             {(hint || notice) && (
               <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-1.5 px-8">
                 {hint && <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl bg-rk-forest px-3 py-2 text-sm font-semibold text-white shadow-md"><MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{hint}</span><button type="button" className="rounded-lg bg-white/15 px-2 py-0.5 text-xs font-bold" onClick={() => { setArmed(null); setPick(null); }}>{tr("Cancel", "বাতিল")}</button></div>}
@@ -429,7 +468,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
             {facilities && realModerator && <div className="absolute inset-3 z-30"><FacilitiesPanel bn={bn} onClose={() => setFacilities(false)} picking={pick?.purpose === "facility"} onPickPoint={(done) => setPick({ purpose: "facility", done })} /></div>}
             {assistantOpen && (
               <div className="absolute bottom-20 right-4 z-40 flex max-h-[75%] w-[min(390px,calc(100%-2rem))] flex-col overflow-hidden rounded-2xl shadow-2xl">
-                <RokkhaAssistantPanel bn={bn} onClose={() => setAssistantOpen(false)} status={sosStatus} stale={sosStale} state={state} onRetry={retrySos} act={act} say={say} />
+                <RokkhaAssistantPanel bn={bn} onClose={() => setAssistantOpen(false)} status={sosStatus} stale={sosStale} state={state} staleSince={sosStale ? (lastUpdated ?? null) : undefined} onRetry={retrySos} act={act} say={say} />
               </div>
             )}
             <button type="button" aria-label={tr("Open Rokkha AI Assistant", "রক্ষা এআই সহকারী খুলুন")} aria-expanded={assistantOpen} onClick={() => setAssistantOpen((open) => !open)} className="absolute bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#165B43] text-white shadow-lg ring-4 ring-white/80 hover:bg-[#114835]">
@@ -455,9 +494,10 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0">
-        <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} externalFocusBar preview={sending ? preview : null} teamIds={mapTeamIds} />
+        <CommandMap ref={mapRef} controlsTop={controlsTop} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} externalFocusBar demoOnly={kind === "demo_moderator"} preview={sending ? preview : null} teamIds={mapTeamIds} />
       </div>
       <div className="pointer-events-none absolute inset-0 z-10 flex flex-col gap-2 p-2 sm:p-3">
+        <div ref={topStackRef} className="flex flex-col gap-2">
         <div className="pr-12">
           <StatsBar
             counts={state?.counts ?? null}
@@ -475,6 +515,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
         </div>
         <div className="flex justify-center pr-12">
           <FocusBar focus={focus} bn={bn} waiting={focusWaiting.waiting} red={focusWaiting.red} onExit={() => mapRef.current?.focusDistrict(null)} />
+        </div>
         </div>
         {(hint || notice) && (
           <div className="flex flex-col items-center gap-1.5">
@@ -557,7 +598,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
             {sheet === null && <p className="truncate px-3 py-1.5 text-xs text-rk-muted">{teamSummary(teams, bn)}</p>}
             {sheet && (
               <div className="h-[42vh] overflow-y-auto">
-                {sheet === "teams" && <div className="pt-2.5">{teamsPanel(true)}</div>}
+                {sheet === "teams" && <div className="pt-2.5">{districtIntel}{teamsPanel(true)}</div>}
                 {sheet === "ops" && opsPanel}
                 {sheet === "ai" && <SuggestionBar suggestions={suggestions} bn={bn} canSend={canSendSuggestion} onSend={sendSuggestion} embedded />}
               </div>

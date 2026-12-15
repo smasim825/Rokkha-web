@@ -11,6 +11,7 @@
 // app appear without a refresh. Route safety is always "unverified": Rokkha
 // has no live road-closure feed, so a route is never called safe.
 
+import { priorityWhy, waitText } from "@/lib/priorityWhy";
 import { realScope } from "@/lib/opsCounts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Clock, Loader2, MapPin, Route, Sparkles, Users, XCircle } from "lucide-react";
@@ -205,6 +206,16 @@ function GroupHeader({ p, area, bn, tr, onClose }: { p: OpsPerson; area: string 
             {p.vulnerable.length > 0 && ` · ${p.vulnerable.map((v) => word(VULNERABLE_TEXT, v, bn)).join(", ")}`}
           </p>
           {p.note && <p className="mt-0.5 text-xs italic text-rk-muted">“{p.note}”</p>}
+          {(waitText(p.waiting_min, bn) || priorityWhy(p.priority_why, bn).length > 0) && (
+            <div className="mt-1.5 rounded-lg bg-rk-page px-2 py-1.5 text-xs text-rk-ink" data-testid="priority-why">
+              <p className="font-bold text-rk-forest">{tr("Why this priority", "কেন এই অগ্রাধিকার")}: {bn ? pr.bn : pr.en}</p>
+              <ul className="mt-0.5 list-disc pl-4">
+                {priorityWhy(p.priority_why, bn).map((x) => <li key={x}>{x}</li>)}
+                {priorityWhy(p.priority_why, bn).length === 0 && p.priority === "standard" && <li>{tr("No injury, rising water or vulnerable people were reported", "আঘাত, পানি বাড়া বা ঝুঁকিপূর্ণ মানুষের খবর নেই")}</li>}
+              </ul>
+              {waitText(p.waiting_min, bn) && <p className="mt-0.5 text-rk-muted">{waitText(p.waiting_min, bn)}</p>}
+            </div>
+          )}
         </div>
         <button type="button" onClick={onClose} className={LINK}>{tr("Close", "বন্ধ")}</button>
       </div>
@@ -221,7 +232,7 @@ function GroupList({ demoOnly, people, bn, tr, selectedId, onPick, areaName, mis
   const teamOf = new Map(missions.map((m) => [m.group.id, m]));
   const rows = people
     .filter((p) => (filter === "waiting" ? !p.assignment && p.status === "available" : filter === "assigned" ? !!p.assignment : true))
-    .sort((a, b) => Number(!!a.demo) - Number(!!b.demo) || Number(!!a.assignment) - Number(!!b.assignment) || RANK[a.priority] - RANK[b.priority] || b.people - a.people);
+    .sort((a, b) => Number(!!a.demo) - Number(!!b.demo) || Number(!!a.assignment) - Number(!!b.assignment) || RANK[a.priority] - RANK[b.priority] || (b.waiting_min ?? 0) - (a.waiting_min ?? 0) || b.people - a.people);
   const tabs: [Filter, string][] = [["waiting", tr("Unassigned", "দলহীন")], ["assigned", tr("Assigned", "দায়িত্বপ্রাপ্ত")], ["all", tr("All", "সব")]];
   return (
     <Section title={tr("Victim groups", "সাহায্যপ্রার্থী গ্রুপ")} count={n(realScope(rows, demoOnly).length, bn)}>
@@ -239,6 +250,7 @@ function GroupList({ demoOnly, people, bn, tr, selectedId, onPick, areaName, mis
           </button>
         ))}
       </div>
+      <p className="mb-1.5 text-[11px] text-rk-muted">{tr("Real requests first: most urgent, then the longest wait. Open one to see why.", "বাস্তব অনুরোধ আগে: সবচেয়ে জরুরি, তারপর সবচেয়ে বেশি অপেক্ষা। কারণ দেখতে একটি খুলুন।")}</p>
       {rows.length === 0 ? (
         <p className="text-xs text-rk-muted">{filter === "waiting" ? tr("Every group has a team.", "প্রতিটি গ্রুপে দল আছে।") : tr("None.", "নেই।")}</p>
       ) : (
@@ -264,7 +276,7 @@ function GroupList({ demoOnly, people, bn, tr, selectedId, onPick, areaName, mis
                       {p.demo && <span className="ml-1.5 rounded bg-rk-page px-1.5 text-[10px] font-bold uppercase text-rk-muted ring-1 ring-rk-line">{tr("Demo", "ডেমো")}</span>}
                     </span>
                     <span className="block truncate text-[11px] text-rk-muted">
-                      {[area, p.needs.map((x) => word(NEED_TEXT, x, bn)).join(", ")].filter(Boolean).join(" · ")}
+                      {[area, p.needs.map((x) => word(NEED_TEXT, x, bn)).join(", "), p.demo ? null : waitText(p.waiting_min, bn)].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   {m ? (

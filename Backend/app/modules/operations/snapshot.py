@@ -210,6 +210,9 @@ async def state(user: dict, since: str | None = None) -> dict | None:
     sources = picture["sources"]
     shown_people = [{**p, **(persons_view.demo_details(sources[p["id"]]) if p["demo"]
                              else persons_view.real_details(sources[p["id"]], user, kind))} for p in picture["people"]]
+
+    if kind == "demo_moderator":  # real requests are anonymous pins for it: no injury or waiting detail either
+        shown_people = [p if p["demo"] else {**p, "priority_why": [], "waiting_min": None} for p in shown_people]
     team_views, suggestions, missions = picture["teams"], picture["suggestions"], picture["assignments"]
 
     if kind == "demo_moderator":  # it can only act on the demo world, and sees real SOS anonymously

@@ -251,6 +251,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
 
     // Center pin
     const centerEl = document.createElement("div");
+    centerEl.setAttribute("role", "img"); // MapLibre adds an aria-label to its marker: a bare div may not carry one
     centerEl.className = "h-3.5 w-3.5 rounded-full bg-[#165B43] ring-4 ring-[#165B43]/30 border-2 border-white shadow";
     markersRef.current.push(new maplibregl.Marker({ element: centerEl }).setLngLat([currentCoords.lng, currentCoords.lat]).addTo(map));
 
@@ -397,7 +398,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-rk-muted">{tr("Sort by:", "সাজান:")}</span>
                 <Select value={sortBy} onValueChange={(val) => setSortBy(val as "distance" | "name")}>
-                  <SelectTrigger className="w-36 h-8 text-xs font-semibold">
+                  <SelectTrigger aria-label={tr("Sort by", "সাজান")} className="w-36 h-8 text-xs font-semibold">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
