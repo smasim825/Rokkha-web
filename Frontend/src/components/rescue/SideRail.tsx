@@ -5,6 +5,7 @@
 // the same district or team on the map, and the map does the same back; a click
 // flies there. Nothing sits on top of the map any more.
 
+import { countView } from "@/lib/opsCounts";
 import React, { useEffect, useMemo, useState } from "react";
 import { Home, Search, ShieldAlert, Users, WifiOff } from "lucide-react";
 import type { OpsCounts, OpsTeam } from "@/services/operations";
@@ -36,7 +37,7 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
       <div className="grid grid-cols-3 gap-2">
         {items.map((it) => {
           const v = counts?.[it.key];
-          const main = demoOnly ? v?.demo ?? 0 : (v?.real ?? 0) + (v?.demo ?? 0);
+          const { main, demoExtra } = countView(v, demoOnly);
           return (
             <div key={it.key} className="rounded-xl border border-rk-line bg-[#FAF8F2] px-2 py-2.5 text-center">
               <div className="inline-flex items-center justify-center gap-1">
@@ -44,6 +45,7 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
                 <b className="text-[18px] font-extrabold leading-none text-rk-forest">{counts ? n(main, bn) : "–"}</b>
               </div>
               <p className="mt-1 text-[10.5px] font-medium leading-tight text-rk-muted">{it.label}</p>
+              {counts && demoExtra > 0 && <p className="text-[10px] font-semibold text-rk-muted">{`+${n(demoExtra, bn)} ${tr("demo", "ডেমো")}`}</p>}
             </div>
           );
         })}

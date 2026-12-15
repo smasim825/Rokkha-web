@@ -341,6 +341,36 @@ def test_a_request_closed_by_its_sender_cancels_the_assignment(client):
     assert after["status"] == "cancelled" and after["history"][-1]["by"]["role"] == "system"
 
 
+def test_a_mission_the_team_gives_back_on_the_sos_board_is_cancelled_and_the_team_freed(client, monkeypatch):
+
+    admin, alpha, bravo, alpha_team, bravo_team, body, rid = ready(client)
+    from datetime import timedelta
+
+    monkeypatch.setattr(assignments, "ACCEPT_SETTLE", timedelta(0))
+    a = assign(client, admin, alpha_team["id"], rid).json()
+    client.post(f"{ASG}/{a['id']}/accept", headers=alpha)
+
+    released = client.post(f"{SOS}/{rid}/release", json={"reason": "unable_to_reach"}, headers=alpha)
+    assert released.status_code == 200
+    state(client, admin)  # the shared picture keeps assignments in step
+
+    after = client.get(f"{ASG}/{a['id']}", headers=admin).json()
+    assert after["status"] == "cancelled" and after["history"][-1]["reason"] == "request_released"
+    assert client.get(f"{SOS}/status/{body['client_id']}").json()["status"] == "available"
+    team = next(t for t in state(client, admin)["teams"] if t["id"] == alpha_team["id"])
+    assert team["status"] != "en_route" and (team.get("order") or {}).get("leg") != "out"  # not still heading to the released SOS
+    assert assign(client, admin, bravo_team["id"], rid).status_code == 201  # open for assignment again
+
+
+def test_an_assignment_that_was_just_accepted_is_not_cancelled_while_the_mission_starts(client):
+
+    admin, alpha, _, alpha_team, _, _, rid = ready(client)
+    a = assign(client, admin, alpha_team["id"], rid).json()
+    client.post(f"{ASG}/{a['id']}/accept", headers=alpha)
+    state(client, admin)
+    assert client.get(f"{ASG}/{a['id']}", headers=admin).json()["status"] == "accepted"
+
+
 # ==========================================
 # REAL-TIME SYNC AND THE TEAM APP
 # ==========================================

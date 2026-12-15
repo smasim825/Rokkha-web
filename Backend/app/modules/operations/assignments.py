@@ -44,6 +44,7 @@ RECENT = timedelta(hours=24)
 SIM_ACCEPT_AFTER = timedelta(seconds=20)
 SIM_ON_SCENE = timedelta(minutes=4)
 TICK_EVERY_S = 4.0
+ACCEPT_SETTLE = timedelta(seconds=20)
 ROUTER_TIMEOUT_S = 4.0
 _last_tick = {"at": 0.0}
 _road_cache: dict = {}
@@ -700,6 +701,24 @@ async def _tick_one(doc: dict, now) -> None:
             await _notify(_team_recipient(doc), after, "cancelled", "Assignment cancelled",
                           f"{doc['reference']} is no longer needed.")
         return
+
+    if doc["group"]["kind"] == "sos" and doc["status"] == "accepted":
+        # The team gave the request back on the SOS board (or it went to someone else): the mission is over, free the team.
+        # A short grace period keeps this away from the moment a mission is being started, when the board is claimed.
+        accepted_at = _aware(doc.get("accepted_at"))
+        if accepted_at and now - accepted_at >= ACCEPT_SETTLE:
+            request = await rescue_repository.find_request(doc["group"]["id"])
+            if request is not None and request["status"] in rescue_service.OPEN and (
+                    request["status"] == "available" or (request.get("team") or {}).get("id") != doc["team"]["id"]):
+                after = await _move(doc, "cancelled", _step("cancelled", SYSTEM, reason="request_released",
+                                                            note="The team gave the request back on the SOS board."), release=True)
+                await _notify("moderators", after, "cancelled", "Mission released",
+                              f"{doc['team']['name']} gave {doc['reference']} back. It is open for assignment again.")
+                try:  # the team is no longer heading to those people: send it home like a cancelled mission
+                    await orders.recall(doc["team"]["id"], SYSTEM)
+                except orders.OrderError:
+                    log.warning("Team %s could not be sent home after releasing %s", doc["team"]["id"], doc["reference"])
+                return
 
     if not _is_simulated(doc["team"]["id"]):
         return

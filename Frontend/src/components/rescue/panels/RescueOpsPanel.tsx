@@ -11,6 +11,7 @@
 // app appear without a refresh. Route safety is always "unverified": Rokkha
 // has no live road-closure feed, so a route is never called safe.
 
+import { realScope } from "@/lib/opsCounts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Clock, Loader2, MapPin, Route, Sparkles, Users, XCircle } from "lucide-react";
 import {
@@ -98,17 +99,27 @@ export function RescueOpsPanel({ state, bn, groupId, onSelectGroup, onPreview, a
   const waiting = state.people.filter((p) => !p.assignment && p.status === "available");
   const freeTeams = state.teams.filter((t) => t.status === "available" && !t.assignment && t.position);
   const busyTeams = state.teams.filter((t) => t.status !== "available" || !!t.assignment);
+  // The overview counts REAL requests and teams; demo-world groups are shown apart, never added in.
+  const demoOnly = state.viewer.kind === "demo_moderator";
+  const real = {
+    waiting: realScope(waiting, demoOnly),
+    active: active.filter((m) => demoOnly || !m.demo),
+    closed: closed.filter((m) => demoOnly || !m.demo),
+    free: realScope(freeTeams, demoOnly),
+    busy: realScope(busyTeams, demoOnly),
+  };
+  const demoWaiting = demoOnly ? 0 : waiting.length - real.waiting.length;
   const group = groupId ? state.people.find((p) => p.id === groupId) ?? null : null;
   const groupMission = groupId ? active.find((m) => m.group.id === groupId) ?? null : null;
   const areaName = (p: { area_pcode: string | null }) => state.areas.find((a) => a.pcode === p.area_pcode)?.name ?? null;
 
   const overview: [string, number, string][] = [
-    [tr("Unassigned groups", "দলহীন"), waiting.length, "#B42318"],
-    [tr("Assigned", "দায়িত্ব দেওয়া"), active.filter((m) => m.status === "assigned").length, "#B54708"],
-    [tr("Accepted", "গ্রহণ করেছে"), active.filter((m) => m.status === "accepted").length, "#1849A9"],
-    [tr("Rescued (24 h)", "উদ্ধার (২৪ ঘণ্টা)"), closed.filter((m) => m.status === "rescued").length, "#067647"],
-    [tr("Teams available", "খালি দল"), freeTeams.length, "#173D32"],
-    [tr("Teams busy", "ব্যস্ত দল"), busyTeams.length, "#475467"],
+    [tr("Unassigned groups", "দলহীন"), real.waiting.length, "#B42318"],
+    [tr("Assigned", "দায়িত্ব দেওয়া"), real.active.filter((m) => m.status === "assigned").length, "#B54708"],
+    [tr("Accepted", "গ্রহণ করেছে"), real.active.filter((m) => m.status === "accepted").length, "#1849A9"],
+    [tr("Rescued (24 h)", "উদ্ধার (২৪ ঘণ্টা)"), real.closed.filter((m) => m.status === "rescued").length, "#067647"],
+    [tr("Teams available", "খালি দল"), real.free.length, "#173D32"],
+    [tr("Teams busy", "ব্যস্ত দল"), real.busy.length, "#475467"],
   ];
 
   return (
@@ -123,7 +134,8 @@ export function RescueOpsPanel({ state, bn, groupId, onSelectGroup, onPreview, a
           ))}
         </div>
         <p className="mt-1.5 text-[11px] text-rk-muted">
-          {tr(`${waiting.reduce((s, p) => s + p.people, 0)} people in unassigned groups.`, `দলহীন গ্রুপে ${n(waiting.reduce((s, p) => s + p.people, 0), bn)} জন।`)}
+          {tr(`${real.waiting.reduce((s, p) => s + p.people, 0)} people in unassigned groups.`, `দলহীন গ্রুপে ${n(real.waiting.reduce((s, p) => s + p.people, 0), bn)} জন।`)}
+          {demoWaiting > 0 && ` ${tr(`+${demoWaiting} demo groups (not real).`, `+${n(demoWaiting, bn)}টি ডেমো গ্রুপ (বাস্তব নয়)।`)}`}
         </p>
       </Section>
 
@@ -145,7 +157,7 @@ export function RescueOpsPanel({ state, bn, groupId, onSelectGroup, onPreview, a
         </Section>
       )}
 
-      <GroupList people={state.people} bn={bn} tr={tr} selectedId={groupId} onPick={onSelectGroup} areaName={areaName} missions={active} />
+      <GroupList demoOnly={demoOnly} people={state.people} bn={bn} tr={tr} selectedId={groupId} onPick={onSelectGroup} areaName={areaName} missions={active} />
 
       <Section title={tr("Active rescue missions", "চলমান উদ্ধার মিশন")} count={n(active.length, bn)}>
         {active.length === 0 ? (
@@ -200,8 +212,8 @@ function GroupHeader({ p, area, bn, tr, onClose }: { p: OpsPerson; area: string 
   );
 }
 
-function GroupList({ people, bn, tr, selectedId, onPick, areaName, missions }: {
-  people: OpsPerson[]; bn: boolean; tr: Tr; selectedId: string | null; onPick: (id: string) => void;
+function GroupList({ demoOnly, people, bn, tr, selectedId, onPick, areaName, missions }: {
+  demoOnly: boolean; people: OpsPerson[]; bn: boolean; tr: Tr; selectedId: string | null; onPick: (id: string) => void;
   areaName: (p: OpsPerson) => string | null; missions: Assignment[];
 }) {
   const [filter, setFilter] = useState<Filter>("waiting");
@@ -209,10 +221,10 @@ function GroupList({ people, bn, tr, selectedId, onPick, areaName, missions }: {
   const teamOf = new Map(missions.map((m) => [m.group.id, m]));
   const rows = people
     .filter((p) => (filter === "waiting" ? !p.assignment && p.status === "available" : filter === "assigned" ? !!p.assignment : true))
-    .sort((a, b) => Number(!!a.assignment) - Number(!!b.assignment) || RANK[a.priority] - RANK[b.priority] || b.people - a.people);
+    .sort((a, b) => Number(!!a.demo) - Number(!!b.demo) || Number(!!a.assignment) - Number(!!b.assignment) || RANK[a.priority] - RANK[b.priority] || b.people - a.people);
   const tabs: [Filter, string][] = [["waiting", tr("Unassigned", "দলহীন")], ["assigned", tr("Assigned", "দায়িত্বপ্রাপ্ত")], ["all", tr("All", "সব")]];
   return (
-    <Section title={tr("Victim groups", "সাহায্যপ্রার্থী গ্রুপ")} count={n(rows.length, bn)}>
+    <Section title={tr("Victim groups", "সাহায্যপ্রার্থী গ্রুপ")} count={n(realScope(rows, demoOnly).length, bn)}>
       <div className="mb-2 flex gap-1" role="tablist">
         {tabs.map(([id, label]) => (
           <button
@@ -247,7 +259,10 @@ function GroupList({ people, bn, tr, selectedId, onPick, areaName, missions }: {
                     {n(p.people, bn)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-rk-ink">{personLabel(p, tr)}</span>
+                    <span className="block truncate text-sm font-semibold text-rk-ink">
+                      {personLabel(p, tr)}
+                      {p.demo && <span className="ml-1.5 rounded bg-rk-page px-1.5 text-[10px] font-bold uppercase text-rk-muted ring-1 ring-rk-line">{tr("Demo", "ডেমো")}</span>}
+                    </span>
                     <span className="block truncate text-[11px] text-rk-muted">
                       {[area, p.needs.map((x) => word(NEED_TEXT, x, bn)).join(", ")].filter(Boolean).join(" · ")}
                     </span>

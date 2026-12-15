@@ -43,6 +43,8 @@ export interface OpsContextValue {
   state: OpsData | null;
   offline: boolean;
   lastUpdated: number | null;
+  /** True for the no-server-login preview: nothing is fetched, so any list shown is sample data. */
+  localPreview: boolean;
   refresh(): Promise<void>;
   act<T>(write: () => Promise<T>, optimistic?: (s: OpsData) => OpsData): Promise<T>;
 }
@@ -122,8 +124,8 @@ export function OpsStateProvider({ mode, localPreview = false, children }: { mod
   }, [refresh]);
 
   const value = useMemo<OpsContextValue>(
-    () => ({ state: store.data, offline: store.offline, lastUpdated: store.lastUpdated, refresh: () => refresh(true), act }),
-    [store, refresh, act],
+    () => ({ state: store.data, offline: store.offline, lastUpdated: store.lastUpdated, localPreview, refresh: () => refresh(true), act }),
+    [store, refresh, act, localPreview],
   );
   return React.createElement(OpsContext.Provider, { value }, children);
 }

@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page, type APIRequestContext } from "@playwright/test";
+import { showEmailLogin } from "./helpers";
 import { randomUUID } from "crypto";
 
 // The shared rescue board, end to end, with two real rescuer accounts in two different teams.
@@ -49,6 +50,7 @@ async function rescuerPage(browser: Browser, who: { email?: string; password?: s
   });
   page.on("dialog", (d) => d.accept()); // release asks for confirmation
   await page.goto("/login");
+  await showEmailLogin(page);
   await page.getByLabel("Email").fill(who.email!);
   await page.getByLabel("Password", { exact: true }).fill(who.password!);
   await page.getByRole("button", { name: "Log in", exact: true }).last().click();

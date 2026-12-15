@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { showEmailLogin } from "./helpers";
 
 // The rest of the portal still works around the map.
 
@@ -70,6 +71,7 @@ test.skip("shelters: a failed request says so instead of showing an empty list",
 // Stale: page copy and headings changed in an earlier redesign; spec not yet rewritten.
 test.skip("login form has labelled fields", async ({ page }) => {
   await open(page, "/login");
+  await showEmailLogin(page);
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
 });
@@ -80,6 +82,7 @@ test("rescue board loads for a rescuer", async ({ page }) => {
   const password = process.env.E2E_RESCUER_PASSWORD;
   test.skip(!email || !password, "set E2E_RESCUER_EMAIL and E2E_RESCUER_PASSWORD for a test-database rescuer");
   await open(page, "/login");
+  await showEmailLogin(page);
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Log in", exact: true }).last().click();

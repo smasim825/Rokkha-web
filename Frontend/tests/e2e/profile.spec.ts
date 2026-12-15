@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
+import { showEmailLogin } from "./helpers";
 import { randomUUID } from "crypto";
 
 // The navbar account menu: identity from the session only, items by role, logout, and a suspension
@@ -16,6 +17,7 @@ async function login(browser: Browser, email: string, password: string, width = 
     } catch {}
   });
   await page.goto("/login");
+  await showEmailLogin(page);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Log in", exact: true }).last().click();
@@ -28,7 +30,7 @@ const menuButton = (page: Page) => page.getByRole("button", { name: /^Account: /
 test("admin: the account menu shows the real name and role and the admin workspace", async ({ browser }) => {
   const page = await login(browser, ADMIN.email!, ADMIN.password!);
   await page.goto("/");
-  await expect(menuButton(page)).toHaveAccessibleName("Account: Local test admin, Admin");
+  await expect(menuButton(page)).toHaveAccessibleName("Account: Local test admin, Moderator");
   await menuButton(page).click();
   const panel = page.locator(`#${await menuButton(page).getAttribute("aria-controls")}`.replace(/:/g, "\\:"));
   await expect(panel).toContainText(ADMIN.email!);
