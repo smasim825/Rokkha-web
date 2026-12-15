@@ -7,7 +7,7 @@ const pct = (x: number, bn: boolean) => {
 };
 
 /**
- * The map's colour key (MASTER.md §5): the fill blends with the chance of flooding, and the three level words sit
+ * The map's colour key (MASTER.md §5): the fill blends with the chance a satellite pass sees unusual flooding, and the three level words sit
  *: each level word with its range of chance. "No data" is a separate grey square, never part of the ramp.
  */
 export function ChanceLegend({ bn, className = "" }: { bn: boolean; className?: string }) {
@@ -19,7 +19,7 @@ export function ChanceLegend({ bn, className = "" }: { bn: boolean; className?: 
   ];
   return (
     <div className={`text-rk-small text-rk-ink ${className}`}>
-      <p className="font-bold text-rk-forest">{bn ? "বন্যার সম্ভাবনা" : "Chance of flooding"}</p>
+      <p className="font-bold text-rk-forest">{bn ? "স্যাটেলাইটে অস্বাভাবিক বন্যা দেখার সম্ভাবনা" : "Chance a satellite sees unusual flooding"}</p>
       <div className="mt-1 h-3 rounded-full border border-rk-line" style={{ background: CHANCE_GRADIENT_CSS }} aria-hidden="true" />
       <ul className="mt-1.5 flex justify-between gap-2">
         {words.map(({ s, range }) => (

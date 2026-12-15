@@ -165,7 +165,9 @@ export const LAYERS: LayerDef[] = [
       if (!s.observable) return { cls: "unobservable", text: W("Radar cannot see this district", "রাডারে দেখা যায় না") };
       if (!s.observation) return { cls: "nopass", text: W("No pass in 30 days", "৩০ দিনে ছবি নেই") };
       const share = pct(s.observation.flooded_share, bn);
-      const when = bn ? `${num(s.days_ago ?? 0, true)} দিন আগে` : `${s.days_ago ?? 0} d ago`;
+      // The real pass date, then how long ago (the satellite does not pass every day).
+      const date = new Date(`${s.observation.date}T00:00:00Z`).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+      const when = bn ? `${date} (${num(s.days_ago ?? 0, true)} দিন আগে)` : `${date} (${s.days_ago ?? 0} d ago)`;
       const cls = s.observation.flooded ? "flooded" : s.observation.flooded_share >= 0.02 ? "some" : "dry";
       return { cls, text: W(`${share} water · ${when}`, `${share} পানি · ${when}`) };
     },

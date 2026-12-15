@@ -5,6 +5,8 @@ import React from "react";
 import Image from "next/image";
 import { BigAction } from "../rk/BigAction";
 import { EmptyState, ErrorState, Skeleton } from "../rk/States";
+import { DataFreshness } from "../rk/DataStatusPill";
+import { scopeNote } from "@/lib/dataStatus";
 import {
   ArrowRight,
   BrainCircuit,
@@ -26,7 +28,6 @@ interface HomePageProps {
   lang: Language;
   targetDate: string;
   forecastState: ForecastState;
-  issuedAt: string | null;
   predictions: DistrictPrediction[];
   isStaff: boolean;
   onAction: (action: NavAction) => void;
@@ -36,7 +37,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   lang,
   targetDate,
   forecastState,
-  issuedAt,
   predictions,
   isStaff,
   onAction,
@@ -56,17 +56,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   ) => onAction({ kind: "view", view });
 
   const wrap = "max-w-[1320px] mx-auto px-4 md:px-6";
-  const issued = issuedAt
-    ? num(
-        new Date(issuedAt).toLocaleString(isBn ? "bn-BD" : "en-GB", {
-          timeZone: "Asia/Dhaka",
-          day: "2-digit",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      )
-    : null;
   const dateLabel = new Date(`${targetDate}T00:00:00`).toLocaleDateString(
     isBn ? "bn-BD" : "en-GB",
     {
@@ -79,6 +68,9 @@ export const HomePage: React.FC<HomePageProps> = ({
   const isToday = !scenarioState.week || scenarioState.day === scenarioState.week.today;
   const onAlert = predictions.filter((p) => p.alert_level === "alert");
   const onWatch = predictions.filter((p) => p.alert_level === "watch");
+  // Districts the model gave no number for: counted apart, never folded into "low".
+  const notCovered = predictions.filter((p) => p.probability === null).length;
+  const dataThrough = predictions.find((p) => p.status === "predicted" && p.data_through)?.data_through ?? null;
 
   return (
     <div className="w-full bg-rk-page">
@@ -124,19 +116,17 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Today's Forecast Status Badge */}
             <div className="mt-7 rounded-2xl border border-rk-line bg-white/90 p-4 max-w-xl shadow-xs">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-rk-muted">
                   {isToday
                     ? tr("Across Bangladesh today", "আজ সারা বাংলাদেশে")
                     : tr("Across Bangladesh on", "সারা বাংলাদেশে, তারিখ")}{" "}
                   · {dateLabel}
                 </span>
-                {issued && (
-                  <span className="font-mono text-[11px] text-rk-muted">
-                    {tr("Issued", "আপডেট")} {issued}
-                  </span>
-                )}
               </div>
+              {forecastState === "ready" && (
+                <DataFreshness bn={isBn} dataThrough={dataThrough} className="mt-1.5 text-[11px] text-rk-muted" />
+              )}
 
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px]">
                 {forecastState === "loading" && (
@@ -178,6 +168,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {tr("to Get ready", "জেলায় প্রস্তুত থাকুন")}
                       </span>
                     </span>
+                    {notCovered > 0 && (
+                      <span className="inline-flex items-center gap-1.5 text-rk-muted">
+                        <span className="h-3 w-3 rounded-[3px] border border-dashed border-rk-muted" aria-hidden="true" />
+                        <strong>{num(notCovered)}</strong> {tr("not covered by the model", "জেলা মডেলের আওতার বাইরে")}
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => go("alerts")}
@@ -189,6 +185,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </>
                 )}
               </div>
+              {forecastState === "ready" && (
+                <p className="mt-2 text-[11px] leading-snug text-rk-muted">{scopeNote(isBn)}</p>
+              )}
             </div>
           </div>
         </div>

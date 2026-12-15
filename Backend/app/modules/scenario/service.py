@@ -69,7 +69,11 @@ def _alert(row: dict, simulated: bool) -> dict:
 
     title = "Flood danger" if row["level"] == levels.DANGER else "Get ready for flooding"
     chance = "more than 95%" if row["probability"] > MAX_STATED else f"{row['probability']:.0%}"
-    source = "Rokkha flood model. Not an official warning."
+
+    # What the number is: the chance that a Sentinel-1 pass sees unusual flooding in the district that day.
+    # A simulated week is never described as the real model.
+    source = ("Simulated scenario, not a real forecast. Not an official warning." if simulated
+              else "Rokkha flood model. Not an official warning.")
 
     return {
         "alert_id": f"{row['pcode']}|{row['target_date']}",
@@ -77,7 +81,9 @@ def _alert(row: dict, simulated: bool) -> dict:
         "district": {"pcode": row["pcode"], "name": row["name"], "division": row["division"]},
         "target_date": row["target_date"],
         "probability": row["probability"],
-        "message": f"{title} in {row['name']} on {row['target_date']}: {chance} chance of flooding. {source}",
+        "message": (f"{title} in {row['name']} on {row['target_date']}: the model puts the chance that a satellite "
+                    f"pass will observe unusual flooding in this district at {chance}. "
+                    f"District-level estimate, not for a house or road. {source}"),
         "issued_at": row.get("issued_at"),
         "simulated": simulated,
     }

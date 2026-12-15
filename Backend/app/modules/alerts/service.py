@@ -36,8 +36,8 @@ def _message(level: str, prediction: dict, asset_count: int) -> str:
 
     return (
         f"{title} for {prediction['name']} district on {prediction['target_date']}: "
-        f"the model estimates a {chance} probability of "
-        f"satellite-observable flooding. {assets} in this district."
+        f"the model puts the chance that a satellite pass will observe unusual flooding in the district at {chance}. "
+        f"District-level estimate, not for a house or road, and not an official warning. {assets} in this district."
     )
 
 

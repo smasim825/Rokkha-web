@@ -5,6 +5,8 @@ import { Crosshair, LogOut, MapPin, Trash2, User as UserIcon } from "lucide-reac
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { Language, DISTRICTS_BN, depthLabel, toBnNum } from "../lib/translations";
+import { useScenario } from "@/state/scenario";
+import { STATUS, STATUS_TONE, chanceSentence, chanceText, dataStatusOf, freshnessText, scopeNote } from "../lib/dataStatus";
 import {
   AccountUser,
   AuthError,
@@ -43,6 +45,7 @@ export const MyLocationReport: React.FC<MyLocationReportProps> = ({
   const isBn = lang === "bn";
   const num = (value: number | string) => (isBn ? toBnNum(value) : String(value));
 
+  const scenario = useScenario();
   const [report, setReport] = useState<LocationReport | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -107,14 +110,16 @@ export const MyLocationReport: React.FC<MyLocationReportProps> = ({
     }
   };
 
-  const forecast = report?.forecast || null;
-  const probability = forecast?.probability;
-  const probabilityText =
-    probability === null || probability === undefined
-      ? null
-      : probability > 0.95
-      ? isBn ? "৯৫% এর বেশি" : "more than 95%"
-      : `${num(Math.round(probability * 100))}%`;
+  // The forecast comes from the same shared picture as the map, Home and Warnings, so the screens agree.
+  // The report's own forecast is the server's stored model output; it is used only when the shared day is not
+  // loaded. (In a simulated scenario the two differ: the shared picture is the one every other screen shows.)
+  const shared = scenario.dayData && report && scenario.dayData.date === report.target_date ? scenario.dayData : null;
+  const forecast = shared ? shared.predictions.find((p) => p.pcode === report?.district.pcode) ?? null : report?.forecast || null;
+  const status = shared ? dataStatusOf(scenario.week) : "model";
+  const probabilityText = chanceText(forecast?.probability, isBn);
+  const dateText = report
+    ? num(new Date(`${report.target_date}T00:00:00Z`).toLocaleDateString(isBn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }))
+    : "";
 
   const level = forecast?.alert_level;
   const badge =
@@ -240,10 +245,19 @@ export const MyLocationReport: React.FC<MyLocationReportProps> = ({
                   <span className={`inline-block text-xs px-2.5 py-1 rounded-md font-bold uppercase ${badge.color}`}>
                     {badge.text}
                   </span>
+                  {status && (
+                    <span className={`ml-2 inline-block rounded-full px-2 py-0.5 align-middle text-[11px] font-bold ${STATUS_TONE[status]}`} title={isBn ? STATUS[status].whyBn : STATUS[status].whyEn}>
+                      {isBn ? STATUS[status].bn : STATUS[status].en}
+                    </span>
+                  )}
                   {probabilityText ? (
                     <div className="text-sm text-rk-ink">
-                      {isBn ? "মডেলের সম্ভাবনা: " : "Model probability: "}
-                      <span className="font-extrabold">{probabilityText}</span>
+                      {chanceSentence({
+                        chance: probabilityText,
+                        place: isBn ? `${districtName} জেলায়` : `${districtName} district`,
+                        date: dateText,
+                        bn: isBn,
+                      })}
                     </div>
                   ) : (
                     <div className="text-sm text-rk-ink">
@@ -253,10 +267,10 @@ export const MyLocationReport: React.FC<MyLocationReportProps> = ({
                           : "The model has not been run for this day. This does not mean there is no risk.")}
                     </div>
                   )}
+                  {shared && <p className="text-[11px] text-rk-muted leading-snug">{freshnessText(scenario.week, forecast?.status === "predicted" ? forecast.data_through : null, isBn)}</p>}
                   <p className="text-[11px] text-rk-muted leading-snug">
-                    {isBn
-                      ? "পূর্বাভাস পুরো জেলার জন্য, আপনার নির্দিষ্ট স্থানের জন্য নয়। এটি মডেলের অনুমান, সরকারি বন্যা সতর্কবার্তা নয়।"
-                      : "The forecast is for the whole district, not your exact place. It is a model estimate, not an official flood warning."}
+                    {isBn ? "পূর্বাভাস পুরো জেলার জন্য, আপনার নির্দিষ্ট স্থানের জন্য নয়। " : "The forecast is for the whole district, not your exact place. "}
+                    {scopeNote(isBn)}
                   </p>
                 </div>
 
