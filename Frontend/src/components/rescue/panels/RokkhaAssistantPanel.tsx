@@ -253,7 +253,7 @@ export function RokkhaAssistantPanel({ bn, onClose, status, stale, state, staleS
                         </p>
                         {reasons.slice(0, 2).map((t) => <p key={t} className="mt-0.5 text-rk-ink">· {t}</p>)}
                         <p className="mt-0.5 text-rk-muted">{tr("Route safety is unverified.", "পথের নিরাপত্তা যাচাই করা হয়নি।")}</p>
-                        <button type="button" disabled={busy === p.id} onClick={() => void assign(p, top.team_id, top.name)} className="mt-1.5 h-8 w-full rounded-lg bg-[#165B43] text-xs font-bold text-white hover:bg-[#114835] disabled:opacity-50">
+                        <button type="button" disabled={busy === p.id} onClick={() => void assign(p, top.team_id, top.name)} className="mt-1.5 h-8 w-full rounded-lg bg-[#185A62] text-xs font-bold text-white hover:bg-[#114835] disabled:opacity-50">
                           {busy === p.id ? "…" : tr(`Assign ${top.name}`, `${top.name}-কে দায়িত্ব দিন`)}
                         </button>
                       </div>

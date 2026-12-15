@@ -5,18 +5,18 @@
 :root {
   /* Rokkha design system: "Earth & Emerald — Environmental Intelligence" (docs/ROKKHA_DESIGN_SYSTEM.md).
      Token names are unchanged from the earlier system so every screen re-themes from here. */
-  --rk-ink: #344B45;            /* slate green: body text (8.2:1 on ivory) */
-  --rk-forest: #173D32;         /* deep forest: brand, strong headings, dark sections */
-  --rk-muted: #4F5F53;          /* secondary text (6.0:1 on ivory, 4.8:1 on sand) */
-  --rk-page: #F4F0E6;           /* warm ivory page */
+  --rk-ink: #2B3437;            /* slate green: body text (8.2:1 on ivory) */
+  --rk-forest: #123A42;         /* deep forest: brand, strong headings, dark sections */
+  --rk-muted: #4A5559;          /* secondary text (6.0:1 on ivory, 4.8:1 on sand) */
+  --rk-page: #F7F4EE;           /* warm ivory page */
   --rk-surface: #FFFFFF;        /* cards, forms */
-  --rk-secondary: #EFE7D8;      /* light sand: quiet sections, hover */
+  --rk-secondary: #EFE9DC;      /* light sand: quiet sections, hover */
   --rk-sand: #E5D8C3;           /* sand: warm surfaces (ink text only) */
   --rk-mist: #DCEBE5;           /* water mist: light surfaces (ink text only) */
   --rk-line: #E0D8C8;           /* warm border */
-  --rk-brand: #247A5B;          /* emerald: primary actions, active navigation (white text 5.2:1) */
-  --rk-brand-strong: #1B6249;   /* hover / pressed; emerald text on mist or sand */
-  --rk-brand-soft: #EAF3EE;     /* pale emerald: selected states (emerald text 4.6:1) */
+  --rk-brand: #1F6F78;          /* emerald: primary actions, active navigation (white text 5.2:1) */
+  --rk-brand-strong: #185A62;   /* hover / pressed; emerald text on mist or sand */
+  --rk-brand-soft: #E4F0F1;     /* pale emerald: selected states (emerald text 4.6:1) */
   --rk-moss: #71866A;           /* natural accents, icons, never small text */
   --rk-clay: #B87955;           /* earth clay: restrained decoration only */
   --rk-clay-text: #8E5434;      /* clay when it must be text */
@@ -40,9 +40,9 @@
   --rk-risk-unknown: #C9C5BA;   /* no forecast / not covered: never shown as low */
 
   /* Gradients: hero, large compositions, a few section backgrounds. Never on every card or button. */
-  --rk-grad-forest: linear-gradient(135deg, #173D32 0%, #247A5B 62%, #6F9B79 100%);
+  --rk-grad-forest: linear-gradient(135deg, #123A42 0%, #1F6F78 62%, #5E9DB3 100%);
   --rk-grad-earth: linear-gradient(160deg, #F4F0E6 0%, #E5D8C3 55%, #DCEBE5 100%);
-  --rk-grad-river: linear-gradient(140deg, #173D32 0%, #315D50 55%, #6FA9B5 100%);
+  --rk-grad-river: linear-gradient(140deg, #123A42 0%, #2C6573 55%, #6FA9B5 100%);
 
   --rk-shadow-float: 0 12px 32px rgb(23 61 50 / 0.12);
 

@@ -76,7 +76,7 @@ export function RiverWatch({ day, bn, onPick }: { day: string; bn: boolean; onPi
                   <path d={`${line(0, r.series.length - 1)}L${W} ${H}L0 ${H}Z`} fill="#4F8FA3" opacity={0.12} />
                   <path d={line(0, split)} fill="none" stroke="#2F7A8C" strokeWidth={2} vectorEffect="non-scaling-stroke" />
                   <path d={line(split, r.series.length - 1)} fill="none" stroke="#2F7A8C" strokeWidth={2} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
-                  <line x1={x(i)} x2={x(i)} y1={0} y2={H} stroke="#173D32" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+                  <line x1={x(i)} x2={x(i)} y1={0} y2={H} stroke="#123A42" strokeWidth={1} vectorEffect="non-scaling-stroke" />
                 </svg>
                 <span className="mt-1 flex items-baseline justify-between gap-2 text-rk-small">
                   <span className="font-display font-bold text-rk-forest">{num(Math.round(now).toLocaleString("en-GB"))} {tr("m³/s", "ঘনমিটার/সে.")}</span>

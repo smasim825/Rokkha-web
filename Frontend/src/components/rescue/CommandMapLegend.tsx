@@ -119,7 +119,7 @@ export function CommandMapLegend({ mode, bn, hasRoutes = false, routeCount = 0, 
           </Row>
         ))}
         <Row mark={<span className="h-0 w-5 border-t-[3px] border-dashed border-slate-600" />}>{bn ? "বাকি পথ" : "Route still ahead"}</Row>
-        <Row mark={<span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: "#247A5B" }} />}>{bn ? "আশ্রয়কেন্দ্র" : "Shelter"}</Row>
+        <Row mark={<span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: "#1F6F78" }} />}>{bn ? "আশ্রয়কেন্দ্র" : "Shelter"}</Row>
         <Heading>{bn ? "পথ যাচাই (মডেল থেকে, পর্যবেক্ষণ নয়)" : "Route check (modelled, not observed)"}</Heading>
         {(["safe", "risky", "blocked"] as const).map((k) => (
           <Row key={k} mark={<span className="h-1.5 w-5 rounded-full" style={{ background: SAFETY_COLOR[k] }} />}>{tr(SAFETY_TEXT[k], bn).split(":")[0]}</Row>

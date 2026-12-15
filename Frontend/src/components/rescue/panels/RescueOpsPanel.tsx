@@ -119,7 +119,7 @@ export function RescueOpsPanel({ state, bn, groupId, onSelectGroup, onPreview, a
     [tr("Assigned", "দায়িত্ব দেওয়া"), real.active.filter((m) => m.status === "assigned").length, "#B54708"],
     [tr("Accepted", "গ্রহণ করেছে"), real.active.filter((m) => m.status === "accepted").length, "#1849A9"],
     [tr("Rescued (24 h)", "উদ্ধার (২৪ ঘণ্টা)"), real.closed.filter((m) => m.status === "rescued").length, "#067647"],
-    [tr("Teams available", "খালি দল"), real.free.length, "#173D32"],
+    [tr("Teams available", "খালি দল"), real.free.length, "#123A42"],
     [tr("Teams busy", "ব্যস্ত দল"), real.busy.length, "#475467"],
   ];
 

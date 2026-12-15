@@ -216,13 +216,13 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
         id: "radius-fill",
         type: "fill",
         source: "radius-circle",
-        paint: { "fill-color": "#165B43", "fill-opacity": 0.1 },
+        paint: { "fill-color": "#185A62", "fill-opacity": 0.1 },
       });
       map.addLayer({
         id: "radius-line",
         type: "line",
         source: "radius-circle",
-        paint: { "line-color": "#165B43", "line-width": 1.6, "line-opacity": 0.7 },
+        paint: { "line-color": "#185A62", "line-width": 1.6, "line-opacity": 0.7 },
       });
     });
 
@@ -252,7 +252,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
     // Center pin
     const centerEl = document.createElement("div");
     centerEl.setAttribute("role", "img"); // MapLibre adds an aria-label to its marker: a bare div may not carry one
-    centerEl.className = "h-3.5 w-3.5 rounded-full bg-[#165B43] ring-4 ring-[#165B43]/30 border-2 border-white shadow";
+    centerEl.className = "h-3.5 w-3.5 rounded-full bg-[#185A62] ring-4 ring-[#185A62]/30 border-2 border-white shadow";
     markersRef.current.push(new maplibregl.Marker({ element: centerEl }).setLngLat([currentCoords.lng, currentCoords.lat]).addTo(map));
 
     // Facility markers (top 18 closest so map stays clean)
@@ -263,7 +263,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
       pinEl.title = displayName(item.asset.name);
       const isSel = selectedId === item.asset.id;
       pinEl.className = `h-6 w-6 rounded-full border-2 border-white shadow-md flex items-center justify-center text-[10px] font-bold text-white transition-transform ${
-        isSel ? "scale-125 bg-[#DC2626]" : "bg-[#165B43] hover:scale-110"
+        isSel ? "scale-125 bg-[#DC2626]" : "bg-[#185A62] hover:scale-110"
       }`;
       pinEl.textContent = item.asset.asset_type === "hospital" ? "H" : item.asset.asset_type === "clinic" ? "C" : item.asset.asset_type === "school" ? "S" : "F";
       pinEl.onclick = () => setSelectedId(item.asset.id);
@@ -331,7 +331,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
           {/* Bottom-center overlay card */}
           <div className="absolute inset-x-3 bottom-3 z-10 rounded-2xl border border-rk-line bg-white/95 p-3 shadow-sm backdrop-blur space-y-2">
             <p className="text-[12.5px] font-bold text-rk-forest flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#165B43] shrink-0" aria-hidden="true" />
+              <MapPin className="w-4 h-4 text-[#185A62] shrink-0" aria-hidden="true" />
               {tr(`Showing ${num(assets.length)} Facilities within ${num(radiusKm)} km`, `${num(radiusKm)} কিমি-র মধ্যে ${num(assets.length)}টি কেন্দ্র`)}
             </p>
             <div className="flex flex-wrap gap-1.5 text-[10.5px] font-semibold text-rk-forest">
@@ -369,7 +369,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
                   onClick={() => setFilterType(type.id)}
                   className={`h-8 px-3 rounded-lg border text-xs font-semibold transition-colors ${
                     filterType === type.id
-                      ? "border-[#165B43] bg-[#165B43] text-white"
+                      ? "border-[#185A62] bg-[#185A62] text-white"
                       : "border-rk-line bg-white text-rk-forest hover:bg-rk-secondary"
                   }`}
                 >
@@ -418,7 +418,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder={tr("Search shelter name, area, or facility...", "আশ্রয়কেন্দ্র বা এলাকার নাম খুঁজুন...")}
-              className="h-9 w-full rounded-xl border border-rk-line bg-rk-page/50 pl-9 pr-3 text-xs text-rk-ink focus:border-[#165B43] focus:bg-white focus:outline-none"
+              className="h-9 w-full rounded-xl border border-rk-line bg-rk-page/50 pl-9 pr-3 text-xs text-rk-ink focus:border-[#185A62] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -523,8 +523,8 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
                   onClick={() => setSelectedId(item.asset.id)}
                   className={`rounded-2xl border p-3.5 transition-colors cursor-pointer flex flex-col justify-between space-y-2.5 ${
                     selectedId === item.asset.id
-                      ? "border-[#165B43] bg-[#EAF7EF]/40 ring-1 ring-[#165B43]"
-                      : "border-rk-line bg-white hover:border-[#165B43]/50"
+                      ? "border-[#185A62] bg-[#EAF7EF]/40 ring-1 ring-[#185A62]"
+                      : "border-rk-line bg-white hover:border-[#185A62]/50"
                   }`}
                 >
                   <div className="space-y-1.5">
@@ -570,9 +570,9 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 font-semibold text-rk-forest hover:text-[#165B43] hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-rk-forest hover:text-[#185A62] hover:underline"
                       >
-                        <MapPin className="w-3.5 h-3.5 text-[#165B43]" aria-hidden="true" />
+                        <MapPin className="w-3.5 h-3.5 text-[#185A62]" aria-hidden="true" />
                         {tr("Open on map", "মানচিত্রে দেখুন")}
                       </a>
                       <a
@@ -621,7 +621,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
                   onClick={() => setPage(p)}
                   className={`h-8 w-8 rounded-lg border text-xs font-bold ${
                     safePage === p
-                      ? "border-[#165B43] bg-[#EAF7EF] text-[#156B3D]"
+                      ? "border-[#185A62] bg-[#EAF7EF] text-[#156B3D]"
                       : "border-rk-line bg-white text-rk-forest hover:bg-rk-secondary"
                   }`}
                 >

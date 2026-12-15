@@ -8,18 +8,18 @@
 import React, { useEffect, useState } from "react";
 import { API_BASE } from "@/services/common/client";
 
-type Kind = "forecast" | "modelled" | "observed";
-type Row = { id: string; en: string; bn: string; kind: Kind; source: string; at: string | null; staleAfterH: number; note?: string; error?: boolean };
+type Kind = "forecast" | "modelled" | "historical" | "observed";
+export type Row = { id: string; en: string; bn: string; kind: Kind; source: string; at: string | null; staleAfterH: number; note?: string; error?: boolean; dateOnly?: boolean };
 
 const KIND_LABEL: Record<Kind, { en: string; bn: string; cls: string }> = {
   forecast: { en: "Forecast", bn: "পূর্বাভাস", cls: "bg-rk-warning-soft text-rk-warning" },
   modelled: { en: "Modelled", bn: "মডেল-ভিত্তিক", cls: "bg-rk-secondary text-rk-forest" },
   observed: { en: "Observed", bn: "পর্যবেক্ষণ", cls: "bg-rk-success-soft text-rk-success" },
+  historical: { en: "Historical reanalysis", bn: "অতীতের রিঅ্যানালাইসিস", cls: "bg-rk-secondary text-rk-forest" },
 };
 
-const NOT_CONNECTED: { en: string; bn: string; why: string; whyBn: string }[] = [
-  { en: "River water-level gauges (BWDB / FFWC)", bn: "নদীর পানিস্তর (বিডব্লিউডিবি / এফএফডব্লিউসি)", why: "Not connected to the live service yet: station locations are not verified.", whyBn: "এখনও যুক্ত নয়: স্টেশনের অবস্থান যাচাই হয়নি।" },
-  { en: "ERA5 historical rainfall", bn: "ERA৫ অতীত বৃষ্টি", why: "Not connected to the live service yet.", whyBn: "এখনও যুক্ত নয়।" },
+const NOT_CONNECTED: { en: string; bn: string; kind: Kind; why: string; whyBn: string }[] = [
+  { en: "River water-level gauges (BWDB / FFWC)", bn: "নদীর পানিস্তর (বিডব্লিউডিবি / এফএফডব্লিউসি)", kind: "observed", why: "Not connected to the live service yet: station locations are not verified, so no current gauge reading is shown.", whyBn: "এখনও যুক্ত নয়: স্টেশনের অবস্থান যাচাই হয়নি, তাই কোনো সর্বশেষ গেজ-মান দেখানো হয় না।" },
 ];
 
 async function getJson(path: string): Promise<any> {
@@ -36,7 +36,7 @@ async function getJson(path: string): Promise<any> {
 
 const dayStr = (offsetDays: number) => new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
 
-async function loadRows(): Promise<Row[]> {
+export async function loadRows(): Promise<Row[]> {
   const jobs: Promise<Row>[] = [
     getJson("/ingestion/rain-forecast/summary").then((d) => ({
       id: "gfs", en: "Rain forecast, next 72 hours", bn: "আগামী ৭২ ঘণ্টার বৃষ্টির পূর্বাভাস", kind: "forecast" as Kind,
@@ -56,20 +56,27 @@ async function loadRows(): Promise<Row[]> {
         source: last?.source ?? "GloFAS via Open-Meteo", at: last?.fetched_at ?? null, staleAfterH: 36,
         note: "A model estimate at a river grid cell, not a gauge reading" };
     }),
+    getJson(`/ingestion/rain?site_id=district-BD6091&start_date=${dayStr(-21)}&end_date=${dayStr(0)}`).then((d) => {
+      const days = (d.values || []).filter((v: any) => !v.missing);
+      const last = days[days.length - 1];
+      return { id: "era5", en: "Historical rainfall (ERA5)", bn: "অতীতের বৃষ্টি (ERA5)", kind: "historical" as Kind,
+        source: last?.source ?? "ERA5 reanalysis via Open-Meteo", at: last?.fetched_at ?? null, staleAfterH: 24 * 14,
+        note: last ? `latest stored day ${String(last.date).slice(0, 10)}; ERA5 lags by several days` : "no recent days returned" };
+    }),
     getJson("/geospatial/flood/satellite-observations/latest").then((d) => ({
       id: "sat", en: "Satellite flood passes (Sentinel-1)", bn: "স্যাটেলাইটে বন্যা (সেন্টিনেল-১)", kind: "observed" as Kind,
-      source: "Copernicus Global Flood Monitoring", at: d.date ? `${d.date}T00:00:00Z` : null, staleAfterH: 24 * 7,
+      source: "Copernicus Global Flood Monitoring", at: d.date ? `${d.date}T00:00:00Z` : null, staleAfterH: 24 * 7, dateOnly: true,
       note: `${d.count} of 64 districts seen in the last ${d.max_age_days} days`,
     })),
   ];
-  const labels = ["gfs", "rain", "glofas", "sat"];
+  const labels = ["gfs", "rain", "glofas", "era5", "sat"];
   const settled = await Promise.allSettled(jobs);
   return settled.map((s, i) => s.status === "fulfilled" ? s.value
-    : { id: labels[i], en: ["Rain forecast", "Recent rain", "River flow", "Satellite flood passes"][i], bn: ["বৃষ্টির পূর্বাভাস", "সাম্প্রতিক বৃষ্টি", "নদীর প্রবাহ", "স্যাটেলাইট বন্যা"][i],
-        kind: (["forecast", "modelled", "modelled", "observed"] as Kind[])[i], source: "", at: null, staleAfterH: 0, error: true });
+    : { id: labels[i], en: ["Rain forecast", "Recent rain", "River flow", "Historical rainfall (ERA5)", "Satellite flood passes"][i], bn: ["বৃষ্টির পূর্বাভাস", "সাম্প্রতিক বৃষ্টি", "নদীর প্রবাহ", "অতীতের বৃষ্টি (ERA5)", "স্যাটেলাইট বন্যা"][i],
+        kind: (["forecast", "modelled", "modelled", "historical", "observed"] as Kind[])[i], source: "", at: null, staleAfterH: 0, error: true });
 }
 
-function ago(iso: string, bn: boolean): string {
+export function ago(iso: string, bn: boolean): string {
   const h = (Date.now() - new Date(iso).getTime()) / 3600000;
   if (h < 1) return bn ? "১ ঘণ্টার কম আগে" : "under 1 hour ago";
   if (h < 48) return bn ? `${Math.round(h)} ঘণ্টা আগে` : `${Math.round(h)} h ago`;
@@ -81,37 +88,85 @@ export function LiveDataSources({ bn }: { bn: boolean }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   useEffect(() => { loadRows().then(setRows); }, []);
 
+  const stateOf = (r: Row) => {
+    const stale = !r.error && r.at && r.staleAfterH > 0 && Date.now() - new Date(r.at).getTime() > r.staleAfterH * 3600000;
+    if (r.error) return { text: tr("Unavailable", "পাওয়া যাচ্ছে না"), cls: "text-rk-danger font-semibold" };
+    if (!r.at) return { text: tr("No data stored", "তথ্য নেই"), cls: "text-rk-warning font-semibold" };
+    if (stale) return { text: tr("Outdated", "পুরনো"), cls: "text-rk-danger font-semibold" };
+    return { text: tr("Up to date", "হালনাগাদ"), cls: "text-rk-success font-semibold" };
+  };
+  const when = (r: Row) => (r.at && !r.error && r.dateOnly ? `${r.at.slice(0, 10)} (${ago(r.at, bn)})` : r.at && !r.error ? `${new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(r.at))} (${ago(r.at, bn)})` : "—");
+
   return (
     <section aria-label={tr("Live data sources", "লাইভ তথ্যসূত্র")} className="rounded-2xl border border-rk-line bg-white p-4 md:p-5">
-      <h2 className="text-[15px] font-bold text-rk-forest">{tr("Data behind these numbers, read live from the server", "এই সংখ্যার পেছনের তথ্য, সরাসরি সার্ভার থেকে")}</h2>
+      <h2 className="text-[15px] font-bold text-rk-forest">{tr("Source health: what the server holds right now", "তথ্যসূত্রের অবস্থা: সার্ভারে এই মুহূর্তে কী আছে")}</h2>
       <p className="mt-1 text-[12px] text-rk-muted">
-        {tr("Forecast = looks ahead. Modelled = a computer estimate of the past or present. Observed = seen by a sensor or satellite.",
-            "পূর্বাভাস = সামনে তাকায়। মডেল-ভিত্তিক = অতীত বা বর্তমানের কম্পিউটার অনুমান। পর্যবেক্ষণ = সেন্সর বা স্যাটেলাইটে দেখা।")}
+        {tr("Read live from the server. Forecast = looks ahead. Modelled = a computer estimate of the past or present. Historical reanalysis = a rebuilt record of the past. Observed = seen by a sensor or satellite.",
+            "সরাসরি সার্ভার থেকে। পূর্বাভাস = সামনে তাকায়। মডেল-ভিত্তিক = অতীত বা বর্তমানের কম্পিউটার অনুমান। অতীতের রিঅ্যানালাইসিস = অতীতের পুনর্গঠিত রেকর্ড। পর্যবেক্ষণ = সেন্সর বা স্যাটেলাইটে দেখা।")}
       </p>
-      <div className="mt-3 grid gap-2 md:grid-cols-2">
-        {!rows && <div className="text-[13px] text-rk-muted">{tr("Loading…", "লোড হচ্ছে…")}</div>}
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[560px] text-left text-[12.5px]">
+          <thead className="bg-rk-secondary text-rk-muted">
+            <tr><th className="px-3 py-1.5 font-semibold">{tr("Source", "সূত্র")}</th><th className="px-3 py-1.5 font-semibold">{tr("Type", "ধরন")}</th><th className="px-3 py-1.5 font-semibold">{tr("Status", "অবস্থা")}</th><th className="px-3 py-1.5 font-semibold">{tr("Last update", "সর্বশেষ হালনাগাদ")}</th></tr>
+          </thead>
+          <tbody>
+            {!rows && <tr><td colSpan={4} className="px-3 py-3 text-rk-muted">{tr("Loading…", "লোড হচ্ছে…")}</td></tr>}
+            {rows?.map((r) => {
+              const st = stateOf(r);
+              return (
+                <tr key={r.id} className="border-t border-rk-line align-top">
+                  <td className="px-3 py-2"><div className="font-semibold text-rk-forest">{tr(r.en, r.bn)}</div>{r.source && <div className="text-[11px] text-rk-muted">{r.source}</div>}{r.note && <div className="text-[11px] text-rk-muted">{r.note}</div>}</td>
+                  <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${KIND_LABEL[r.kind].cls}`}>{tr(KIND_LABEL[r.kind].en, KIND_LABEL[r.kind].bn)}</span></td>
+                  <td className={`px-3 py-2 ${st.cls}`}>{st.text}</td>
+                  <td className="px-3 py-2 tabular-nums text-rk-muted">{when(r)}</td>
+                </tr>
+              );
+            })}
+            {NOT_CONNECTED.map((n) => (
+              <tr key={n.en} className="border-t border-rk-line align-top">
+                <td className="px-3 py-2"><div className="font-semibold text-rk-forest">{tr(n.en, n.bn)}</div><div className="text-[11px] text-rk-muted">{tr(n.why, n.whyBn)}</div></td>
+                <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${KIND_LABEL[n.kind].cls}`}>{tr(KIND_LABEL[n.kind].en, KIND_LABEL[n.kind].bn)}</span></td>
+                <td className="px-3 py-2 font-semibold text-rk-warning">{tr("Not connected", "যুক্ত নয়")}</td>
+                <td className="px-3 py-2 text-rk-muted">—</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+export function isStale(r: Row): boolean {
+  return !r.error && !!r.at && r.staleAfterH > 0 && Date.now() - new Date(r.at).getTime() > r.staleAfterH * 3600000;
+}
+
+/** A thin, honest status strip for the home page: the real last-update time of each live source, and how many are up to date. */
+export function DataStatusStrip({ bn }: { bn: boolean }) {
+  const tr = (en: string, b: string) => (bn ? b : en);
+  const [rows, setRows] = useState<Row[] | null>(null);
+  useEffect(() => { loadRows().then(setRows); }, []);
+  const short: Record<string, [string, string]> = {
+    gfs: ["Rainfall forecast", "বৃষ্টির পূর্বাভাস"], rain: ["Recent rain", "সাম্প্রতিক বৃষ্টি"],
+    glofas: ["River discharge (modelled)", "নদীর প্রবাহ (মডেল)"], era5: ["Historical rain (ERA5)", "অতীতের বৃষ্টি (ERA5)"], sat: ["Satellite observation", "স্যাটেলাইট পর্যবেক্ষণ"],
+  };
+  const upToDate = rows ? rows.filter((r) => !r.error && r.at && !isStale(r)).length : 0;
+  return (
+    <section aria-label={tr("Live data status", "তথ্যের অবস্থা")} className="border-y border-rk-line bg-white">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 text-[12px] md:px-6">
+        <span className="font-bold text-rk-forest">
+          {rows ? tr(`${upToDate} of ${rows.length} live sources up to date`, `${rows.length}টির মধ্যে ${upToDate}টি তথ্যসূত্র হালনাগাদ`) : tr("Checking data sources…", "তথ্যসূত্র যাচাই হচ্ছে…")}
+        </span>
         {rows?.map((r) => {
-          const stale = !r.error && r.at && r.staleAfterH > 0 && Date.now() - new Date(r.at).getTime() > r.staleAfterH * 3600000;
-          const state = r.error ? tr("Unavailable right now", "এই মুহূর্তে পাওয়া যাচ্ছে না") : !r.at ? tr("No data stored on the server yet", "সার্ভারে এখনও কোনো তথ্য নেই")
-            : stale ? tr(`Outdated: updated ${ago(r.at, false)}`, `পুরনো: ${ago(r.at, true)} হালনাগাদ`) : tr(`Updated ${ago(r.at, false)}`, `${ago(r.at, true)} হালনাগাদ`);
+          const bad = r.error || !r.at || isStale(r);
           return (
-            <div key={r.id} className="rounded-xl border border-rk-line p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[13px] font-semibold text-rk-forest">{tr(r.en, r.bn)}</span>
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${KIND_LABEL[r.kind].cls}`}>{tr(KIND_LABEL[r.kind].en, KIND_LABEL[r.kind].bn)}</span>
-              </div>
-              <div className={`mt-1 text-[12px] ${r.error || stale ? "font-semibold text-rk-danger" : "text-rk-muted"}`}>{state}</div>
-              {r.source && <div className="text-[11px] text-rk-muted">{r.source}</div>}
-              {r.note && <div className="text-[11px] text-rk-muted">{r.note}</div>}
-            </div>
+            <span key={r.id} className="inline-flex items-center gap-1.5 text-rk-muted">
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${bad ? "bg-rk-warning" : "bg-rk-success"}`} />
+              <span className="text-rk-forest">{tr(short[r.id][0], short[r.id][1])}:</span>
+              {r.error ? tr("unavailable", "পাওয়া যাচ্ছে না") : !r.at ? tr("no data stored", "তথ্য নেই") : isStale(r) ? tr(`outdated, ${ago(r.at, false)}`, `পুরনো, ${ago(r.at, true)}`) : ago(r.at, bn)}
+            </span>
           );
         })}
-        {NOT_CONNECTED.map((n) => (
-          <div key={n.en} className="rounded-xl border border-dashed border-rk-line p-3">
-            <div className="text-[13px] font-semibold text-rk-forest">{tr(n.en, n.bn)}</div>
-            <div className="mt-1 text-[12px] text-rk-muted">{tr(n.why, n.whyBn)}</div>
-          </div>
-        ))}
       </div>
     </section>
   );

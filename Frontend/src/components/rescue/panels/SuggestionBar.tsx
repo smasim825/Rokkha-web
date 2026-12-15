@@ -83,7 +83,7 @@ export function SuggestionBar({ suggestions, bn, canSend, onSend, embedded }: Pr
             </p>
             <div className="flex items-center justify-end gap-1.5 pt-0.5">
               {canSend(s) && (
-                <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#165B43] px-3 text-xs font-bold text-white hover:bg-[#114835]" disabled={busy !== null} onClick={() => send(s)}>
+                <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#185A62] px-3 text-xs font-bold text-white hover:bg-[#114835]" disabled={busy !== null} onClick={() => send(s)}>
                   {busy === key && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {tr("Send", "পাঠান")}
                 </button>

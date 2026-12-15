@@ -42,7 +42,7 @@ export const STATUS_TEXT: Record<string, { en: string; bn: string }> = {
   returning: { en: "returning", bn: "ফিরছে" },
   available: { en: "available", bn: "প্রস্তুত" },
 };
-export const TEAM_FALLBACK_COLOR = "#173D32";
+export const TEAM_FALLBACK_COLOR = "#123A42";
 export const MAX_BOUNDS: [[number, number], [number, number]] = [[87.4, 20.3], [93.3, 26.9]];
 export const EMPTY_FC: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 

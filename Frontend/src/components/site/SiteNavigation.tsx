@@ -72,6 +72,7 @@ function sectionsFor(): NavSection[] {
         },
       ],
     },
+    { id: "hydro", label: { en: "Rain & rivers", bn: "বৃষ্টি ও নদী" }, action: { kind: "view", view: "hydro" } },
     { id: "intelligence", label: { en: "AI performance", bn: "এআই পূর্বাভাসের নির্ভুলতা" }, action: { kind: "view", view: "intelligence" } },
   ];
 }

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { BigAction } from "../rk/BigAction";
 import { EmptyState, ErrorState, Skeleton } from "../rk/States";
 import { DataFreshness } from "../rk/DataStatusPill";
+import { DataStatusStrip } from "../rk/LiveDataSources";
 import { scopeNote } from "@/lib/dataStatus";
 import {
   ArrowRight,
@@ -93,11 +94,17 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Slogan tied to Flood and Rokkha (Protection) */}
             <h1 className="mt-5 text-[34px] leading-[1.08] sm:text-[44px] lg:text-[48px] font-extrabold text-rk-forest tracking-tight">
               {tr(
-                "Intelligent flood foresight to protect lives before waters rise.",
-                "পানি বাড়ার আগেই আগাম প্রস্তুতি — বন্যা থেকে জানমাল সুরক্ষায় 'রক্ষা'।",
+                "Understand the flood risk. Protect what matters.",
+                "বন্যার ঝুঁকি বুঝুন। যা মূল্যবান, তা রক্ষা করুন।",
               )}
             </h1>
 
+            <p className="mt-4 max-w-xl text-[16.5px] leading-relaxed text-rk-ink sm:text-[18px]">
+              {tr(
+                "Real-world flood intelligence for communities across Bangladesh, combining rainfall forecasts, river monitoring, satellite observations and local emergency information.",
+                "বাংলাদেশের মানুষের জন্য বাস্তব তথ্যভিত্তিক বন্যা-সচেতনতা: বৃষ্টির পূর্বাভাস, নদীর তথ্য, স্যাটেলাইট পর্যবেক্ষণ ও স্থানীয় জরুরি তথ্য এক জায়গায়।",
+              )}
+            </p>
             {/* <p className="mt-4 text-[16.5px] sm:text-[18px] text-rk-ink leading-relaxed max-w-xl">
               {tr(
                 "Rokkha unites daily AI flood forecasting, satellite radar observations, and verified community rescue into one life-saving shield for Bangladesh.",
@@ -106,8 +113,11 @@ export const HomePage: React.FC<HomePageProps> = ({
             </p> */}
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <BigAction icon={MapIcon} onClick={() => onAction({ kind: "check" })}>
+                {tr("Check your area", "আপনার এলাকা দেখুন")}
+              </BigAction>
               <BigAction icon={MapIcon} onClick={() => go("map")}>
-                {tr("Open the flood map", "বন্যার মানচিত্র খুলুন")}
+                {tr("View flood map", "বন্যার মানচিত্র দেখুন")}
               </BigAction>
               <BigAction tone="danger" icon={LifeBuoy} onClick={() => onAction({ kind: "help" })}>
                 {tr("Get help now", "এখনই সাহায্য চান")}
@@ -190,6 +200,43 @@ export const HomePage: React.FC<HomePageProps> = ({
               )}
             </div>
           </div>
+        </div>
+      </section>
+
+      <DataStatusStrip bn={isBn} />
+
+      {/* ── How the data becomes a warning: the real pipeline, with what kind of data each step is ── */}
+      <section aria-labelledby="rk-home-pipeline" className={`${wrap} py-12 md:py-16`}>
+        <h2 id="rk-home-pipeline" className="text-[26px] font-extrabold text-rk-forest md:text-[32px]">
+          {tr("How Rokkha turns data into flood information", "রক্ষা কীভাবে তথ্যকে বন্যার তথ্যে পরিণত করে")}
+        </h2>
+        <p className="mt-2 max-w-3xl text-[15px] text-rk-ink">
+          {tr("An observation is something measured or seen. A model is a computer estimate. A forecast looks ahead. Rokkha keeps them apart and labels each one.",
+              "পর্যবেক্ষণ মানে মাপা বা দেখা তথ্য। মডেল মানে কম্পিউটারের অনুমান। পূর্বাভাস সামনে তাকায়। রক্ষা এগুলো আলাদা রাখে এবং প্রতিটিকে চিহ্নিত করে।")}
+        </p>
+        <ol className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {[
+            { k: "forecast", en: "Weather forecasts", bn: "আবহাওয়ার পূর্বাভাস", t: "Forecast", tb: "পূর্বাভাস", d: "GFS rain for the next days, one point per district.", db: "আগামী কয়েক দিনের জিএফএস বৃষ্টি, প্রতি জেলায় একটি বিন্দু।" },
+            { k: "modelled", en: "River discharge modelling", bn: "নদীর প্রবাহ মডেল", t: "Modelled", tb: "মডেল-ভিত্তিক", d: "GloFAS flow at nine river points. Not a gauge reading.", db: "নয়টি নদী-বিন্দুতে গ্লোফাস প্রবাহ। মাপা গেজ-মান নয়।" },
+            { k: "historical", en: "Historical rainfall and floods", bn: "অতীতের বৃষ্টি ও বন্যা", t: "Historical", tb: "ঐতিহাসিক", d: "ERA5 rainfall since 2016 and mapped UNOSAT flood events.", db: "২০১৬ সাল থেকে ERA5 বৃষ্টি ও ইউনোস্যাটের মানচিত্রে আঁকা বন্যা।" },
+            { k: "observed", en: "Satellite observations", bn: "স্যাটেলাইট পর্যবেক্ষণ", t: "Observed", tb: "পর্যবেক্ষণ", d: "Sentinel-1 radar passes every few days: what the satellite saw.", db: "কয়েক দিন পরপর সেন্টিনেল-১ রাডার পাস: স্যাটেলাইটে যা দেখা গেছে।" },
+            { k: "geo", en: "Geographic analysis", bn: "ভৌগোলিক বিশ্লেষণ", t: "Method", tb: "পদ্ধতি", d: "Official district boundaries decide which district a place and each data point belong to.", db: "সরকারি জেলা-সীমানা ঠিক করে একটি স্থান ও প্রতিটি তথ্য কোন জেলার।" },
+            { k: "risk", en: "Risk reading and community help", bn: "ঝুঁকির ব্যাখ্যা ও জনসহায়তা", t: "Model estimate", tb: "মডেলের অনুমান", d: "A district-level chance of flooding, in plain words, and a way to ask for help. Not an official warning.", db: "জেলা-পর্যায়ের বন্যার সম্ভাবনা সহজ ভাষায় এবং সাহায্য চাওয়ার উপায়। সরকারি সতর্কতা নয়।" },
+          ].map((x, i) => (
+            <li key={x.k} className="rounded-xl border border-rk-line bg-white p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[12px] font-bold text-rk-muted">{String(i + 1).padStart(2, "0")}</span>
+                <span className="rounded-full bg-rk-secondary px-2 py-0.5 text-[11px] font-bold text-rk-forest">{isBn ? x.tb : x.t}</span>
+              </div>
+              <h3 className="mt-1.5 text-[16px] font-bold text-rk-forest">{isBn ? x.bn : x.en}</h3>
+              <p className="mt-1 text-[13.5px] text-rk-ink">{isBn ? x.db : x.d}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-5">
+          <BigAction icon={MapIcon} onClick={() => onAction({ kind: "view", view: "hydro" })}>
+            {tr("Explore the data behind it", "পেছনের তথ্য দেখুন")}
+          </BigAction>
         </div>
       </section>
 

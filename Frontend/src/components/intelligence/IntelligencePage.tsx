@@ -76,7 +76,7 @@ const FEATURE_INFO: Record<string, { label: string; group: string; unit?: string
 
 const GROUP_COLOR: Record<string, string> = {
   "Recent satellite": "#6FA9B5",
-  Rain: "#247A5B",
+  Rain: "#1F6F78",
   "River flow": "#2C6573",
   Geography: "#B87955",
   Season: "#71866A",
@@ -144,7 +144,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
     return o[key] ?? null;
   };
   const perfSeries: Series[] = t ? [
-    { id: "model", label: "Rokkha model", color: "#247A5B", values: [metricOf(v22, perfMetric), metricOf(t.model, perfMetric), metricOf(c25.model, perfMetric)] },
+    { id: "model", label: "Rokkha model", color: "#1F6F78", values: [metricOf(v22, perfMetric), metricOf(t.model, perfMetric), metricOf(c25.model, perfMetric)] },
     { id: "persistence", label: "Persistence baseline", color: "#B87955", values: [null, metricOf(t.baseline_persistence, perfMetric, "decision"), metricOf(c25.persistence, perfMetric, "decision")] },
     { id: "climatology", label: "Climatology baseline", color: "#8C8778", values: [null, metricOf(t.baseline_climatology, perfMetric, "decision"), metricOf(c25.climatology, perfMetric, "decision")] },
     ...(perfMetric === "pr_auc" ? [
@@ -166,16 +166,16 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
   const scatterPoints = t
     ? scatterPeriod === "test"
       ? [
-        { id: "mw", label: "Model · Watch", x: t.model.at_watch.recall, y: t.model.at_watch.precision, color: "#247A5B", group: "model" },
-        { id: "ma", label: "Model · Alert", x: t.model.at_alert.recall, y: t.model.at_alert.precision, color: "#173D32", group: "model" },
+        { id: "mw", label: "Model · Watch", x: t.model.at_watch.recall, y: t.model.at_watch.precision, color: "#1F6F78", group: "model" },
+        { id: "ma", label: "Model · Alert", x: t.model.at_alert.recall, y: t.model.at_alert.precision, color: "#123A42", group: "model" },
         { id: "p", label: "Persistence", x: t.baseline_persistence.decision.recall, y: t.baseline_persistence.decision.precision, color: "#B87955", group: "baselines" },
         { id: "c", label: "Climatology", x: t.baseline_climatology.decision.recall, y: t.baseline_climatology.decision.precision, color: "#8C8778", group: "baselines" },
         { id: "nw", label: "No satellite · Watch", x: t.without_satellite_inputs.test.at_watch.recall, y: t.without_satellite_inputs.test.at_watch.precision, color: "#6FA9B5", group: "ablation" },
         { id: "na", label: "No satellite · Alert", x: t.without_satellite_inputs.test.at_alert.recall, y: t.without_satellite_inputs.test.at_alert.precision, color: "#2C6573", group: "ablation" },
       ]
       : [
-        { id: "mw", label: "Model · Watch", x: c25.model.at_watch.recall, y: c25.model.at_watch.precision, color: "#247A5B", group: "model" },
-        { id: "ma", label: "Model · Alert", x: c25.model.at_alert.recall, y: c25.model.at_alert.precision, color: "#173D32", group: "model" },
+        { id: "mw", label: "Model · Watch", x: c25.model.at_watch.recall, y: c25.model.at_watch.precision, color: "#1F6F78", group: "model" },
+        { id: "ma", label: "Model · Alert", x: c25.model.at_alert.recall, y: c25.model.at_alert.precision, color: "#123A42", group: "model" },
         { id: "p", label: "Persistence", x: c25.persistence.decision.recall, y: c25.persistence.decision.precision, color: "#B87955", group: "baselines" },
         { id: "c", label: "Climatology", x: c25.climatology.decision.recall, y: c25.climatology.decision.precision, color: "#8C8778", group: "baselines" },
       ]
@@ -241,7 +241,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                   Rokkha Intelligence
                 </span>
                 <span className="font-mono text-[11px] rounded-md bg-rk-brand/10 text-rk-brand-strong border border-rk-brand/25 px-2.5 py-1 font-semibold">
-                  v{meta?.model_version ?? "2026.1"}
+                  {/^\d/.test(String(meta?.model_version ?? "2026.1")) ? "v" : ""}{meta?.model_version ?? "2026.1"}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-rk-muted">
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -262,6 +262,23 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
             </button>
           </div>
           <div className="mt-4"><LiveDataSources bn={bn} /></div>
+          <section aria-label={tr("What the model predicts", "মডেল কী পূর্বাভাস দেয়")} className="mt-4 rounded-2xl border border-rk-line bg-white p-4 md:p-5">
+            <h2 className="text-[15px] font-bold text-rk-forest">{tr("What the model predicts, and what has not been validated", "মডেল কী পূর্বাভাস দেয়, আর কী এখনও যাচাই হয়নি")}</h2>
+            <dl className="mt-3 grid gap-x-6 gap-y-2.5 text-[13px] md:grid-cols-2">
+              <div><dt className="text-rk-muted">{tr("Model", "মডেল")}</dt><dd className="font-semibold text-rk-forest">{meta?.model_version ?? tr("Not loaded", "লোড হয়নি")}{meta?.algorithm ? ` · ${meta.algorithm.split(" (")[0]}` : ""}</dd></div>
+              <div><dt className="text-rk-muted">{tr("What it predicts", "যা পূর্বাভাস দেয়")}</dt><dd className="text-rk-ink">{meta?.what_is_predicted ?? tr("Not loaded", "লোড হয়নি")}</dd></div>
+              <div><dt className="text-rk-muted">{tr("Evaluation years", "মূল্যায়নের বছর")}</dt><dd className="text-rk-ink">{meta?.years ? `${tr("train", "প্রশিক্ষণ")} ${meta.years.train} · ${tr("validation", "যাচাই")} ${meta.years.validation} · ${tr("test", "পরীক্ষা")} ${meta.years.test} · ${tr("later check", "পরবর্তী পরীক্ষা")} ${(check2025.years as number[]).join(", ")}` : "—"}</dd></div>
+              <div><dt className="text-rk-muted">{tr("When it is issued", "কখন প্রকাশ")}</dt><dd className="text-rk-ink">{meta?.issue_time ?? "—"}</dd></div>
+              <div><dt className="text-rk-muted">{tr("Day-ahead (about 24 h)", "আগামী দিন (প্রায় ২৪ ঘণ্টা)")}</dt><dd className="font-semibold text-rk-success">{tr("Evaluated (see below)", "মূল্যায়ন হয়েছে (নিচে দেখুন)")}</dd></div>
+              <div><dt className="text-rk-muted">{tr("48 h and 72 h lead time", "৪৮ ও ৭২ ঘণ্টা আগাম")}</dt><dd className="font-semibold text-rk-warning">{tr("Not yet validated", "এখনও যাচাই হয়নি")}</dd></div>
+              <div><dt className="text-rk-muted">{tr("Flood-onset days (no flood seen by the last satellite pass), PR-AUC", "বন্যা শুরুর দিন (সর্বশেষ স্যাটেলাইট পাসে বন্যা ছিল না), PR-AUC")}</dt><dd className="font-semibold tabular-nums text-rk-forest">{check2025.onset_days?.pr_auc ?? tr("Not yet validated", "এখনও যাচাই হয়নি")} <span className="font-normal text-rk-muted">({tr("year", "বছর")} {(check2025.years as number[]).join(", ")}; {tr("much weaker than overall", "সামগ্রিকের চেয়ে অনেক দুর্বল")})</span></dd></div>
+              <div><dt className="text-rk-muted">{tr("Reach", "পরিধি")}</dt><dd className="text-rk-ink">{tr("District level only. Not village level, and not an official warning.", "শুধু জেলা পর্যায়ে। গ্রাম পর্যায়ে নয়, সরকারি সতর্কতাও নয়।")}</dd></div>
+            </dl>
+            <p className="mt-3 text-[12px] text-rk-muted">
+              {tr("PR-AUC and ROC-AUC measure how well flood days are ranked above non-flood days. They are not accuracy. This XGBoost classifier is a day-ahead district flood-observation model, not an automatically validated 24/48/72-hour flood-onset forecast, and it leans on the latest satellite pass.",
+                  "PR-AUC ও ROC-AUC মাপে বন্যার দিনগুলো কতটা ভালোভাবে অন্য দিনের ওপরে সাজানো হয়েছে; এগুলো নির্ভুলতা (accuracy) নয়। এই XGBoost মডেল আগামী দিনের জেলাভিত্তিক বন্যা-পর্যবেক্ষণের মডেল; এটি স্বয়ংক্রিয়ভাবে যাচাইকৃত ২৪/৪৮/৭২ ঘণ্টার বন্যা-শুরুর পূর্বাভাস নয়, এবং এটি সর্বশেষ স্যাটেলাইট পাসের ওপর অনেকটা নির্ভর করে।")}
+            </p>
+          </section>
 
           {/* ── Modern Tab Navigation Bar (Starts with Methodology) ── */}
           <div role="tablist" aria-label={tr("Sections", "বিভাগ")} className="mt-6 flex overflow-x-auto p-1.5 bg-rk-secondary rounded-2xl border border-rk-line gap-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -400,14 +417,14 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                     </p>
                     <div className="mt-3">
                       {districts && supported.size > 0 ? (
-                        <DistrictMap fc={districts} fillFor={(p) => (supported.has(p) ? "#247A5B" : "#B87955")} selected={null} onSelect={() => undefined} label={tr("Districts monitored daily", "যেসব জেলায় প্রতিদিন পূর্বাভাস দেওয়া হয়")} />
+                        <DistrictMap fc={districts} fillFor={(p) => (supported.has(p) ? "#1F6F78" : "#B87955")} selected={null} onSelect={() => undefined} label={tr("Districts monitored daily", "যেসব জেলায় প্রতিদিন পূর্বাভাস দেওয়া হয়")} />
                       ) : (
                         <div className="p-8 text-center text-rk-muted text-sm">{tr("Loading coverage map…", "মানচিত্র লোড হচ্ছে…")}</div>
                       )}
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rk-line pt-2.5 text-[11.5px] font-mono text-rk-ink">
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#247A5B]" aria-hidden="true" />{supported.size} {tr("Monitored Daily", "নজরদারিতে")}</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#1F6F78]" aria-hidden="true" />{supported.size} {tr("Monitored Daily", "নজরদারিতে")}</span>
                     <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#B87955]" aria-hidden="true" />{64 - supported.size} {tr("Excluded (Topography Limits)", "আওতামুক্ত")}</span>
                   </div>
                 </div>
@@ -649,7 +666,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                           </div>
                           <Legend
                             series={[
-                              { id: "model", label: "Model", color: "#247A5B", values: [] },
+                              { id: "model", label: "Model", color: "#1F6F78", values: [] },
                               { id: "baselines", label: "Baselines", color: "#B87955", values: [] },
                               ...(scatterPeriod === "test" ? [{ id: "ablation", label: "No-Satellite Ablation", color: "#6FA9B5", values: [] }] : []),
                             ]}
@@ -676,7 +693,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                       controls={
                         <Legend
                           series={[
-                            { id: "test", label: "2023–2024 Test", color: "#247A5B", values: [] },
+                            { id: "test", label: "2023–2024 Test", color: "#1F6F78", values: [] },
                             { id: "check", label: "2025 Check", color: "#B87955", values: [] },
                           ]}
                           hidden={relHidden}
@@ -686,7 +703,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                     >
                       <ReliabilityMulti
                         sets={[
-                          { id: "test", label: "2023–2024", color: "#247A5B", bins: t.model.calibration_table },
+                          { id: "test", label: "2023–2024", color: "#1F6F78", bins: t.model.calibration_table },
                           { id: "check", label: "2025", color: "#B87955", bins: c25.reliability },
                         ]}
                         hidden={relHidden}
@@ -866,12 +883,12 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                         </div>
                         <div className="rounded-xl border border-rk-line bg-white px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-xs">
                           <span className="inline-flex items-center gap-2 text-xs font-semibold text-rk-forest">
-                            <span className="h-7 w-7 rounded-full bg-[#EAF7EF] text-[#165B43] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                            <span className="h-7 w-7 rounded-full bg-[#EAF7EF] text-[#185A62] inline-flex items-center justify-center shrink-0" aria-hidden="true">
                               <Waves className="h-3.5 w-3.5" />
                             </span>
                             {tr("Total Onset Flood Events", "মোট শুরুর প্লাবন")}
                           </span>
-                          <strong className="text-lg font-extrabold text-[#165B43]">{t.onset_days.model.floods}</strong>
+                          <strong className="text-lg font-extrabold text-[#185A62]">{t.onset_days.model.floods}</strong>
                         </div>
                       </div>
                     </div>
@@ -916,7 +933,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                   },
                 ].map((c) => (
                   <div key={c.t} className="rounded-2xl border border-rk-line bg-white p-5 shadow-sm flex items-start gap-3.5">
-                    <div className="h-10 w-10 rounded-full bg-[#EAF7EF] border border-[#CBEAD7] text-[#165B43] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                    <div className="h-10 w-10 rounded-full bg-[#EAF7EF] border border-[#CBEAD7] text-[#185A62] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
                       <c.icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -932,7 +949,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                 <button
                   type="button"
                   onClick={() => onAction({ kind: "view", view: "map" })}
-                  className="w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#165B43] px-5 text-[14px] font-bold text-white hover:bg-[#114835] transition-colors shadow-sm"
+                  className="w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#185A62] px-5 text-[14px] font-bold text-white hover:bg-[#114835] transition-colors shadow-sm"
                 >
                   <MapIcon className="h-4 w-4" aria-hidden="true" /> {tr("Explore the Live Flood Map →", "লাইভ বন্যার মানচিত্র দেখুন →")}
                 </button>

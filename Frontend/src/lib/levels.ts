@@ -31,9 +31,9 @@ interface LevelStyle {
 
 export const LEVELS: Record<FloodLevel, LevelStyle> = {
   low: { en: "Low risk", bn: "কম ঝুঁকি", color: "#1E7A44", on: "#FFFFFF", soft: "#EAF7EF", ink: "#156B3D", icon: "CircleCheck" },
-  get_ready: { en: "Get ready", bn: "প্রস্তুত থাকুন", color: "#F5A623", on: "#173D32", soft: "#FEF6E0", ink: "#9A6300", icon: "TriangleAlert" },
+  get_ready: { en: "Get ready", bn: "প্রস্তুত থাকুন", color: "#F5A623", on: "#123A42", soft: "#FEF6E0", ink: "#9A6300", icon: "TriangleAlert" },
   danger: { en: "Danger", bn: "বিপদ", color: "#DC2626", on: "#FFFFFF", soft: "#FDECEC", ink: "#B91C1C", icon: "OctagonAlert" },
-  no_data: { en: "No data", bn: "তথ্য নেই", color: "#F0E6D2", on: "#173D32", soft: "#F7F3EA", ink: "#4F5F53", icon: "CircleHelp" },
+  no_data: { en: "No data", bn: "তথ্য নেই", color: "#F0E6D2", on: "#123A42", soft: "#F7F3EA", ink: "#4F5F53", icon: "CircleHelp" },
 };
 
 export const levelWord = (level: FloodLevel, bn: boolean) => (bn ? LEVELS[level].bn : LEVELS[level].en);

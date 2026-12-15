@@ -203,7 +203,7 @@ export function SideRail(p: RailProps) {
   return (
     <>
       <div className="flex items-center gap-2.5 border-b border-rk-line px-3.5 py-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#165B43] text-white shadow-xs">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#185A62] text-white shadow-xs">
           <ShieldAlert className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -221,7 +221,7 @@ export function SideRail(p: RailProps) {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${tab === t.id ? "bg-[#165B43] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}
+              className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${tab === t.id ? "bg-[#185A62] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}
             >
               {t.label}
               {t.id === "teams" && !!p.pending && <span className="ml-1.5 rounded-full bg-rk-danger px-1.5 text-[10px] text-white">{n(p.pending, p.bn)}</span>}

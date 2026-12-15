@@ -166,7 +166,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
         <ChevronLeft className="h-4 w-4" />
       </button>
       <span className="inline-flex items-center gap-1.5 min-w-[11rem] justify-center text-[13px] font-bold text-rk-forest px-2">
-        <CalendarIcon className="h-3.5 w-3.5 text-[#165B43]" aria-hidden="true" />
+        <CalendarIcon className="h-3.5 w-3.5 text-[#185A62]" aria-hidden="true" />
         {day ? `${offsetName(days[idx]?.offset ?? 0)} · ${dayName(day)}` : "—"}
       </span>
       <button type="button" className="rounded-lg p-1.5 text-rk-forest hover:bg-rk-secondary disabled:opacity-40" disabled={idx < 0 || idx >= days.length - 1} onClick={() => setDay(days[idx + 1].date)} aria-label={tr("Next day", "পরের দিন")}>
@@ -183,7 +183,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-2xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#165B43] shrink-0">
+            <div className="h-11 w-11 rounded-2xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#185A62] shrink-0">
               <Waves className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
@@ -209,7 +209,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         {/* Left: Flood Outlook */}
         <section className="relative min-w-0 overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm flex flex-col" aria-labelledby="rk-w-map">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#165B43] text-white px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#185A62] text-white px-4 py-2.5">
             <h2 id="rk-w-map" className="text-[14px] font-bold inline-flex items-center gap-1.5">
               <MapPin className="h-4 w-4 text-white/90" aria-hidden="true" />
               {tr("Flood outlook", "বন্যার পূর্বাভাস")} : {day ? dayName(day) : ""}
@@ -270,7 +270,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
 
         {/* Right: The week at a glance */}
         <section aria-labelledby="rk-w-week" className="min-w-0 overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm flex flex-col">
-          <div className="bg-[#165B43] text-white px-4 py-2.5 flex items-center gap-2">
+          <div className="bg-[#185A62] text-white px-4 py-2.5 flex items-center gap-2">
             <CalendarIcon className="h-4 w-4 text-white/90" aria-hidden="true" />
             <h2 id="rk-w-week" className="text-[14px] font-bold">{tr("The week at a glance", "এক নজরে সপ্তাহ")}</h2>
           </div>
@@ -293,7 +293,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
                       type="button"
                       onClick={() => setDay(d.date)}
                       aria-pressed={on}
-                      className={`group flex w-full flex-col overflow-hidden rounded-xl border p-2 text-left transition ${on ? "border-[#165B43] bg-[#EAF7EF]/40 ring-1 ring-[#165B43]" : "border-rk-line bg-white hover:border-[#165B43]/50"}`}
+                      className={`group flex w-full flex-col overflow-hidden rounded-xl border p-2 text-left transition ${on ? "border-[#185A62] bg-[#EAF7EF]/40 ring-1 ring-[#185A62]" : "border-rk-line bg-white hover:border-[#185A62]/50"}`}
                     >
                       <span className="text-[12px] font-bold text-rk-forest truncate">{d.offset === 0 ? `${tr("Today", "আজ")}, ${fmt(d.date, { day: "numeric", month: "short" })}` : dayName(d.date)}</span>
                       <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-rk-muted">
@@ -332,7 +332,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex items-center gap-1.5 text-[12px] text-rk-muted">
               <span>{tr("Sort by:", "সাজান:")}</span>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "risk" | "name")} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#165B43] focus:outline-none">
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "risk" | "name")} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#185A62] focus:outline-none">
                 <option value="risk">{tr("Highest Risk First", "সর্বোচ্চ ঝুঁকি আগে")}</option>
                 <option value="name">{tr("District Name", "জেলার নাম")}</option>
               </select>
@@ -340,11 +340,11 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
             <label className="relative">
               <span className="sr-only">{tr("Search district...", "জেলা খুঁজুন...")}</span>
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-rk-muted" aria-hidden="true" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Search district...", "জেলা খুঁজুন...")} className="h-9 w-44 rounded-xl border border-rk-line bg-white pl-8 pr-3 text-[12px] text-rk-ink focus:border-[#165B43] focus:outline-none" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Search district...", "জেলা খুঁজুন...")} className="h-9 w-44 rounded-xl border border-rk-line bg-white pl-8 pr-3 text-[12px] text-rk-ink focus:border-[#185A62] focus:outline-none" />
             </label>
             <label className="inline-flex items-center gap-1">
               <Filter className="h-3.5 w-3.5 text-rk-muted" aria-hidden="true" />
-              <select aria-label={tr("Filter by division", "বিভাগ অনুযায়ী ছাঁকুন")} value={division} onChange={(e) => setDivision(e.target.value)} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#165B43] focus:outline-none">
+              <select aria-label={tr("Filter by division", "বিভাগ অনুযায়ী ছাঁকুন")} value={division} onChange={(e) => setDivision(e.target.value)} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#185A62] focus:outline-none">
                 <option value="">{tr("All Districts", "সব জেলা")}</option>
                 {divisions.map((d) => <option key={d} value={d}>{divName(d)}</option>)}
               </select>
@@ -466,7 +466,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
         <section className="rounded-2xl border border-rk-line bg-white p-4 shadow-sm space-y-3" aria-labelledby="rk-w-trends">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="rk-w-trends" className="text-[15px] font-extrabold text-rk-forest inline-flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-[#165B43]" aria-hidden="true" />
+              <TrendingUp className="h-4 w-4 text-[#185A62]" aria-hidden="true" />
               {tr("Chance over the forecast week", "পূর্বাভাস সপ্তাহে সম্ভাবনা")}
             </h2>
             <p className="text-[11.5px] text-rk-muted">{tr("Six districts with the highest chance on the chosen day, across every forecast day.", "বেছে নেওয়া দিনে সবচেয়ে বেশি সম্ভাবনার ছয়টি জেলা, প্রতিটি পূর্বাভাস দিনে।")}</p>
@@ -501,7 +501,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
                   <svg viewBox={`0 0 ${w} ${h}`} className="mt-2 h-11 w-full overflow-visible" aria-hidden="true">
                     <polyline fill="none" stroke="#2E9E5B" strokeWidth="1.8" points={polyline} />
                     {coords.map((c, i) => (
-                      <circle key={i} cx={c.x} cy={c.y} r="2.5" fill="#165B43" />
+                      <circle key={i} cx={c.x} cy={c.y} r="2.5" fill="#185A62" />
                     ))}
                   </svg>
                   <div className="mt-1 flex justify-between text-[10.5px] text-rk-muted">
@@ -585,7 +585,7 @@ function BigMap({ shapes, chance, selected, onHover, onPick, label, title }: {
           <title>{label(s)}</title>
         </path>
       ))}
-      {sel && <path d={sel.d} fill="none" stroke="#173D32" strokeWidth={4} strokeLinejoin="round" pointerEvents="none" />}
+      {sel && <path d={sel.d} fill="none" stroke="#123A42" strokeWidth={4} strokeLinejoin="round" pointerEvents="none" />}
     </svg>
   );
 }

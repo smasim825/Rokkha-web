@@ -65,12 +65,12 @@ export function PublicLiveMap({ bn, mode = "public", fullscreen = false, onExit 
           title={fullscreen ? tr("Back to rescue panel", "উদ্ধার প্যানেলে ফিরুন") : undefined}
           className={`inline-flex min-w-0 items-center gap-3 text-left font-extrabold text-rk-forest ${fullscreen ? "text-[24px] sm:text-[27px]" : "text-sm"}`}
         >
-          <MapIcon className={`shrink-0 text-[#165B43] ${fullscreen ? "h-8 w-8" : "h-4 w-4"}`} aria-hidden="true" />
+          <MapIcon className={`shrink-0 text-[#185A62] ${fullscreen ? "h-8 w-8" : "h-4 w-4"}`} aria-hidden="true" />
           <span className="truncate">{tr("Live Missions Map", "লাইভ মিশন মানচিত্র")}</span>
         </button>
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
           {liveTime && (
-            <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border border-[#cbead7] bg-[#eff8f1] font-semibold text-[#173d32] ${fullscreen ? "px-4 py-2 text-[16px] sm:px-5 sm:text-[18px]" : "px-2.5 py-0.5 text-[11px]"}`}>
+            <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border border-[#cbead7] bg-[#eff8f1] font-semibold text-[#123a42] ${fullscreen ? "px-4 py-2 text-[16px] sm:px-5 sm:text-[18px]" : "px-2.5 py-0.5 text-[11px]"}`}>
               <span className={`shrink-0 rounded-full bg-[#2e9e5b] ${fullscreen ? "h-3.5 w-3.5" : "h-1.5 w-1.5"}`} aria-hidden="true" />
               {offline ? tr("Reconnecting", "পুনঃসংযোগ হচ্ছে") : tr("Live", "লাইভ")} · {liveTime}
             </span>
@@ -81,7 +81,7 @@ export function PublicLiveMap({ bn, mode = "public", fullscreen = false, onExit 
             onClick={() => void refreshMap()}
             aria-label={tr("Refresh live map", "লাইভ মানচিত্র রিফ্রেশ")}
             title={tr("Refresh live map", "লাইভ মানচিত্র রিফ্রেশ")}
-            className={`inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-white text-[#173d32] hover:bg-[#f1f5f0] ${fullscreen ? "h-[50px] w-[50px]" : "h-8 w-8 rounded-lg border-rk-line text-rk-muted"}`}
+            className={`inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-white text-[#123a42] hover:bg-[#f1f5f0] ${fullscreen ? "h-[50px] w-[50px]" : "h-8 w-8 rounded-lg border-rk-line text-rk-muted"}`}
           >
             <RefreshCw className={`${refreshing ? "animate-spin" : ""} ${fullscreen ? "h-7 w-7" : "h-3.5 w-3.5"}`} aria-hidden="true" />
           </button>

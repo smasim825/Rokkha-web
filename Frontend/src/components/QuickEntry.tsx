@@ -29,7 +29,7 @@ const TEXT: Record<EntryRole, { en: string; bn: string; subEn: string; subBn: st
     bn: "উদ্ধার লগ ইন",
     subEn: "Open the local moderator UI preview — no server sign-in",
     subBn: "স্থানীয় মডারেটর UI প্রিভিউ খুলুন — সার্ভার লগ-ইন নেই",
-    color: "#173D32",
+    color: "#123A42",
     Icon: ShieldCheck,
   },
   rescuer: {
@@ -45,7 +45,7 @@ const TEXT: Record<EntryRole, { en: string; bn: string; subEn: string; subBn: st
     bn: "মডারেটর",
     subEn: "Command centre: teams, needs and chat on one map",
     subBn: "কমান্ড সেন্টার: এক মানচিত্রে দল, প্রয়োজন ও চ্যাট",
-    color: "#173D32",
+    color: "#123A42",
     Icon: ShieldCheck,
   },
   citizen: {
@@ -53,7 +53,7 @@ const TEXT: Record<EntryRole, { en: string; bn: string; subEn: string; subBn: st
     bn: "নাগরিক",
     subEn: "Flood map, warnings, shelters and SOS — no account needed",
     subBn: "বন্যার মানচিত্র, সতর্কতা, আশ্রয়কেন্দ্র ও SOS — অ্যাকাউন্ট লাগবে না",
-    color: "#247A5B",
+    color: "#1F6F78",
     Icon: UserRound,
   },
 };

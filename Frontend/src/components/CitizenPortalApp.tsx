@@ -103,6 +103,12 @@ import {
   readPreciseLocation,
 } from "@/services/location";
 
+// Rain, rivers and satellite data explorer: loaded only on /hydro.
+const HydroExplorer = dynamic(
+  () => import("@/components/hydro/HydroExplorer").then((mod) => mod.HydroExplorer),
+  { ssr: false, loading: () => <LoadingScreen /> },
+);
+
 // Rokkha Intelligence page (charts and long text): loaded only on /intelligence.
 const IntelligencePage = dynamic(
   () =>
@@ -1055,9 +1061,12 @@ export function CitizenPortalApp({
                 <IntelligencePage lang={lang} onAction={handleNavAction} />
               )}
 
+              {activeView === "hydro" && <HydroExplorer lang={lang} />}
+
               {activeView !== "overview" &&
                 activeView !== "login" &&
-                activeView !== "intelligence" && (
+                activeView !== "intelligence" &&
+                activeView !== "hydro" && (
                   <section className={`w-full mx-auto py-2 sm:py-3 space-y-2 sm:space-y-3 ${activeView === "rescue" ? "max-w-[1840px] px-2 sm:px-3 lg:px-4" : activeView === "map" ? "max-w-[1360px] px-4 sm:px-6 md:px-8 lg:px-10" : "max-w-[1360px] px-3 sm:px-6 md:px-8"}`}>
                     {/* Page Header & Global Context Controls (hidden on Forecast & Early Warnings to avoid duplicate titles with the section header) */}
                     {activeView === "shelters" && (
@@ -1071,7 +1080,7 @@ export function CitizenPortalApp({
                         </nav>
                         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#165B43] shrink-0">
+                            <div className="h-10 w-10 rounded-xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#185A62] shrink-0">
                               <Shield className="w-5 h-5" aria-hidden="true" />
                             </div>
                             <div>
@@ -1110,7 +1119,7 @@ export function CitizenPortalApp({
                                 size="sm"
                                 onClick={handleDetectMyLocation}
                                 disabled={gpsState.kind === "locating"}
-                                className="h-9 px-3 bg-[#165B43] hover:bg-[#114835] text-white flex items-center gap-1.5 text-xs font-semibold rounded-lg"
+                                className="h-9 px-3 bg-[#185A62] hover:bg-[#114835] text-white flex items-center gap-1.5 text-xs font-semibold rounded-lg"
                               >
                                 <Crosshair aria-hidden="true" className={`w-3.5 h-3.5 ${gpsState.kind === "locating" ? "motion-safe:animate-spin" : ""}`} />
                                 <span>{gpsState.kind === "locating" ? (lang === "bn" ? "খোঁজা হচ্ছে..." : "Locating...") : t.btn_gps}</span>
@@ -1122,7 +1131,7 @@ export function CitizenPortalApp({
                                 onClick={() => setIsDistrictReportOpen(true)}
                                 className="border-rk-line bg-white hover:bg-rk-page text-rk-forest font-semibold text-xs px-3 h-9 rounded-lg flex items-center gap-1.5"
                               >
-                                <FileText className="w-3.5 h-3.5 text-[#165B43]" aria-hidden="true" />
+                                <FileText className="w-3.5 h-3.5 text-[#185A62]" aria-hidden="true" />
                                 <span>{t.btn_my_district}</span>
                                 <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#EAF7EF] text-[#156B3D] font-bold">
                                   {lang === "bn" ? DISTRICTS_BN[selectedPcode] || selectedName : selectedName}

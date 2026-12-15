@@ -34,7 +34,7 @@ export const HBars: React.FC<{ rows: BarRow[]; max?: number; format?: (v: number
               <span className="shrink-0 whitespace-nowrap font-mono text-[12px]">{format(r.value)}</span>
             </div>
             <div className={`mt-1 h-2.5 rounded-full ${dark ? "bg-white/10" : "bg-rk-secondary"}`}>
-              <div className="h-full rounded-full" style={{ width: `${Math.max(1, (r.value / m) * 100)}%`, background: r.color || "#247A5B" }} />
+              <div className="h-full rounded-full" style={{ width: `${Math.max(1, (r.value / m) * 100)}%`, background: r.color || "#1F6F78" }} />
             </div>
             {r.note && <p className={`mt-0.5 text-[11px] ${dark ? "text-white/60" : "text-rk-muted"}`}>{r.note}</p>}
           </li>
@@ -77,11 +77,11 @@ export const Reliability: React.FC<{ bins: { bin: string; rows: number; mean_pre
         <text x={x(0.62)} y={y(0.7)} fontSize="9.5" fill="#71866A" transform={`rotate(-38 ${x(0.62)} ${y(0.7)})`}>perfectly calibrated</text>
         {bins.map((b) => (
           <g key={b.bin}>
-            <circle cx={x(b.mean_predicted)} cy={y(b.observed_rate)} r={3 + 6 * Math.sqrt(b.rows / maxRows)} fill="#247A5B" fillOpacity=".55" stroke="#173D32" strokeWidth="1" />
+            <circle cx={x(b.mean_predicted)} cy={y(b.observed_rate)} r={3 + 6 * Math.sqrt(b.rows / maxRows)} fill="#1F6F78" fillOpacity=".55" stroke="#123A42" strokeWidth="1" />
           </g>
         ))}
-        <text x={(x(0) + x(1)) / 2} y={H - 4} textAnchor="middle" fontSize="10" fill="#344B45">predicted probability</text>
-        <text x={10} y={(y(0) + y(1)) / 2} textAnchor="middle" fontSize="10" fill="#344B45" transform={`rotate(-90 10 ${(y(0) + y(1)) / 2})`}>observed flood rate</text>
+        <text x={(x(0) + x(1)) / 2} y={H - 4} textAnchor="middle" fontSize="10" fill="#2B3437">predicted probability</text>
+        <text x={10} y={(y(0) + y(1)) / 2} textAnchor="middle" fontSize="10" fill="#2B3437" transform={`rotate(-90 10 ${(y(0) + y(1)) / 2})`}>observed flood rate</text>
       </svg>
       <div className="sr-only"><table>
         <caption>{caption}</caption>
@@ -136,7 +136,7 @@ export const EventTimeline: React.FC<{ events: FloodEvent[]; caption: string }> 
           );
         })}
         {sel && (
-          <text x={W / 2} y={16} textAnchor="middle" fontSize="12" fill="#F4F0E6" fontFamily={MONO}>
+          <text x={W / 2} y={16} textAnchor="middle" fontSize="12" fill="#F7F4EE" fontFamily={MONO}>
             {sel.name} · {sel.start} → {sel.end} · {Math.round(sel.flooded_area_sqkm).toLocaleString("en-GB")} km²
           </text>
         )}
@@ -184,7 +184,7 @@ export const DistrictMap: React.FC<{
           key={it.pcode}
           d={it.d}
           fill={fillFor(it.pcode)}
-          stroke={selected === it.pcode ? "#F4F0E6" : "#173D32"}
+          stroke={selected === it.pcode ? "#F7F4EE" : "#123A42"}
           strokeWidth={selected === it.pcode ? 2.2 : 0.6}
           className="cursor-pointer outline-none focus-visible:stroke-[#E9B949]"
           tabIndex={0}
@@ -305,7 +305,7 @@ export const LineChart: React.FC<{
   const n = xLabels.length;
   const x = (i: number) => P.l + (n === 1 ? 0.5 : i / (n - 1)) * (W - P.l - P.r);
   const y = (v: number) => P.t + (1 - (v - yMin) / (yMax - yMin)) * (H - P.t - P.b);
-  const ink = dark ? "#DCEBE5" : "#344B45";
+  const ink = dark ? "#DCEBE5" : "#2B3437";
   const grid = dark ? "rgba(255,255,255,0.12)" : "#E0D8C8";
   const shown = series.filter((s) => !hidden.has(s.id));
   const path = (vals: (number | null)[]) => {
@@ -365,7 +365,7 @@ export const LineChart: React.FC<{
         {shown.map((s) => (
           <g key={s.id}>
             <path d={path(s.values)} fill="none" stroke={s.color} strokeWidth="2.2" strokeDasharray={s.dashed ? "5 4" : undefined} strokeLinejoin="round" />
-            {n <= 12 && s.values.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r="3.6" fill={s.color} stroke={dark ? "#173D32" : "#FFFFFF"} strokeWidth="1.5" />))}
+            {n <= 12 && s.values.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r="3.6" fill={s.color} stroke={dark ? "#123A42" : "#FFFFFF"} strokeWidth="1.5" />))}
           </g>
         ))}
         {ends.map((e) => (
@@ -412,13 +412,13 @@ export const Scatter: React.FC<{ points: ScatterPoint[]; hidden: Set<string>; ca
             <text x={x(t)} y={H - P.b + 15} textAnchor="middle" fontSize="10" fill="#4F5F53" fontFamily={MONO}>{t}</text>
           </g>
         ))}
-        <text x={(x(0) + x(1)) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="#344B45">recall — share of floods that got a warning</text>
-        <text x={12} y={(y(0) + y(1)) / 2} textAnchor="middle" fontSize="11" fill="#344B45" transform={`rotate(-90 12 ${(y(0) + y(1)) / 2})`}>precision — share of warnings that were right</text>
+        <text x={(x(0) + x(1)) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="#2B3437">recall — share of floods that got a warning</text>
+        <text x={12} y={(y(0) + y(1)) / 2} textAnchor="middle" fontSize="11" fill="#2B3437" transform={`rotate(-90 12 ${(y(0) + y(1)) / 2})`}>precision — share of warnings that were right</text>
         <text x={x(0.98)} y={y(0.96)} textAnchor="end" fontSize="10" fill="#71866A">better ↗</text>
         {shown.map((p) => (
           <g key={p.id} tabIndex={0} role="button" aria-label={`${p.label}: recall ${p.x.toFixed(2)}, precision ${p.y.toFixed(2)}`} onPointerEnter={() => setHover(p.id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(p.id)} onBlur={() => setHover(null)}>
-            <circle cx={x(p.x)} cy={y(p.y)} r={hover === p.id ? 8 : 6} fill={p.color} stroke="#173D32" strokeWidth="1.2" />
-            <text x={p.x > 0.8 ? x(p.x) - 9 : x(p.x) + 9} y={y(p.y) - 7} textAnchor={p.x > 0.8 ? "end" : "start"} fontSize="10.5" fill="#344B45">{p.label}</text>
+            <circle cx={x(p.x)} cy={y(p.y)} r={hover === p.id ? 8 : 6} fill={p.color} stroke="#123A42" strokeWidth="1.2" />
+            <text x={p.x > 0.8 ? x(p.x) - 9 : x(p.x) + 9} y={y(p.y) - 7} textAnchor={p.x > 0.8 ? "end" : "start"} fontSize="10.5" fill="#2B3437">{p.label}</text>
           </g>
         ))}
       </svg>
@@ -459,7 +459,7 @@ export const ReliabilityMulti: React.FC<{ sets: { id: string; label: string; col
             r={3 + 6 * Math.sqrt(b.rows / maxRows)}
             fill={b.set.color}
             fillOpacity=".6"
-            stroke="#173D32"
+            stroke="#123A42"
             strokeWidth={hover === `${b.set.id}-${b.bin}` ? 2.5 : 1}
             tabIndex={0}
             role="button"
@@ -470,8 +470,8 @@ export const ReliabilityMulti: React.FC<{ sets: { id: string; label: string; col
             onBlur={() => setHover(null)}
           />
         ))}
-        <text x={(x(0) + x(1)) / 2} y={H - 6} textAnchor="middle" fontSize="10.5" fill="#344B45">mean predicted probability in the bin</text>
-        <text x={10} y={(y(0) + y(1)) / 2} textAnchor="middle" fontSize="10.5" fill="#344B45" transform={`rotate(-90 10 ${(y(0) + y(1)) / 2})`}>share that really flooded</text>
+        <text x={(x(0) + x(1)) / 2} y={H - 6} textAnchor="middle" fontSize="10.5" fill="#2B3437">mean predicted probability in the bin</text>
+        <text x={10} y={(y(0) + y(1)) / 2} textAnchor="middle" fontSize="10.5" fill="#2B3437" transform={`rotate(-90 10 ${(y(0) + y(1)) / 2})`}>share that really flooded</text>
       </svg>
       <p className="min-h-[20px] font-mono text-[12px] text-rk-ink" aria-live="polite">{sel ? `${sel.set.label} · bin ${sel.bin}: ${sel.rows} district-days, predicted ${sel.mean_predicted}, observed ${sel.observed_rate}` : "Hover or focus a dot to read the bin."}</p>
       <div className="sr-only"><table><caption>{caption}</caption><tbody>{all.map((b) => <tr key={`${b.set.id}-${b.bin}`}><td>{b.set.label}</td><td>{b.bin}</td><td>{b.rows}</td><td>{b.mean_predicted}</td><td>{b.observed_rate}</td></tr>)}</tbody></table></div>
