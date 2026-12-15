@@ -25,7 +25,7 @@ function toPriority(status: EmergencyRequest["status"]): Priority {
   return "standard";
 }
 
-// AI suggestion: round-robin across RESCUE_TEAMS by index so every request gets one.
+// Suggestion: plain round-robin (not a model, so the screen must not call it AI) across RESCUE_TEAMS by index so every request gets one.
 function suggestTeamIndex(index: number) {
   return RESCUE_TEAMS[index % RESCUE_TEAMS.length];
 }
@@ -119,7 +119,7 @@ export function RokkhaAssistantPanel({
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-amber-800">
               <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
-              {tr("AI suggested", "এআই পরামর্শ")}
+              {tr("Suggested (rotation)", "প্রস্তাবিত (পালাক্রমে)")}
             </span>
             <button
               type="button"
@@ -230,7 +230,7 @@ export function RokkhaAssistantPanel({
                   {/* AI suggestion row */}
                   <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-rk-brand-soft px-2 py-1.5 text-[11px]">
                     <ArrowRight className="h-3 w-3 shrink-0 text-rk-brand" aria-hidden="true" />
-                    <span className="text-rk-muted">{tr("AI suggests", "এআই পরামর্শ")}:</span>
+                    <span className="text-rk-muted">{tr("Next in rotation", "পালাক্রমে পরবর্তী")}:</span>
                     <span className="truncate font-bold text-rk-forest">{aiSuggestion.name}</span>
                   </div>
 

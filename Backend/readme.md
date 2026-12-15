@@ -310,6 +310,7 @@ What the hosted copy is set to do (all in `render.yaml`):
 | Setting | Value | Why |
 | --- | --- | --- |
 | `PUBLIC_READ_ONLY` | `true` | Anyone on the internet can reach this server. In this mode ingestion runs, new predictions, weather records and saved locations are refused with **403**, and changing assets needs an admin login. Reading, the point checks, user accounts and rescue requests work normally |
+| `GROQ_API_KEY` / `GROQ_MODEL` | empty / `llama-3.1-8b-instant` | Optional. Lets `POST /assistant/explain` reword facts the page already holds (e.g. the flood-report chat) in plain English or Bangla. The model only sees the facts sent; any answer with a number not in them is dropped. Empty key = off, pages keep their own answers. Never a source of forecasts or places |
 | `DEMO_TEAMS_SELF_DISPATCH` | `false` (default) | `true`: demo teams go to demo people on their own (the old behaviour). `false`: only moderator assignments move them |
 | `OPS_ROAD_ROUTING` / `OPS_ROUTER_URL` | `true` / OSRM public server | Road distances for rescue recommendations; off (tests) or unreachable: straight line × 1.3, marked estimated |
 | `DEMO_WORLD_ENABLED` | `true` (default) | The Command centre's simulated people in need and 8 demo teams with rosters (same for every viewer, nothing stored per tick). Demo teams move when a moderator assigns them (see `DEMO_TEAMS_SELF_DISPATCH`) and answer assignments on their own. `false` switches them off; a real moderator can also toggle them with `PUT /ops/demo-world` |

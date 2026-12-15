@@ -38,6 +38,11 @@ class Settings(BaseSettings):
     # stranger from deleting assets or using up the Open-Meteo call budget.
     PUBLIC_READ_ONLY: bool = False
 
+    # Groq writes plain-language answers from facts the page already holds (never forecasts or
+    # places). Leave the key empty to switch it off; the pages keep their own answers.
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.1-8b-instant"
+
     # The Command centre's simulated people in need and moving demo teams.
     # A real moderator can also switch them off at run time (PUT /ops/demo-world).
     DEMO_WORLD_ENABLED: bool = True

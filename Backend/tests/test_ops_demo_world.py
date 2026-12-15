@@ -46,9 +46,9 @@ def test_ensure_demo_teams_is_idempotent(client):
     for _ in range(2):
         client.portal.call(demo_world.ensure_demo_teams)
     docs = list(database()["rescue_teams"].find({"demo": True}))
-    assert len(docs) == 8
+    assert len(docs) == len(demo_world.TEAM_NAMES)
     assert all(d["base"] and d["color"] and d["capabilities"] for d in docs)
-    assert len({d["name"] for d in docs}) == 8
+    assert len({d["name"] for d in docs}) == len(demo_world.TEAM_NAMES)
 
 
 def test_advance_is_deterministic_and_serves_people_over_time():
@@ -105,4 +105,4 @@ def test_one_click_demo_team_with_a_base_is_not_simulated(client):
                                            "demo": True, "base": own["base"]})
     client.portal.call(demo_world.ensure_demo_teams)
     teams = client.portal.call(repository.list_demo_teams, demo_world.ID_PREFIX)
-    assert len(teams) == 8 and all(t["id"].startswith(demo_world.ID_PREFIX) for t in teams)
+    assert len(teams) == len(demo_world.TEAM_NAMES) and all(t["id"].startswith(demo_world.ID_PREFIX) for t in teams)

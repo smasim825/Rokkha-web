@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { answerQuestion, loadNarratives, type ChatAnswer } from "@/lib/ffwc/chat";
 import { FFWC_CREDIT } from "@/lib/ffwc/data";
+import { explainFacts } from "@/services/assistant";
 
-type Msg = { role: "user" | "bot"; answer?: ChatAnswer; text?: string };
+type Msg = { role: "user" | "bot"; answer?: ChatAnswer; text?: string; ai?: string };
 
 export function FloodReportChat({ bn, onClose, initialQuestion }: { bn: boolean; onClose: () => void; initialQuestion?: string }) {
   const [msgs, setMsgs] = useState<Msg[]>([{ role: "bot", text: bn ? "প্রতিবেদন থেকে জিজ্ঞাসা করুন (ইংরেজিতে), যেমন “Kurigram 2021 peak”।" : "Ask about the annual reports (in English), e.g. “Kurigram 2021 peak”." }]);
@@ -23,8 +24,15 @@ export function FloodReportChat({ bn, onClose, initialQuestion }: { bn: boolean;
 
   const ask = (q: string) => {
     if (!q.trim()) return;
-    setMsgs((m) => [...m, { role: "user", text: q }, { role: "bot", answer: answerQuestion(q) }]);
+    const answer = answerQuestion(q);
+    setMsgs((m) => [...m, { role: "user", text: q }, { role: "bot", answer }]);
     setInput("");
+    // Only answers backed by report rows get a plain-language version; the report answer stays on screen.
+    if (answer.citations.length > 0) {
+      explainFacts(q, answer.text.split("\n"), bn).then((ai) => {
+        if (ai) setMsgs((m) => m.map((x) => (x.answer === answer ? { ...x, ai } : x)));
+      });
+    }
   };
 
   return (
@@ -43,6 +51,14 @@ export function FloodReportChat({ bn, onClose, initialQuestion }: { bn: boolean;
             <div className={`inline-block max-w-[90%] rounded-xl px-2.5 py-1.5 whitespace-pre-line ${m.role === "user" ? "bg-rk-brand text-white" : "bg-rk-secondary text-rk-forest"}`}>
               {m.text ?? m.answer!.text}
             </div>
+            {m.ai && (
+              <div className="mt-1 max-w-[90%] rounded-xl border border-rk-line px-2.5 py-1.5 text-[12px] text-rk-forest">
+                <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-rk-muted">
+                  {bn ? "সহজ ভাষায় (এআই লিখেছে, উপরের প্রতিবেদন থেকে)" : "In plain words (AI-written from the report text above)"}
+                </span>
+                {m.ai}
+              </div>
+            )}
             {m.answer && m.answer.citations.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1">
                 {m.answer.citations.map((c, j) => (

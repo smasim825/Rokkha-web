@@ -53,6 +53,9 @@ TEAM_NAMES = [
 ]
 # Each demo team's roster: rescuers on duty and what they carry.
 ROSTER = {
+    "Rescue Team Alpha": (6, ["2 country boats", "life jackets x12", "throw ropes"]),
+    "Rescue Team Beta": (5, ["engine boat", "dry food for 60", "water purification tablets"]),
+    "Rescue Team Gamma": (4, ["trauma kit", "stretcher", "oxygen cylinder"]),
     "Jaago Boat Unit": (6, ["2 country boats", "life jackets x12", "throw ropes"]),
     "Haor Relief Squad": (5, ["engine boat", "dry food for 60", "water purification tablets"]),
     "Medic Mercy Team": (4, ["trauma kit", "stretcher", "oxygen cylinder"]),
@@ -171,7 +174,7 @@ async def ensure_demo_teams() -> None:
         # Bases follow the scenario's areas (teams made before the scenario existed are moved once).
         await db[repository.TEAMS].update_one({"_id": ID_PREFIX + name}, {"$set": {"base": {"lng": area["lng"], "lat": area["lat"]}}})
         # Roster and capabilities for teams made before they were recorded (an edited roster is kept).
-        size, equipment = ROSTER[name]
+        size, equipment = ROSTER.get(name, (4, []))
         await db[repository.TEAMS].update_one({"_id": ID_PREFIX + name, "size": {"$exists": False}},
                                               {"$set": {"size": size, "equipment": equipment, "capabilities": capabilities}})
 

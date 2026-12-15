@@ -20,6 +20,7 @@ from app.modules.accounts.router import router as accounts_router, admin_router
 from app.modules.rescue.router import router as rescue_router, teams_router
 from app.modules.operations.router import router as operations_router
 from app.modules.scenario.router import router as scenario_router
+from app.modules.assistant.router import router as assistant_router
 
 
 @asynccontextmanager
@@ -101,6 +102,8 @@ READ_ONLY_ALLOWED = (
     "/admin/",
     "/assets",
     "/geospatial/flood/check",
+    # Only words facts the page sent; stores nothing.
+    "/assistant/explain",
     "/geospatial/boundaries/locate",
     "/geospatial/waterways/nearest",
     "/geospatial/spatial-analysis/",
@@ -227,5 +230,10 @@ app.include_router(
 # One picture (day, district levels, demo/live) for every screen.
 app.include_router(
     scenario_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    assistant_router,
     prefix=settings.API_V1_PREFIX
 )
