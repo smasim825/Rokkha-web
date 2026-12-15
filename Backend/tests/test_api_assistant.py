@@ -79,3 +79,23 @@ def test_rate_limited_per_caller(client, monkeypatch):
 
 def test_bangla_digits_count_as_the_same_numbers():
     assert service.check_answer("সর্বোচ্চ ১০.৮ মিটার", ["peak 10.8 m"]) is not None
+
+
+def test_timeout_is_soft(client, monkeypatch):
+    def slow(request):
+        raise httpx.ReadTimeout("slow", request=request)
+    monkeypatch.setattr(service, "_transport", httpx.MockTransport(slow))
+
+    r = client.post(URL, json=BODY)
+
+    assert r.status_code == 200 and r.json() == {"source": "unavailable", "text": None}
+    assert service.TIMEOUT_SECONDS <= 10
+
+
+def test_markdown_stars_are_removed():
+    assert service.check_answer("**4** gauges", ["4 of 6 gauges"]) == "4 gauges"
+
+
+def test_list_numbering_is_not_mistaken_for_facts():
+    assert service.check_answer("১. হাসপাতাল ১.২ কিমি দূরে।\n২. ক্ষমতা নেই।", ["hospital 1.2 km"]) is not None
+    assert service.check_answer("1. It is 5 km away.", ["hospital 1.2 km"]) is None

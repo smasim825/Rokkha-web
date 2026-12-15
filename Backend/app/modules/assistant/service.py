@@ -31,6 +31,7 @@ RATE_WINDOW_SECONDS = 60
 _calls: dict[str, deque] = defaultdict(deque)
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+_LIST_MARKER = re.compile(r"(?m)^\s*[\d০-৯]+[.)]\s+")
 _BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 
 
@@ -55,7 +56,9 @@ def _numbers(text: str) -> set[str]:
 
 def check_answer(answer: str, facts: list[str]) -> str | None:
     """The answer, tidied, if it is safe to show; otherwise None."""
-    answer = " ".join((answer or "").split())
+    # Plain text only: the model sometimes adds markdown stars.
+    answer = _LIST_MARKER.sub("", answer or "")  # "1. " list markers are not facts
+    answer = " ".join(answer.replace("*", "").replace("#", "").split())
     if not answer or len(answer) > MAX_ANSWER_CHARS:
         return None
     # No invented figures: every number must appear in the facts we sent.
@@ -73,7 +76,7 @@ async def explain(question: str, facts: list[str], bangla: bool) -> str | None:
     system = (
         "You are Rokkha's flood-safety assistant for people in Bangladesh. Answer ONLY from the "
         "numbered facts. Never add places, numbers, dates, forecasts or advice that are not in them. "
-        "If the facts do not answer the question, say so in one sentence. At most 3 short sentences. "
+        "If the facts do not answer the question, say so in one sentence. At most 3 short sentences, plain text, no lists or numbering. "
         + ("Reply in Bangla." if bangla else "Reply in simple English.")
     )
     body = {

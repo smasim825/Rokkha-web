@@ -29,6 +29,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { displayName, possibleDuplicates } from "@/lib/facilities";
+import { explainFacts } from "@/services/assistant";
 import {
   Language,
   UI_TEXT,
@@ -81,6 +82,9 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
   const [assets, setAssets] = useState<AssetNearResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Optional plain-words summary of the nearest results (on request); the list never depends on it.
+  const [aiText, setAiText] = useState<string | null>(null);
+  const [aiState, setAiState] = useState<"idle" | "loading" | "failed">("idle");
   const [attempt, setAttempt] = useState(0);
   const [filterType, setFilterType] = useState<string>("");
   const [radiusKm, setRadiusKm] = useState<number>(25);
@@ -105,6 +109,8 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
     let mounted = true;
     setIsLoading(true);
     setPage(1);
+    setAiText(null);
+    setAiState("idle");
 
     findNearestAssets(
       currentCoords.lng,
@@ -122,6 +128,21 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
       mounted = false;
     };
   }, [currentCoords, radiusKm, filterType, attempt]);
+
+  // Only what the list already shows: type, name, distance and recorded capacity. Nothing else is sent.
+  const explainNearest = async () => {
+    setAiState("loading");
+    const facts = [...assets]
+      .sort((a, b) => a.distance_meters - b.distance_meters)
+      .slice(0, 5)
+      .map((a) => {
+        const occ = a.asset.occupancy;
+        return `${displayName(a.asset.name)} (${a.asset.asset_type.replace(/_/g, " ")}), ${a.distance_kilometers.toFixed(1)} km away, ${occ != null && occ > 0 ? `capacity ${occ} people` : "capacity not recorded"}.`;
+      });
+    const text = await explainFacts("Which of these places is closest and what should I know before going?", facts, isBn);
+    setAiText(text);
+    setAiState(text ? "idle" : "failed");
+  };
 
   const filteredAssets = useMemo(() => {
     const q = searchText.trim().toLowerCase();
@@ -449,6 +470,26 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
         </div>
 
         {/* Cards Grid / States */}
+        {!isLoading && !failed && assets.length > 0 && (
+          <div className="text-[12.5px]">
+            {aiText ? (
+              <div className="rounded-xl border border-rk-line px-3 py-2 text-rk-forest">
+                <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-rk-muted">
+                  {tr("In plain words (AI-written from the list below, may be imperfect)", "সহজ ভাষায় (নিচের তালিকা থেকে এআই লিখেছে, ভুল থাকতে পারে)")}
+                </span>
+                {aiText}
+              </div>
+            ) : (
+              <button type="button" onClick={explainNearest} disabled={aiState === "loading"} className="font-bold text-rk-forest underline disabled:opacity-60">
+                {aiState === "loading" ? tr("Writing…", "লেখা হচ্ছে…") : tr("Explain the nearest places in plain words", "কাছের জায়গাগুলো সহজ ভাষায় বলুন")}
+              </button>
+            )}
+            {aiState === "failed" && (
+              <span role="status" className="ml-2 text-rk-muted">{tr("Summary unavailable. The list below is unchanged.", "সারাংশ এখন পাওয়া যাচ্ছে না। নিচের তালিকা অপরিবর্তিত।")}</span>
+            )}
+          </div>
+        )}
+
         {isLoading ? (
           <div role="status" className="py-10 text-center text-sm text-rk-muted motion-safe:animate-pulse">
             {t.shelters_loading}
