@@ -302,8 +302,8 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                 </div>
                 <p className="max-w-md text-[14.5px] text-rk-muted">
                   {tr(
-                    "Calibrated XGBoost model predicting daily flood probability per district-day based on multi-source environmental signals.",
-                    "বহুমুখী পরিবেশগত তথ্যের ভিত্তিতে প্রতিদিন প্রতিটি জেলায় প্লাবনের সম্ভাবনা নির্ণয়কারী ক্যালিব্রেটেড এক্সজিবুস্ট মডেল।"
+                    "Calibrated XGBoost model estimating, per district and day, the probability that a Sentinel-1 satellite pass observes unusual flooding. Not a house-level or road-level forecast.",
+                    "ক্যালিব্রেটেড এক্সজিবুস্ট মডেল, যা প্রতিটি জেলা ও দিনে সেন্টিনেল-১ স্যাটেলাইটের ছবিতে অস্বাভাবিক বন্যা দেখা যাওয়ার সম্ভাবনা অনুমান করে। বাড়ি বা রাস্তা-পর্যায়ের পূর্বাভাস নয়।"
                   )}
                 </p>
               </div>

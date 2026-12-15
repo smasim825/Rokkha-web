@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { showEmailLogin } from "./helpers";
 import AxeBuilder from "@axe-core/playwright";
 
 // Automated WCAG 2.2 A/AA checks (axe-core) on the main pages, in English and Bangla, plus the dialogs.
@@ -63,6 +64,7 @@ test("axe: map with a district selected", async ({ page }) => {
 test("axe: Admin Control Centre sections (local admin account)", async ({ page }) => {
   test.skip(!process.env.E2E_ADMIN_EMAIL, "local admin account not set up");
   await open(page, "/login", "en");
+  await showEmailLogin(page);
   await page.getByLabel("Email").fill(process.env.E2E_ADMIN_EMAIL!);
   await page.getByLabel("Password", { exact: true }).fill(process.env.E2E_ADMIN_PASSWORD!);
   await page.getByRole("button", { name: "Log in", exact: true }).last().click();

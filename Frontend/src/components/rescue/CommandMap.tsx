@@ -8,6 +8,7 @@
 // (red / blue / grey), shelter home pins, and nearest-team links. Public mode
 // shows no people. Data from useOpsState; style helpers in commandMapLayers.ts.
 
+import { areaTotals } from "@/lib/opsCounts";
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -60,6 +61,10 @@ interface Props {
   onFocusChange?: (focus: MapFocus | null) => void;
   /** The parent shows the FocusBar itself (so it never sits under its own panels). */
   externalFocusBar?: boolean;
+  /** Where the map's own controls start (px from the top). The parent raises it when its overlay (numbers, focus bar) is taller than one row, so the controls are never under it. */
+  controlsTop?: number;
+  /** The demo moderator's world is all demo: its areas are then the main numbers. Everyone else sees real counts only. */
+  demoOnly?: boolean;
   /** A route being considered (the send card): drawn with its safe / risky / blocked stretches. */
   preview?: [number, number][] | null;
   /** The district or team to light up (set by the map's own hover and by the side lists). */
@@ -161,7 +166,7 @@ const FOCUS_PADDING = { top: 120, bottom: 130, left: 70, right: 80 };
 const pad = (clean: boolean | undefined, overlay: { top: number; bottom: number; left: number; right: number }) => (clean ? CLEAN_PAD : overlay);
 
 export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMap(
-  { mode, selected, onSelect, onPickPoint, bn, onFocusChange, externalFocusBar, preview, hot, onHover, teamIds, clean, missionView = false },
+  { mode, selected, onSelect, onPickPoint, bn, onFocusChange, externalFocusBar, controlsTop = 12, demoOnly = false, preview, hot, onHover, teamIds, clean, missionView = false },
   ref
 ) {
   const { state } = useOpsState();
@@ -210,6 +215,8 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   const [locating, setLocating] = useState(false);
   const [userLoc, setUserLoc] = useState<{ lng: number; lat: number } | null>(null);
   const [locNotice, setLocNotice] = useState<string | null>(null);
+  const [tileTrouble, setTileTrouble] = useState(false);
+  const [roadGap, setRoadGap] = useState(false);
   const [geoReady, setGeoReady] = useState(false);
 
   const teams: AnyTeam[] = useMemo(
@@ -222,8 +229,8 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   const zonesKey = useMemo(() => zones.map((z) => z.id).join("|"), [zones]);
 
   // Latest props and data for handlers bound once.
-  const live = useRef({ selected, onSelect, onPickPoint, bn, areas, people, onFocusChange, showLinks, showSafety, showEvacRoutes, showShelters, showBoundaries, zones, zonesKey, forecast, hot, onHover, clean, mapHover: null as string | null });
-  live.current = { ...live.current, selected, onSelect, onPickPoint, bn, areas, people, onFocusChange, showLinks, showSafety, showEvacRoutes, showShelters, showBoundaries, zones, zonesKey, forecast, hot, onHover, clean };
+  const live = useRef({ demoOnly, selected, onSelect, onPickPoint, bn, areas, people, onFocusChange, showLinks, showSafety, showEvacRoutes, showShelters, showBoundaries, zones, zonesKey, forecast, hot, onHover, clean, mapHover: null as string | null });
+  live.current = { ...live.current, demoOnly, selected, onSelect, onPickPoint, bn, areas, people, onFocusChange, showLinks, showSafety, showEvacRoutes, showShelters, showBoundaries, zones, zonesKey, forecast, hot, onHover, clean };
 
   /** Where a team is drawn now: along its route (full state) or gliding between two polls (public). */
   const teamPos = useCallback((t: AnyTeam, now: number): [number, number] | null => {
@@ -358,6 +365,29 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         customAttribution: missionView ? undefined : "Boundaries © BBS & UN OCHA · Elevation © Copernicus DEM",
       }), "bottom-right");
       mapRef.current = map;
+      // Tiles that fail to load leave holes: say so instead of letting a blank area look like "no roads here".
+      // Rural Bangladesh is thinly mapped. When a close-up view shows no road at all, say so rather than imply there is none.
+      const checkRoads = () => {
+        if (map.getZoom() < 11 || map.isMoving()) return setRoadGap(false);
+        const layers = (map.getStyle().layers ?? []).filter((l) => l.id.startsWith("highway-") || l.id.startsWith("road")).map((l) => l.id);
+        setRoadGap(layers.length > 0 && map.queryRenderedFeatures({ layers }).length === 0);
+      };
+      map.on("idle", checkRoads);
+      map.on("movestart", () => setRoadGap(false));
+      let tileErrors = 0;
+      let tileOk = 0;
+      map.on("error", (e) => {
+        if ((e as { tile?: unknown }).tile && ++tileErrors >= 3) {
+          tileOk = 0;
+          setTileTrouble(true);
+        }
+      });
+      map.on("sourcedata", (e) => {
+        if ((e as { tile?: unknown }).tile && (e as { isSourceLoaded?: boolean }).isSourceLoaded && ++tileOk >= 3) {
+          tileErrors = 0;
+          setTileTrouble(false);
+        }
+      });
       let hoveredArea: string | null = null;
       let hoveredDistrict: string | null = null;
 
@@ -400,6 +430,8 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         map.addSource("areas", { type: "geojson", data: EMPTY_FC, promoteId: "pcode" });
         addUnder({ id: "area-fill", type: "fill", source: "areas", paint: AREA_FILL_PAINT as never });
         addUnder({ id: "area-line", type: "line", source: "areas", paint: AREA_LINE_PAINT as never });
+        // Colour alone must not carry the state: areas that need help also get a dashed dark outline.
+        addUnder({ id: "area-line-red", type: "line", source: "areas", filter: ["==", ["get", "state"], "red"], paint: { "line-color": "#7f1d1d", "line-width": 1.4, "line-dasharray": [2, 2], "line-opacity": 0.85 } });
         addUnder({ id: "area-sel", type: "line", source: "areas", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#0f172a", "line-width": 3.5 } });
         map.addSource("hazards", { type: "geojson", data: EMPTY_FC });
         addUnder({
@@ -598,13 +630,11 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
             : `Flood forecast: ${pct !== null ? `${pct}%` : ""}${lvl ? ` (${lvl})` : ""}`;
           box.append(line);
         }
-        const inD = live.current.areas.filter((a) => districtOf(a) === p.pcode);
-        const waiting = inD.reduce((s, a) => s + a.waiting, 0);
-        const red = inD.filter((a) => a.state === "red").length;
+        const { waiting, red } = areaTotals(live.current.areas, p.pcode, live.current.demoOnly);
         if (waiting > 0) {
           const w = document.createElement("div");
           w.style.cssText = "margin-top:2px;color:#b91c1c;font-weight:700";
-          w.textContent = b ? `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় সাহায্য দরকার` : `${waiting} waiting · ${red} area${red === 1 ? "" : "s"} need help`;
+          w.textContent = b ? `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় সাহায্য দরকার` : `${waiting} ${waiting === 1 ? "person" : "people"} waiting · ${red} area${red === 1 ? "" : "s"} need help`;
           box.append(w);
         }
         const hint = document.createElement("div");
@@ -1629,9 +1659,8 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
   const t2 = (en: string, bnText: string) => (bn ? bnText : en);
   const focusStats = useMemo(() => {
     if (!focus) return null;
-    const inD = areas.filter((a) => districtOf(a) === focus.pcode);
-    return { waiting: inD.reduce((s, a) => s + a.waiting, 0), red: inD.filter((a) => a.state === "red").length };
-  }, [focus, areas]);
+    return areaTotals(areas, focus.pcode, demoOnly);
+  }, [focus, areas, demoOnly]);
 
   return (
     <div ref={wrapRef} className="relative h-full w-full overflow-hidden">
@@ -1641,7 +1670,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
           {t2("Interactive map unavailable in this browser (WebGL disabled).", "এই ব্রাউজারে মানচিত্র দেখানো যাচ্ছে না (WebGL বন্ধ)।")}
         </div>
       )}
-      <div className={`absolute ${missionView ? "right-5 top-6 gap-3" : "left-3 top-3 gap-1.5"} z-10 flex flex-col`} role="toolbar" aria-label={t2("Map controls", "মানচিত্র নিয়ন্ত্রণ")}>
+      <div style={missionView ? undefined : { top: controlsTop }} className={`absolute ${missionView ? "right-5 top-6 gap-3" : "left-3 gap-1.5"} z-10 flex flex-col`} role="toolbar" aria-label={t2("Map controls", "মানচিত্র নিয়ন্ত্রণ")}>
         <div className={`flex flex-col overflow-hidden bg-white shadow-md ring-1 ring-black/5 ${missionView ? "rounded-[20px]" : "rounded-xl"}`}>
           <MapButton missionView={missionView} label={t2("Zoom in", "কাছে আনুন")} onClick={() => zoomBy(1)}><Plus className={missionView ? "h-6 w-6" : "h-4 w-4"} /></MapButton>
           <MapButton missionView={missionView} label={t2("Zoom out", "দূরে নিন")} onClick={() => zoomBy(-1)} divider><Minus className={missionView ? "h-6 w-6" : "h-4 w-4"} /></MapButton>
@@ -1679,7 +1708,8 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         <div
           role="region"
           aria-label={t2("Layer controls", "স্তর নিয়ন্ত্রণ")}
-          className={`absolute ${missionView ? "right-[92px] top-6" : "left-14 top-3"} z-20 w-56 rounded-2xl border border-slate-200 bg-white/95 p-3 text-xs font-semibold text-slate-700 shadow-lg backdrop-blur`}
+          style={missionView ? undefined : { top: controlsTop }}
+          className={`absolute ${missionView ? "right-[92px] top-6" : "left-14"} z-20 w-56 rounded-2xl border border-slate-200 bg-white/95 p-3 text-xs font-semibold text-slate-700 shadow-lg backdrop-blur`}
         >
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-extrabold text-slate-900">{t2("Map Layers", "মানচিত্রের স্তর")}</span>
@@ -1698,7 +1728,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
             </label>
             {!missionView && (
               <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
-                <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" />{t2("Flood road safety", "প্লাবিত রাস্তা")}</span>
+                <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" />{t2("Modelled flood areas", "মডেলের বন্যা-এলাকা")}</span>
                 <input type="checkbox" checked={showSafety} onChange={(e) => setShowSafety(e.target.checked)} className="h-3.5 w-3.5 accent-[#165B43]" />
               </label>
             )}
@@ -1734,8 +1764,20 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         </div>
       )}
 
+      {roadGap && !tileTrouble && (
+        <div role="status" data-testid="map-road-gap" className="absolute inset-x-3 bottom-14 z-20 mx-auto max-w-md rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-xs font-semibold leading-relaxed text-slate-700 shadow-md">
+          {t2("No roads are drawn in this view. Rural roads and paths are often missing from OpenStreetMap. That does not mean the area is unreachable, and nothing here shows a road is passable.", "এই দৃশ্যে কোনো রাস্তা আঁকা নেই। গ্রামের সড়ক ও পথ প্রায়ই ওপেনস্ট্রিটম্যাপে থাকে না। এর মানে এলাকায় যাওয়া যায় না নয়, আর কোনো রাস্তা চলাচলযোগ্য তাও এখানে বলা হচ্ছে না।")}
+        </div>
+      )}
+
+      {tileTrouble && (
+        <div role="status" data-testid="map-tile-trouble" className="absolute inset-x-3 bottom-14 z-20 mx-auto max-w-md rounded-xl border border-amber-200 bg-white/95 px-3 py-2 text-xs font-semibold leading-relaxed text-amber-800 shadow-md">
+          {t2("Some map tiles could not load (slow or lost connection). Roads, rivers and labels may be missing in places. A blank area does not mean there is no road there.", "মানচিত্রের কিছু অংশ লোড হয়নি (ধীর বা বিচ্ছিন্ন সংযোগ)। কিছু জায়গায় রাস্তা, নদী ও নাম দেখা নাও যেতে পারে। ফাঁকা অংশ মানে সেখানে রাস্তা নেই নয়।")}
+        </div>
+      )}
+
       {locNotice && (
-        <div role="status" className="absolute left-14 top-3 z-20 rounded-xl border border-amber-200 bg-white/95 px-3 py-1.5 text-xs font-semibold text-amber-800 shadow-md">
+        <div role="status" style={{ top: controlsTop }} className="absolute left-14 z-20 rounded-xl border border-amber-200 bg-white/95 px-3 py-1.5 text-xs font-semibold text-amber-800 shadow-md">
           {locNotice}
         </div>
       )}
@@ -1751,7 +1793,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
           </button>
         </div>
       ) : (
-        <div className="pointer-events-auto absolute right-3 top-3 z-10 inline-flex rounded-full border border-slate-200 bg-white p-0.5 shadow-md">
+        <div style={{ top: controlsTop }} className="pointer-events-auto absolute right-3 z-10 inline-flex rounded-full border border-slate-200 bg-white p-0.5 shadow-md">
           {(["map", "satellite"] as const).map((t) => (
             <button
               key={t}
@@ -1834,7 +1876,7 @@ export function FocusBar({ focus, bn, waiting, red, onExit }: { focus: MapFocus 
       <b className="truncate text-sm font-extrabold">{placeName({ level: 2, pcode: focus.pcode, name: focus.name }, bn)}</b>
       {waiting > 0 && (
         <span className="ml-1 hidden rounded-full px-2 py-0.5 text-[11px] font-bold sm:inline" style={{ background: STATE_COLOR.red }}>
-          {t2(`${waiting} waiting · ${red} ${red === 1 ? "area needs" : "areas need"} help`, `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় ${STATE_TEXT.red.bn}`)}
+          {t2(`${waiting} ${waiting === 1 ? "person" : "people"} waiting · ${red} ${red === 1 ? "area needs" : "areas need"} help`, `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় ${STATE_TEXT.red.bn}`)}
         </span>
       )}
       <button type="button" onClick={onExit} className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 font-bold hover:bg-white/25" aria-label={t2("Back to all of Bangladesh", "পুরো বাংলাদেশে ফিরুন")}>

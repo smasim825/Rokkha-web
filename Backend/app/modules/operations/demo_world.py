@@ -53,6 +53,9 @@ TEAM_NAMES = [
 ]
 # Each demo team's roster: rescuers on duty and what they carry.
 ROSTER = {
+    "Rescue Team Alpha": (6, ["2 country boats", "life jackets x12", "throw ropes"]),
+    "Rescue Team Beta": (5, ["engine boat", "dry food for 60", "water purification tablets"]),
+    "Rescue Team Gamma": (4, ["trauma kit", "stretcher", "oxygen cylinder"]),
     "Jaago Boat Unit": (6, ["2 country boats", "life jackets x12", "throw ropes"]),
     "Haor Relief Squad": (5, ["engine boat", "dry food for 60", "water purification tablets"]),
     "Medic Mercy Team": (4, ["trauma kit", "stretcher", "oxygen cylinder"]),
@@ -146,6 +149,33 @@ def priority_rank(person: dict) -> int:
     return 2
 
 
+def priority_reasons(person: dict) -> list[str]:
+
+    # WHY a request has its priority: the same three rules as priority_rank, spelled out one by one.
+    # Codes, not sentences, so every screen words them in its own language.
+    why = []
+
+    if person["serious_injury"]:
+        why.append("serious_injury")
+
+    if "pregnant" in person["vulnerable"] and "medical" in person["needs"]:
+        why.append("pregnant_medical")
+
+    if "house_danger" in person["needs"] and person["water_rising"]:
+        why.append("house_danger_water_rising")
+
+    if person["vulnerable"]:
+        why.append("vulnerable")
+
+    if person["water_rising"]:
+        why.append("water_rising")
+
+    if person["waited_min"] >= 180:
+        why.append("waited_3h")
+
+    return why
+
+
 # ==========================================
 # TEAMS
 # ==========================================
@@ -171,7 +201,7 @@ async def ensure_demo_teams() -> None:
         # Bases follow the scenario's areas (teams made before the scenario existed are moved once).
         await db[repository.TEAMS].update_one({"_id": ID_PREFIX + name}, {"$set": {"base": {"lng": area["lng"], "lat": area["lat"]}}})
         # Roster and capabilities for teams made before they were recorded (an edited roster is kept).
-        size, equipment = ROSTER[name]
+        size, equipment = ROSTER.get(name, (4, []))
         await db[repository.TEAMS].update_one({"_id": ID_PREFIX + name, "size": {"$exists": False}},
                                               {"$set": {"size": size, "equipment": equipment, "capabilities": capabilities}})
 

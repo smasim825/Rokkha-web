@@ -54,7 +54,8 @@ export function placeText(p: OpsPerson): string | null {
 }
 
 export function personLabel(p: OpsPerson, tr: Tr): string {
-  return p.name || placeText(p) || p.reference || (p.kind === "sos" ? tr("SOS request", "SOS অনুরোধ") : tr("Person in need", "সাহায্যপ্রার্থী"));
+  // Demo names carry a Latin "(demo)" suffix from the server; the row already has a Demo badge in the user's language.
+  return p.name?.replace(/\s*\(demo\)$/i, "") || placeText(p) || p.reference || (p.kind === "sos" ? tr("SOS request", "SOS অনুরোধ") : tr("Person in need", "সাহায্যপ্রার্থী"));
 }
 
 export function personDestination(p: OpsPerson, tr: Tr): Destination {

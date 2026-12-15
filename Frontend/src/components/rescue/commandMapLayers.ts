@@ -232,27 +232,28 @@ export function loadVectorBaseStyle(): Promise<StyleSpecification> {
             "building-top": "#E8F0F1",
           };
           const lineColors: Record<string, string> = {
-            "waterway_tunnel": "#A5D7E9",
-            "waterway-other": "#A5D7E9",
-            "waterway-other-intermittent": "#A5D7E9",
-            "waterway-stream-canal": "#A5D7E9",
-            "waterway-stream-canal-intermittent": "#A5D7E9",
-            "waterway-river": "#A5D7E9",
-            "waterway-river-intermittent": "#A5D7E9",
-            "highway-motorway-link-casing": "#A8C8D8",
-            "highway-link-casing": "#B7D0DC",
-            "highway-minor-casing": "#D8E4E8",
-            "highway-secondary-tertiary-casing": "#BFD4DE",
-            "highway-primary-casing": "#A8C8D8",
-            "highway-trunk-casing": "#A8C8D8",
-            "highway-motorway-casing": "#A8C8D8",
-            "highway-motorway-link": "#E4EFF3",
-            "highway-link": "#EDF3F5",
-            "highway-minor": "#F8FAFB",
-            "highway-secondary-tertiary": "#E8F0F3",
-            "highway-primary": "#DCEAF0",
-            "highway-trunk": "#DCEAF0",
-            "highway-motorway": "#DCEAF0",
+            "waterway_tunnel": "#8FC4DC",
+            "waterway-other": "#8FC4DC",
+            "waterway-other-intermittent": "#8FC4DC",
+            "waterway-stream-canal": "#8FC4DC",
+            "waterway-stream-canal-intermittent": "#8FC4DC",
+            "waterway-river": "#7DB6D3",
+            "waterway-river-intermittent": "#7DB6D3",
+            // Roads: a muted warm hierarchy (main roads tan, secondary pale, minor white) with casings dark enough to read on the pale base.
+            "highway-motorway-link-casing": "#C2A272",
+            "highway-link-casing": "#C9B28A",
+            "highway-minor-casing": "#BCC7CB",
+            "highway-secondary-tertiary-casing": "#CDB98F",
+            "highway-primary-casing": "#C2A272",
+            "highway-trunk-casing": "#C2A272",
+            "highway-motorway-casing": "#C2A272",
+            "highway-motorway-link": "#F3DDB0",
+            "highway-link": "#F7E8C8",
+            "highway-minor": "#FFFFFF",
+            "highway-secondary-tertiary": "#FAEBCB",
+            "highway-primary": "#F3DDB0",
+            "highway-trunk": "#F1D6A0",
+            "highway-motorway": "#F1D6A0",
           };
           for (const layer of layers) {
             if (layer.type === "fill" && fillColors[layer.id]) {
@@ -289,7 +290,7 @@ export function routeWaypoints(coords: [number, number][], count = 7): [number, 
 const hover = ["boolean", ["feature-state", "hover"], false];
 const stateColor = ["match", ["get", "state"], "red", STATE_COLOR.red, "amber", STATE_COLOR.amber, "green", STATE_COLOR.green, "over", STATE_COLOR.over, "rgba(0,0,0,0)"];
 /** Strong colour when zoomed out, fading by zoom 12 so the streets show. */
-export const AREA_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 8, ["case", hover, 0.45, 0.28], 12, ["case", hover, 0.16, 0.08], 14, ["case", hover, 0.08, 0.03]];
+export const AREA_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 8, ["case", hover, 0.4, 0.2], 12, ["case", hover, 0.14, 0.06], 14, ["case", hover, 0.08, 0.03]];
 export const AREA_FILL_PAINT = { "fill-color": stateColor, "fill-opacity": AREA_FILL_OPACITY, "fill-opacity-transition": { duration: 300 } };
 export const AREA_LINE_PAINT = {
   "line-color": stateColor,

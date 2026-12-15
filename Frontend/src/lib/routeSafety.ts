@@ -269,10 +269,10 @@ export function segmentsAhead(segments: SafetySegment[], travelledM: number): Sa
 export const SAFETY_COLOR: Record<Safety, string> = { safe: "#2563eb", risky: "#f59e0b", blocked: "#dc2626" };
 export const SAFETY_TEXT: Record<Safety, { en: string; bn: string }> = {
   safe: { en: "No flood zone forecast on this route (unverified)", bn: "এই পথে বন্যার পূর্বাভাস অঞ্চল নেই (যাচাই হয়নি)" },
-  risky: { en: "Risky: water on the road likely", bn: "ঝুঁকিপূর্ণ: রাস্তায় পানি থাকতে পারে" },
-  blocked: { en: "Blocked: road likely under water", bn: "বন্ধ: রাস্তা পানির নিচে থাকতে পারে" },
+  risky: { en: "Risky: a modelled flood area is on this route (not observed)", bn: "ঝুঁকিপূর্ণ: এই পথে মডেলের বন্যা-এলাকা আছে (পর্যবেক্ষণ নয়)" },
+  blocked: { en: "Blocked?: a modelled high-risk flood area covers the road (not observed)", bn: "বন্ধ হতে পারে: মডেলের উচ্চ-ঝুঁকি বন্যা-এলাকা রাস্তা ঢেকেছে (পর্যবেক্ষণ নয়)" },
 };
 export const HAZARD_TEXT: Record<Hazard, { en: string; bn: string }> = {
-  blocked: { en: "Road likely under water (blocked)", bn: "রাস্তা পানির নিচে (বন্ধ)" },
-  risky: { en: "Water on the road likely (risky)", bn: "রাস্তায় পানি থাকতে পারে (ঝুঁকি)" },
+  blocked: { en: "Modelled high-risk flood area (not observed)", bn: "মডেলের উচ্চ-ঝুঁকি বন্যা-এলাকা (পর্যবেক্ষণ নয়)" },
+  risky: { en: "Modelled medium-risk flood area (not observed)", bn: "মডেলের মাঝারি-ঝুঁকি বন্যা-এলাকা (পর্যবেক্ষণ নয়)" },
 };

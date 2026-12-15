@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { showEmailLogin } from "./helpers";
 
 // Faults reported by the user on 19 Nov 2026: Bangla navbar gap, coordinates shown to citizens,
 // shelter distances not from the visitor's location, and "Check a place" doing nothing.
@@ -80,6 +81,7 @@ test.skip("'Check a place' opens the map ready to check one spot, and a tap show
 test("logged in (English and Bangla), the menu never covers the logo and fits its row", async ({ page }) => {
   test.skip(!process.env.E2E_ADMIN_EMAIL, "local admin account not set up");
   await open(page, "/login");
+  await showEmailLogin(page);
   await page.getByLabel("Email").fill(process.env.E2E_ADMIN_EMAIL!);
   await page.getByLabel("Password", { exact: true }).fill(process.env.E2E_ADMIN_PASSWORD!);
   await page.getByRole("button", { name: "Log in", exact: true }).last().click();

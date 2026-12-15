@@ -14,7 +14,7 @@ export function buildFfwcFeatureCollection(year: number) {
         type: "Feature" as const,
         id: s.station_id,
         geometry: { type: "Point" as const, coordinates: [s.location!.lng, s.location!.lat] },
-        properties: { id: s.station_id, name: s.station, river: s.river, status, color: STATUS_COLOR[status] },
+        properties: { id: s.station_id, name: s.station, river: s.river, status, color: STATUS_COLOR[status], location_quality: s.location!.quality },
       };
     });
   return { type: "FeatureCollection" as const, features };
@@ -36,6 +36,9 @@ export function FfwcLegend({ bn }: { bn: boolean }) {
             <span className="text-rk-muted">{statusLabel(status, bn)}</span>
           </div>
         ))}
+      </div>
+      <div className="mt-1.5 max-w-[190px] text-[11px] leading-snug text-rk-muted">
+        {bn ? "অবস্থান আনুমানিক (শহর বা জেলা পর্যায়)। সঠিক স্থানাঙ্ক প্রকাশিত নয়।" : "Locations are approximate (town or district level). Exact coordinates are not published."}
       </div>
     </div>
   );
@@ -80,6 +83,13 @@ export function StationDetailPanel({ stationId, year, bn, onClose, onAsk }: { st
             )}
           </div>
           <div className="text-[12px] text-rk-muted">{station.river} · {station.basin}</div>
+          {station.location && (
+            <div className="mt-0.5 text-[11px] text-rk-muted">
+              {station.location.quality === "district-centre"
+                ? (bn ? `আনুমানিক অবস্থান: শুধু ${station.location.district} জেলা জানা` : `Approximate location: only the district (${station.location.district}) is known`)
+                : (bn ? `আনুমানিক অবস্থান: শহর পর্যায় (${station.location.district})` : `Approximate location: town-level (${station.location.district})`)}
+            </div>
+          )}
         </div>
         <button type="button" onClick={onClose} aria-label={bn ? "বন্ধ করুন" : "Close"} className="rounded-full p-1 text-rk-muted hover:bg-rk-secondary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>

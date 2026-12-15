@@ -1,0 +1,86 @@
+# Daily archive of source data: FFWC observed water levels + GFS forecast vintages.
+#
+# NOT ACTIVE. This file only has a manual trigger (workflow_dispatch). Nothing runs it until the owner decides.
+# It does not touch the daily flood update, the model, alerts or SOS.
+#
+# A GitHub runner is thrown away after each run, so a file archive would be lost. Records therefore go to NEW
+# `archive_*` collections in MongoDB with INSERT-ONLY writes (nothing existing is replaced or deleted), and only when
+# the run is started with "confirm_remote_write" ticked (it passes --allow-remote).
+#
+# Credentials (TASK 06): two DEDICATED accounts, never the application's MONGODB_URI.
+#   ARCHIVE_MONGODB_URI         user archive_writer: find + insert on the archive_* collections of ARCHIVE_DATABASE only
+#   ARCHIVE_SOURCE_MONGODB_URI  user archive_source_reader: find on climate_shield.rain_forecast_hourly only
+# Created by an administrator with Backend/scripts/archive/provision_archive_access.py (or the Atlas UI with the same
+# privileges). URIs reach the scripts through environment variables, never on a command line.
+#
+# To activate: Backend/data/archive/README.md, "Activating scheduled collection".
+
+name: Archive hydrological source data
+
+on:
+  # 1) Manual: Actions tab > Archive hydrological source data > Run workflow.
+  workflow_dispatch:
+    inputs:
+      confirm_remote_write:
+        description: "Tick to allow insert-only writes to the archive_* collections of ARCHIVE_DATABASE (dedicated archive account)"
+        type: boolean
+        default: false
+  # 2) Optional outside timer (cron-job.org), the same way as the daily update: call this workflow through the
+  #    GitHub API with workflow_dispatch and "confirm_remote_write": "true", at 05:00 UTC. Preferred over GitHub's own timer,
+  #    which has started jobs hours late.
+  # 3) GitHub's own timer, only if wanted as a backup. Left commented out on purpose:
+  # schedule:
+  #   - cron: "0 5 * * *"    # 05:00 UTC = 11:00 Bangladesh: after the 03:30 daily update and the 06:00 readings are posted
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archive-hydro
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: Backend
+    env:
+      ARCHIVE_MONGODB_URI: ${{ secrets.ARCHIVE_MONGODB_URI }}
+      ARCHIVE_SOURCE_MONGODB_URI: ${{ secrets.ARCHIVE_SOURCE_MONGODB_URI }}
+      ARCHIVE_DATABASE: rokkha_archive
+      SOURCE_DATABASE: climate_shield
+    steps:
+      - name: Refuse unless the remote write was confirmed
+        run: |
+          if [ "${{ github.event.inputs.confirm_remote_write }}" != "true" ]; then
+            echo "::error::Not confirmed. Re-run with confirm_remote_write ticked (insert-only writes to archive_* collections)."
+            exit 1
+          fi
+          if [ -z "$ARCHIVE_MONGODB_URI" ] || [ -z "$ARCHIVE_SOURCE_MONGODB_URI" ]; then
+            echo "::error::ARCHIVE_MONGODB_URI and ARCHIVE_SOURCE_MONGODB_URI secrets must be set (dedicated archive accounts)."; exit 1
+          fi
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Backend/requirements.txt
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      # The two steps are independent: if FFWC is down, the GFS step still runs (and the run is marked failed).
+      # One retry after 5 minutes. Safe to repeat: records already archived are skipped, never rewritten.
+      - name: Collect
+        run: |
+          run() {
+            python scripts/archive/run_daily_archive.py \
+              --source-uri-env ARCHIVE_SOURCE_MONGODB_URI --source-database "$SOURCE_DATABASE" \
+              --sink-uri-env ARCHIVE_MONGODB_URI --sink-database "$ARCHIVE_DATABASE" --allow-remote
+          }
+          if run; then exit 0; fi
+          echo "::warning::Archive run failed; one more try in 5 minutes."
+          sleep 300
+          run

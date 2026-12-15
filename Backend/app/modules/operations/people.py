@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from app.modules.operations import coverage, geo
+from app.modules.operations import coverage, demo_world, geo
 from app.modules.rescue import service as rescue_service
 from app.modules.rescue.schemas import Place
 
@@ -106,7 +106,8 @@ def shown(person: dict) -> dict:
     hidden = ("serious_injury", "water_rising", "waited_min")
 
     return {**{k: v for k, v in person.items() if k not in hidden},
-            "priority": coverage.priority(person), "area_pcode": area["pcode"] if area else None}
+            "priority": coverage.priority(person), "area_pcode": area["pcode"] if area else None,
+            "priority_why": demo_world.priority_reasons(person), "waiting_min": round(person["waited_min"])}
 
 
 

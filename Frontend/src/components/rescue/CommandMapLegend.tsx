@@ -120,17 +120,18 @@ export function CommandMapLegend({ mode, bn, hasRoutes = false, routeCount = 0, 
         ))}
         <Row mark={<span className="h-0 w-5 border-t-[3px] border-dashed border-slate-600" />}>{bn ? "বাকি পথ" : "Route still ahead"}</Row>
         <Row mark={<span className="h-3 w-3 rounded-full border-2 border-white shadow" style={{ background: "#247A5B" }} />}>{bn ? "আশ্রয়কেন্দ্র" : "Shelter"}</Row>
-        <Heading>{bn ? "পথের নিরাপত্তা (পূর্বাভাস অনুযায়ী)" : "Route safety (from the forecast)"}</Heading>
+        <Heading>{bn ? "পথ যাচাই (মডেল থেকে, পর্যবেক্ষণ নয়)" : "Route check (modelled, not observed)"}</Heading>
         {(["safe", "risky", "blocked"] as const).map((k) => (
           <Row key={k} mark={<span className="h-1.5 w-5 rounded-full" style={{ background: SAFETY_COLOR[k] }} />}>{tr(SAFETY_TEXT[k], bn).split(":")[0]}</Row>
         ))}
         <Row mark={<span className="h-3.5 w-3.5 rounded-full border border-dashed" style={{ background: `${SAFETY_COLOR.blocked}40`, borderColor: SAFETY_COLOR.blocked }} />}>
-          {bn ? "প্লাবিত রাস্তা (লাল বন্ধ, হলুদ ঝুঁকি)" : "Flooded roads (red blocked, amber risky)"}
+          {bn ? "মডেলের বন্যা-এলাকা (লাল উচ্চ, হলুদ মাঝারি)। পর্যবেক্ষণ নয়" : "Modelled flood area (red high, amber medium). Not observed"}
         </Row>
         {mode !== "public" && (
           <Row mark={<span className="h-0 w-5 border-t-2 border-dotted border-slate-800" />}>{bn ? "নিকটতম দলের দূরত্ব" : "Distance to the nearest team"}</Row>
         )}
         <Heading>{bn ? "মানচিত্র" : "Map"}</Heading>
+        <Row mark={<span className="h-0 w-5 border-t-2 border-slate-400" />}>{bn ? "রাস্তা ও নদী: ওপেনস্ট্রিটম্যাপ। গ্রামের সড়ক, পথ ও সেতু বাদ থাকতে পারে" : "Roads and rivers: OpenStreetMap. Rural roads, paths and bridges may be missing"}</Row>
         <Row mark={<span className="h-3 w-4 rounded-sm border-2 border-[#14532d] bg-[#2dd4bf]/30" />}>{bn ? "বিভাগ (রং) ও জেলা সীমানা" : "Divisions (colour) and district borders"}</Row>
         <Row mark={<span className="h-2 w-2 rounded-full" style={{ background: SAFETY_COLOR.blocked }} />}>{bn ? "জেলার নামের পাশে: বন্যার উচ্চ পূর্বাভাস" : "Dot by a district name: high flood forecast"}</Row>
         {mode !== "public" && (

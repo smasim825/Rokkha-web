@@ -77,6 +77,9 @@ export interface OpsPerson {
   demo: boolean;
   /** The active assignment for this group, if any. */
   assignment?: AssignmentLink | null;
+  /** Why this priority (reason codes, lib/priorityWhy) and how long the request has waited: absent for the anonymous demo moderator. */
+  priority_why?: string[];
+  waiting_min?: number | null;
   // Only for viewers with rights (absent or null otherwise).
   name?: string | null;
   phone?: string | null;

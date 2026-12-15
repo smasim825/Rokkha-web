@@ -55,10 +55,8 @@ export async function getModelStatus(): Promise<ModelStatus | null> {
   return {
     status: "ready",
     message: "Saved copy of the model facts; the backend was not reachable.",
-    model: {
-      version: (modelMeta as any).model_version,
-      test_results: (modelMeta as any).test_results,
-    },
+    // The whole saved copy (identical to what /predictions/model returns), so the page stays complete offline.
+    model: { ...(modelMeta as any), version: (modelMeta as any).model_version },
   };
 }
 

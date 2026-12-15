@@ -37,6 +37,12 @@ function pointInRing(lng: number, lat: number, ring: number[][]): boolean {
   return inside;
 }
 
+/** Inside the outer ring and outside every hole (an enclave belongs to the district around it only if not cut out). */
+function pointInPolygon(lng: number, lat: number, rings: number[][][]): boolean {
+  if (!rings.length || !pointInRing(lng, lat, rings[0])) return false;
+  return !rings.slice(1).some((hole) => pointInRing(lng, lat, hole));
+}
+
 /** The district whose boundary contains the point (properties of the GeoJSON feature), or null. */
 export async function findDistrictByPoint(lng: number, lat: number): Promise<any | null> {
   return districtAtPoint(await loadDistrictGeometry(), lng, lat);
@@ -47,13 +53,8 @@ export function districtAtPoint(data: any, lng: number, lat: number): any | null
   for (const f of data?.features || []) {
     const geom = f.geometry;
     if (!geom) continue;
-    if (geom.type === "Polygon") {
-      if (pointInRing(lng, lat, geom.coordinates[0])) return f.properties;
-    } else if (geom.type === "MultiPolygon") {
-      for (const poly of geom.coordinates) {
-        if (pointInRing(lng, lat, poly[0])) return f.properties;
-      }
-    }
+    const polygons: number[][][][] = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];
+    if (polygons.some((poly) => pointInPolygon(lng, lat, poly))) return f.properties;
   }
   return null;
 }

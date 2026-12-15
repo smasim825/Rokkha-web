@@ -3,6 +3,7 @@
 // Top bar of the Command centre (spec 6.11): three numbers only, then the small
 // always-there buttons: reconnecting badge, pending approvals, rescue assignments, settings.
 
+import { countView } from "@/lib/opsCounts";
 import React from "react";
 import { Eye, Sparkles, UserPlus, WifiOff } from "lucide-react";
 import type { OpsCounts } from "@/services/operations";
@@ -28,7 +29,7 @@ interface Props {
 
 export function StatsBar({ counts, offline, bn, pending, onOpenPending, unread, chatOpen, onToggleChat, menu, compact, demoOnly }: Props) {
   const tr = makeTr(bn);
-  // One number per stat: real and scenario counts are kept apart by the server and added only here, for display.
+  // One number per stat: real requests, with the demo world's number shown apart (never added to it).
   const items = [
     { key: "under_served" as const, label: tr("areas need help", "এলাকায় সাহায্য দরকার"), short: tr("need help", "সাহায্য দরকার"), color: STATE_COLOR.red },
     { key: "people_waiting" as const, label: tr("people waiting", "জন অপেক্ষায়"), short: tr("waiting", "অপেক্ষায়"), color: STATE_COLOR.amber },
@@ -42,12 +43,13 @@ export function StatsBar({ counts, offline, bn, pending, onOpenPending, unread, 
       >
         {items.map((it) => {
           const v = counts?.[it.key];
-          const main = demoOnly ? v?.demo ?? 0 : (v?.real ?? 0) + (v?.demo ?? 0);
+          const { main, demoExtra } = countView(v, demoOnly);
           return (
             <span key={it.key} className="flex min-w-0 items-baseline gap-1 whitespace-nowrap text-xs text-rk-muted">
               <span className="h-2 w-2 shrink-0 self-center rounded-full" style={{ background: it.color }} aria-hidden="true" />
               <b className="text-base font-extrabold text-rk-forest">{counts ? n(main, bn) : "–"}</b>
               <span>{compact ? it.short : it.label}</span>
+              {counts && demoExtra > 0 && <span className="text-[10.5px] font-semibold text-rk-muted">{`+${n(demoExtra, bn)} ${tr("demo", "ডেমো")}`}</span>}
             </span>
           );
         })}

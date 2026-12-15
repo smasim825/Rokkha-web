@@ -129,3 +129,19 @@ def test_people_waiting_counts_people_not_requests(client):
     waiting = sum(p.get("people", 1) for p in picture["people"] if p["demo"] and p["status"] == "available")
     assert picture["counts"]["people_waiting"]["demo"] == waiting
     assert sum(a["waiting"] for a in picture["areas"] if a["demo"]) <= waiting
+
+
+def test_alert_text_says_what_the_number_means_and_never_calls_a_simulation_real(client):
+
+    alerts = get(client, "/day", day=DAY)["alerts"]
+    assert alerts
+
+    for a in alerts:
+        text = a["message"]
+        assert a["simulated"] is True
+        assert "chance of flooding" not in text                      # not "the chance of flooding"
+        assert "satellite pass will observe unusual flooding" in text
+        assert "not for a house or road" in text
+        assert "Simulated scenario, not a real forecast" in text
+        assert "Rokkha flood model" not in text                      # a simulation is not the real model
+        assert "Not an official warning" in text

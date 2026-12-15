@@ -431,8 +431,9 @@ def test_alert_message_never_claims_certainty():
 
     prediction = {"name": "Sylhet", "target_date": "2022-06-18", "probability": 1.0}
 
-    assert "a more than 95% probability" in _message("alert", prediction, 0)
+    assert "unusual flooding in the district at more than 95%." in _message("alert", prediction, 0)
     assert "100%" not in _message("alert", prediction, 0)
 
     prediction["probability"] = 0.6
-    assert "a 60% probability" in _message("alert", prediction, 0)
+    assert "unusual flooding in the district at 60%." in _message("alert", prediction, 0)
+    assert "not an official warning" in _message("alert", prediction, 0)

@@ -9,14 +9,15 @@
 // Teams / Assign / AI. Every write goes through `act`.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Expand, Eye, Hand, Lightbulb, Map as MapIcon, MessageSquare, MousePointerClick, Sparkles, UserPlus, Users, X } from "lucide-react";
+import { Expand, Map as MapIcon, MessageSquare, MousePointerClick, UserPlus, Users, X } from "lucide-react";
 import { listPending, recallTeam, sendTeam, type LngLatPoint, type OpsState, type OpsSuggestion, type OpsTeam, type PendingAccount } from "@/services/operations";
 import { roadRoute } from "@/services/routing";
 import { CommandMap, FocusBar, type CommandMapHandle, type Hover, type MapFocus, type Selection } from "./CommandMap";
 import { districtOf } from "./commandMapLayers";
+import { areaTotals } from "@/lib/opsCounts";
 import { useOpsState } from "./useOpsState";
 import { useHazards } from "./useHazards";
-import { DistrictList, SideRail, SideStats } from "./SideRail";
+import { DistrictList, SideStats } from "./SideRail";
 import { StatsBar } from "./panels/StatsBar";
 import { TeamsPanel, teamSummary } from "./panels/TeamsPanel";
 import { RescueOpsPanel } from "./panels/RescueOpsPanel";
@@ -28,8 +29,9 @@ import { ApproveDialog } from "./panels/ApproveDialog";
 import { CloseSosDialog, MoreMenu } from "./panels/MoreMenu";
 import { FacilitiesPanel } from "./panels/FacilitiesPanel";
 import { TeamAssignDialog } from "./panels/TeamAssignDialog";
-import { RokkhaAssistantPanel, type AiAssignment } from "./panels/RokkhaAssistantPanel";
-import { SampleTeamAssignDialog, SosRequestsPanel } from "./panels/SosRequestsPanel";
+import { RokkhaAssistantPanel } from "./panels/RokkhaAssistantPanel";
+import { DistrictIntelPanel } from "./panels/DistrictIntelPanel";
+import { SampleTeamAssignDialog, SosRequestsPanel, type SosStatus } from "./panels/SosRequestsPanel";
 import { UI_DEMO_TEAMS } from "./panels/rescueUiSamples";
 import { PRIORITY_STYLE } from "@/lib/rescueLabels";
 import {
@@ -74,7 +76,7 @@ function useIsPhone(): boolean {
 
 export function CommandCentre({ bn }: { bn: boolean }) {
   const tr = makeTr(bn);
-  const { state: data, offline, act } = useOpsState();
+  const { state: data, offline, act, refresh, localPreview, lastUpdated } = useOpsState();
   const state = data && "viewer" in data ? (data as OpsState) : null;
   const kind = state?.viewer.kind;
   const realModerator = kind === "moderator";
@@ -83,11 +85,28 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   const wide = useMedia("(min-width: 1024px)");
   const { forecast } = useHazards();
   const [hot, setHot] = useState<Hover | null>(null);
-  const [rightTab, setRightTab] = useState<"details" | "ops">("ops");
   const [desktopTab, setDesktopTab] = useState<DesktopTab>("teams");
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<{ teamId: string | null; personId: string | null } | null>(null);
   const mapRef = useRef<CommandMapHandle>(null);
+  // The numbers and the focus bar float over the top of the map and wrap on a narrow screen. The map's own
+  // controls (zoom, Map/Satellite) start below whatever height they really take, so nothing sits under them.
+  const [controlsTop, setControlsTop] = useState(12);
+  const stackObserver = useRef<ResizeObserver | null>(null);
+  // A callback ref: the stack only exists while the narrow layout is showing (not while loading or on desktop).
+  const topStackRef = useCallback((el: HTMLDivElement | null) => {
+    stackObserver.current?.disconnect();
+    stackObserver.current = null;
+    if (!el || typeof ResizeObserver === "undefined") {
+      setControlsTop(12);
+      return;
+    }
+    // overlay padding (8 or 12) + the stack's own height + a small gap
+    const measure = () => setControlsTop(Math.round(el.offsetHeight + (window.innerWidth >= 640 ? 12 : 8) + 8));
+    measure();
+    stackObserver.current = new ResizeObserver(measure);
+    stackObserver.current.observe(el);
+  }, []);
 
   const [selected, setSelected] = useState<Selection | null>(null);
   const [armed, setArmed] = useState<string | null>(null);
@@ -112,13 +131,15 @@ export function CommandCentre({ bn }: { bn: boolean }) {
       return next;
     });
 
-  // A group of people opens the rescue operations tab (its AI recommendations);
-  // a team, an area, sending or settings bring the details tab forward.
+  // A group of people opens the SOS tab on a wide screen (its recommendations and assign buttons).
   useEffect(() => {
-    if (sending || settingsFor) setRightTab("details");
-    else if (selected?.kind === "person") setRightTab("ops");
-    else if (selected) setRightTab("details");
-  }, [selected, sending, settingsFor]);
+    if (wide && selected?.kind === "person") setDesktopTab("sos");
+  }, [wide, selected]);
+
+  // Choosing a district on the map opens its briefing (Districts tab).
+  useEffect(() => {
+    if (wide && focus?.pcode) setDesktopTab("districts");
+  }, [wide, focus?.pcode]);
 
   // Any finished action (save, recall, send, close) ends "pick a place to send this team".
   const say = useCallback((kindOf: "ok" | "error", text: string) => {
@@ -126,7 +147,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     setNotice({ kind: kindOf, text });
   }, []);
   // So does opening anything else: settings, another tab, facilities or a dialog; and Esc.
-  useEffect(() => setArmed(null), [settingsFor, rightTab, facilities, approveOpen, closeOpen]);
+  useEffect(() => setArmed(null), [settingsFor, desktopTab, facilities, approveOpen, closeOpen]);
   useEffect(() => {
     if (!armed) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setArmed(null);
@@ -151,11 +172,16 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     return () => clearInterval(timer);
   }, [realModerator, loadPending]);
 
-  const opsOpen = phone ? sheet === "ops" : wide ? rightTab === "ops" : panels.ops;
+  const opsOpen = phone ? sheet === "ops" : wide ? desktopTab === "sos" : panels.ops;
   // The badge on the assignments button: critical groups that no team has yet.
-  const unread = state ? state.people.filter((p) => !p.assignment && p.status === "available" && p.priority === "critical").length : 0;
+  // Critical requests nobody has taken yet: REAL ones (demo-world groups are not counted here).
+  const unread = state ? state.people.filter((p) => !p.assignment && p.status === "available" && p.priority === "critical" && (kind === "demo_moderator" || !p.demo)).length : 0;
   const groupId = selected?.kind === "person" ? selected.id : null;
-  const opsPanel = state ? (
+  // What the SOS views may show: the live picture, a wait, an error (never an empty list), or labelled samples.
+  const sosStatus: SosStatus = state ? "ready" : localPreview ? "preview" : offline ? "offline" : "loading";
+  const sosStale = !!state && offline;
+  const retrySos = () => void refresh();
+  const opsList = state ? (
     <RescueOpsPanel
       state={state}
       bn={bn}
@@ -165,7 +191,9 @@ export function CommandCentre({ bn }: { bn: boolean }) {
       act={(write) => act(write)}
       say={say}
     />
-  ) : <p className="p-4 text-sm text-rk-muted">{tr("Loading the live picture…", "লাইভ চিত্র লোড হচ্ছে…")}</p>;
+  ) : null;
+  // Every layout shows the same thing: the live list, a wait, an error with Retry, or labelled samples (preview).
+  const opsPanel = <SosRequestsPanel bn={bn} status={sosStatus} stale={sosStale} onRetry={retrySos}>{opsList}</SosRequestsPanel>;
 
   const teamById = (id: string | null) => (id && state ? state.teams.find((t) => t.id === id) ?? null : null);
   const armedTeam = teamById(armed);
@@ -229,10 +257,6 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     }
   };
 
-  const onAiAssign = ({ sosId: _sosId, teamName }: AiAssignment) => {
-    say("ok", tr(`${teamName} assigned. (Preview — no live dispatch.)`, `${teamName} বরাদ্দ হয়েছে। (প্রিভিউ — লাইভ নয়।)`));
-  };
-
   const sendingTeam = sending ? teamById(sending.teamId) : null;
   const settingsTeam = teamById(settingsFor);
   const card = sendingTeam && sending ? (
@@ -269,7 +293,20 @@ export function CommandCentre({ bn }: { bn: boolean }) {
       onRecall={recall}
       onChooseTeam={(t, dest) => setSending({ teamId: t.id, dest })}
       onSettings={(t) => { setArmed(null); setSettingsFor(t.id); }}
-      onAssign={() => (phone ? setSheet("ops") : wide ? setRightTab("ops") : setPanel("ops", true))}
+      onAssign={() => (phone ? setSheet("ops") : wide ? setDesktopTab("sos") : setPanel("ops", true))}
+    />
+  ) : null;
+
+  // One district at a time: what is happening, why, what is missing, what to do (needs a focused district).
+  const districtIntel = focus ? (
+    <DistrictIntelPanel
+      focus={focus}
+      bn={bn}
+      state={state}
+      onClose={() => mapRef.current?.focusDistrict(null)}
+      onOpenSos={() => (phone ? setSheet("ops") : setDesktopTab("sos"))}
+      onOpenTeams={() => (phone ? setSheet("teams") : setDesktopTab("teams"))}
+      staleSince={sosStale ? (lastUpdated ?? null) : undefined}
     />
   ) : null;
 
@@ -301,10 +338,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   const [showAllTeams, setShowAllTeams] = useState(false);
   const listedTeams = showAllTeams ? teams : priorityTeams;
   const mapTeamIds = useMemo(() => new Set(priorityTeamIds), [priorityTeamIds]);
-  const focusWaiting = (() => {
-    const inD = focus && state ? state.areas.filter((a) => districtOf(a) === focus.pcode) : [];
-    return { waiting: inD.reduce((s, a) => s + a.waiting, 0), red: inD.filter((a) => a.state === "red").length };
-  })();
+  const focusWaiting = focus && state ? areaTotals(state.areas, focus.pcode, kind === "demo_moderator") : { waiting: 0, red: 0, demoWaiting: 0 };
   const suggestions = state?.suggestions ?? [];
   const canSendSuggestion = (s: OpsSuggestion) => {
     const t = teamById(s.team_id);
@@ -369,7 +403,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
                   {tab === "teams"
                     ? `${tr("Teams", "দল")} (${n(listedTeams.length, bn)})`
                     : tab === "sos"
-                      ? tr("SOS", "এসওএস")
+                      ? `${tr("SOS", "এসওএস")}${unread > 0 ? ` (${n(unread, bn)})` : ""}`
                       : tr("Districts", "জেলা")}
                 </button>
               ))}
@@ -379,8 +413,10 @@ export function CommandCentre({ bn }: { bn: boolean }) {
             {desktopTab === "teams"
               ? teamsPanel(true, (team) => setAssignTarget({ teamId: team.id, personId: null }))
               : desktopTab === "sos"
-                ? <SosRequestsPanel bn={bn} />
-                : <DistrictList
+                ? opsPanel
+                : <>
+                {districtIntel}
+                <DistrictList
                   areas={state?.areas ?? []}
                   forecast={forecast}
                   bn={bn}
@@ -388,7 +424,9 @@ export function CommandCentre({ bn }: { bn: boolean }) {
                   hot={hot}
                   onHover={setHot}
                   onPick={(pcode) => mapRef.current?.focusDistrict(pcode)}
-                />}
+                  demoOnly={kind === "demo_moderator"}
+                />
+                </>}
           </div>
         </aside>
 
@@ -405,17 +443,32 @@ export function CommandCentre({ bn }: { bn: boolean }) {
           </div>
           <MapPriorityGuide bn={bn} />
           <div className="relative min-h-0 flex-1">
-            <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" ? preview : null} hot={hot} onHover={setHot} teamIds={mapTeamIds} clean />
+            <CommandMap ref={mapRef} demoOnly={kind === "demo_moderator"} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" ? preview : null} hot={hot} onHover={setHot} teamIds={mapTeamIds} clean />
             {(hint || notice) && (
               <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-1.5 px-8">
                 {hint && <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl bg-rk-forest px-3 py-2 text-sm font-semibold text-white shadow-md"><MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{hint}</span><button type="button" className="rounded-lg bg-white/15 px-2 py-0.5 text-xs font-bold" onClick={() => { setArmed(null); setPick(null); }}>{tr("Cancel", "বাতিল")}</button></div>}
                 {notice && <div role={notice.kind === "error" ? "alert" : "status"} className={`pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold shadow-md ${notice.kind === "error" ? "bg-rk-danger-soft text-rk-danger" : "bg-rk-success-soft text-rk-success"}`}><span>{notice.text}</span><button type="button" className="text-xs underline" onClick={() => setNotice(null)}>{tr("Close", "বন্ধ")}</button></div>}
               </div>
             )}
+            {empty && !card && (
+              <div className={`${PANEL} absolute inset-x-0 bottom-14 z-10 mx-auto max-w-md space-y-1.5 p-4 text-center`}>
+                <Users className="mx-auto h-6 w-6 text-rk-brand" aria-hidden="true" />
+                <h3 className="text-base font-extrabold text-rk-forest">{tr("No teams or requests yet", "এখনো কোনো দল বা অনুরোধ নেই")}</h3>
+                <p className="text-sm text-rk-muted">
+                  {tr(
+                    "Volunteers sign up as rescuers on the login page. They appear under Pending approval; approve each one into a team and the team shows here. Requests appear as soon as someone presses SOS.",
+                    "স্বেচ্ছাসেবকরা লগ-ইন পাতায় উদ্ধারকারী হিসেবে নিবন্ধন করেন। তাঁরা 'অনুমোদনের অপেক্ষায়' তালিকায় আসেন; প্রত্যেককে একটি দলে অনুমোদন দিলে দলটি এখানে দেখা যাবে। কেউ SOS চাপলেই অনুরোধ এখানে আসে।"
+                  )}
+                </p>
+              </div>
+            )}
+            {card && (sending || settingsFor || selected?.kind !== "person") && (
+              <div className="absolute bottom-3 left-3 z-20 max-h-[80%] w-[min(360px,calc(100%-1.5rem))] overflow-y-auto">{card}</div>
+            )}
             {facilities && realModerator && <div className="absolute inset-3 z-30"><FacilitiesPanel bn={bn} onClose={() => setFacilities(false)} picking={pick?.purpose === "facility"} onPickPoint={(done) => setPick({ purpose: "facility", done })} /></div>}
             {assistantOpen && (
               <div className="absolute bottom-20 right-4 z-40 flex max-h-[75%] w-[min(390px,calc(100%-2rem))] flex-col overflow-hidden rounded-2xl shadow-2xl">
-                <RokkhaAssistantPanel bn={bn} onClose={() => setAssistantOpen(false)} onAssign={onAiAssign} />
+                <RokkhaAssistantPanel bn={bn} onClose={() => setAssistantOpen(false)} status={sosStatus} stale={sosStale} state={state} staleSince={sosStale ? (lastUpdated ?? null) : undefined} onRetry={retrySos} act={act} say={say} />
               </div>
             )}
             <button type="button" aria-label={tr("Open Rokkha AI Assistant", "রক্ষা এআই সহকারী খুলুন")} aria-expanded={assistantOpen} onClick={() => setAssistantOpen((open) => !open)} className="absolute bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#165B43] text-white shadow-lg ring-4 ring-white/80 hover:bg-[#114835]">
@@ -438,202 +491,13 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     );
   }
 
-  if (wide) {
-    const tabBtn = (id: "details" | "ops", label: React.ReactNode) => (
-      <button
-        key={id}
-        type="button"
-        role="tab"
-        aria-selected={rightTab === id}
-        onClick={() => setRightTab(id)}
-        className={`relative -mb-px border-b-2 px-3 py-2.5 text-sm font-bold ${rightTab === id ? "border-rk-forest text-rk-forest" : "border-transparent text-rk-muted hover:text-rk-forest"}`}
-      >
-        {label}
-      </button>
-    );
-    return (
-      <div className="flex h-full w-full gap-3 overflow-hidden bg-transparent p-0.5">
-        <aside aria-label={tr("Districts and teams", "জেলা ও দল")} className="flex w-[300px] shrink-0 flex-col overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm xl:w-[340px]">
-          <SideRail
-            counts={state?.counts ?? null}
-            offline={offline}
-            demoOnly={kind === "demo_moderator"}
-            bn={bn}
-            areas={state?.areas ?? []}
-            teams={listedTeams}
-            forecast={forecast}
-            focus={focus}
-            hot={hot}
-            onHover={setHot}
-            onPickDistrict={(pcode) => mapRef.current?.focusDistrict(pcode)}
-            selectedTeamId={selected?.kind === "team" ? selected.id : null}
-            onPickTeam={(t) => select({ kind: "team", id: t.id })}
-            pending={pending.length}
-            onOpenPending={realModerator ? () => setApproveOpen(true) : undefined}
-          />
-        </aside>
-
-        <div className="relative min-w-0 flex-1 flex flex-col overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm">
-          <div className="flex items-center justify-between gap-2 border-b border-rk-line bg-white px-3.5 py-2">
-            <h2 className="text-[14px] font-extrabold text-rk-forest inline-flex items-center gap-1.5">
-              <MapIcon className="h-4 w-4 text-[#165B43]" aria-hidden="true" />
-              {tr("Bangladesh Map", "বাংলাদেশ মানচিত্র")}
-            </h2>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-rk-line bg-[#FAF8F2] px-2.5 py-1 text-[11px] font-medium text-rk-muted">
-              <Hand className="h-3.5 w-3.5 text-rk-muted" aria-hidden="true" />
-              {tr("Drag to move · Click a district to focus on it", "সরাতে টানুন · জেলায় ক্লিক করুন")}
-            </span>
-          </div>
-          <MapPriorityGuide bn={bn} />
-          <div className="relative min-h-0 flex-1">
-            <CommandMap
-              ref={mapRef}
-              mode="moderator"
-              selected={selected}
-              onSelect={select}
-              onPickPoint={onPickPoint}
-              bn={bn}
-              onFocusChange={setFocus}
-              preview={sending || rightTab === "ops" ? preview : null}
-              hot={hot}
-              onHover={setHot}
-              teamIds={mapTeamIds}
-              clean
-            />
-          </div>
-          {(hint || notice) && (
-            <div className="pointer-events-none absolute inset-x-0 top-14 z-20 flex flex-col items-center gap-1.5 px-14">
-              {hint && (
-                <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl bg-rk-forest px-3 py-2 text-sm font-semibold text-white shadow-md">
-                  <MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{hint}</span>
-                  <button type="button" className="rounded-lg bg-white/15 px-2 py-0.5 text-xs font-bold hover:bg-white/25" onClick={() => { setArmed(null); setPick(null); }}>
-                    {tr("Cancel", "বাতিল")}
-                  </button>
-                </div>
-              )}
-              {notice && (
-                <div
-                  role={notice.kind === "error" ? "alert" : "status"}
-                  className={`pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold shadow-md ${notice.kind === "error" ? "bg-rk-danger-soft text-rk-danger" : "bg-rk-success-soft text-rk-success"}`}
-                >
-                  <span>{notice.text}</span>
-                  <button type="button" className="text-xs underline" onClick={() => setNotice(null)}>{tr("Close", "বন্ধ")}</button>
-                </div>
-              )}
-            </div>
-          )}
-          {empty && !card && (
-            <div className={`${PANEL} absolute inset-x-0 bottom-14 z-10 mx-auto max-w-md space-y-1.5 p-4 text-center`}>
-              <Users className="mx-auto h-6 w-6 text-rk-brand" aria-hidden="true" />
-              <h3 className="text-base font-extrabold text-rk-forest">{tr("No teams or requests yet", "এখনো কোনো দল বা অনুরোধ নেই")}</h3>
-              <p className="text-sm text-rk-muted">
-                {tr(
-                  "Volunteers sign up as rescuers on the login page. They appear under Pending approval; approve each one into a team and the team shows here. Requests appear as soon as someone presses SOS.",
-                  "স্বেচ্ছাসেবকরা লগ-ইন পাতায় উদ্ধারকারী হিসেবে নিবন্ধন করেন। তাঁরা 'অনুমোদনের অপেক্ষায়' তালিকায় আসেন; প্রত্যেককে একটি দলে অনুমোদন দিলে দলটি এখানে দেখা যাবে। কেউ SOS চাপলেই অনুরোধ এখানে আসে।"
-                )}
-              </p>
-            </div>
-          )}
-          {reconnecting}
-        </div>
-
-        <aside aria-label={tr("Details and chat", "বিবরণ ও চ্যাট")} className="flex w-[320px] shrink-0 flex-col overflow-hidden rounded-2xl border border-rk-line bg-[#FAF8F2] shadow-sm xl:w-[370px]">
-          {/* Rokkha AI Assistant Header Banner */}
-          <div className="bg-[#165B43] text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 shrink-0 rounded-xl bg-white/15 flex items-center justify-center" aria-hidden="true">
-                <svg viewBox="0 0 40 40" className="h-7 w-7">
-                  <rect x="8" y="10" width="24" height="20" rx="7" fill="#FFFFFF" />
-                  <rect x="12" y="14" width="16" height="10" rx="4" fill="#165B43" />
-                  <circle cx="16" cy="19" r="2" fill="#4ADE80" />
-                  <circle cx="24" cy="19" r="2" fill="#4ADE80" />
-                  <line x1="20" y1="6" x2="20" y2="10" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-                  <circle cx="20" cy="5" r="2.2" fill="#4ADE80" />
-                </svg>
-              </div>
-              <div className="min-w-0">
-                <p className="text-[13.5px] font-extrabold leading-tight truncate">{tr("Rokkha AI Assistant", "রক্ষা এআই সহকারী")}</p>
-                <p className="text-[11px] text-white/80 truncate">{tr("Smart suggestions for efficient rescue", "দ্রুত উদ্ধারের জন্য স্মার্ট পরামর্শ")}</p>
-              </div>
-            </div>
-            <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" aria-hidden="true" />
-              {tr("Online", "অনলাইন")}
-            </span>
-          </div>
-          <div className="flex items-center gap-1 border-b border-rk-line bg-white px-2">
-            <div role="tablist" aria-label={tr("Right panel", "ডান প্যানেল")} className="flex">
-              {tabBtn(
-                "ops",
-                <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  {tr("Rescue ops", "উদ্ধার কাজ")}
-                  {unread > 0 && <span className="rounded-full bg-rk-danger px-1.5 text-[11px] leading-[18px] text-white" title={tr("Critical groups without a team", "দলহীন সংকটাপন্ন গ্রুপ")}>{n(unread, bn)}</span>}
-                </span>
-              )}
-              {tabBtn("details", tr("Details", "বিবরণ"))}
-            </div>
-            <div className="ml-auto flex items-center gap-1.5 py-1.5">
-              {pending.length > 0 && realModerator && (
-                <button type="button" onClick={() => setApproveOpen(true)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-rk-line bg-white px-2 text-xs font-bold text-rk-forest hover:bg-rk-page" aria-label={tr(`Pending approval (${pending.length})`, `অনুমোদনের অপেক্ষায় (${n(pending.length, bn)})`)}>
-                  <UserPlus className="h-4 w-4" aria-hidden="true" />
-                  <span className="rounded-full bg-rk-danger px-1.5 text-[11px] text-white">{n(pending.length, bn)}</span>
-                </button>
-              )}
-              {menu ?? (
-                <a
-                  href="/rescue?view=live"
-                  onClick={showLiveMissions}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-rk-line bg-white px-2 text-xs font-bold text-rk-forest hover:bg-rk-page"
-                  aria-label={tr("Live missions map", "লাইভ মিশন মানচিত্র")}
-                >
-                  <Eye className="h-4 w-4" aria-hidden="true" />
-                  {tr("Live missions", "লাইভ মিশন")}
-                </a>
-              )}
-            </div>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            {rightTab === "ops" ? (
-              opsPanel
-            ) : (
-              <div className="space-y-3 p-3">
-                {facilities && realModerator && (
-                  <FacilitiesPanel bn={bn} onClose={() => setFacilities(false)} picking={pick?.purpose === "facility"} onPickPoint={(done) => setPick({ purpose: "facility", done })} />
-                )}
-                {card ?? (
-                  <>
-                    <div className="rounded-xl border border-[#CBEAD7] bg-[#EAF7EF]/80 px-3 py-2 text-xs text-rk-forest flex items-start gap-2">
-                      <Lightbulb className="h-4 w-4 text-[#165B43] shrink-0 mt-0.5" aria-hidden="true" />
-                      <p>
-                        {tr(
-                          "Click a district, team or person on the map or in the lists on the left. Its details and action plans show up here.",
-                          "মানচিত্রে বা বাঁ দিকের তালিকায় জেলা, দল বা মানুষের ওপর ক্লিক করুন। বিবরণ ও কর্মপরিকল্পনা এখানে আসবে।"
-                        )}
-                      </p>
-                    </div>
-                    <div>
-                      <h3 className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-wide text-rk-muted">{tr("AI suggestions", "এআই পরামর্শ")}</h3>
-                      <SuggestionBar suggestions={suggestions} bn={bn} canSend={canSendSuggestion} onSend={sendSuggestion} embedded />
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </aside>
-        {dialogs}
-      </div>
-    );
-  }
-
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0">
-        <CommandMap ref={mapRef} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} externalFocusBar preview={sending ? preview : null} teamIds={mapTeamIds} />
+        <CommandMap ref={mapRef} controlsTop={controlsTop} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} externalFocusBar demoOnly={kind === "demo_moderator"} preview={sending ? preview : null} teamIds={mapTeamIds} />
       </div>
       <div className="pointer-events-none absolute inset-0 z-10 flex flex-col gap-2 p-2 sm:p-3">
+        <div ref={topStackRef} className="flex flex-col gap-2">
         <div className="pr-12">
           <StatsBar
             counts={state?.counts ?? null}
@@ -651,6 +515,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
         </div>
         <div className="flex justify-center pr-12">
           <FocusBar focus={focus} bn={bn} waiting={focusWaiting.waiting} red={focusWaiting.red} onExit={() => mapRef.current?.focusDistrict(null)} />
+        </div>
         </div>
         {(hint || notice) && (
           <div className="flex flex-col items-center gap-1.5">
@@ -714,7 +579,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
             </div>
           )}
         </div>
-        {phone && state && (
+        {phone && (state || localPreview) && (
           <div className={`${PANEL} pointer-events-auto overflow-hidden`}>
             <div className="flex border-b border-rk-line text-xs font-bold" role="tablist">
               {(["teams", "ops", "ai"] as const).map((t) => (
@@ -733,7 +598,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
             {sheet === null && <p className="truncate px-3 py-1.5 text-xs text-rk-muted">{teamSummary(teams, bn)}</p>}
             {sheet && (
               <div className="h-[42vh] overflow-y-auto">
-                {sheet === "teams" && <div className="pt-2.5">{teamsPanel(true)}</div>}
+                {sheet === "teams" && <div className="pt-2.5">{districtIntel}{teamsPanel(true)}</div>}
                 {sheet === "ops" && opsPanel}
                 {sheet === "ai" && <SuggestionBar suggestions={suggestions} bn={bn} canSend={canSendSuggestion} onSend={sendSuggestion} embedded />}
               </div>

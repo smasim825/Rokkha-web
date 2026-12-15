@@ -51,16 +51,17 @@ import type { Need } from "@/services/rescue";
 import { HomePage, ForecastState } from "@/components/site/HomePage";
 import { ContactDirectory } from "@/components/site/ContactDirectory";
 import { useScenario } from "@/state/scenario";
+import { DataFreshness } from "./rk/DataStatusPill";
+import { STATUS, chanceSentence, chanceText, dataStatusOf, scopeNote } from "../lib/dataStatus";
 import { WarningsPage } from "@/components/warnings/WarningsPage";
 import { AnnouncementsList } from "@/components/AnnouncementsList";
 import { usePlaceLabel } from "@/lib/placeName";
 import { displayName } from "@/lib/facilities";
-import { NearestShelters } from "@/components/NearestShelters";
 import { AttributionFooter } from "@/components/AttributionFooter";
 import { PortalAccessPage } from "@/components/PortalAccessPage";
 import { ALL_DISTRICTS } from "@/lib/districts";
 import districtFloodHistory from "@/data/district_flood_history.json";
-import benchmarkData from "@/data/benchmark_predictions.json";
+import sitesData from "@/data/sites.json";
 import mapAsset from "@/assets/map.webp";
 import Image from "next/image";
 import logoAsset from "@/assets/logo.png";
@@ -146,6 +147,20 @@ const FloodMapExplorer = dynamic(
   },
 );
 
+// The shelters page draws a MapLibre map (about 0.8 MB of script). Load it only when that page is opened, so the
+// home, warnings, contacts and login pages open without it.
+const NearestShelters = dynamic(
+  () => import("@/components/NearestShelters").then((mod) => mod.NearestShelters),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[60vh] w-full rounded-2xl border border-rk-line bg-rk-page flex items-center justify-center text-sm text-rk-muted" role="status">
+        Loading shelters… / আশ্রয়কেন্দ্র লোড হচ্ছে…
+      </div>
+    ),
+  },
+);
+
 // Dynamically import focused district map for the details modal
 const DistrictDetailMap = dynamic(
   () =>
@@ -162,13 +177,15 @@ const DistrictDetailMap = dynamic(
   },
 );
 
-const DISTRICT_CENTERS: Record<string, [number, number]> = (
-  benchmarkData as any
-).centroids || {
-  BD6090: [24.9602, 91.3992], // Sunamganj
-  BD3026: [23.8103, 90.4125], // Dhaka
-  BD6091: [24.8949, 91.8687], // Sylhet
-};
+// The point used when a district is chosen (safety check, nearest places, map focus): the backend's own district
+// site, a representative point of the COD-AB polygon that is always INSIDE the district (sites.json, same points as
+// GET /ingestion/sites). The old label centroids (benchmark_predictions.json) fell outside 3 districts: Dhaka's was in
+// Manikganj, Patuakhali's in Barguna, Lalmonirhat's outside every district, so the check reported the wrong place.
+const DISTRICT_CENTERS: Record<string, [number, number]> = Object.fromEntries(
+  ((sitesData as any).sites || [])
+    .filter((s: any) => s.kind === "district" && s.district_pcode && s.location?.coordinates)
+    .map((s: any) => [s.district_pcode, [s.location.coordinates[1], s.location.coordinates[0]]]),
+);
 
 type IconName =
   | "arrow"
@@ -1023,9 +1040,6 @@ export function CitizenPortalApp({
                   lang={lang}
                   targetDate={targetDate}
                   forecastState={homeForecastState}
-                  issuedAt={
-                    predictions.find((p) => p.issued_at)?.issued_at || null
-                  }
                   predictions={predictions}
                   isStaff={
                     accountUser?.role === "rescuer" ||
@@ -1384,6 +1398,25 @@ export function CitizenPortalApp({
                   )}
                 </div>
 
+                {/* What the numbers below are, where they come from and how old they are */}
+                <div className="rounded-xl border border-rk-line bg-rk-page px-3 py-2 text-[11.5px] leading-snug text-rk-muted space-y-1">
+                  <DataFreshness
+                    bn={lang === "bn"}
+                    dataThrough={districtReport.prediction?.status === "predicted" ? districtReport.prediction.data_through : null}
+                  />
+                  <p>
+                    {(() => {
+                      const isBn = lang === "bn";
+                      const chance = chanceText(districtReport.prediction?.probability, isBn);
+                      const date = new Date(`${targetDate}T00:00:00Z`).toLocaleDateString(isBn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+                      return chance
+                        ? `${chanceSentence({ chance, place: isBn ? `${districtReport.name} জেলায়` : `${districtReport.name} district`, date: isBn ? toBnNum(date) : date, bn: isBn })} `
+                        : "";
+                    })()}
+                    {scopeNote(lang === "bn")}
+                  </p>
+                </div>
+
                 {/* 2. Core Metrics 3-Card Grid */}
                 <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                   {/* 1: Risk — the model's level for this district and day, never invented */}
@@ -1396,15 +1429,15 @@ export function CitizenPortalApp({
                       level === "alert"
                         ? isBn
                           ? "বিপদ"
-                          : "Alert"
+                          : "Danger"
                         : level === "watch"
                           ? isBn
-                            ? "সতর্কতা"
-                            : "Watch"
+                            ? "প্রস্তুত থাকুন"
+                            : "Get ready"
                           : level === "none"
                             ? isBn
-                              ? "নিম্ন"
-                              : "Low"
+                              ? "কম ঝুঁকি"
+                              : "Low risk"
                             : isBn
                               ? "নেই"
                               : "No forecast";
@@ -1422,9 +1455,11 @@ export function CitizenPortalApp({
                           ? "কম, তবে শূন্য নয়"
                           : "Low, not zero"
                         : level
-                          ? isBn
-                            ? "মডেল পূর্বাভাস"
-                            : "Model forecast"
+                          ? (() => {
+                              // What the level is: never "Model forecast" for a simulated scenario or a saved copy.
+                              const st = dataStatusOf(scenario.week) ?? "model";
+                              return isBn ? STATUS[st].bn : STATUS[st].en;
+                            })()
                           : isBn
                             ? "এই দিনের জন্য নেই"
                             : "None for this day";
@@ -1484,13 +1519,13 @@ export function CitizenPortalApp({
                         {/* 2: Forecast — the real probability, or "not available" */}
                         <div className={cardCls}>
                           <span className="text-[10px] sm:text-[11px] font-semibold text-rk-muted">
-                            {isBn ? "বন্যার সম্ভাবনা" : "Chance of flooding"}
+                            {isBn ? "অস্বাভাবিক বন্যার সম্ভাবনা" : "Chance of unusual flooding"}
                           </span>
                           <div className="text-lg sm:text-xl font-bold text-rk-brand my-0.5">
                             {districtReport.probabilityText}
                           </div>
                           <span className="text-[9px] sm:text-[10px] font-medium text-rk-brand">
-                            {isBn ? "জেলা, এই দিনের" : "District, this day"}
+                            {isBn ? "স্যাটেলাইটে দেখা, জেলা, এই দিন" : "Seen by satellite · district · this day"}
                           </span>
                         </div>
 
@@ -1516,8 +1551,8 @@ export function CitizenPortalApp({
                   <h4 className="text-xs font-bold uppercase tracking-wider text-rk-ink flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 text-rk-danger" />
                     {lang === "bn"
-                      ? "এই জেলা ও বিভাগে নজরদারি বা সতর্কতা (মডেল)"
-                      : "Watch or Alert in this district and division (model)"}
+                      ? "এই জেলা ও বিভাগে বিপদ বা প্রস্তুত থাকুন স্তর (মডেল)"
+                      : "Danger or Get ready in this district and division (model)"}
                   </h4>
                   {alerts.filter(
                     (a) =>
@@ -1544,11 +1579,11 @@ export function CitizenPortalApp({
                             <span className="font-extrabold uppercase px-1.5 py-0.5 rounded text-[10px] shrink-0 bg-white/70">
                               {alert.level === "alert"
                                 ? lang === "bn"
-                                  ? "সতর্কতা"
-                                  : "ALERT"
+                                  ? "বিপদ"
+                                  : "DANGER"
                                 : lang === "bn"
-                                  ? "নজরদারি"
-                                  : "WATCH"}
+                                  ? "প্রস্তুত থাকুন"
+                                  : "GET READY"}
                             </span>
                             <div className="flex-1 min-w-0">
                               <div className="font-bold">
@@ -1558,16 +1593,31 @@ export function CitizenPortalApp({
                                   : alert.district.name}{" "}
                                 (
                                 {lang === "bn"
-                                  ? `${toBnNum(Math.round(alert.probability * 100))}% সম্ভাবনা`
-                                  : `${Math.round(alert.probability * 100)}% chance`}
+                                  ? `${chanceText(alert.probability, true)}`
+                                  : `${chanceText(alert.probability, false)}`}
                                 )
                               </div>
                               <div className="text-[11px] leading-snug mt-0.5">
-                                {alert.message}
+                                {/* Built from the alert's own fields, so it reads right in both languages and on a saved copy. */}
+                                {chanceSentence({
+                                  chance: chanceText(alert.probability, lang === "bn") ?? "",
+                                  place: lang === "bn" ? `${DISTRICTS_BN[alert.district.pcode] || alert.district.name} জেলায়` : `${alert.district.name} district`,
+                                  date: (() => {
+                                    const d = new Date(`${alert.target_date}T00:00:00Z`).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+                                    return lang === "bn" ? toBnNum(d) : d;
+                                  })(),
+                                  bn: lang === "bn",
+                                })}
                               </div>
                             </div>
                           </div>
                         ))}
+                    </div>
+                  ) : !scenario.view ? (
+                    <div className="p-2.5 rounded-xl bg-rk-page border border-dashed border-rk-muted text-rk-muted text-xs font-medium">
+                      {lang === "bn"
+                        ? "এই দিনের সতর্কতার তালিকা এখনো আসেনি। এর মানে সতর্কতা নেই, তা নয়।"
+                        : "The alert list for this day has not loaded. This does not mean there are no alerts."}
                     </div>
                   ) : (
                     <div className="p-2.5 rounded-xl bg-rk-page border border-rk-line text-rk-ink text-xs flex items-center gap-2 font-medium">
@@ -1577,8 +1627,8 @@ export function CitizenPortalApp({
                       ></span>
                       <span>
                         {lang === "bn"
-                          ? "এই দিনে এই জেলা বা বিভাগের কোনো জেলা নজরদারি বা সতর্কতা স্তরে নেই। কম সম্ভাবনা মানে শূন্য ঝুঁকি নয়।"
-                          : "Neither this district nor any other district in its division is on Watch or Alert for this day. A low chance is not zero risk."}
+                          ? "এই দিনে এই জেলা বা বিভাগের কোনো জেলা বিপদ বা প্রস্তুত থাকুন স্তরে নেই। কম সম্ভাবনা মানে শূন্য ঝুঁকি নয়। যে জেলার পূর্বাভাস নেই, তার কথা এখানে বলা হয়নি।"
+                          : "Neither this district nor any other district in its division is at Danger or Get ready for this day. A low chance is not zero risk, and a district with no forecast is not covered by this statement."}
                       </span>
                     </div>
                   )}

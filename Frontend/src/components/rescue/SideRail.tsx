@@ -5,6 +5,7 @@
 // the same district or team on the map, and the map does the same back; a click
 // flies there. Nothing sits on top of the map any more.
 
+import { countView } from "@/lib/opsCounts";
 import React, { useEffect, useMemo, useState } from "react";
 import { Home, Search, ShieldAlert, Users, WifiOff } from "lucide-react";
 import type { OpsCounts, OpsTeam } from "@/services/operations";
@@ -36,7 +37,7 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
       <div className="grid grid-cols-3 gap-2">
         {items.map((it) => {
           const v = counts?.[it.key];
-          const main = demoOnly ? v?.demo ?? 0 : (v?.real ?? 0) + (v?.demo ?? 0);
+          const { main, demoExtra } = countView(v, demoOnly);
           return (
             <div key={it.key} className="rounded-xl border border-rk-line bg-[#FAF8F2] px-2 py-2.5 text-center">
               <div className="inline-flex items-center justify-center gap-1">
@@ -44,6 +45,7 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
                 <b className="text-[18px] font-extrabold leading-none text-rk-forest">{counts ? n(main, bn) : "–"}</b>
               </div>
               <p className="mt-1 text-[10.5px] font-medium leading-tight text-rk-muted">{it.label}</p>
+              {counts && demoExtra > 0 && <p className="text-[10px] font-semibold text-rk-muted">{`+${n(demoExtra, bn)} ${tr("demo", "ডেমো")}`}</p>}
             </div>
           );
         })}
@@ -58,7 +60,8 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
   );
 }
 
-export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick }: {
+export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick, demoOnly = false }: {
+  demoOnly?: boolean;
   areas: AreaRow[]; forecast: Map<string, DistrictForecast>; bn: boolean; focus: MapFocus | null;
   hot: Hover | null; onHover: (h: Hover | null) => void; onPick: (pcode: string) => void;
 }) {
@@ -81,8 +84,11 @@ export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick 
     for (const a of areas) {
       const d = districtOf(a);
       const r = by.get(d) ?? { waiting: 0, red: 0, help: 0 };
-      r.waiting += a.waiting;
-      if (a.state === "red") r.red++;
+      // Demo-world areas never add to the real numbers.
+      if (demoOnly ? a.demo : !a.demo) {
+        r.waiting += a.waiting;
+        if (a.state === "red") r.red++;
+      }
       r.help += (a.teams_on_site?.length ?? 0) + (a.teams_coming?.length ?? 0);
       by.set(d, r);
     }
@@ -95,7 +101,7 @@ export function DistrictList({ areas, forecast, bn, focus, hot, onHover, onPick 
         return { d, ...s, risk, level, name: placeName({ level: 2, pcode: d.pcode, name: d.name }, bn) };
       })
       .sort((a, b) => b.waiting - a.waiting || b.risk - a.risk || a.name.localeCompare(b.name));
-  }, [districts, areas, forecast, bn]);
+  }, [districts, areas, forecast, bn, demoOnly]);
 
   const term = q.trim().toLowerCase();
   const shown = rows.filter((r) =>
@@ -225,7 +231,7 @@ export function SideRail(p: RailProps) {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pt-3">
         {tab === "districts" ? (
-          <DistrictList areas={p.areas} forecast={p.forecast} bn={p.bn} focus={p.focus} hot={p.hot} onHover={p.onHover} onPick={p.onPickDistrict} />
+          <DistrictList areas={p.areas} forecast={p.forecast} bn={p.bn} focus={p.focus} hot={p.hot} onHover={p.onHover} onPick={p.onPickDistrict} demoOnly={p.demoOnly} />
         ) : (
           <TeamsPanel
             teams={p.teams}

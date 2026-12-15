@@ -54,6 +54,7 @@ import { districtAtPoint } from "@/lib/districts";
 import { distKm } from "@/lib/geo";
 import { LEVELS as LEVEL_STYLE, LEVEL_ORDER, chanceColor } from "@/lib/levels";
 import { useScenario } from "@/state/scenario";
+import { STATUS, STATUS_TONE, dataStatusOf, freshnessText, scopeNote as scopeNoteText } from "@/lib/dataStatus";
 import { getScenarioRivers, type RiverSeries, type ScenarioDay, type ScenarioWeek } from "@/services/scenario";
 import { readGpsPosition } from "../../services/auth";
 import historyJson from "@/data/district_flood_history.json";
@@ -103,6 +104,8 @@ import {
   LayerId,
   UNAVAILABLE_LAYERS,
   HistoryRow,
+  RainForecastRow,
+  SatelliteLatest,
   classColor,
   isNodata,
   layerById,
@@ -586,7 +589,7 @@ const lerpHex = (a: string, b: string, t: number) => {
   return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
 };
 
-type PlaceSafetyLevel = "loading" | "warning" | "caution" | "safe";
+type PlaceSafetyLevel = "loading" | "warning" | "caution" | "safe" | "no-data";
 type PlaceSafetySource = "model" | "satellite" | "history";
 
 /** Concrete flood-risk call for a district. Never returns "unclear". */
@@ -598,17 +601,17 @@ function assessPlaceSafety(input: {
   eventsObserved?: number | null;
   eventsFlooded?: number | null;
 }): { level: PlaceSafetyLevel; source: PlaceSafetySource | null } {
-  // Demo forecast classes: severe / warning → warning; watch → caution; normal → safe.
-  if (input.forecastCls === "severe" || input.forecastCls === "warning") {
+  // The forecast layer's classes are the level ids of lib/levels.ts: danger → warning, get_ready → caution, low → safe.
+  if (input.forecastCls === "danger") {
     return { level: "warning", source: "model" };
   }
-  if (input.forecastCls === "watch") {
+  if (input.forecastCls === "get_ready") {
     return { level: "caution", source: "model" };
   }
   if (input.observedCls === "flooded" || input.observedCls === "some") {
     return { level: "caution", source: "satellite" };
   }
-  if (input.forecastCls === "normal") {
+  if (input.forecastCls === "low") {
     return { level: "safe", source: "model" };
   }
   if (!input.forecastLoaded || !input.historyLoaded) {
@@ -620,7 +623,8 @@ function assessPlaceSafety(input: {
   if (observed > 0 && (flooded >= 4 || freq >= 0.4)) {
     return { level: "caution", source: "history" };
   }
-  return { level: "safe", source: "history" };
+  // No forecast for the district: unknown, never "safe".
+  return { level: "no-data", source: null };
 }
 
 /** Waits for the shared scenario week, then draws the map. */
@@ -684,9 +688,10 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   const routeMode = !!activeShelters?.shelters.length;
   // Satellite and rain of the chosen day come with the shared day view; history is the real static record.
   const dayView = shared.view;
-  const satellite = useMemo(() => (dayView?.satellite ? new Map(dayView.satellite.map((r) => [r.pcode, r])) : null), [dayView]);
+  // Once the day has loaded, a missing list means "not available" (empty map → "No data"), not "still loading".
+  const satellite = useMemo(() => (dayView?.satellite ? new Map(dayView.satellite.map((r) => [r.pcode, r])) : dayView ? new Map<string, SatelliteLatest>() : null), [dayView]);
   const history: Map<string, HistoryRow> = HISTORY;
-  const rainForecast = useMemo(() => (dayView?.rain ? new Map(dayView.rain.map((r) => [r.district_pcode, r])) : null), [dayView]);
+  const rainForecast = useMemo(() => (dayView?.rain ? new Map(dayView.rain.map((r) => [r.district_pcode, r])) : dayView ? new Map<string, RainForecastRow>() : null), [dayView]);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeResult, setActiveResult] = useState(0);
@@ -767,8 +772,8 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
       ...base,
       label: W2("Flood forecast", "বন্যার পূর্বাভাস"),
       what: W2(
-        "Chance of flooding in the district on the chosen day, from the Rokkha flood model.",
-        "বেছে নেওয়া দিনে জেলায় বন্যার সম্ভাবনা, রক্ষা বন্যা মডেল থেকে।"
+        "The Rokkha model's chance that a Sentinel-1 satellite pass would see unusual flood water in the district on the chosen day. One number for the whole district: not for a house, road or exact time.",
+        "বেছে নেওয়া দিনে সেন্টিনেল-১ স্যাটেলাইটের ছবিতে জেলায় অস্বাভাবিক বন্যার পানি দেখা যাওয়ার সম্ভাবনা, রক্ষা মডেল থেকে। পুরো জেলার জন্য একটি সংখ্যা: কোনো বাড়ি, রাস্তা বা নির্দিষ্ট সময়ের জন্য নয়।"
       ),
       source: W2("Rokkha flood model · not an official warning", "রক্ষা বন্যা মডেল · সরকারি সতর্কবার্তা নয়"),
       classes: [
@@ -2050,6 +2055,20 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   const dateLabel = n(new Date(`${day}T00:00:00Z`).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
   const shortDay = (iso: string) => n(new Date(`${iso}T00:00:00Z`).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }));
   const offsetLabel = (o: number) => (o === 0 ? tr("Today", "আজ") : o > 0 ? `+${n(o)}` : `−${n(-o)}`);
+  // Status and freshness of the risk picture, shown on the day strip, legend and district card.
+  const dataStatus = dataStatusOf(week)!;
+  const dataStatusPill = () => (
+    <span
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[dataStatus]}`}
+      title={bn ? STATUS[dataStatus].whyBn : STATUS[dataStatus].whyEn}
+    >
+      {bn ? STATUS[dataStatus].bn : STATUS[dataStatus].en}
+    </span>
+  );
+  const dataThrough = dayData.predictions.find((p) => p.status === "predicted" && p.data_through)?.data_through ?? null;
+  const freshness = freshnessText(week, dataThrough, bn);
+  const scopeNote = scopeNoteText(bn);
+  const forecastDays = scenario.days.filter((d) => d.offset > 0).length;
   const levelName = (lev: Level) => (bn ? LEVELS[lev].bn : LEVELS[lev].en);
   const districtName = (pcode: string) => {
     const p = byPcode.get(pcode);
@@ -2077,11 +2096,17 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     </span>
   );
 
-  // Data status in the demo: simulated, a fixed real record, or (satellite, future day) no pass yet.
+  // Where each layer's numbers come from right now. Simulated or saved data is never called live.
   const statusOf = (L: typeof layer): { en: string; bn: string; tone: string } => {
     if (L.id === "history" || L.id === "hazard") return { en: "Fixed record", bn: "স্থায়ী রেকর্ড", tone: "bg-rk-secondary text-rk-clay-text" };
     if (L.id === "observed" && isForecastDay) return { en: "No pass yet for this day", bn: "এই দিনের ছবি এখনো নেই", tone: "bg-rk-secondary text-rk-muted" };
-    return { en: "Updated daily", bn: "প্রতিদিন হালনাগাদ", tone: "bg-rk-brand-soft text-rk-brand-strong" };
+    const fromDay = L.id === "observed" || L.id === "rainfc";
+    if (fromDay && !dayView) return { en: "Loading…", bn: "লোড হচ্ছে…", tone: "bg-rk-secondary text-rk-muted" };
+    if ((L.id === "observed" && !dayView?.satellite) || (L.id === "rainfc" && !dayView?.rain))
+      return { en: "Not available", bn: "পাওয়া যাচ্ছে না", tone: "border border-dashed border-rk-muted text-rk-muted" };
+    if (week.saved || (fromDay && dayView?.saved)) return { ...STATUS.saved, tone: STATUS_TONE.saved };
+    if (week.simulated) return { ...STATUS.simulated, tone: STATUS_TONE.simulated };
+    return { ...STATUS.model, tone: STATUS_TONE.model };
   };
   const statusBadge = (L: typeof layer) => {
     const st = statusOf(L);
@@ -2090,6 +2115,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
 
   const Legend = ({ compact = false }: { compact?: boolean }) => layerId === "forecast" ? (
     <div>
+      <div className="mb-2">{dataStatusPill()}</div>
       <p className="text-[13px] font-bold text-rk-forest flex items-center gap-1.5">
         <Info className="w-3.5 h-3.5 text-rk-forest shrink-0" aria-hidden="true" />
         {tr("Risk levels guide", "ঝুঁকির মাত্রা নির্দেশিকা")}
@@ -2124,6 +2150,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           <span className="font-mono text-[11px] text-rk-muted">—</span>
         </li>
       </ul>
+      <p className="mt-2 text-[11px] leading-snug text-rk-muted">{scopeNote}</p>
     </div>
   ) : (
     <div>
@@ -2197,7 +2224,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
                 {levelBadge(lev)}
               </div>
               <p className="text-[12px] mt-1 leading-snug" style={{ color: L.ink }}>
-                {tr(`Flood chance ${chanceText(prob)} on ${dateLabel}.`, `${dateLabel}: বন্যার সম্ভাবনা ${chanceText(prob)}।`)} {advice}
+                {tr(`Chance a satellite pass sees unusual flooding in this district: ${chanceText(prob)} on ${dateLabel}.`, `${dateLabel}: এই জেলায় স্যাটেলাইটে অস্বাভাবিক বন্যা দেখা যাওয়ার সম্ভাবনা ${chanceText(prob)}।`)} {advice}
               </p>
               {locationName && (
                 <p className="mt-2 text-[11px] font-medium flex items-center gap-1 truncate" style={{ color: L.ink }}>
@@ -2261,6 +2288,84 @@ const factRow = (id: LayerId, pcode: string) => {
     </button>
   );
 };
+// "Why this level": the model's inputs for the district plus the latest satellite pass and rain forecast.
+// Only fields the API returns; anything missing says so. Inputs are listed, not weighted: the model gives no breakdown.
+const WhyLevel = (pcode: string) => {
+  const p = predictionMap.get(pcode);
+  const f = p?.status === "predicted" ? p.features : null;
+  const sat = satellite?.get(pcode);
+  const rf = rainForecast?.get(pcode);
+  const mm = (v: number | null | undefined) => (v == null ? "—" : `${n(Math.round(v))} ${tr("mm", "মিমি")}`);
+  const na = <span className="font-normal text-rk-muted">{tr("Not available", "পাওয়া যায়নি")}</span>;
+  const row = (kind: keyof typeof KIND_LABEL | "weather", label: string, value: React.ReactNode, note?: string | null) => (
+    <li className="py-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+        <span className="text-[13px] text-rk-muted">{label}</span>
+        <span className="text-[14px] font-semibold text-rk-forest">{value}</span>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+        {kind === "weather" ? (
+          // A weather model's rain forecast (GFS), not the Rokkha flood model: its own tag.
+          <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-rk-warning-soft px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-rk-warning">
+            {tr("Weather forecast", "আবহাওয়ার পূর্বাভাস")}
+          </span>
+        ) : (
+          kindBadge(kind)
+        )}
+        {note && <span className="text-[11px] text-rk-muted">{note}</span>}
+      </div>
+    </li>
+  );
+  const obs = sat?.observation;
+  const share = obs ? obs.flooded_share * 100 : 0;
+  const shareTxt = obs ? `${n(share < 10 ? share.toFixed(1) : String(Math.round(share)))}%` : "";
+  return (
+    <div>
+      <h4 className="mb-1 font-mono text-[11px] uppercase tracking-wider text-rk-muted">{tr("Why this level", "কেন এই স্তর")}</h4>
+      <div className="rounded-xl border border-rk-line bg-rk-surface px-3">
+        <p className="pt-2 text-[12px] leading-snug text-rk-muted">
+          {tr(
+            "What the model was given for this district, and what the satellite last saw. These are the inputs, not a breakdown of how much each one counted.",
+            "এই জেলার জন্য মডেল যে তথ্য পেয়েছে, আর স্যাটেলাইট সর্বশেষ যা দেখেছে। এগুলো ইনপুট; কোনটি কতটা গুরুত্ব পেয়েছে তার হিসাব নয়।"
+          )}
+          {week.simulated ? ` ${tr("All values here belong to the simulated scenario.", "এখানের সব মান সিমুলেটেড পরিস্থিতির।")}` : ""}
+        </p>
+        <ul className="divide-y divide-rk-line">
+          {row(
+            "model-input",
+            tr("Rain, last 1 / 3 / 7 days", "বৃষ্টি, গত ১ / ৩ / ৭ দিন"),
+            f && (f.rain_1d != null || f.rain_3d != null || f.rain_7d != null) ? `${mm(f.rain_1d)} · ${mm(f.rain_3d)} · ${mm(f.rain_7d)}` : na,
+            p?.data_through ? tr(`Satellite rain estimate up to ${shortDay(p.data_through)}`, `${shortDay(p.data_through)} পর্যন্ত স্যাটেলাইট বৃষ্টি-অনুমান`) : null
+          )}
+          {row(
+            "model-input",
+            tr("River flow vs its 30-day average", "নদী-প্রবাহ বনাম ৩০ দিনের গড়"),
+            f?.river_vs_30d_mean != null ? `×${n(f.river_vs_30d_mean.toFixed(2))}` : na,
+            tr("Modelled flow at the nearest followed river site, not a gauge", "নিকটতম নদী-বিন্দুর মডেল প্রবাহ, গেজ নয়")
+          )}
+          {row(
+            "observed",
+            tr("Latest satellite pass", "সর্বশেষ স্যাটেলাইট ছবি"),
+            obs
+              ? `${shareTxt} ${tr("flood water", "বন্যার পানি")} · ${shortDay(obs.date)}`
+              : sat && !sat.observable
+                ? tr("Radar cannot see this district", "রাডারে দেখা যায় না")
+                : sat
+                  ? tr("No pass in 30 days", "৩০ দিনে ছবি নেই")
+                  : na,
+            obs ? tr("Sentinel-1 radar, share of visible land. Not a model input.", "সেন্টিনেল-১ রাডার, দেখা জমির অংশ। মডেলের ইনপুট নয়।") : null
+          )}
+          {row(
+            "weather",
+            tr("Rain forecast, next 72 h", "বৃষ্টির পূর্বাভাস, পরের ৭২ ঘণ্টা"),
+            rf?.total_mm != null ? mm(rf.total_mm) : na,
+            rf?.window_start ? tr(`GFS via Open-Meteo, from ${formatIssued(rf.window_start)}. Not a model input.`, `GFS (Open-Meteo), ${formatIssued(rf.window_start)} থেকে। মডেলের ইনপুট নয়।`) : null
+          )}
+        </ul>
+      </div>
+    </div>
+  );
+};
 const DistrictFacts = ({ pcode }: { pcode: string }) => {
   const p = predictionMap.get(pcode);
   const lev = levels.get(pcode);
@@ -2288,18 +2393,21 @@ const DistrictFacts = ({ pcode }: { pcode: string }) => {
           {/* This district across the demo window: one cell per day, level written in the tooltip and for screen readers. */}
           <ol className="mt-2 grid grid-cols-8 gap-1" aria-label={tr(`${dName}: level for each day`, `${dName}: প্রতিদিনের স্তর`)}>
             {scenario.days.map((d) => {
-              const l = d.levels.get(pcode) ?? 0;
+              // A day without a forecast is "No data", never painted as Low.
+              const l = d.levels.get(pcode);
+              const name = l == null ? tr("No data", "তথ্য নেই") : levelName(l);
+              const style = l == null ? LEVEL_STYLE.no_data : LEVELS[l];
               return (
                 <li key={d.date}>
                   <button
                     type="button"
                     onClick={() => setDay(d.date)}
-                    title={`${shortDay(d.date)} · ${levelName(l)}`}
+                    title={`${shortDay(d.date)} · ${name}`}
                     className={`w-full rounded-md py-1 text-[10px] font-bold leading-none ${d.date === day ? "ring-2 ring-rk-forest ring-offset-1" : ""}`}
-                    style={{ background: LEVELS[l].color, color: LEVELS[l].on }}
+                    style={{ background: style.color, color: style.on }}
                   >
                     {offsetLabel(d.offset)}
-                    <span className="sr-only"> {levelName(l)}</span>
+                    <span className="sr-only"> {name}</span>
                   </button>
                 </li>
               );
@@ -2316,6 +2424,7 @@ const DistrictFacts = ({ pcode }: { pcode: string }) => {
       >
         <FileText className="w-4 h-4" aria-hidden="true" /> {tr("Open district report", "জেলার প্রতিবেদন খুলুন")}
       </button>
+      {WhyLevel(pcode)}
       {FACT_GROUPS.map((g) => (
         <div key={g.title.en}>
           <h4 className="mb-1 font-mono text-[11px] uppercase tracking-wider text-rk-muted">{bn ? g.title.bn : g.title.en}</h4>
@@ -2329,9 +2438,11 @@ const DistrictFacts = ({ pcode }: { pcode: string }) => {
       {p?.data_through && p.status === "predicted" && (
         <p className="font-mono text-xs text-rk-muted">
           {tr("Forecast for", "পূর্বাভাস")} {formatDay(p.target_date, bn ? "bn" : "en")} · {tr("inputs through", "তথ্য পর্যন্ত")} {p.data_through ? formatDay(p.data_through, bn ? "bn" : "en") : "—"}
-          {p.issued_at ? ` · ${tr("issued", "তৈরি")} ${formatIssued(p.issued_at)}` : ""}
+          {p.issued_at && !week.saved ? ` · ${tr("issued", "তৈরি")} ${formatIssued(p.issued_at)}` : ""}
         </p>
       )}
+      <div className="flex flex-wrap items-center gap-1.5">{dataStatusPill()}</div>
+      <p className="text-[11px] leading-snug text-rk-muted">{scopeNote}</p>
     </div>
   );
 };
@@ -2789,7 +2900,7 @@ const PointPanel = () => {
           {!pointResult.loading && lev != null && (
             <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[13px] text-rk-ink">
               {levelBadge(lev)}
-              <span>{tr(`Chance ${chanceText(dayData.prob.get(districtCode!))} · ${dateLabel}`, `সম্ভাবনা ${chanceText(dayData.prob.get(districtCode!))} · ${dateLabel}`)}</span>
+              <span>{tr(`District chance of unusual flooding seen by satellite ${chanceText(dayData.prob.get(districtCode!))} · ${dateLabel}`, `জেলায় স্যাটেলাইটে অস্বাভাবিক বন্যা দেখার সম্ভাবনা ${chanceText(dayData.prob.get(districtCode!))} · ${dateLabel}`)}</span>
             </p>
           )}
         </div>
@@ -2893,6 +3004,15 @@ const PointPanel = () => {
             </div>
           )}
 
+          {safetyLevel === "no-data" && (
+            <div className="rounded-xl border border-dashed border-rk-muted bg-rk-secondary/60 p-3.5">
+              <p className="text-[14px] font-bold text-rk-forest">{tr("No forecast for this district", "এই জেলার পূর্বাভাস নেই")}</p>
+              <p className="mt-1 text-[12px] leading-snug text-rk-muted">
+                {tr("The model does not cover this district on this day. No signal is not the same as no risk: follow local official advice.", "এই দিনে মডেল এই জেলা দেখে না। সংকেত নেই মানে ঝুঁকি নেই, তা নয়: স্থানীয় সরকারি নির্দেশনা মানুন।")}
+              </p>
+            </div>
+          )}
+
           {safetyLevel === "safe" && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/90 p-3.5">
               <div className="flex items-center gap-2 text-emerald-900">
@@ -2903,7 +3023,7 @@ const PointPanel = () => {
               <ul className="mt-2.5 space-y-1.5 text-[12px] text-emerald-900/90">
                 <li className="flex items-start gap-2">
                   <span className="shrink-0 mt-0.5">🟢</span>
-                  <span><strong>{tr("Conditions Normal", "স্বাভাবিক অবস্থা")}:</strong> {tr("No flood warning or flood water forecast for this area on this day.", "এই দিনে এই এলাকায় বন্যার সতর্কতা বা পানি জমার পূর্বাভাস নেই।")}</span>
+                  <span><strong>{tr("Low risk", "কম ঝুঁকি")}:</strong> {tr("The district's model chance is below the Get ready level on this day. Low risk is not no risk, and it is not a check of this exact spot.", "এই দিনে জেলার মডেল-সম্ভাবনা 'প্রস্তুত থাকুন' স্তরের নিচে। কম ঝুঁকি মানে ঝুঁকি নেই, তা নয়; এটি এই নির্দিষ্ট জায়গার যাচাইও নয়।")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="shrink-0 mt-0.5">🌦</span>
@@ -3196,7 +3316,11 @@ const alertBadge = (cls: string) => {
 // Summary of the chosen day: counts per level, what changed since the day before, District Status Overview, Highest Risk & Donut chart.
 const DaySummary = () => {
   const changes = Array.from(levels.entries())
-    .map(([pc, l]) => ({ pc, l, was: prevDayData.levels.get(pc) ?? 0 }))
+    // A district with no forecast the day before is not "up from Low": it is left out of the comparison.
+    .flatMap(([pc, l]) => {
+      const was = prevDayData.levels.get(pc);
+      return was === undefined ? [] : [{ pc, l, was }];
+    })
     .filter((x) => x.l !== x.was);
   const up = changes.filter((x) => x.l > x.was).sort((a, b) => b.l - a.l || (dayData.prob.get(b.pc) ?? 0) - (dayData.prob.get(a.pc) ?? 0));
   const down = changes.filter((x) => x.l < x.was).sort((a, b) => a.l - b.l);
@@ -3419,11 +3543,10 @@ const PanelBody = () => {
             <ChevronDown className="w-4 h-4 -rotate-90" aria-hidden="true" />
           </button>
         </div>
-        <p className="mt-1 text-center text-[11px] text-rk-muted" aria-live="polite">
-          {dayData.offset > 0
-            ? `${tr("5-day outlook, issued", "৫ দিনের পূর্বাভাস, প্রকাশ")} ${formatIssued(issuedAt) ?? "—"} ${tr("(Bangladesh time)", "(বাংলাদেশ সময়)")}`
-            : `${tr("Forecast issued", "পূর্বাভাস প্রকাশ")} ${formatIssued(issuedAt) ?? "—"} ${tr("(Bangladesh time)", "(বাংলাদেশ সময়)")}`}
-        </p>
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[11px] text-rk-muted" aria-live="polite">
+          {dataStatusPill()}
+          <span>{freshness}</span>
+        </div>
       </div>
 
       {!point && !selStation && !sel.district && DaySummary()}
@@ -3432,13 +3555,12 @@ const PanelBody = () => {
     </div>
   );
 
-  const LAYER_META: Partial<Record<LayerId, { desc: { en: string; bn: string }; badge?: { en: string; bn: string } }>> = {
+  const LAYER_META: Partial<Record<LayerId, { desc: { en: string; bn: string } }>> = {
     forecast: {
-      desc: { en: "7-day predictive inundation modeling", bn: "৭ দিনের বন্যার পূর্বাভাস মডেল" },
-      badge: { en: "LIVE MODEL", bn: "লাইভ মডেল" },
+      desc: { en: "District chance a satellite pass sees unusual flooding", bn: "স্যাটেলাইটে জেলায় অস্বাভাবিক বন্যা দেখার সম্ভাবনা" },
     },
     observed: {
-      desc: { en: "Near real-time radar flood mapping", bn: "সাম্প্রতিক রাডার বন্যা মানচিত্র" },
+      desc: { en: "Sentinel-1 radar: latest pass and its date", bn: "সেন্টিনেল-১ রাডার: সর্বশেষ ছবি ও তার তারিখ" },
     },
     history: {
       desc: { en: "Historical flood inundation archive", bn: "অতীতের বন্যার আর্কাইভ" },
@@ -3453,7 +3575,7 @@ const PanelBody = () => {
       desc: { en: "Short-range precipitation forecast", bn: "স্বল্পমেয়াদী বৃষ্টির পূর্বাভাস" },
     },
     river: {
-      desc: { en: "Modelled river discharge levels", bn: "মডেলভিত্তিক নদীর প্রবাহ" },
+      desc: { en: "Modelled river flow vs its 30-day average", bn: "মডেলের নদী-প্রবাহ বনাম ৩০ দিনের গড়" },
     },
   };
 
@@ -3500,7 +3622,7 @@ const PanelBody = () => {
 
       {/* Layer Groups */}
       {(["flood", ...(expertView ? ["weather", "water"] : [])] as LayerGroup[]).map((g) => {
-        const radios = LAYERS.filter((L) => L.group === g);
+        const radios = LAYERS.filter((L) => L.group === g).map((L) => getLayer(L.id)); // the forecast row uses the same levels as the map
         const missing = UNAVAILABLE_LAYERS.filter((u) => u.group === g);
         const activeHere = radios.some((L) => L.id === layerId);
         const optionCount = radios.length + (g === "flood" ? 1 : g === "water" ? 2 : 0);
@@ -3534,6 +3656,7 @@ const PanelBody = () => {
                       {meta && (
                         <span className="block text-[11px] text-rk-muted truncate mt-0.5">{bn ? meta.desc.bn : meta.desc.en}</span>
                       )}
+                      <span className="mt-1 block">{statusBadge(L)}</span>
                       {v && (
                         <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-rk-muted">
                           <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-sm border ${isNodata(L, v.cls) ? "border-dashed" : "border-black/10"}`} style={{ background: classColor(L, v.cls) }} />
@@ -3541,11 +3664,7 @@ const PanelBody = () => {
                         </span>
                       )}
                     </span>
-                    {badge ?? (meta?.badge && (
-                      <span className="shrink-0 rounded-md border border-[#CBEAD7] bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#156B3D]">
-                        {bn ? meta.badge.bn : meta.badge.en}
-                      </span>
-                    ))}
+                    {badge}
                   </label>
                 );
               })}
@@ -3834,9 +3953,9 @@ return (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-[12px] font-bold text-rk-forest inline-flex items-center gap-1">
             {tr("Flood risk forecast", "বন্যার ঝুঁকির পূর্বাভাস")}
-            <span className="font-normal text-rk-muted">({tr("Next 7 days", "পরবর্তী ৭ দিন")})</span>
-            <Info className="w-3.5 h-3.5 text-rk-muted/80" aria-hidden="true" />
+            <span className="font-normal text-rk-muted">({tr(`next ${forecastDays} days`, `পরবর্তী ${n(forecastDays)} দিন`)})</span>
           </span>
+          {dataStatusPill()}
           <span className="ml-auto hidden sm:flex items-center gap-2.5 text-[11px] text-rk-ink">
             {([0, 1, 2] as Level[]).map((l) => (
               <span key={l} className="inline-flex items-center gap-1 font-medium"><span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: LEVELS[l].color }} />{levelName(l)}</span>

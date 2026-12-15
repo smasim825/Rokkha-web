@@ -303,6 +303,15 @@ export const SosCenter: React.FC<SosCenterProps> = ({
         tone: "bg-rk-danger-soft text-rk-danger border-rk-danger-accent/40",
       };
     }
+    if (item.delivery === "unknown") {
+      return {
+        text: tr(
+          "The server has no record of this request any more. If you still need help, send a new request or call 999.",
+          "সার্ভারে এই অনুরোধের কোনো রেকর্ড আর নেই। এখনও সাহায্য দরকার হলে নতুন অনুরোধ পাঠান বা ৯৯৯-এ কল করুন।"
+        ),
+        tone: "bg-rk-warning-soft text-rk-warning border-rk-warning-accent",
+      };
+    }
     if (item.delivery === "saved" || !item.receipt) {
       return {
         text: tr(
