@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/rokkha-banner.jpg" width="100%" alt="Rokkha (রক্ষা) — Climate Shield: Flood Safety & Rescue Coordination Platform for Bangladesh"/>
+</p>
+
 # 🌊 Rokkha (রক্ষা) — Citizen Flood Intelligence Platform
 
 > **Climate Intelligence, Machine Learning Predictions & Tactical Flood Safety for a Resilient Bangladesh**  
