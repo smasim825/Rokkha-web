@@ -5,6 +5,7 @@ import {
   ChevronDown,
   FileText,
   House,
+  Info,
   LifeBuoy,
   ListChecks,
   LogIn,
@@ -52,28 +53,17 @@ function sectionsFor(): NavSection[] {
     { id: "home", label: { en: "Home", bn: "হোম" }, action: { kind: "view", view: "overview" } },
     { id: "safety", label: { en: "Check your safety", bn: "আপনার এলাকার ঝুঁকি দেখুন" }, action: { kind: "view", view: "map" } },
     { id: "warnings", label: { en: "Current warnings", bn: "বর্তমান সতর্কতা" }, action: { kind: "view", view: "alerts" } },
-    {
-      id: "aid",
-      label: { en: "Emergency Aid", bn: "জরুরি সহায়তা" },
-      children: [
-        {
-          id: "shelters",
-          label: { en: "Nearest Shelters", bn: "নিকটস্থ আশ্রয়কেন্দ্র" },
-          desc: { en: "Find safe flood shelters & clinics", bn: "কাছের আশ্রয়কেন্দ্র ও ক্লিনিক খুঁজুন" },
-          icon: House,
-          action: { kind: "view", view: "shelters" },
-        },
-        {
-          id: "contacts",
-          label: { en: "Emergency Contacts", bn: "জরুরি যোগাযোগ নম্বর" },
-          desc: { en: "Verified rescue and relief helplines", bn: "যাচাই করা উদ্ধার ও ত্রাণ হটলাইন" },
-          icon: Phone,
-          action: { kind: "view", view: "contacts" },
-        },
-      ],
-    },
+    { id: "shelters", label: { en: "Shelters", bn: "আশ্রয়কেন্দ্র" }, action: { kind: "view", view: "shelters" } },
     { id: "hydro", label: { en: "Rain & rivers", bn: "বৃষ্টি ও নদী" }, action: { kind: "view", view: "hydro" } },
     { id: "intelligence", label: { en: "AI performance", bn: "এআই পূর্বাভাসের নির্ভুলতা" }, action: { kind: "view", view: "intelligence" } },
+    {
+      id: "more",
+      label: { en: "More", bn: "আরও" },
+      children: [
+        { id: "contacts", label: { en: "Emergency contacts", bn: "জরুরি যোগাযোগ নম্বর" }, desc: { en: "Verified rescue and relief helplines", bn: "যাচাই করা উদ্ধার ও ত্রাণ হটলাইন" }, icon: Phone, action: { kind: "view", view: "contacts" } },
+        { id: "about", label: { en: "About Rokkha", bn: "রক্ষা সম্পর্কে" }, desc: { en: "Who built it, what works, what does not yet", bn: "কারা বানিয়েছে, কী কাজ করে, কী এখনও করে না" }, icon: Info, action: { kind: "view", view: "about" } },
+      ],
+    },
   ];
 }
 

@@ -1,0 +1,3733 @@
+{
+ "grid": "ERA5 0.25 degree (Open-Meteo Historical Weather API); a cell is the 0.25 x 0.25 degree square around its centre",
+ "min_cell_share": 0.05,
+ "method": "planar intersection of the district polygon (EPSG:4326, area shares in degrees squared) with each grid square; shares are of the district's area",
+ "districts": [
+  {
+   "pcode": "BD1004",
+   "name": "Barguna",
+   "rain_site_id": "district-BD1004",
+   "rain_point": {
+    "lon": 90.13684,
+    "lat": 22.16442,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.25,
+    "lat": 22.25,
+    "key": "90.25,22.25",
+    "share_of_district_area": 0.2332
+   },
+   "cells": [
+    {
+     "lon": 90.0,
+     "lat": 22.0,
+     "key": "90.00,22.00",
+     "area_share": 0.336,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 22.25,
+     "key": "90.25,22.25",
+     "area_share": 0.2332,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.0,
+     "lat": 22.25,
+     "key": "90.00,22.25",
+     "area_share": 0.2229,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 22.0,
+     "key": "90.25,22.00",
+     "area_share": 0.1503,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.9424
+  },
+  {
+   "pcode": "BD1006",
+   "name": "Barishal",
+   "rain_site_id": "district-BD1006",
+   "rain_point": {
+    "lon": 90.38923,
+    "lat": 22.76756,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.5,
+    "lat": 22.75,
+    "key": "90.50,22.75",
+    "share_of_district_area": 0.2203
+   },
+   "cells": [
+    {
+     "lon": 90.5,
+     "lat": 22.75,
+     "key": "90.50,22.75",
+     "area_share": 0.2203,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.5,
+     "lat": 23.0,
+     "key": "90.50,23.00",
+     "area_share": 0.1821,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 22.75,
+     "key": "90.25,22.75",
+     "area_share": 0.1717,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 23.0,
+     "key": "90.25,23.00",
+     "area_share": 0.1715,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 22.5,
+     "key": "90.50,22.50",
+     "area_share": 0.0816,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 22.5,
+     "key": "90.25,22.50",
+     "area_share": 0.0626,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.8897
+  },
+  {
+   "pcode": "BD1009",
+   "name": "Bhola",
+   "rain_site_id": "district-BD1009",
+   "rain_point": {
+    "lon": 90.83372,
+    "lat": 22.35579,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.75,
+    "lat": 22.25,
+    "key": "90.75,22.25",
+    "share_of_district_area": 0.193
+   },
+   "cells": [
+    {
+     "lon": 90.75,
+     "lat": 22.0,
+     "key": "90.75,22.00",
+     "area_share": 0.195,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 22.25,
+     "key": "90.75,22.25",
+     "area_share": 0.193,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.75,
+     "lat": 22.5,
+     "key": "90.75,22.50",
+     "area_share": 0.1909,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 22.25,
+     "key": "91.00,22.25",
+     "area_share": 0.1137,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 22.75,
+     "key": "90.75,22.75",
+     "area_share": 0.1046,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 8,
+   "share_of_area_in_kept_cells": 0.7972
+  },
+  {
+   "pcode": "BD1042",
+   "name": "Jhalokati",
+   "rain_site_id": "district-BD1042",
+   "rain_point": {
+    "lon": 90.17183,
+    "lat": 22.56128,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.25,
+    "lat": 22.5,
+    "key": "90.25,22.50",
+    "share_of_district_area": 0.4146
+   },
+   "cells": [
+    {
+     "lon": 90.25,
+     "lat": 22.5,
+     "key": "90.25,22.50",
+     "area_share": 0.4146,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.25,
+     "lat": 22.75,
+     "key": "90.25,22.75",
+     "area_share": 0.3218,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 22.5,
+     "key": "90.00,22.50",
+     "area_share": 0.2138,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9503
+  },
+  {
+   "pcode": "BD1078",
+   "name": "Patuakhali",
+   "rain_site_id": "district-BD1078",
+   "rain_point": {
+    "lon": 90.48276,
+    "lat": 22.19261,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.5,
+    "lat": 22.25,
+    "key": "90.50,22.25",
+    "share_of_district_area": 0.2142
+   },
+   "cells": [
+    {
+     "lon": 90.5,
+     "lat": 22.25,
+     "key": "90.50,22.25",
+     "area_share": 0.2142,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.5,
+     "lat": 22.0,
+     "key": "90.50,22.00",
+     "area_share": 0.1982,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 22.0,
+     "key": "90.25,22.00",
+     "area_share": 0.1547,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 22.5,
+     "key": "90.50,22.50",
+     "area_share": 0.1387,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 22.25,
+     "key": "90.25,22.25",
+     "area_share": 0.1139,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 22.5,
+     "key": "90.25,22.50",
+     "area_share": 0.0586,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 21.75,
+     "key": "90.25,21.75",
+     "area_share": 0.0542,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 5,
+   "share_of_area_in_kept_cells": 0.9325
+  },
+  {
+   "pcode": "BD1079",
+   "name": "Pirojpur",
+   "rain_site_id": "district-BD1079",
+   "rain_point": {
+    "lon": 89.99463,
+    "lat": 22.51492,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.0,
+    "lat": 22.5,
+    "key": "90.00,22.50",
+    "share_of_district_area": 0.3309
+   },
+   "cells": [
+    {
+     "lon": 90.0,
+     "lat": 22.75,
+     "key": "90.00,22.75",
+     "area_share": 0.3711,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 22.5,
+     "key": "90.00,22.50",
+     "area_share": 0.3309,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.0,
+     "lat": 22.25,
+     "key": "90.00,22.25",
+     "area_share": 0.255,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 5,
+   "share_of_area_in_kept_cells": 0.9569
+  },
+  {
+   "pcode": "BD2003",
+   "name": "Bandarban",
+   "rain_site_id": "district-BD2003",
+   "rain_point": {
+    "lon": 92.38557,
+    "lat": 21.76572,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 92.5,
+    "lat": 21.75,
+    "key": "92.50,21.75",
+    "share_of_district_area": 0.1448
+   },
+   "cells": [
+    {
+     "lon": 92.25,
+     "lat": 21.75,
+     "key": "92.25,21.75",
+     "area_share": 0.1486,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.5,
+     "lat": 21.75,
+     "key": "92.50,21.75",
+     "area_share": 0.1448,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 92.5,
+     "lat": 21.5,
+     "key": "92.50,21.50",
+     "area_share": 0.1409,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 22.0,
+     "key": "92.25,22.00",
+     "area_share": 0.1259,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 22.25,
+     "key": "92.25,22.25",
+     "area_share": 0.1175,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.5,
+     "lat": 22.0,
+     "key": "92.50,22.00",
+     "area_share": 0.1076,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 21.5,
+     "key": "92.25,21.50",
+     "area_share": 0.0997,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 7,
+   "share_of_area_in_kept_cells": 0.885
+  },
+  {
+   "pcode": "BD2012",
+   "name": "Brahmanbaria",
+   "rain_site_id": "district-BD2012",
+   "rain_point": {
+    "lon": 91.11136,
+    "lat": 23.95697,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 91.0,
+    "lat": 24.0,
+    "key": "91.00,24.00",
+    "share_of_district_area": 0.2103
+   },
+   "cells": [
+    {
+     "lon": 91.25,
+     "lat": 24.0,
+     "key": "91.25,24.00",
+     "area_share": 0.2241,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 24.0,
+     "key": "91.00,24.00",
+     "area_share": 0.2103,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.0,
+     "lat": 23.75,
+     "key": "91.00,23.75",
+     "area_share": 0.168,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 24.25,
+     "key": "91.25,24.25",
+     "area_share": 0.1149,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 23.75,
+     "key": "90.75,23.75",
+     "area_share": 0.1103,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 23.75,
+     "key": "91.25,23.75",
+     "area_share": 0.1057,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 24.25,
+     "key": "91.00,24.25",
+     "area_share": 0.0667,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 0,
+   "share_of_area_in_kept_cells": 0.9998
+  },
+  {
+   "pcode": "BD2013",
+   "name": "Chandpur",
+   "rain_site_id": "district-BD2013",
+   "rain_point": {
+    "lon": 90.80994,
+    "lat": 23.24271,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.75,
+    "lat": 23.25,
+    "key": "90.75,23.25",
+    "share_of_district_area": 0.4027
+   },
+   "cells": [
+    {
+     "lon": 90.75,
+     "lat": 23.25,
+     "key": "90.75,23.25",
+     "area_share": 0.4027,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.0,
+     "lat": 23.25,
+     "key": "91.00,23.25",
+     "area_share": 0.1758,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 23.5,
+     "key": "90.75,23.50",
+     "area_share": 0.1392,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 23.0,
+     "key": "90.75,23.00",
+     "area_share": 0.0901,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 23.25,
+     "key": "90.50,23.25",
+     "area_share": 0.0842,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.8919
+  },
+  {
+   "pcode": "BD2015",
+   "name": "Chattogram",
+   "rain_site_id": "district-BD2015",
+   "rain_point": {
+    "lon": 91.87828,
+    "lat": 22.41844,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 92.0,
+    "lat": 22.5,
+    "key": "92.00,22.50",
+    "share_of_district_area": 0.1206
+   },
+   "cells": [
+    {
+     "lon": 92.0,
+     "lat": 22.25,
+     "key": "92.00,22.25",
+     "area_share": 0.146,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 22.5,
+     "key": "91.75,22.50",
+     "area_share": 0.135,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 22.0,
+     "key": "92.00,22.00",
+     "area_share": 0.125,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 22.75,
+     "key": "91.75,22.75",
+     "area_share": 0.1208,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 22.5,
+     "key": "92.00,22.50",
+     "area_share": 0.1206,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.5,
+     "lat": 22.75,
+     "key": "91.50,22.75",
+     "area_share": 0.0938,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.5,
+     "lat": 22.5,
+     "key": "91.50,22.50",
+     "area_share": 0.0883,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 22.25,
+     "key": "91.75,22.25",
+     "area_share": 0.0549,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 9,
+   "share_of_area_in_kept_cells": 0.8844
+  },
+  {
+   "pcode": "BD2019",
+   "name": "Cumilla",
+   "rain_site_id": "district-BD2019",
+   "rain_point": {
+    "lon": 91.07547,
+    "lat": 23.42291,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 91.0,
+    "lat": 23.5,
+    "key": "91.00,23.50",
+    "share_of_district_area": 0.2223
+   },
+   "cells": [
+    {
+     "lon": 91.0,
+     "lat": 23.5,
+     "key": "91.00,23.50",
+     "area_share": 0.2223,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.25,
+     "lat": 23.25,
+     "key": "91.25,23.25",
+     "area_share": 0.174,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 23.5,
+     "key": "90.75,23.50",
+     "area_share": 0.1281,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 23.75,
+     "key": "91.00,23.75",
+     "area_share": 0.1224,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 23.25,
+     "key": "91.00,23.25",
+     "area_share": 0.1222,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 23.5,
+     "key": "91.25,23.50",
+     "area_share": 0.092,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 23.75,
+     "key": "90.75,23.75",
+     "area_share": 0.0645,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 23.0,
+     "key": "91.25,23.00",
+     "area_share": 0.051,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.9765
+  },
+  {
+   "pcode": "BD2022",
+   "name": "Cox's Bazar",
+   "rain_site_id": "district-BD2022",
+   "rain_point": {
+    "lon": 92.09384,
+    "lat": 21.32084,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 92.25,
+    "lat": 21.25,
+    "key": "92.25,21.25",
+    "share_of_district_area": 0.0568
+   },
+   "cells": [
+    {
+     "lon": 92.0,
+     "lat": 21.75,
+     "key": "92.00,21.75",
+     "area_share": 0.278,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 21.5,
+     "key": "92.00,21.50",
+     "area_share": 0.2526,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 21.0,
+     "key": "92.25,21.00",
+     "area_share": 0.1046,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 21.25,
+     "key": "92.00,21.25",
+     "area_share": 0.098,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 21.5,
+     "key": "92.25,21.50",
+     "area_share": 0.0754,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 21.25,
+     "key": "92.25,21.25",
+     "area_share": 0.0568,
+     "is_rain_point_cell": true
+    }
+   ],
+   "cells_below_5pct_ignored": 8,
+   "share_of_area_in_kept_cells": 0.8653
+  },
+  {
+   "pcode": "BD2030",
+   "name": "Feni",
+   "rain_site_id": "district-BD2030",
+   "rain_point": {
+    "lon": 91.40272,
+    "lat": 23.01204,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 91.5,
+    "lat": 23.0,
+    "key": "91.50,23.00",
+    "share_of_district_area": 0.4452
+   },
+   "cells": [
+    {
+     "lon": 91.5,
+     "lat": 23.0,
+     "key": "91.50,23.00",
+     "area_share": 0.4452,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.25,
+     "lat": 23.0,
+     "key": "91.25,23.00",
+     "area_share": 0.2372,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.5,
+     "lat": 23.25,
+     "key": "91.50,23.25",
+     "area_share": 0.1577,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.5,
+     "lat": 22.75,
+     "key": "91.50,22.75",
+     "area_share": 0.1114,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 1,
+   "share_of_area_in_kept_cells": 0.9516
+  },
+  {
+   "pcode": "BD2046",
+   "name": "Khagrachhari",
+   "rain_site_id": "district-BD2046",
+   "rain_point": {
+    "lon": 91.97326,
+    "lat": 23.21131,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 92.0,
+    "lat": 23.25,
+    "key": "92.00,23.25",
+    "share_of_district_area": 0.237
+   },
+   "cells": [
+    {
+     "lon": 92.0,
+     "lat": 23.25,
+     "key": "92.00,23.25",
+     "area_share": 0.237,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 92.0,
+     "lat": 23.0,
+     "key": "92.00,23.00",
+     "area_share": 0.2098,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 23.5,
+     "key": "92.00,23.50",
+     "area_share": 0.169,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 23.0,
+     "key": "91.75,23.00",
+     "area_share": 0.113,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 23.25,
+     "key": "91.75,23.25",
+     "area_share": 0.0851,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 22.75,
+     "key": "92.00,22.75",
+     "area_share": 0.0734,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 6,
+   "share_of_area_in_kept_cells": 0.8873
+  },
+  {
+   "pcode": "BD2051",
+   "name": "Lakshmipur",
+   "rain_site_id": "district-BD2051",
+   "rain_point": {
+    "lon": 90.82745,
+    "lat": 22.8304,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.75,
+    "lat": 22.75,
+    "key": "90.75,22.75",
+    "share_of_district_area": 0.219
+   },
+   "cells": [
+    {
+     "lon": 90.75,
+     "lat": 23.0,
+     "key": "90.75,23.00",
+     "area_share": 0.3251,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 22.75,
+     "key": "90.75,22.75",
+     "area_share": 0.219,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.0,
+     "lat": 22.75,
+     "key": "91.00,22.75",
+     "area_share": 0.1704,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 23.0,
+     "key": "91.00,23.00",
+     "area_share": 0.146,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 22.5,
+     "key": "91.00,22.50",
+     "area_share": 0.1029,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9633
+  },
+  {
+   "pcode": "BD2075",
+   "name": "Noakhali",
+   "rain_site_id": "district-BD2075",
+   "rain_point": {
+    "lon": 91.14879,
+    "lat": 22.60975,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 91.25,
+    "lat": 22.75,
+    "key": "91.25,22.75",
+    "share_of_district_area": 0.1855
+   },
+   "cells": [
+    {
+     "lon": 91.25,
+     "lat": 22.75,
+     "key": "91.25,22.75",
+     "area_share": 0.1855,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.0,
+     "lat": 22.75,
+     "key": "91.00,22.75",
+     "area_share": 0.1406,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 23.0,
+     "key": "91.00,23.00",
+     "area_share": 0.1345,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 22.5,
+     "key": "91.00,22.50",
+     "area_share": 0.1253,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 22.5,
+     "key": "91.25,22.50",
+     "area_share": 0.1245,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 23.0,
+     "key": "91.25,23.00",
+     "area_share": 0.0982,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 22.25,
+     "key": "91.00,22.25",
+     "area_share": 0.0966,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 22.25,
+     "key": "91.25,22.25",
+     "area_share": 0.0503,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 5,
+   "share_of_area_in_kept_cells": 0.9555
+  },
+  {
+   "pcode": "BD2084",
+   "name": "Rangamati",
+   "rain_site_id": "district-BD2084",
+   "rain_point": {
+    "lon": 92.2226,
+    "lat": 22.79579,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 92.25,
+    "lat": 22.75,
+    "key": "92.25,22.75",
+    "share_of_district_area": 0.1259
+   },
+   "cells": [
+    {
+     "lon": 92.25,
+     "lat": 22.75,
+     "key": "92.25,22.75",
+     "area_share": 0.1259,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 92.25,
+     "lat": 22.5,
+     "key": "92.25,22.50",
+     "area_share": 0.1244,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 23.0,
+     "key": "92.25,23.00",
+     "area_share": 0.123,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 23.25,
+     "key": "92.25,23.25",
+     "area_share": 0.1083,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 23.5,
+     "key": "92.25,23.50",
+     "area_share": 0.0956,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.5,
+     "lat": 22.5,
+     "key": "92.50,22.50",
+     "area_share": 0.085,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 22.75,
+     "key": "92.00,22.75",
+     "area_share": 0.0769,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.5,
+     "lat": 22.25,
+     "key": "92.50,22.25",
+     "area_share": 0.0706,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.5,
+     "lat": 22.75,
+     "key": "92.50,22.75",
+     "area_share": 0.0586,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 11,
+   "share_of_area_in_kept_cells": 0.8683
+  },
+  {
+   "pcode": "BD3026",
+   "name": "Dhaka",
+   "rain_site_id": "district-BD3026",
+   "rain_point": {
+    "lon": 90.35647,
+    "lat": 23.78588,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.25,
+    "lat": 23.75,
+    "key": "90.25,23.75",
+    "share_of_district_area": 0.3531
+   },
+   "cells": [
+    {
+     "lon": 90.25,
+     "lat": 23.75,
+     "key": "90.25,23.75",
+     "area_share": 0.3531,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.25,
+     "lat": 24.0,
+     "key": "90.25,24.00",
+     "area_share": 0.2042,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 23.75,
+     "key": "90.50,23.75",
+     "area_share": 0.1922,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 24.0,
+     "key": "90.00,24.00",
+     "area_share": 0.0775,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 23.75,
+     "key": "90.00,23.75",
+     "area_share": 0.0726,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 23.5,
+     "key": "90.25,23.50",
+     "area_share": 0.0538,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9535
+  },
+  {
+   "pcode": "BD3029",
+   "name": "Faridpur",
+   "rain_site_id": "district-BD3029",
+   "rain_point": {
+    "lon": 89.86789,
+    "lat": 23.46708,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.75,
+    "lat": 23.5,
+    "key": "89.75,23.50",
+    "share_of_district_area": 0.3253
+   },
+   "cells": [
+    {
+     "lon": 89.75,
+     "lat": 23.5,
+     "key": "89.75,23.50",
+     "area_share": 0.3253,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.0,
+     "lat": 23.5,
+     "key": "90.00,23.50",
+     "area_share": 0.3115,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 23.25,
+     "key": "89.75,23.25",
+     "area_share": 0.125,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 23.5,
+     "key": "89.50,23.50",
+     "area_share": 0.0777,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 23.25,
+     "key": "90.00,23.25",
+     "area_share": 0.0603,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 23.75,
+     "key": "89.75,23.75",
+     "area_share": 0.057,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.957
+  },
+  {
+   "pcode": "BD3033",
+   "name": "Gazipur",
+   "rain_site_id": "district-BD3033",
+   "rain_point": {
+    "lon": 90.4096,
+    "lat": 24.09462,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.5,
+    "lat": 24.0,
+    "key": "90.50,24.00",
+    "share_of_district_area": 0.355
+   },
+   "cells": [
+    {
+     "lon": 90.5,
+     "lat": 24.0,
+     "key": "90.50,24.00",
+     "area_share": 0.355,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.5,
+     "lat": 24.25,
+     "key": "90.50,24.25",
+     "area_share": 0.2616,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 24.0,
+     "key": "90.25,24.00",
+     "area_share": 0.1909,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 24.25,
+     "key": "90.25,24.25",
+     "area_share": 0.1137,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9212
+  },
+  {
+   "pcode": "BD3035",
+   "name": "Gopalganj",
+   "rain_site_id": "district-BD3035",
+   "rain_point": {
+    "lon": 89.89691,
+    "lat": 23.10383,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.0,
+    "lat": 23.0,
+    "key": "90.00,23.00",
+    "share_of_district_area": 0.3818
+   },
+   "cells": [
+    {
+     "lon": 90.0,
+     "lat": 23.0,
+     "key": "90.00,23.00",
+     "area_share": 0.3818,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.75,
+     "lat": 23.25,
+     "key": "89.75,23.25",
+     "area_share": 0.2261,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 23.0,
+     "key": "89.75,23.00",
+     "area_share": 0.1917,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 23.25,
+     "key": "90.00,23.25",
+     "area_share": 0.1877,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.9873
+  },
+  {
+   "pcode": "BD3048",
+   "name": "Kishoreganj",
+   "rain_site_id": "district-BD3048",
+   "rain_point": {
+    "lon": 90.92608,
+    "lat": 24.34063,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 91.0,
+    "lat": 24.25,
+    "key": "91.00,24.25",
+    "share_of_district_area": 0.224
+   },
+   "cells": [
+    {
+     "lon": 91.0,
+     "lat": 24.5,
+     "key": "91.00,24.50",
+     "area_share": 0.2565,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 24.25,
+     "key": "91.00,24.25",
+     "area_share": 0.224,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.75,
+     "lat": 24.25,
+     "key": "90.75,24.25",
+     "area_share": 0.1667,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 24.5,
+     "key": "90.75,24.50",
+     "area_share": 0.1534,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 24.5,
+     "key": "91.25,24.50",
+     "area_share": 0.0997,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 5,
+   "share_of_area_in_kept_cells": 0.9004
+  },
+  {
+   "pcode": "BD3054",
+   "name": "Madaripur",
+   "rain_site_id": "district-BD3054",
+   "rain_point": {
+    "lon": 90.13367,
+    "lat": 23.23085,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.25,
+    "lat": 23.25,
+    "key": "90.25,23.25",
+    "share_of_district_area": 0.3389
+   },
+   "cells": [
+    {
+     "lon": 90.25,
+     "lat": 23.25,
+     "key": "90.25,23.25",
+     "area_share": 0.3389,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.0,
+     "lat": 23.25,
+     "key": "90.00,23.25",
+     "area_share": 0.2657,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 23.0,
+     "key": "90.25,23.00",
+     "area_share": 0.2149,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 23.5,
+     "key": "90.25,23.50",
+     "area_share": 0.1371,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.9567
+  },
+  {
+   "pcode": "BD3056",
+   "name": "Manikganj",
+   "rain_site_id": "district-BD3056",
+   "rain_point": {
+    "lon": 89.96141,
+    "lat": 23.83105,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.0,
+    "lat": 23.75,
+    "key": "90.00,23.75",
+    "share_of_district_area": 0.4005
+   },
+   "cells": [
+    {
+     "lon": 90.0,
+     "lat": 23.75,
+     "key": "90.00,23.75",
+     "area_share": 0.4005,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.0,
+     "lat": 24.0,
+     "key": "90.00,24.00",
+     "area_share": 0.2037,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.0,
+     "key": "89.75,24.00",
+     "area_share": 0.1737,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 23.75,
+     "key": "89.75,23.75",
+     "area_share": 0.1189,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 23.75,
+     "key": "90.25,23.75",
+     "area_share": 0.1032,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 0,
+   "share_of_area_in_kept_cells": 1.0
+  },
+  {
+   "pcode": "BD3059",
+   "name": "Munshiganj",
+   "rain_site_id": "district-BD3059",
+   "rain_point": {
+    "lon": 90.43157,
+    "lat": 23.52575,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.5,
+    "lat": 23.5,
+    "key": "90.50,23.50",
+    "share_of_district_area": 0.4914
+   },
+   "cells": [
+    {
+     "lon": 90.5,
+     "lat": 23.5,
+     "key": "90.50,23.50",
+     "area_share": 0.4914,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.25,
+     "lat": 23.5,
+     "key": "90.25,23.50",
+     "area_share": 0.3764,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 23.5,
+     "key": "90.75,23.50",
+     "area_share": 0.0763,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.9441
+  },
+  {
+   "pcode": "BD3067",
+   "name": "Narayanganj",
+   "rain_site_id": "district-BD3067",
+   "rain_point": {
+    "lon": 90.62022,
+    "lat": 23.7135,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.5,
+    "lat": 23.75,
+    "key": "90.50,23.75",
+    "share_of_district_area": 0.5616
+   },
+   "cells": [
+    {
+     "lon": 90.5,
+     "lat": 23.75,
+     "key": "90.50,23.75",
+     "area_share": 0.5616,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.75,
+     "lat": 23.75,
+     "key": "90.75,23.75",
+     "area_share": 0.2612,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 23.5,
+     "key": "90.50,23.50",
+     "area_share": 0.1543,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 1,
+   "share_of_area_in_kept_cells": 0.9772
+  },
+  {
+   "pcode": "BD3068",
+   "name": "Narsingdi",
+   "rain_site_id": "district-BD3068",
+   "rain_point": {
+    "lon": 90.80674,
+    "lat": 24.00614,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.75,
+    "lat": 24.0,
+    "key": "90.75,24.00",
+    "share_of_district_area": 0.5599
+   },
+   "cells": [
+    {
+     "lon": 90.75,
+     "lat": 24.0,
+     "key": "90.75,24.00",
+     "area_share": 0.5599,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.0,
+     "lat": 24.0,
+     "key": "91.00,24.00",
+     "area_share": 0.1641,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 24.25,
+     "key": "90.75,24.25",
+     "area_share": 0.1495,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 23.75,
+     "key": "90.75,23.75",
+     "area_share": 0.0934,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9669
+  },
+  {
+   "pcode": "BD3082",
+   "name": "Rajbari",
+   "rain_site_id": "district-BD3082",
+   "rain_point": {
+    "lon": 89.57246,
+    "lat": 23.73478,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.5,
+    "lat": 23.75,
+    "key": "89.50,23.75",
+    "share_of_district_area": 0.4917
+   },
+   "cells": [
+    {
+     "lon": 89.5,
+     "lat": 23.75,
+     "key": "89.50,23.75",
+     "area_share": 0.4917,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.75,
+     "lat": 23.75,
+     "key": "89.75,23.75",
+     "area_share": 0.3157,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 23.75,
+     "key": "89.25,23.75",
+     "area_share": 0.091,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.8985
+  },
+  {
+   "pcode": "BD3086",
+   "name": "Shariatpur",
+   "rain_site_id": "district-BD3086",
+   "rain_point": {
+    "lon": 90.41977,
+    "lat": 23.22462,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.5,
+    "lat": 23.25,
+    "key": "90.50,23.25",
+    "share_of_district_area": 0.4686
+   },
+   "cells": [
+    {
+     "lon": 90.5,
+     "lat": 23.25,
+     "key": "90.50,23.25",
+     "area_share": 0.4686,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.25,
+     "lat": 23.25,
+     "key": "90.25,23.25",
+     "area_share": 0.2639,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 23.0,
+     "key": "90.50,23.00",
+     "area_share": 0.1335,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 23.5,
+     "key": "90.25,23.50",
+     "area_share": 0.07,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.936
+  },
+  {
+   "pcode": "BD3093",
+   "name": "Tangail",
+   "rain_site_id": "district-BD3093",
+   "rain_point": {
+    "lon": 90.00344,
+    "lat": 24.38037,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.0,
+    "lat": 24.5,
+    "key": "90.00,24.50",
+    "share_of_district_area": 0.2083
+   },
+   "cells": [
+    {
+     "lon": 90.0,
+     "lat": 24.25,
+     "key": "90.00,24.25",
+     "area_share": 0.2083,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 24.5,
+     "key": "90.00,24.50",
+     "area_share": 0.2083,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.25,
+     "lat": 24.25,
+     "key": "90.25,24.25",
+     "area_share": 0.1099,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 24.75,
+     "key": "90.00,24.75",
+     "area_share": 0.1037,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 24.0,
+     "key": "90.00,24.00",
+     "area_share": 0.0908,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.5,
+     "key": "89.75,24.50",
+     "area_share": 0.0859,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.25,
+     "key": "89.75,24.25",
+     "area_share": 0.073,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 24.5,
+     "key": "90.25,24.50",
+     "area_share": 0.0581,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.938
+  },
+  {
+   "pcode": "BD4001",
+   "name": "Bagerhat",
+   "rain_site_id": "district-BD4001",
+   "rain_point": {
+    "lon": 89.76138,
+    "lat": 22.35368,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.75,
+    "lat": 22.25,
+    "key": "89.75,22.25",
+    "share_of_district_area": 0.1713
+   },
+   "cells": [
+    {
+     "lon": 89.75,
+     "lat": 22.0,
+     "key": "89.75,22.00",
+     "area_share": 0.1751,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 22.5,
+     "key": "89.75,22.50",
+     "area_share": 0.1748,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 22.25,
+     "key": "89.75,22.25",
+     "area_share": 0.1713,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.75,
+     "lat": 22.75,
+     "key": "89.75,22.75",
+     "area_share": 0.1548,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 21.75,
+     "key": "89.75,21.75",
+     "area_share": 0.0676,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 12,
+   "share_of_area_in_kept_cells": 0.7436
+  },
+  {
+   "pcode": "BD4018",
+   "name": "Chuadanga",
+   "rain_site_id": "district-BD4018",
+   "rain_point": {
+    "lon": 88.82425,
+    "lat": 23.60387,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 88.75,
+    "lat": 23.5,
+    "key": "88.75,23.50",
+    "share_of_district_area": 0.3715
+   },
+   "cells": [
+    {
+     "lon": 88.75,
+     "lat": 23.5,
+     "key": "88.75,23.50",
+     "area_share": 0.3715,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.0,
+     "lat": 23.75,
+     "key": "89.00,23.75",
+     "area_share": 0.2319,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 23.75,
+     "key": "88.75,23.75",
+     "area_share": 0.2203,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 23.5,
+     "key": "89.00,23.50",
+     "area_share": 0.176,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 0,
+   "share_of_area_in_kept_cells": 0.9997
+  },
+  {
+   "pcode": "BD4041",
+   "name": "Jashore",
+   "rain_site_id": "district-BD4041",
+   "rain_point": {
+    "lon": 89.12469,
+    "lat": 23.08541,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.0,
+    "lat": 23.0,
+    "key": "89.00,23.00",
+    "share_of_district_area": 0.2131
+   },
+   "cells": [
+    {
+     "lon": 89.25,
+     "lat": 23.0,
+     "key": "89.25,23.00",
+     "area_share": 0.2678,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 23.0,
+     "key": "89.00,23.00",
+     "area_share": 0.2131,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.25,
+     "lat": 23.25,
+     "key": "89.25,23.25",
+     "area_share": 0.2064,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 23.25,
+     "key": "89.00,23.25",
+     "area_share": 0.1664,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 23.0,
+     "key": "89.50,23.00",
+     "area_share": 0.0705,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9242
+  },
+  {
+   "pcode": "BD4044",
+   "name": "Jhenaidah",
+   "rain_site_id": "district-BD4044",
+   "rain_point": {
+    "lon": 89.12321,
+    "lat": 23.49526,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.0,
+    "lat": 23.5,
+    "key": "89.00,23.50",
+    "share_of_district_area": 0.2552
+   },
+   "cells": [
+    {
+     "lon": 89.25,
+     "lat": 23.5,
+     "key": "89.25,23.50",
+     "area_share": 0.2556,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 23.5,
+     "key": "89.00,23.50",
+     "area_share": 0.2552,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.25,
+     "lat": 23.75,
+     "key": "89.25,23.75",
+     "area_share": 0.1471,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 23.25,
+     "key": "88.75,23.25",
+     "area_share": 0.1148,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 23.25,
+     "key": "89.00,23.25",
+     "area_share": 0.1015,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 23.75,
+     "key": "89.00,23.75",
+     "area_share": 0.0671,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 23.25,
+     "key": "89.25,23.25",
+     "area_share": 0.0539,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 1,
+   "share_of_area_in_kept_cells": 0.9952
+  },
+  {
+   "pcode": "BD4047",
+   "name": "Khulna",
+   "rain_site_id": "district-BD4047",
+   "rain_point": {
+    "lon": 89.43946,
+    "lat": 22.33618,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.5,
+    "lat": 22.25,
+    "key": "89.50,22.25",
+    "share_of_district_area": 0.1371
+   },
+   "cells": [
+    {
+     "lon": 89.5,
+     "lat": 22.75,
+     "key": "89.50,22.75",
+     "area_share": 0.1431,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 22.25,
+     "key": "89.50,22.25",
+     "area_share": 0.1371,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.5,
+     "lat": 22.5,
+     "key": "89.50,22.50",
+     "area_share": 0.1312,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 22.0,
+     "key": "89.50,22.00",
+     "area_share": 0.121,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 21.75,
+     "key": "89.50,21.75",
+     "area_share": 0.1118,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 22.5,
+     "key": "89.25,22.50",
+     "area_share": 0.0782,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 23.0,
+     "key": "89.50,23.00",
+     "area_share": 0.0573,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 22.25,
+     "key": "89.25,22.25",
+     "area_share": 0.0541,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 22.75,
+     "key": "89.25,22.75",
+     "area_share": 0.0521,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 5,
+   "share_of_area_in_kept_cells": 0.8861
+  },
+  {
+   "pcode": "BD4050",
+   "name": "Kushtia",
+   "rain_site_id": "district-BD4050",
+   "rain_point": {
+    "lon": 88.97964,
+    "lat": 23.95566,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.0,
+    "lat": 24.0,
+    "key": "89.00,24.00",
+    "share_of_district_area": 0.332
+   },
+   "cells": [
+    {
+     "lon": 89.0,
+     "lat": 24.0,
+     "key": "89.00,24.00",
+     "area_share": 0.332,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.25,
+     "lat": 23.75,
+     "key": "89.25,23.75",
+     "area_share": 0.1882,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 23.75,
+     "key": "89.00,23.75",
+     "area_share": 0.1846,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 24.0,
+     "key": "88.75,24.00",
+     "area_share": 0.176,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 24.0,
+     "key": "89.25,24.00",
+     "area_share": 0.0914,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9721
+  },
+  {
+   "pcode": "BD4055",
+   "name": "Magura",
+   "rain_site_id": "district-BD4055",
+   "rain_point": {
+    "lon": 89.45694,
+    "lat": 23.4713,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.5,
+    "lat": 23.5,
+    "key": "89.50,23.50",
+    "share_of_district_area": 0.4729
+   },
+   "cells": [
+    {
+     "lon": 89.5,
+     "lat": 23.5,
+     "key": "89.50,23.50",
+     "area_share": 0.4729,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.5,
+     "lat": 23.25,
+     "key": "89.50,23.25",
+     "area_share": 0.2168,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 23.5,
+     "key": "89.25,23.50",
+     "area_share": 0.1964,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 23.25,
+     "key": "89.25,23.25",
+     "area_share": 0.068,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.9541
+  },
+  {
+   "pcode": "BD4057",
+   "name": "Meherpur",
+   "rain_site_id": "district-BD4057",
+   "rain_point": {
+    "lon": 88.70053,
+    "lat": 23.7882,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 88.75,
+    "lat": 23.75,
+    "key": "88.75,23.75",
+    "share_of_district_area": 0.6136
+   },
+   "cells": [
+    {
+     "lon": 88.75,
+     "lat": 23.75,
+     "key": "88.75,23.75",
+     "area_share": 0.6136,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 88.75,
+     "lat": 24.0,
+     "key": "88.75,24.00",
+     "area_share": 0.1853,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 23.75,
+     "key": "88.50,23.75",
+     "area_share": 0.1823,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9812
+  },
+  {
+   "pcode": "BD4065",
+   "name": "Narail",
+   "rain_site_id": "district-BD4065",
+   "rain_point": {
+    "lon": 89.57256,
+    "lat": 23.13826,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.5,
+    "lat": 23.25,
+    "key": "89.50,23.25",
+    "share_of_district_area": 0.4048
+   },
+   "cells": [
+    {
+     "lon": 89.5,
+     "lat": 23.25,
+     "key": "89.50,23.25",
+     "area_share": 0.4048,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.5,
+     "lat": 23.0,
+     "key": "89.50,23.00",
+     "area_share": 0.2776,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 23.0,
+     "key": "89.75,23.00",
+     "area_share": 0.1981,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 23.25,
+     "key": "89.75,23.25",
+     "area_share": 0.1195,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 0,
+   "share_of_area_in_kept_cells": 1.0
+  },
+  {
+   "pcode": "BD4087",
+   "name": "Satkhira",
+   "rain_site_id": "district-BD4087",
+   "rain_point": {
+    "lon": 89.15185,
+    "lat": 22.29601,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.25,
+    "lat": 22.25,
+    "key": "89.25,22.25",
+    "share_of_district_area": 0.119
+   },
+   "cells": [
+    {
+     "lon": 89.25,
+     "lat": 22.0,
+     "key": "89.25,22.00",
+     "area_share": 0.142,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 22.75,
+     "key": "89.00,22.75",
+     "area_share": 0.1316,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 21.75,
+     "key": "89.25,21.75",
+     "area_share": 0.1208,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 22.25,
+     "key": "89.25,22.25",
+     "area_share": 0.119,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.0,
+     "lat": 22.5,
+     "key": "89.00,22.50",
+     "area_share": 0.1112,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 22.75,
+     "key": "89.25,22.75",
+     "area_share": 0.0931,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 22.5,
+     "key": "89.25,22.50",
+     "area_share": 0.0919,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 22.25,
+     "key": "89.00,22.25",
+     "area_share": 0.0668,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.8763
+  },
+  {
+   "pcode": "BD4539",
+   "name": "Jamalpur",
+   "rain_site_id": "district-BD4539",
+   "rain_point": {
+    "lon": 89.77809,
+    "lat": 25.00369,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.75,
+    "lat": 25.0,
+    "key": "89.75,25.00",
+    "share_of_district_area": 0.2891
+   },
+   "cells": [
+    {
+     "lon": 89.75,
+     "lat": 25.0,
+     "key": "89.75,25.00",
+     "area_share": 0.2891,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.75,
+     "lat": 25.25,
+     "key": "89.75,25.25",
+     "area_share": 0.2018,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 24.75,
+     "key": "90.00,24.75",
+     "area_share": 0.1616,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.75,
+     "key": "89.75,24.75",
+     "area_share": 0.1615,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.0,
+     "lat": 25.0,
+     "key": "90.00,25.00",
+     "area_share": 0.0952,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 5,
+   "share_of_area_in_kept_cells": 0.9091
+  },
+  {
+   "pcode": "BD4561",
+   "name": "Mymensingh",
+   "rain_site_id": "district-BD4561",
+   "rain_point": {
+    "lon": 90.41799,
+    "lat": 24.7225,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.5,
+    "lat": 24.75,
+    "key": "90.50,24.75",
+    "share_of_district_area": 0.1532
+   },
+   "cells": [
+    {
+     "lon": 90.5,
+     "lat": 24.5,
+     "key": "90.50,24.50",
+     "area_share": 0.1555,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 24.75,
+     "key": "90.50,24.75",
+     "area_share": 0.1532,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.25,
+     "lat": 24.75,
+     "key": "90.25,24.75",
+     "area_share": 0.1452,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 24.5,
+     "key": "90.25,24.50",
+     "area_share": 0.1166,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 25.0,
+     "key": "90.50,25.00",
+     "area_share": 0.1158,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 25.0,
+     "key": "90.25,25.00",
+     "area_share": 0.0815,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 24.5,
+     "key": "90.75,24.50",
+     "area_share": 0.0618,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 24.25,
+     "key": "90.50,24.25",
+     "area_share": 0.0525,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 6,
+   "share_of_area_in_kept_cells": 0.8822
+  },
+  {
+   "pcode": "BD4572",
+   "name": "Netrakona",
+   "rain_site_id": "district-BD4572",
+   "rain_point": {
+    "lon": 90.79224,
+    "lat": 24.88612,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.75,
+    "lat": 25.0,
+    "key": "90.75,25.00",
+    "share_of_district_area": 0.2498
+   },
+   "cells": [
+    {
+     "lon": 90.75,
+     "lat": 25.0,
+     "key": "90.75,25.00",
+     "area_share": 0.2498,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.0,
+     "lat": 24.75,
+     "key": "91.00,24.75",
+     "area_share": 0.2466,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.75,
+     "lat": 24.75,
+     "key": "90.75,24.75",
+     "area_share": 0.1891,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 25.0,
+     "key": "91.00,25.00",
+     "area_share": 0.0924,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.5,
+     "lat": 25.0,
+     "key": "90.50,25.00",
+     "area_share": 0.0709,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 7,
+   "share_of_area_in_kept_cells": 0.8488
+  },
+  {
+   "pcode": "BD4589",
+   "name": "Sherpur",
+   "rain_site_id": "district-BD4589",
+   "rain_point": {
+    "lon": 90.0964,
+    "lat": 25.09363,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 90.0,
+    "lat": 25.0,
+    "key": "90.00,25.00",
+    "share_of_district_area": 0.3791
+   },
+   "cells": [
+    {
+     "lon": 90.0,
+     "lat": 25.0,
+     "key": "90.00,25.00",
+     "area_share": 0.3791,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 90.0,
+     "lat": 25.25,
+     "key": "90.00,25.25",
+     "area_share": 0.27,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 25.0,
+     "key": "90.25,25.00",
+     "area_share": 0.2468,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 90.25,
+     "lat": 25.25,
+     "key": "90.25,25.25",
+     "area_share": 0.1041,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 0,
+   "share_of_area_in_kept_cells": 1.0
+  },
+  {
+   "pcode": "BD5010",
+   "name": "Bogura",
+   "rain_site_id": "district-BD5010",
+   "rain_point": {
+    "lon": 89.34127,
+    "lat": 24.82867,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.25,
+    "lat": 24.75,
+    "key": "89.25,24.75",
+    "share_of_district_area": 0.2288
+   },
+   "cells": [
+    {
+     "lon": 89.25,
+     "lat": 24.75,
+     "key": "89.25,24.75",
+     "area_share": 0.2288,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.5,
+     "lat": 24.75,
+     "key": "89.50,24.75",
+     "area_share": 0.2196,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 25.0,
+     "key": "89.50,25.00",
+     "area_share": 0.1719,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 25.0,
+     "key": "89.25,25.00",
+     "area_share": 0.1583,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 24.5,
+     "key": "89.50,24.50",
+     "area_share": 0.0614,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 24.75,
+     "key": "89.00,24.75",
+     "area_share": 0.0595,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.8995
+  },
+  {
+   "pcode": "BD5038",
+   "name": "Joypurhat",
+   "rain_site_id": "district-BD5038",
+   "rain_point": {
+    "lon": 89.09202,
+    "lat": 25.06105,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.0,
+    "lat": 25.0,
+    "key": "89.00,25.00",
+    "share_of_district_area": 0.3684
+   },
+   "cells": [
+    {
+     "lon": 89.0,
+     "lat": 25.0,
+     "key": "89.00,25.00",
+     "area_share": 0.3684,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.0,
+     "lat": 25.25,
+     "key": "89.00,25.25",
+     "area_share": 0.2904,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 25.0,
+     "key": "89.25,25.00",
+     "area_share": 0.2109,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 25.25,
+     "key": "89.25,25.25",
+     "area_share": 0.116,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 1,
+   "share_of_area_in_kept_cells": 0.9858
+  },
+  {
+   "pcode": "BD5064",
+   "name": "Naogaon",
+   "rain_site_id": "district-BD5064",
+   "rain_point": {
+    "lon": 88.7364,
+    "lat": 24.87384,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 88.75,
+    "lat": 24.75,
+    "key": "88.75,24.75",
+    "share_of_district_area": 0.177
+   },
+   "cells": [
+    {
+     "lon": 88.75,
+     "lat": 25.0,
+     "key": "88.75,25.00",
+     "area_share": 0.2034,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 24.75,
+     "key": "88.75,24.75",
+     "area_share": 0.177,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.0,
+     "lat": 24.75,
+     "key": "89.00,24.75",
+     "area_share": 0.1452,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 25.0,
+     "key": "88.50,25.00",
+     "area_share": 0.1446,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 24.75,
+     "key": "88.50,24.75",
+     "area_share": 0.0945,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 25.0,
+     "key": "89.00,25.00",
+     "area_share": 0.0895,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 25.25,
+     "key": "88.75,25.25",
+     "area_share": 0.0573,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.9114
+  },
+  {
+   "pcode": "BD5069",
+   "name": "Natore",
+   "rain_site_id": "district-BD5069",
+   "rain_point": {
+    "lon": 89.09081,
+    "lat": 24.39455,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.0,
+    "lat": 24.5,
+    "key": "89.00,24.50",
+    "share_of_district_area": 0.2453
+   },
+   "cells": [
+    {
+     "lon": 89.0,
+     "lat": 24.25,
+     "key": "89.00,24.25",
+     "area_share": 0.3271,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 24.5,
+     "key": "89.25,24.50",
+     "area_share": 0.2474,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 24.5,
+     "key": "89.00,24.50",
+     "area_share": 0.2453,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.25,
+     "lat": 24.25,
+     "key": "89.25,24.25",
+     "area_share": 0.1537,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.9735
+  },
+  {
+   "pcode": "BD5070",
+   "name": "Chapainababganj",
+   "rain_site_id": "district-BD5070",
+   "rain_point": {
+    "lon": 88.26137,
+    "lat": 24.69532,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 88.25,
+    "lat": 24.75,
+    "key": "88.25,24.75",
+    "share_of_district_area": 0.4045
+   },
+   "cells": [
+    {
+     "lon": 88.25,
+     "lat": 24.75,
+     "key": "88.25,24.75",
+     "area_share": 0.4045,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 88.25,
+     "lat": 24.5,
+     "key": "88.25,24.50",
+     "area_share": 0.2151,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 24.75,
+     "key": "88.50,24.75",
+     "area_share": 0.1362,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.0,
+     "lat": 24.75,
+     "key": "88.00,24.75",
+     "area_share": 0.0846,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.25,
+     "lat": 25.0,
+     "key": "88.25,25.00",
+     "area_share": 0.0754,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 25.0,
+     "key": "88.50,25.00",
+     "area_share": 0.0528,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.9686
+  },
+  {
+   "pcode": "BD5076",
+   "name": "Pabna",
+   "rain_site_id": "district-BD5076",
+   "rain_point": {
+    "lon": 89.33896,
+    "lat": 24.07841,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.25,
+    "lat": 24.0,
+    "key": "89.25,24.00",
+    "share_of_district_area": 0.23
+   },
+   "cells": [
+    {
+     "lon": 89.5,
+     "lat": 24.0,
+     "key": "89.50,24.00",
+     "area_share": 0.2837,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 24.0,
+     "key": "89.25,24.00",
+     "area_share": 0.23,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.25,
+     "lat": 24.25,
+     "key": "89.25,24.25",
+     "area_share": 0.164,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 24.25,
+     "key": "89.50,24.25",
+     "area_share": 0.0983,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.0,
+     "key": "89.75,24.00",
+     "area_share": 0.0676,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 24.0,
+     "key": "89.00,24.00",
+     "area_share": 0.0638,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9074
+  },
+  {
+   "pcode": "BD5081",
+   "name": "Rajshahi",
+   "rain_site_id": "district-BD5081",
+   "rain_point": {
+    "lon": 88.59819,
+    "lat": 24.41911,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 88.5,
+    "lat": 24.5,
+    "key": "88.50,24.50",
+    "share_of_district_area": 0.2845
+   },
+   "cells": [
+    {
+     "lon": 88.75,
+     "lat": 24.5,
+     "key": "88.75,24.50",
+     "area_share": 0.2895,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 24.5,
+     "key": "88.50,24.50",
+     "area_share": 0.2845,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 88.75,
+     "lat": 24.25,
+     "key": "88.75,24.25",
+     "area_share": 0.1721,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.25,
+     "lat": 24.5,
+     "key": "88.25,24.50",
+     "area_share": 0.0615,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 24.75,
+     "key": "88.50,24.75",
+     "area_share": 0.06,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 5,
+   "share_of_area_in_kept_cells": 0.8677
+  },
+  {
+   "pcode": "BD5088",
+   "name": "Sirajganj",
+   "rain_site_id": "district-BD5088",
+   "rain_point": {
+    "lon": 89.53022,
+    "lat": 24.39788,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.5,
+    "lat": 24.5,
+    "key": "89.50,24.50",
+    "share_of_district_area": 0.2076
+   },
+   "cells": [
+    {
+     "lon": 89.5,
+     "lat": 24.5,
+     "key": "89.50,24.50",
+     "area_share": 0.2076,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.5,
+     "lat": 24.25,
+     "key": "89.50,24.25",
+     "area_share": 0.1862,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.25,
+     "key": "89.75,24.25",
+     "area_share": 0.1816,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.5,
+     "key": "89.75,24.50",
+     "area_share": 0.1531,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.75,
+     "key": "89.75,24.75",
+     "area_share": 0.0968,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 24.0,
+     "key": "89.75,24.00",
+     "area_share": 0.0715,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 24.5,
+     "key": "89.25,24.50",
+     "area_share": 0.0674,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9642
+  },
+  {
+   "pcode": "BD5527",
+   "name": "Dinajpur",
+   "rain_site_id": "district-BD5527",
+   "rain_point": {
+    "lon": 88.72329,
+    "lat": 25.6431,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 88.75,
+    "lat": 25.75,
+    "key": "88.75,25.75",
+    "share_of_district_area": 0.187
+   },
+   "cells": [
+    {
+     "lon": 88.75,
+     "lat": 25.75,
+     "key": "88.75,25.75",
+     "area_share": 0.187,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.0,
+     "lat": 25.5,
+     "key": "89.00,25.50",
+     "area_share": 0.1784,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 25.75,
+     "key": "88.50,25.75",
+     "area_share": 0.1686,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 25.5,
+     "key": "88.75,25.50",
+     "area_share": 0.1204,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 25.25,
+     "key": "89.00,25.25",
+     "area_share": 0.0705,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 26.0,
+     "key": "88.75,26.00",
+     "area_share": 0.0682,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 25.25,
+     "key": "89.25,25.25",
+     "area_share": 0.0596,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 26.0,
+     "key": "88.50,26.00",
+     "area_share": 0.0544,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.9069
+  },
+  {
+   "pcode": "BD5532",
+   "name": "Gaibandha",
+   "rain_site_id": "district-BD5532",
+   "rain_point": {
+    "lon": 89.53509,
+    "lat": 25.33951,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.5,
+    "lat": 25.25,
+    "key": "89.50,25.25",
+    "share_of_district_area": 0.3242
+   },
+   "cells": [
+    {
+     "lon": 89.5,
+     "lat": 25.25,
+     "key": "89.50,25.25",
+     "area_share": 0.3242,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.5,
+     "lat": 25.5,
+     "key": "89.50,25.50",
+     "area_share": 0.2428,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.25,
+     "lat": 25.25,
+     "key": "89.25,25.25",
+     "area_share": 0.1383,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 25.25,
+     "key": "89.75,25.25",
+     "area_share": 0.1124,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 25.0,
+     "key": "89.50,25.00",
+     "area_share": 0.0909,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 25.5,
+     "key": "89.75,25.50",
+     "area_share": 0.0614,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.97
+  },
+  {
+   "pcode": "BD5549",
+   "name": "Kurigram",
+   "rain_site_id": "district-BD5549",
+   "rain_point": {
+    "lon": 89.64323,
+    "lat": 25.80629,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.75,
+    "lat": 25.75,
+    "key": "89.75,25.75",
+    "share_of_district_area": 0.2669
+   },
+   "cells": [
+    {
+     "lon": 89.75,
+     "lat": 25.75,
+     "key": "89.75,25.75",
+     "area_share": 0.2669,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.75,
+     "lat": 26.0,
+     "key": "89.75,26.00",
+     "area_share": 0.2412,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.75,
+     "lat": 25.5,
+     "key": "89.75,25.50",
+     "area_share": 0.2062,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 25.75,
+     "key": "89.50,25.75",
+     "area_share": 0.1447,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 26.0,
+     "key": "89.50,26.00",
+     "area_share": 0.0753,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 5,
+   "share_of_area_in_kept_cells": 0.9343
+  },
+  {
+   "pcode": "BD5552",
+   "name": "Lalmonirhat",
+   "rain_site_id": "district-BD5552",
+   "rain_point": {
+    "lon": 89.14655,
+    "lat": 26.12372,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.25,
+    "lat": 26.0,
+    "key": "89.25,26.00",
+    "share_of_district_area": 0.3772
+   },
+   "cells": [
+    {
+     "lon": 89.25,
+     "lat": 26.0,
+     "key": "89.25,26.00",
+     "area_share": 0.3772,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.0,
+     "lat": 26.25,
+     "key": "89.00,26.25",
+     "area_share": 0.2124,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 26.0,
+     "key": "89.50,26.00",
+     "area_share": 0.1702,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 25.75,
+     "key": "89.50,25.75",
+     "area_share": 0.0961,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 26.5,
+     "key": "89.00,26.50",
+     "area_share": 0.0661,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.922
+  },
+  {
+   "pcode": "BD5573",
+   "name": "Nilphamari",
+   "rain_site_id": "district-BD5573",
+   "rain_point": {
+    "lon": 88.92345,
+    "lat": 26.02307,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.0,
+    "lat": 26.0,
+    "key": "89.00,26.00",
+    "share_of_district_area": 0.3978
+   },
+   "cells": [
+    {
+     "lon": 89.0,
+     "lat": 26.0,
+     "key": "89.00,26.00",
+     "area_share": 0.3978,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 88.75,
+     "lat": 26.0,
+     "key": "88.75,26.00",
+     "area_share": 0.183,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 26.25,
+     "key": "89.00,26.25",
+     "area_share": 0.1688,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 25.75,
+     "key": "89.00,25.75",
+     "area_share": 0.123,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 26.25,
+     "key": "88.75,26.25",
+     "area_share": 0.0961,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 2,
+   "share_of_area_in_kept_cells": 0.9687
+  },
+  {
+   "pcode": "BD5577",
+   "name": "Panchagarh",
+   "rain_site_id": "district-BD5577",
+   "rain_point": {
+    "lon": 88.58612,
+    "lat": 26.31974,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 88.5,
+    "lat": 26.25,
+    "key": "88.50,26.25",
+    "share_of_district_area": 0.3453
+   },
+   "cells": [
+    {
+     "lon": 88.5,
+     "lat": 26.25,
+     "key": "88.50,26.25",
+     "area_share": 0.3453,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 88.75,
+     "lat": 26.25,
+     "key": "88.75,26.25",
+     "area_share": 0.2752,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 26.5,
+     "key": "88.50,26.50",
+     "area_share": 0.1968,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.75,
+     "lat": 26.0,
+     "key": "88.75,26.00",
+     "area_share": 0.1138,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.9311
+  },
+  {
+   "pcode": "BD5585",
+   "name": "Rangpur",
+   "rain_site_id": "district-BD5585",
+   "rain_point": {
+    "lon": 89.25997,
+    "lat": 25.63432,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 89.25,
+    "lat": 25.75,
+    "key": "89.25,25.75",
+    "share_of_district_area": 0.2829
+   },
+   "cells": [
+    {
+     "lon": 89.25,
+     "lat": 25.75,
+     "key": "89.25,25.75",
+     "area_share": 0.2829,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 89.25,
+     "lat": 25.5,
+     "key": "89.25,25.50",
+     "area_share": 0.2783,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.0,
+     "lat": 25.75,
+     "key": "89.00,25.75",
+     "area_share": 0.163,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 25.75,
+     "key": "89.50,25.75",
+     "area_share": 0.1029,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 89.5,
+     "lat": 25.5,
+     "key": "89.50,25.50",
+     "area_share": 0.0533,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.8804
+  },
+  {
+   "pcode": "BD5594",
+   "name": "Thakurgaon",
+   "rain_site_id": "district-BD5594",
+   "rain_point": {
+    "lon": 88.31014,
+    "lat": 25.93636,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 88.25,
+    "lat": 26.0,
+    "key": "88.25,26.00",
+    "share_of_district_area": 0.3505
+   },
+   "cells": [
+    {
+     "lon": 88.25,
+     "lat": 26.0,
+     "key": "88.25,26.00",
+     "area_share": 0.3505,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 88.5,
+     "lat": 26.0,
+     "key": "88.50,26.00",
+     "area_share": 0.2799,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.25,
+     "lat": 25.75,
+     "key": "88.25,25.75",
+     "area_share": 0.1524,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.5,
+     "lat": 26.25,
+     "key": "88.50,26.25",
+     "area_share": 0.0866,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 88.25,
+     "lat": 26.25,
+     "key": "88.25,26.25",
+     "area_share": 0.0698,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 4,
+   "share_of_area_in_kept_cells": 0.9391
+  },
+  {
+   "pcode": "BD6036",
+   "name": "Habiganj",
+   "rain_site_id": "district-BD6036",
+   "rain_point": {
+    "lon": 91.43314,
+    "lat": 24.33228,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 91.5,
+    "lat": 24.25,
+    "key": "91.50,24.25",
+    "share_of_district_area": 0.2656
+   },
+   "cells": [
+    {
+     "lon": 91.5,
+     "lat": 24.25,
+     "key": "91.50,24.25",
+     "area_share": 0.2656,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.5,
+     "lat": 24.5,
+     "key": "91.50,24.50",
+     "area_share": 0.2603,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 24.5,
+     "key": "91.25,24.50",
+     "area_share": 0.1533,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 24.25,
+     "key": "91.25,24.25",
+     "area_share": 0.1448,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 8,
+   "share_of_area_in_kept_cells": 0.824
+  },
+  {
+   "pcode": "BD6058",
+   "name": "Moulvibazar",
+   "rain_site_id": "district-BD6058",
+   "rain_point": {
+    "lon": 91.88353,
+    "lat": 24.48772,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 92.0,
+    "lat": 24.5,
+    "key": "92.00,24.50",
+    "share_of_district_area": 0.2584
+   },
+   "cells": [
+    {
+     "lon": 92.0,
+     "lat": 24.5,
+     "key": "92.00,24.50",
+     "area_share": 0.2584,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.75,
+     "lat": 24.5,
+     "key": "91.75,24.50",
+     "area_share": 0.2445,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 24.25,
+     "key": "91.75,24.25",
+     "area_share": 0.1887,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 24.75,
+     "key": "92.25,24.75",
+     "area_share": 0.1049,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.25,
+     "lat": 24.5,
+     "key": "92.25,24.50",
+     "area_share": 0.0642,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 24.75,
+     "key": "92.00,24.75",
+     "area_share": 0.0602,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 24.25,
+     "key": "92.00,24.25",
+     "area_share": 0.0576,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 3,
+   "share_of_area_in_kept_cells": 0.9785
+  },
+  {
+   "pcode": "BD6090",
+   "name": "Sunamganj",
+   "rain_site_id": "district-BD6090",
+   "rain_point": {
+    "lon": 91.3907,
+    "lat": 24.88794,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 91.5,
+    "lat": 25.0,
+    "key": "91.50,25.00",
+    "share_of_district_area": 0.1907
+   },
+   "cells": [
+    {
+     "lon": 91.25,
+     "lat": 25.0,
+     "key": "91.25,25.00",
+     "area_share": 0.1907,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.5,
+     "lat": 25.0,
+     "key": "91.50,25.00",
+     "area_share": 0.1907,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 91.5,
+     "lat": 24.75,
+     "key": "91.50,24.75",
+     "area_share": 0.1562,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 24.75,
+     "key": "91.25,24.75",
+     "area_share": 0.1421,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.0,
+     "lat": 25.0,
+     "key": "91.00,25.00",
+     "area_share": 0.1201,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 25.0,
+     "key": "91.75,25.00",
+     "area_share": 0.0557,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.25,
+     "lat": 25.25,
+     "key": "91.25,25.25",
+     "area_share": 0.0506,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 6,
+   "share_of_area_in_kept_cells": 0.906
+  },
+  {
+   "pcode": "BD6091",
+   "name": "Sylhet",
+   "rain_site_id": "district-BD6091",
+   "rain_point": {
+    "lon": 91.96237,
+    "lat": 24.89076,
+    "inside_district": true
+   },
+   "rain_point_cell": {
+    "lon": 92.0,
+    "lat": 25.0,
+    "key": "92.00,25.00",
+    "share_of_district_area": 0.2043
+   },
+   "cells": [
+    {
+     "lon": 92.0,
+     "lat": 25.0,
+     "key": "92.00,25.00",
+     "area_share": 0.2043,
+     "is_rain_point_cell": true
+    },
+    {
+     "lon": 92.25,
+     "lat": 25.0,
+     "key": "92.25,25.00",
+     "area_share": 0.1683,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 24.75,
+     "key": "91.75,24.75",
+     "area_share": 0.1682,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 92.0,
+     "lat": 24.75,
+     "key": "92.00,24.75",
+     "area_share": 0.1575,
+     "is_rain_point_cell": false
+    },
+    {
+     "lon": 91.75,
+     "lat": 25.0,
+     "key": "91.75,25.00",
+     "area_share": 0.1447,
+     "is_rain_point_cell": false
+    }
+   ],
+   "cells_below_5pct_ignored": 7,
+   "share_of_area_in_kept_cells": 0.8429
+  }
+ ],
+ "summary": {
+  "districts": 64,
+  "distinct_cells_kept": 231,
+  "median_share_of_area_covered_by_the_rain_point_cell": 0.266,
+  "min_share": 0.057,
+  "districts_whose_point_cell_covers_less_than_half": 61,
+  "districts_with_2_or_more_cells": 64,
+  "districts_with_4_or_more_cells": 58,
+  "max_cells": 9,
+  "cells_to_fetch_beyond_the_64_points": 167,
+  "two_districts_in_one_cell": 0
+ },
+ "limits": [
+  "ERA5 has 0.25 degree resolution: more sample points inside one cell return the SAME value. Finer rain needs a finer source (satellite or radar rain), which is not available here.",
+  "Open-Meteo returns the nearest LAND cell by default, so a coastal point can read a cell other than the one it sits in (Cox's Bazar, Noakhali).",
+  "Shares are planar on a simplified boundary; they are for weighting, not for area statistics."
+ ]
+}

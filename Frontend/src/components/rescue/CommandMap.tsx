@@ -28,6 +28,7 @@ import { BANGLADESH_BBOX, loadDistricts, loadDivisions, loadIndex, loadUpazilas,
 import { POLL_MS, useOpsState, type OpsMode } from "./useOpsState";
 import { useHazards } from "./useHazards";
 import { CommandMapLegend } from "./CommandMapLegend";
+import { placeText } from "./panels/ccShared";
 import {
   AREA_FILL_PAINT, AREA_LINE_PAINT, DASH_STEPS, EMPTY_FC, SATELLITE_SOURCE, STATE_COLOR, STATE_TEXT, TEAM_FALLBACK_COLOR,
   areaFeatures, areaTip, clusterBubble, districtOf, ensureStyles, geometryBounds, initials, loadVectorBaseStyle,
@@ -948,7 +949,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
           } else {
             const rest = remainingRoute(t.order.route, fraction);
             if (rest.length < 2) continue;
-            features.push({ type: "Feature", geometry: { type: "LineString", coordinates: rest }, properties: { color: t.color || "#123A42", sel: isSel } });
+            features.push({ type: "Feature", geometry: { type: "LineString", coordinates: rest }, properties: { color: t.color || "#173D32", sel: isSel } });
           }
         }
         if (features.length || drawn) (map.getSource("routes") as maplibregl.GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features });
@@ -1068,7 +1069,9 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
     box.append(row1, row2, row3);
 
     const extraParts: string[] = [];
-    if (p.place) extraParts.push(p.place);
+    // "place" is an object (village, area, landmark...) for a real request: written out, never printed as an object.
+    const placeLine = placeText(p);
+    if (placeLine) extraParts.push(placeLine);
     if (p.vulnerable.length) {
       extraParts.push(p.vulnerable.map((v) => (VULNERABLE_TEXT[v] ? (bn ? VULNERABLE_TEXT[v].bn : VULNERABLE_TEXT[v].en) : v)).join(", "));
     }
@@ -1720,26 +1723,26 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
           <div className="space-y-1.5">
             <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
               <span>{t2("Evacuation routes", "উদ্ধার ও আশ্রয় পথ")}</span>
-              <input type="checkbox" checked={showEvacRoutes} onChange={(e) => setShowEvacRoutes(e.target.checked)} className="h-3.5 w-3.5 accent-[#185A62]" />
+              <input type="checkbox" checked={showEvacRoutes} onChange={(e) => setShowEvacRoutes(e.target.checked)} className="h-3.5 w-3.5 accent-[#165B43]" />
             </label>
             <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
               <span>{t2("Shelters", "আশ্রয়কেন্দ্র")}</span>
-              <input type="checkbox" checked={showShelters} onChange={(e) => setShowShelters(e.target.checked)} className="h-3.5 w-3.5 accent-[#185A62]" />
+              <input type="checkbox" checked={showShelters} onChange={(e) => setShowShelters(e.target.checked)} className="h-3.5 w-3.5 accent-[#165B43]" />
             </label>
             {!missionView && (
               <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
                 <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" />{t2("Modelled flood areas", "মডেলের বন্যা-এলাকা")}</span>
-                <input type="checkbox" checked={showSafety} onChange={(e) => setShowSafety(e.target.checked)} className="h-3.5 w-3.5 accent-[#185A62]" />
+                <input type="checkbox" checked={showSafety} onChange={(e) => setShowSafety(e.target.checked)} className="h-3.5 w-3.5 accent-[#165B43]" />
               </label>
             )}
             <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
               <span>{t2("District borders", "জেলার সীমানা")}</span>
-              <input type="checkbox" checked={showBoundaries} onChange={(e) => setShowBoundaries(e.target.checked)} className="h-3.5 w-3.5 accent-[#185A62]" />
+              <input type="checkbox" checked={showBoundaries} onChange={(e) => setShowBoundaries(e.target.checked)} className="h-3.5 w-3.5 accent-[#165B43]" />
             </label>
             {mode !== "public" && (
               <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
                 <span className="inline-flex items-center gap-1"><Ruler className="h-3.5 w-3.5 text-slate-600" />{t2("Nearest-team links", "নিকটতম দলের দূরত্ব")}</span>
-                <input type="checkbox" checked={showLinks} onChange={(e) => setShowLinks(e.target.checked)} className="h-3.5 w-3.5 accent-[#185A62]" />
+                <input type="checkbox" checked={showLinks} onChange={(e) => setShowLinks(e.target.checked)} className="h-3.5 w-3.5 accent-[#165B43]" />
               </label>
             )}
           </div>
@@ -1799,7 +1802,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
               key={t}
               type="button"
               onClick={() => setMapType(t)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${mapType === t ? "bg-[#185A62] text-white shadow-xs" : "text-slate-600 hover:bg-slate-100"}`}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${mapType === t ? "bg-[#165B43] text-white shadow-xs" : "text-slate-600 hover:bg-slate-100"}`}
             >
               {t === "map" ? (bn ? "মানচিত্র" : "Map") : (bn ? "স্যাটেলাইট" : "Satellite")}
             </button>

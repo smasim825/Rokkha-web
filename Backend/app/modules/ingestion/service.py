@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
 from app.core.config import settings
-from app.modules.ingestion import sources
+from app.modules.ingestion import sources, validation
 from app.modules.ingestion.repository import (
     close_interrupted_runs,
     add_api_calls,
@@ -49,6 +49,9 @@ FORECAST_KINDS = {"rain_forecast", "river_forecast"}
 # Rain-forecast fetches older than this are deleted after each new fetch.
 FORECAST_KEEP_DAYS = 3
 
+# A history piece that reaches into the last two weeks is asked again for days the source had no value for yet.
+RECENT_REFETCH_DAYS = 14
+
 # Recent rain: the last days from GFS, for the days ERA5 has not delivered yet.
 RECENT_KINDS = {"rain_recent"}
 
@@ -75,6 +78,14 @@ class BudgetPaused(Exception):
 
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _tally(run: dict, counts: dict) -> None:
+    """Add one piece's validation counts to the run's running totals (stored on the run document)."""
+
+    totals = run.setdefault("validation", {"accepted": 0, "flagged": 0, "rejected": 0, "sites_rejected": 0})
+    for key in totals:
+        totals[key] += counts.get(key, 0)
 
 
 def _midnight(day: str) -> datetime:
@@ -232,15 +243,35 @@ def _year_pieces(start: str, end: str) -> list[tuple[str, str]]:
     return pieces
 
 
-def _daily_documents(kind, run_id, fetched_at, sites, results, field, value_name, unit, statistic):
+def _daily_documents(kind, run_id, fetched_at, sites, results, field, value_name, unit, statistic, first=None, last=None):
+    """-> (documents to store, quarantine records, counts). Invalid values are quarantined, never stored."""
 
-    documents = []
+    documents, quarantine = [], []
+    counts = {"accepted": 0, "flagged": 0, "rejected": 0, "sites_rejected": 0}
+    today = fetched_at.date()
 
     for site, result in zip(sites, results):
 
+        try:
+            pairs = validation.check_structure(kind, site, result, field, first=first, last=last, today=today)
+        except validation.StructuralFault as fault:
+            # The whole response for this site cannot be trusted: store nothing for it, keep the reason.
+            counts["sites_rejected"] += 1
+            quarantine.append(validation.quarantine_record(run_id, kind, site["site_id"], "*", None, [str(fault)], fetched_at))
+            continue
+
         grid = {"type": "Point", "coordinates": [result["longitude"], result["latitude"]]}
 
-        for day, value in zip(result["daily"]["time"], result["daily"][field]):
+        for day, value in pairs:
+
+            outcome, reasons = validation.check_value(kind, value, site=site)
+
+            if outcome == "rejected":
+                counts["rejected"] += 1
+                quarantine.append(validation.quarantine_record(run_id, kind, site["site_id"], day, value, reasons, fetched_at))
+                continue
+
+            counts["flagged" if outcome == "flagged" else "accepted"] += 1
 
             documents.append({
                 "_id": f"{site['site_id']}|{day}",
@@ -258,9 +289,25 @@ def _daily_documents(kind, run_id, fetched_at, sites, results, field, value_name
                 "grid_location": grid,
                 "fetched_at": fetched_at,
                 "run_id": run_id,
+                **validation.provenance(kind, outcome, reasons),
             })
 
-    return documents
+    return documents, quarantine, counts
+
+
+async def _settle(run, sites, documents, quarantine, counts, collection):
+    """Store the quarantine, refuse a piece whose responses mostly failed validation, then store the good values."""
+
+    if quarantine:
+        await upsert_documents("ingestion_quarantine", quarantine)
+
+    if sites and counts["sites_rejected"] * 2 > len(sites):
+        raise sources.SourceError(
+            f"{counts['sites_rejected']} of {len(sites)} responses failed validation (see ingestion_quarantine for run {run['_id']}); "
+            "nothing from this piece was stored."
+        )
+
+    return await upsert_documents(collection, documents)
 
 
 async def _history_piece(run, sites, start, end, collection, fetch, field, value_name, unit, statistic):
@@ -271,10 +318,16 @@ async def _history_piece(run, sites, start, end, collection, fetch, field, value
     # Forecasts: always fetch, so a newer forecast replaces the older one.
     if run["kind"] in HISTORY_KINDS:
 
-        already = await count_documents(collection, {
+        wanted = {
             "site_id": {"$in": [s["site_id"] for s in sites]},
             "date": {"$gte": _midnight(start), "$lte": _midnight(end)},
-        })
+        }
+        # A piece that reaches into the last two weeks is asked again for any day the source had no value for:
+        # ERA5 and GloFAS fill recent days late, so "missing" there means "not yet", not "never".
+        if date.fromisoformat(end) >= _utc_now().date() - timedelta(days=RECENT_REFETCH_DAYS):
+            wanted["missing"] = False
+
+        already = await count_documents(collection, wanted)
 
         if already >= len(sites) * days:
             return "skipped", 0, 0.0
@@ -289,11 +342,13 @@ async def _history_piece(run, sites, start, end, collection, fetch, field, value
     if len(results) != len(sites):
         raise sources.SourceError(f"expected {len(sites)} locations, got {len(results)}")
 
-    documents = _daily_documents(
-        run["kind"], run["_id"], fetched_at, sites, results, field, value_name, unit, statistic
+    documents, quarantine, counts = _daily_documents(
+        run["kind"], run["_id"], fetched_at, sites, results, field, value_name, unit, statistic,
+        first=date.fromisoformat(start), last=date.fromisoformat(end),
     )
+    _tally(run, counts)
 
-    return "done", await upsert_documents(collection, documents), calls
+    return "done", await _settle(run, sites, documents, quarantine, counts, collection), calls
 
 
 async def _forecast_rain_piece(run, sites, forecast_days):
@@ -309,13 +364,30 @@ async def _forecast_rain_piece(run, sites, forecast_days):
         raise sources.SourceError(f"expected {len(sites)} locations, got {len(results)}")
 
     fetch_key = fetched_at.strftime("%Y%m%dT%H%M")
-    documents = []
+    documents, quarantine = [], []
+    counts = {"accepted": 0, "flagged": 0, "rejected": 0, "sites_rejected": 0}
 
     for site, result in zip(sites, results):
 
+        try:
+            pairs = validation.check_hourly_structure(site, result, "precipitation")
+        except validation.StructuralFault as fault:
+            counts["sites_rejected"] += 1
+            quarantine.append(validation.quarantine_record(run["_id"], "rain_forecast", site["site_id"], "*", None, [str(fault)], fetched_at))
+            continue
+
         grid = {"type": "Point", "coordinates": [result["longitude"], result["latitude"]]}
 
-        for valid, value in zip(result["hourly"]["time"], result["hourly"]["precipitation"]):
+        for valid, value in pairs:
+
+            outcome, reasons = validation.check_value("rain_forecast", value)
+
+            if outcome == "rejected":
+                counts["rejected"] += 1
+                quarantine.append(validation.quarantine_record(run["_id"], "rain_forecast", site["site_id"], valid, value, reasons, fetched_at))
+                continue
+
+            counts["flagged" if outcome == "flagged" else "accepted"] += 1
 
             documents.append({
                 "_id": f"{site['site_id']}|{fetch_key}|{valid}",
@@ -329,9 +401,12 @@ async def _forecast_rain_piece(run, sites, forecast_days):
                 "grid_location": grid,
                 "fetched_at": fetched_at,
                 "run_id": run["_id"],
+                **validation.provenance("rain_forecast", outcome, reasons),
             })
 
-    written = await upsert_documents("rain_forecast_hourly", documents)
+    _tally(run, counts)
+
+    written = await _settle(run, sites, documents, quarantine, counts, "rain_forecast_hourly")
 
     # Keep only the last few days of fetches: each fetch is 24 values per site per day, and only the latest
     # is shown. Older fetches are removed so the collection stays small (MongoDB free tier).
@@ -354,16 +429,18 @@ async def _recent_rain_piece(run, sites, past_days):
     if len(results) != len(sites):
         raise sources.SourceError(f"expected {len(sites)} locations, got {len(results)}")
 
-    documents = _daily_documents(
+    documents, quarantine, counts = _daily_documents(
         run["kind"], run["_id"], fetched_at, sites, results,
         "precipitation_sum", "precipitation_mm", "mm", "24 h total, 00:00-24:00 UTC",
+        first=fetched_at.date() - timedelta(days=past_days + 1), last=fetched_at.date(),
     )
+    _tally(run, counts)
 
     # Keep finished days only: today's total is still growing.
     today = _midnight(fetched_at.date().isoformat())
     documents = [d for d in documents if d["date"] < today]
 
-    return await upsert_documents("rain_recent_daily", documents), calls
+    return await _settle(run, sites, documents, quarantine, counts, "rain_recent_daily"), calls
 
 
 async def execute_run(run_id: str) -> None:
@@ -387,7 +464,7 @@ async def execute_run(run_id: str) -> None:
                 progress["pieces_done"] += 1
                 progress["values_written"] += written
                 progress["api_calls"] += calls
-                await update_run(run_id, dict(progress))
+                await update_run(run_id, {**progress, "validation": run.get("validation")})
 
         elif run["kind"] == "rain_recent":
 
@@ -398,7 +475,7 @@ async def execute_run(run_id: str) -> None:
                 progress["pieces_done"] += 1
                 progress["values_written"] += written
                 progress["api_calls"] += calls
-                await update_run(run_id, dict(progress))
+                await update_run(run_id, {**progress, "validation": run.get("validation")})
 
         else:
 
@@ -435,7 +512,7 @@ async def execute_run(run_id: str) -> None:
                 progress["pieces_skipped" if status == "skipped" else "pieces_done"] += 1
                 progress["values_written"] += written
                 progress["api_calls"] += calls
-                await update_run(run_id, dict(progress))
+                await update_run(run_id, {**progress, "validation": run.get("validation")})
 
         await update_run(run_id, {"status": "completed", "finished_at": _utc_now()})
 
@@ -445,6 +522,7 @@ async def execute_run(run_id: str) -> None:
     except Exception as error:   # keep the reason in the run log
         await update_run(run_id, {
             "status": "failed",
+            "validation": run.get("validation"),
             "message": f"{type(error).__name__}: {error}"[:500],
             "finished_at": _utc_now(),
         })

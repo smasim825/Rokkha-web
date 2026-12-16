@@ -3,6 +3,7 @@ from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 
+from app.modules.ingestion import coverage, freshness
 from app.modules.ingestion.schemas import (
     DailySeriesResponse,
     RainForecastResponse,
@@ -150,6 +151,20 @@ async def get_recent_rain(site_id: str, start_date: date, end_date: date):
 async def get_river(site_id: str, start_date: date, end_date: date):
 
     return await _series(river_series, site_id, start_date, end_date)
+
+
+@router.get("/coverage")
+async def get_coverage():
+
+    # What the archive holds and its missing periods. Public, read-only, counts and dates only.
+    return await coverage.build()
+
+
+@router.get("/freshness")
+async def get_freshness():
+
+    # How current and complete each environmental input is, judged per source. Public, read-only.
+    return await freshness.build()
 
 
 @router.get("/rain-forecast/summary")

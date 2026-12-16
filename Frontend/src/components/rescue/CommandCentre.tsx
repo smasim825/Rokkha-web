@@ -388,7 +388,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
       <div className="grid h-full w-full grid-cols-[minmax(0,7fr)_minmax(0,13fr)] gap-3 overflow-hidden bg-transparent p-0.5">
         <aside aria-label={tr("Rescue panel", "উদ্ধার প্যানেল")} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm">
           <div className="flex items-center gap-2.5 border-b border-rk-line px-3.5 py-3">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#185A62] text-white shadow-xs"><Users className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#165B43] text-white shadow-xs"><Users className="h-5 w-5" aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
               <h2 className="text-[16px] font-extrabold leading-tight text-rk-forest">{tr("Rescue panel", "উদ্ধার প্যানেল")}</h2>
               <p className="truncate text-[11px] text-rk-muted">{tr("Teams and SOS requests", "দল ও এসওএস অনুরোধ")}</p>
@@ -399,7 +399,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
           <div className="border-b border-rk-line px-3 py-2">
             <div className="flex gap-1 rounded-xl bg-[#F4F1EA] p-1" role="tablist" aria-label={tr("Rescue lists", "উদ্ধার তালিকা")}>
               {(["teams", "sos", "districts"] as const).map((tab) => (
-                <button key={tab} type="button" role="tab" aria-selected={desktopTab === tab} onClick={() => setDesktopTab(tab)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${desktopTab === tab ? "bg-[#185A62] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}>
+                <button key={tab} type="button" role="tab" aria-selected={desktopTab === tab} onClick={() => setDesktopTab(tab)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${desktopTab === tab ? "bg-[#165B43] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}>
                   {tab === "teams"
                     ? `${tr("Teams", "দল")} (${n(listedTeams.length, bn)})`
                     : tab === "sos"
@@ -432,7 +432,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
 
         <section aria-label={tr("Rescue map", "উদ্ধার মানচিত্র")} className="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-[#B8CDC3] bg-white shadow-[0_8px_24px_rgba(23,61,50,0.14)]">
           <div className="flex items-center justify-between gap-2 border-b border-rk-line bg-white px-3.5 py-2">
-            <h2 className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-rk-forest"><MapIcon className="h-4 w-4 text-[#185A62]" aria-hidden="true" />{tr("Bangladesh Map", "বাংলাদেশ মানচিত্র")}</h2>
+            <h2 className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-rk-forest"><MapIcon className="h-4 w-4 text-[#165B43]" aria-hidden="true" />{tr("Bangladesh Map", "বাংলাদেশ মানচিত্র")}</h2>
             <div className="flex items-center gap-2">
               {pending.length > 0 && realModerator && <button type="button" onClick={() => setApproveOpen(true)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-rk-line px-2 text-xs font-bold text-rk-forest"><UserPlus className="h-4 w-4" />{n(pending.length, bn)}</button>}
               <button type="button" onClick={showLiveMissions} aria-label={tr("Expand live missions map", "লাইভ মিশন মানচিত্র বড় করুন")} title={tr("Expand live missions map", "লাইভ মিশন মানচিত্র বড় করুন")} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rk-line bg-white text-rk-forest hover:bg-rk-page">
@@ -471,7 +471,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
                 <RokkhaAssistantPanel bn={bn} onClose={() => setAssistantOpen(false)} status={sosStatus} stale={sosStale} state={state} staleSince={sosStale ? (lastUpdated ?? null) : undefined} onRetry={retrySos} act={act} say={say} />
               </div>
             )}
-            <button type="button" aria-label={tr("Open Rokkha AI Assistant", "রক্ষা এআই সহকারী খুলুন")} aria-expanded={assistantOpen} onClick={() => setAssistantOpen((open) => !open)} className="absolute bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#185A62] text-white shadow-lg ring-4 ring-white/80 hover:bg-[#114835]">
+            <button type="button" aria-label={tr("Open Rokkha AI Assistant", "রক্ষা এআই সহকারী খুলুন")} aria-expanded={assistantOpen} onClick={() => setAssistantOpen((open) => !open)} className="absolute bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#165B43] text-white shadow-lg ring-4 ring-white/80 hover:bg-[#114835]">
               {assistantOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
             </button>
           </div>

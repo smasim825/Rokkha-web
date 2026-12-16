@@ -1,0 +1,202 @@
+{
+ "status": "post-hoc check, not part of the declared protocol; cannot promote anything",
+ "production_model_sha256": "dc6e76c9db88e0dd3febbd67b1b9d028d628c118b029e34392071047f0cb3f69",
+ "candidate_sha256": "e44b0d720f4793e00bec77640a55471d5e318408e41f359b94e8690870a7479e",
+ "rule": "candidate cut-off chosen on 2022 so its false-alarm rate on 2022 non-flood rows equals production's at Watch; applied unchanged to later years",
+ "production_false_alarm_rate_2022": 0.0226,
+ "candidate_raw_cutoff": 0.09837,
+ "periods": {
+  "validation_2022": {
+   "floods": 112,
+   "onset_floods": 32,
+   "non_flood_rows": 2431,
+   "rules": {
+    "A production at its Watch line": {
+     "all_floods": {
+      "floods": 112,
+      "caught": 91,
+      "recall": 0.812
+     },
+     "onset_floods": {
+      "floods": 32,
+      "caught": 11,
+      "recall": 0.344
+     },
+     "continuing_floods": {
+      "floods": 80,
+      "caught": 80,
+      "recall": 1.0
+     },
+     "false_alarms": 55,
+     "false_alarm_rate": 0.0226
+    },
+    "B candidate at production's 2022 false-alarm rate": {
+     "all_floods": {
+      "floods": 112,
+      "caught": 52,
+      "recall": 0.464
+     },
+     "onset_floods": {
+      "floods": 32,
+      "caught": 12,
+      "recall": 0.375
+     },
+     "continuing_floods": {
+      "floods": 80,
+      "caught": 40,
+      "recall": 0.5
+     },
+     "false_alarms": 55,
+     "false_alarm_rate": 0.0226
+    },
+    "A or B (B as an extra onset signal)": {
+     "all_floods": {
+      "floods": 112,
+      "caught": 97,
+      "recall": 0.866
+     },
+     "onset_floods": {
+      "floods": 32,
+      "caught": 17,
+      "recall": 0.531
+     },
+     "continuing_floods": {
+      "floods": 80,
+      "caught": 80,
+      "recall": 1.0
+     },
+     "false_alarms": 92,
+     "false_alarm_rate": 0.0378
+    }
+   }
+  },
+  "test_2023_2024": {
+   "floods": 109,
+   "onset_floods": 58,
+   "non_flood_rows": 4674,
+   "rules": {
+    "A production at its Watch line": {
+     "all_floods": {
+      "floods": 109,
+      "caught": 68,
+      "recall": 0.624
+     },
+     "onset_floods": {
+      "floods": 58,
+      "caught": 18,
+      "recall": 0.31
+     },
+     "continuing_floods": {
+      "floods": 51,
+      "caught": 50,
+      "recall": 0.98
+     },
+     "false_alarms": 127,
+     "false_alarm_rate": 0.0272
+    },
+    "B candidate at production's 2022 false-alarm rate": {
+     "all_floods": {
+      "floods": 109,
+      "caught": 70,
+      "recall": 0.642
+     },
+     "onset_floods": {
+      "floods": 58,
+      "caught": 39,
+      "recall": 0.672
+     },
+     "continuing_floods": {
+      "floods": 51,
+      "caught": 31,
+      "recall": 0.608
+     },
+     "false_alarms": 267,
+     "false_alarm_rate": 0.0571
+    },
+    "A or B (B as an extra onset signal)": {
+     "all_floods": {
+      "floods": 109,
+      "caught": 91,
+      "recall": 0.835
+     },
+     "onset_floods": {
+      "floods": 58,
+      "caught": 41,
+      "recall": 0.707
+     },
+     "continuing_floods": {
+      "floods": 51,
+      "caught": 50,
+      "recall": 0.98
+     },
+     "false_alarms": 333,
+     "false_alarm_rate": 0.0712
+    }
+   }
+  },
+  "check_2025": {
+   "floods": 83,
+   "onset_floods": 38,
+   "non_flood_rows": 2402,
+   "rules": {
+    "A production at its Watch line": {
+     "all_floods": {
+      "floods": 83,
+      "caught": 54,
+      "recall": 0.651
+     },
+     "onset_floods": {
+      "floods": 38,
+      "caught": 10,
+      "recall": 0.263
+     },
+     "continuing_floods": {
+      "floods": 45,
+      "caught": 44,
+      "recall": 0.978
+     },
+     "false_alarms": 68,
+     "false_alarm_rate": 0.0283
+    },
+    "B candidate at production's 2022 false-alarm rate": {
+     "all_floods": {
+      "floods": 83,
+      "caught": 27,
+      "recall": 0.325
+     },
+     "onset_floods": {
+      "floods": 38,
+      "caught": 9,
+      "recall": 0.237
+     },
+     "continuing_floods": {
+      "floods": 45,
+      "caught": 18,
+      "recall": 0.4
+     },
+     "false_alarms": 63,
+     "false_alarm_rate": 0.0262
+    },
+    "A or B (B as an extra onset signal)": {
+     "all_floods": {
+      "floods": 83,
+      "caught": 57,
+      "recall": 0.687
+     },
+     "onset_floods": {
+      "floods": 38,
+      "caught": 13,
+      "recall": 0.342
+     },
+     "continuing_floods": {
+      "floods": 45,
+      "caught": 44,
+      "recall": 0.978
+     },
+     "false_alarms": 115,
+     "false_alarm_rate": 0.0479
+    }
+   }
+  }
+ }
+}

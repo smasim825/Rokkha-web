@@ -1,0 +1,3665 @@
+{
+ "protocol_file": "data/ml/experiments/m05_protocol.json",
+ "protocol_sha256": "9b4ca8b2863c5f15e7dbaec6e0daca1c0995fa226ab730d4af78c84eb7645419",
+ "production_model_sha256": "dc6e76c9db88e0dd3febbd67b1b9d028d628c118b029e34392071047f0cb3f69",
+ "production_model_version": "xgb-2026-11-11-60d30b1a",
+ "classification": "EXPLORATORY: two archived seasons, one fitting year and one held-out year; not production-grade validation.",
+ "archive": {
+  "collection": "rain_forecast_archive",
+  "model": "ecmwf_ifs025",
+  "forecast_values_loaded": 188928,
+  "offsets_days": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "initialisation_time_available": false,
+  "operational_backtest_possible": false
+ },
+ "reproduction_of_m04": {
+  "1": {
+   "validation_2022": {
+    "M05_refit": 0.781,
+    "M04_published": 0.781
+   },
+   "test_2023_2024": {
+    "M05_refit": 0.429,
+    "M04_published": 0.429
+   },
+   "check_2025": {
+    "M05_refit": 0.553,
+    "M04_published": 0.553
+   }
+  },
+  "3": {
+   "validation_2022": {
+    "M05_refit": 0.651,
+    "M04_published": 0.651
+   },
+   "test_2023_2024": {
+    "M05_refit": 0.278,
+    "M04_published": 0.278
+   },
+   "check_2025": {
+    "M05_refit": 0.299,
+    "M04_published": 0.299
+   }
+  },
+  "5": {
+   "validation_2022": {
+    "M05_refit": 0.634,
+    "M04_published": 0.634
+   },
+   "test_2023_2024": {
+    "M05_refit": 0.314,
+    "M04_published": 0.314
+   },
+   "check_2025": {
+    "M05_refit": 0.357,
+    "M04_published": 0.357
+   }
+  }
+ },
+ "forecast_quality_vs_era5": {
+  "2": {
+   "days": 31488,
+   "correlation": 0.712,
+   "mean_absolute_error_mm": 5.54,
+   "bias_mm": 0.51,
+   "forecast_mean_mm": 8.86,
+   "era5_mean_mm": 8.36
+  },
+  "3": {
+   "days": 31488,
+   "correlation": 0.634,
+   "mean_absolute_error_mm": 6.06,
+   "bias_mm": 0.6,
+   "forecast_mean_mm": 8.96,
+   "era5_mean_mm": 8.36
+  },
+  "4": {
+   "days": 31488,
+   "correlation": 0.595,
+   "mean_absolute_error_mm": 6.55,
+   "bias_mm": 0.91,
+   "forecast_mean_mm": 9.27,
+   "era5_mean_mm": 8.36
+  },
+  "5": {
+   "days": 31488,
+   "correlation": 0.546,
+   "mean_absolute_error_mm": 6.95,
+   "bias_mm": 1.32,
+   "forecast_mean_mm": 9.67,
+   "era5_mean_mm": 8.36
+  },
+  "6": {
+   "days": 31488,
+   "correlation": 0.555,
+   "mean_absolute_error_mm": 7.09,
+   "bias_mm": 1.26,
+   "forecast_mean_mm": 9.62,
+   "era5_mean_mm": 8.36
+  },
+  "7": {
+   "days": 31488,
+   "correlation": 0.521,
+   "mean_absolute_error_mm": 6.99,
+   "bias_mm": 1.02,
+   "forecast_mean_mm": 9.37,
+   "era5_mean_mm": 8.36
+  }
+ },
+ "leads": {
+  "1": {
+   "coverage": {
+    "2024": {
+     "eligible_rows": 2235,
+     "with_forecast_features": 2235,
+     "share": 1.0
+    },
+    "2025": {
+     "eligible_rows": 2414,
+     "with_forecast_features": 2414,
+     "share": 1.0
+    }
+   },
+   "evidence": {
+    "2024": {
+     "floods": 84,
+     "new_since_issue": 43
+    },
+    "2025": {
+     "floods": 83,
+     "new_since_issue": 38
+    }
+   },
+   "directions": {
+    "primary_fit_2024_test_2025": {
+     "fit_year": 2024,
+     "test_year": 2025,
+     "false_alarm_rate_matched_on_fit_year": 0.0432,
+     "weights": {
+      "B0": {
+       "coef": [
+        1.684
+       ],
+       "intercept": -4.835
+      },
+      "B1": {
+       "coef": [
+        1.58,
+        -0.295,
+        0.648,
+        0.234
+       ],
+       "intercept": -5.066
+      },
+      "C_fc": {
+       "coef": [
+        0.044,
+        1.134,
+        0.046
+       ],
+       "intercept": -3.848
+      },
+      "B1_conservative": {
+       "coef": [
+        1.607,
+        0.297,
+        0.127
+       ],
+       "intercept": -4.964
+      },
+      "ceiling_not_a_forecast": {
+       "coef": [
+        1.59,
+        -0.504,
+        1.153
+       ],
+       "intercept": -5.175
+      }
+     },
+     "cutoffs": {
+      "B0": 0.16063,
+      "B1": 0.16024,
+      "C_fc": 0.11751,
+      "B1_conservative": 0.15031,
+      "ceiling_not_a_forecast": 0.16203,
+      "A": 0.1818,
+      "L": 0.21331,
+      "D": 0.0687,
+      "E": 0.2,
+      "C_observed_rain": 0.40868
+     },
+     "test": {
+      "rows": 2414,
+      "floods": 83,
+      "new_since_issue": 38,
+      "visible_at_issue": 45,
+      "models": {
+       "L": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.553,
+        "roc_auc": 0.935,
+        "brier": 0.0227,
+        "cutoff": 0.21331,
+        "at_cutoff": {
+         "floods_caught": 55,
+         "floods_missed": 28,
+         "false_alarms": 78,
+         "precision": 0.414,
+         "recall": 0.663,
+         "f1": 0.509,
+         "false_alarm_rate": 0.0335
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 12,
+          "recall": 0.316
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 43,
+          "recall": 0.956
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 27,
+          "recall": 0.771
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 28,
+          "recall": 0.583
+         }
+        },
+        "ece": 0.0125
+       },
+       "A": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.539,
+        "roc_auc": 0.914,
+        "brier": 0.0206,
+        "cutoff": 0.1818,
+        "at_cutoff": {
+         "floods_caught": 53,
+         "floods_missed": 30,
+         "false_alarms": 74,
+         "precision": 0.417,
+         "recall": 0.639,
+         "f1": 0.505,
+         "false_alarm_rate": 0.0317
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 10,
+          "recall": 0.263
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 43,
+          "recall": 0.956
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 26,
+          "recall": 0.743
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 27,
+          "recall": 0.562
+         }
+        },
+        "ece": 0.0108
+       },
+       "D": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.499,
+        "roc_auc": 0.895,
+        "brier": 0.0282,
+        "cutoff": 0.0687,
+        "at_cutoff": {
+         "floods_caught": 53,
+         "floods_missed": 30,
+         "false_alarms": 87,
+         "precision": 0.379,
+         "recall": 0.639,
+         "f1": 0.475,
+         "false_alarm_rate": 0.0373
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 8,
+          "recall": 0.211
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 45,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 26,
+          "recall": 0.743
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 27,
+          "recall": 0.562
+         }
+        },
+        "ece": 0.0201
+       },
+       "E": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.214,
+        "roc_auc": 0.784,
+        "brier": 0.031,
+        "cutoff": 0.2,
+        "at_cutoff": {
+         "floods_caught": 25,
+         "floods_missed": 58,
+         "false_alarms": 108,
+         "precision": 0.188,
+         "recall": 0.301,
+         "f1": 0.231,
+         "false_alarm_rate": 0.0463
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 9,
+          "recall": 0.237
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 16,
+          "recall": 0.356
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 14,
+          "recall": 0.4
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 11,
+          "recall": 0.229
+         }
+        },
+        "ece": 0.0192
+       },
+       "C_observed_rain": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.158,
+        "roc_auc": 0.828,
+        "brier": 0.0374,
+        "cutoff": 0.40868,
+        "at_cutoff": {
+         "floods_caught": 18,
+         "floods_missed": 65,
+         "false_alarms": 55,
+         "precision": 0.247,
+         "recall": 0.217,
+         "f1": 0.231,
+         "false_alarm_rate": 0.0236
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 6,
+          "recall": 0.158
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 12,
+          "recall": 0.267
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 9,
+          "recall": 0.257
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 9,
+          "recall": 0.188
+         }
+        },
+        "ece": 0.0408
+       },
+       "B0": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.553,
+        "roc_auc": 0.935,
+        "brier": 0.0225,
+        "cutoff": 0.16063,
+        "at_cutoff": {
+         "floods_caught": 55,
+         "floods_missed": 28,
+         "false_alarms": 78,
+         "precision": 0.414,
+         "recall": 0.663,
+         "f1": 0.509,
+         "false_alarm_rate": 0.0335
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 12,
+          "recall": 0.316
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 43,
+          "recall": 0.956
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 27,
+          "recall": 0.771
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 28,
+          "recall": 0.583
+         }
+        },
+        "ece": 0.0054
+       },
+       "B1": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.563,
+        "roc_auc": 0.943,
+        "brier": 0.0219,
+        "cutoff": 0.16024,
+        "at_cutoff": {
+         "floods_caught": 57,
+         "floods_missed": 26,
+         "false_alarms": 73,
+         "precision": 0.438,
+         "recall": 0.687,
+         "f1": 0.535,
+         "false_alarm_rate": 0.0313
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 14,
+          "recall": 0.368
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 43,
+          "recall": 0.956
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 28,
+          "recall": 0.8
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 29,
+          "recall": 0.604
+         }
+        },
+        "ece": 0.0045
+       },
+       "C_fc": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.154,
+        "roc_auc": 0.775,
+        "brier": 0.0317,
+        "cutoff": 0.11751,
+        "at_cutoff": {
+         "floods_caught": 13,
+         "floods_missed": 70,
+         "false_alarms": 45,
+         "precision": 0.224,
+         "recall": 0.157,
+         "f1": 0.184,
+         "false_alarm_rate": 0.0193
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 6,
+          "recall": 0.158
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 7,
+          "recall": 0.156
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 9,
+          "recall": 0.257
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 4,
+          "recall": 0.083
+         }
+        },
+        "ece": 0.0173
+       },
+       "B1_conservative": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.571,
+        "roc_auc": 0.943,
+        "brier": 0.0218,
+        "cutoff": 0.15031,
+        "at_cutoff": {
+         "floods_caught": 57,
+         "floods_missed": 26,
+         "false_alarms": 86,
+         "precision": 0.399,
+         "recall": 0.687,
+         "f1": 0.504,
+         "false_alarm_rate": 0.0369
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 14,
+          "recall": 0.368
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 43,
+          "recall": 0.956
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 28,
+          "recall": 0.8
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 29,
+          "recall": 0.604
+         }
+        },
+        "ece": 0.0043
+       },
+       "ceiling_not_a_forecast": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.542,
+        "roc_auc": 0.941,
+        "brier": 0.0222,
+        "cutoff": 0.16203,
+        "at_cutoff": {
+         "floods_caught": 57,
+         "floods_missed": 26,
+         "false_alarms": 83,
+         "precision": 0.407,
+         "recall": 0.687,
+         "f1": 0.511,
+         "false_alarm_rate": 0.0356
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 38,
+          "caught": 14,
+          "recall": 0.368
+         },
+         "visible_at_issue": {
+          "floods": 45,
+          "caught": 43,
+          "recall": 0.956
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 28,
+          "recall": 0.8
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 29,
+          "recall": 0.604
+         }
+        },
+        "ece": 0.0042
+       }
+      },
+      "bootstrap_pr_auc_B1_minus_B0": {
+       "mean": 0.009,
+       "ci95": [
+        -0.029,
+        0.05
+       ],
+       "share_b_ahead": 0.664,
+       "resamples": 1000
+      },
+      "bootstrap_pr_auc_B1_minus_D": {
+       "mean": 0.058,
+       "ci95": [
+        -0.037,
+        0.147
+       ],
+       "share_b_ahead": 0.872,
+       "resamples": 1000
+      },
+      "bootstrap_recall_B1_minus_B0": {
+       "mean": 0.024,
+       "ci95": [
+        -0.026,
+        0.09
+       ],
+       "resamples": 1000
+      },
+      "bootstrap_recall_new_B1_minus_B0": {
+       "mean": 0.051,
+       "ci95": [
+        0.0,
+        0.132
+       ],
+       "resamples": 1000
+      },
+      "by_division": {
+       "Barishal": {
+        "floods": 8,
+        "rows": 194,
+        "L": 0.222,
+        "B0": 0.222,
+        "B1": 0.181,
+        "D": 0.117
+       },
+       "Chattogram": {
+        "floods": 6,
+        "rows": 273,
+        "L": 0.288,
+        "B0": 0.288,
+        "B1": 0.358,
+        "D": 0.126
+       },
+       "Dhaka": {
+        "floods": 9,
+        "rows": 460,
+        "L": 0.549,
+        "B0": 0.549,
+        "B1": 0.555,
+        "D": 0.575
+       },
+       "Khulna": {
+        "floods": 12,
+        "rows": 374,
+        "L": 0.602,
+        "B0": 0.602,
+        "B1": 0.726,
+        "D": 0.754
+       },
+       "Mymensingh": {
+        "floods": 6,
+        "rows": 148,
+        "L": 0.788,
+        "B0": 0.788,
+        "B1": 0.823,
+        "D": 0.722
+       },
+       "Rajshahi": {
+        "floods": 17,
+        "rows": 390,
+        "L": 0.616,
+        "B0": 0.616,
+        "B1": 0.665,
+        "D": 0.65
+       },
+       "Rangpur": {
+        "floods": 6,
+        "rows": 374,
+        "L": 0.076,
+        "B0": 0.076,
+        "B1": 0.108,
+        "D": 0.141
+       },
+       "Sylhet": {
+        "floods": 19,
+        "rows": 201,
+        "L": 0.918,
+        "B0": 0.918,
+        "B1": 0.856,
+        "D": 0.842
+       }
+      }
+     }
+    },
+    "swap_fit_2025_test_2024": {
+     "fit_year": 2025,
+     "test_year": 2024,
+     "false_alarm_rate_matched_on_fit_year": 0.0317,
+     "weights": {
+      "B0": {
+       "coef": [
+        1.757
+       ],
+       "intercept": -5.145
+      },
+      "B1": {
+       "coef": [
+        1.713,
+        0.193,
+        0.621,
+        0.16
+       ],
+       "intercept": -5.667
+      },
+      "C_fc": {
+       "coef": [
+        0.015,
+        1.584,
+        -0.109
+       ],
+       "intercept": -4.109
+      },
+      "B1_conservative": {
+       "coef": [
+        1.72,
+        0.846,
+        -0.108
+       ],
+       "intercept": -5.517
+      },
+      "ceiling_not_a_forecast": {
+       "coef": [
+        1.704,
+        0.183,
+        0.727
+       ],
+       "intercept": -5.641
+      }
+     },
+     "cutoffs": {
+      "B0": 0.18729,
+      "B1": 0.1744,
+      "C_fc": 0.1159,
+      "B1_conservative": 0.18869,
+      "ceiling_not_a_forecast": 0.18839,
+      "A": 0.1818,
+      "L": 0.22431,
+      "D": 0.0734,
+      "E": 0.22222,
+      "C_observed_rain": 0.35751
+     },
+     "test": {
+      "rows": 2235,
+      "floods": 84,
+      "new_since_issue": 43,
+      "visible_at_issue": 41,
+      "models": {
+       "L": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.468,
+        "roc_auc": 0.913,
+        "brier": 0.0264,
+        "cutoff": 0.22431,
+        "at_cutoff": {
+         "floods_caught": 56,
+         "floods_missed": 28,
+         "false_alarms": 90,
+         "precision": 0.384,
+         "recall": 0.667,
+         "f1": 0.487,
+         "false_alarm_rate": 0.0418
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 15,
+          "recall": 0.349
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 41,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 31,
+          "recall": 0.633
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 25,
+          "recall": 0.714
+         }
+        },
+        "ece": 0.0197
+       },
+       "A": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.465,
+        "roc_auc": 0.928,
+        "brier": 0.0258,
+        "cutoff": 0.1818,
+        "at_cutoff": {
+         "floods_caught": 58,
+         "floods_missed": 26,
+         "false_alarms": 93,
+         "precision": 0.384,
+         "recall": 0.69,
+         "f1": 0.494,
+         "false_alarm_rate": 0.0432
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 17,
+          "recall": 0.395
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 41,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 36,
+          "recall": 0.735
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 22,
+          "recall": 0.629
+         }
+        },
+        "ece": 0.0138
+       },
+       "D": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.474,
+        "roc_auc": 0.806,
+        "brier": 0.03,
+        "cutoff": 0.0734,
+        "at_cutoff": {
+         "floods_caught": 47,
+         "floods_missed": 37,
+         "false_alarms": 86,
+         "precision": 0.353,
+         "recall": 0.56,
+         "f1": 0.433,
+         "false_alarm_rate": 0.04
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 6,
+          "recall": 0.14
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 41,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 31,
+          "recall": 0.633
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 16,
+          "recall": 0.457
+         }
+        },
+        "ece": 0.0183
+       },
+       "E": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.281,
+        "roc_auc": 0.85,
+        "brier": 0.0325,
+        "cutoff": 0.22222,
+        "at_cutoff": {
+         "floods_caught": 22,
+         "floods_missed": 62,
+         "false_alarms": 81,
+         "precision": 0.214,
+         "recall": 0.262,
+         "f1": 0.235,
+         "false_alarm_rate": 0.0377
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 9,
+          "recall": 0.209
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 13,
+          "recall": 0.317
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 18,
+          "recall": 0.367
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 4,
+          "recall": 0.114
+         }
+        },
+        "ece": 0.0163
+       },
+       "C_observed_rain": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.277,
+        "roc_auc": 0.898,
+        "brier": 0.0379,
+        "cutoff": 0.35751,
+        "at_cutoff": {
+         "floods_caught": 39,
+         "floods_missed": 45,
+         "false_alarms": 113,
+         "precision": 0.257,
+         "recall": 0.464,
+         "f1": 0.331,
+         "false_alarm_rate": 0.0525
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 22,
+          "recall": 0.512
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 17,
+          "recall": 0.415
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 25,
+          "recall": 0.51
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 14,
+          "recall": 0.4
+         }
+        },
+        "ece": 0.0502
+       },
+       "B0": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.468,
+        "roc_auc": 0.913,
+        "brier": 0.0251,
+        "cutoff": 0.18729,
+        "at_cutoff": {
+         "floods_caught": 56,
+         "floods_missed": 28,
+         "false_alarms": 89,
+         "precision": 0.386,
+         "recall": 0.667,
+         "f1": 0.489,
+         "false_alarm_rate": 0.0414
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 15,
+          "recall": 0.349
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 41,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 31,
+          "recall": 0.633
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 25,
+          "recall": 0.714
+         }
+        },
+        "ece": 0.0116
+       },
+       "B1": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.508,
+        "roc_auc": 0.918,
+        "brier": 0.0254,
+        "cutoff": 0.1744,
+        "at_cutoff": {
+         "floods_caught": 57,
+         "floods_missed": 27,
+         "false_alarms": 96,
+         "precision": 0.373,
+         "recall": 0.679,
+         "f1": 0.481,
+         "false_alarm_rate": 0.0446
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 17,
+          "recall": 0.395
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 40,
+          "recall": 0.976
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 32,
+          "recall": 0.653
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 25,
+          "recall": 0.714
+         }
+        },
+        "ece": 0.0102
+       },
+       "C_fc": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.15,
+        "roc_auc": 0.772,
+        "brier": 0.0346,
+        "cutoff": 0.1159,
+        "at_cutoff": {
+         "floods_caught": 23,
+         "floods_missed": 61,
+         "false_alarms": 120,
+         "precision": 0.161,
+         "recall": 0.274,
+         "f1": 0.203,
+         "false_alarm_rate": 0.0558
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 9,
+          "recall": 0.209
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 14,
+          "recall": 0.341
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 15,
+          "recall": 0.306
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 8,
+          "recall": 0.229
+         }
+        },
+        "ece": 0.0102
+       },
+       "B1_conservative": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.531,
+        "roc_auc": 0.912,
+        "brier": 0.0248,
+        "cutoff": 0.18869,
+        "at_cutoff": {
+         "floods_caught": 54,
+         "floods_missed": 30,
+         "false_alarms": 88,
+         "precision": 0.38,
+         "recall": 0.643,
+         "f1": 0.478,
+         "false_alarm_rate": 0.0409
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 14,
+          "recall": 0.326
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 40,
+          "recall": 0.976
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 29,
+          "recall": 0.592
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 25,
+          "recall": 0.714
+         }
+        },
+        "ece": 0.01
+       },
+       "ceiling_not_a_forecast": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.494,
+        "roc_auc": 0.925,
+        "brier": 0.0255,
+        "cutoff": 0.18839,
+        "at_cutoff": {
+         "floods_caught": 53,
+         "floods_missed": 31,
+         "false_alarms": 92,
+         "precision": 0.366,
+         "recall": 0.631,
+         "f1": 0.463,
+         "false_alarm_rate": 0.0428
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 43,
+          "caught": 13,
+          "recall": 0.302
+         },
+         "visible_at_issue": {
+          "floods": 41,
+          "caught": 40,
+          "recall": 0.976
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 30,
+          "recall": 0.612
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 23,
+          "recall": 0.657
+         }
+        },
+        "ece": 0.0078
+       }
+      },
+      "bootstrap_pr_auc_B1_minus_B0": {
+       "mean": 0.032,
+       "ci95": [
+        -0.03,
+        0.094
+       ],
+       "share_b_ahead": 0.846,
+       "resamples": 1000
+      },
+      "bootstrap_pr_auc_B1_minus_D": {
+       "mean": 0.039,
+       "ci95": [
+        -0.036,
+        0.132
+       ],
+       "share_b_ahead": 0.824,
+       "resamples": 1000
+      },
+      "bootstrap_recall_B1_minus_B0": {
+       "mean": 0.006,
+       "ci95": [
+        -0.077,
+        0.093
+       ],
+       "resamples": 1000
+      },
+      "bootstrap_recall_new_B1_minus_B0": {
+       "mean": 0.042,
+       "ci95": [
+        -0.096,
+        0.205
+       ],
+       "resamples": 1000
+      },
+      "by_division": {
+       "Barishal": {
+        "floods": 10,
+        "rows": 171,
+        "L": 0.157,
+        "B0": 0.157,
+        "B1": 0.161,
+        "D": 0.098
+       },
+       "Chattogram": {
+        "floods": 14,
+        "rows": 250,
+        "L": 0.406,
+        "B0": 0.406,
+        "B1": 0.409,
+        "D": 0.368
+       },
+       "Dhaka": {
+        "floods": 9,
+        "rows": 410,
+        "L": 0.449,
+        "B0": 0.449,
+        "B1": 0.43,
+        "D": 0.456
+       },
+       "Khulna": {
+        "floods": 2,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Mymensingh": {
+        "floods": 7,
+        "rows": 131,
+        "L": 0.534,
+        "B0": 0.534,
+        "B1": 0.674,
+        "D": 0.49
+       },
+       "Rajshahi": {
+        "floods": 4,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Rangpur": {
+        "floods": 0,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Sylhet": {
+        "floods": 38,
+        "rows": 192,
+        "L": 0.763,
+        "B0": 0.763,
+        "B1": 0.745,
+        "D": 0.772
+       }
+      }
+     }
+    }
+   }
+  },
+  "3": {
+   "coverage": {
+    "2024": {
+     "eligible_rows": 2235,
+     "with_forecast_features": 2235,
+     "share": 1.0
+    },
+    "2025": {
+     "eligible_rows": 2414,
+     "with_forecast_features": 2414,
+     "share": 1.0
+    }
+   },
+   "evidence": {
+    "2024": {
+     "floods": 84,
+     "new_since_issue": 53
+    },
+    "2025": {
+     "floods": 83,
+     "new_since_issue": 51
+    }
+   },
+   "directions": {
+    "primary_fit_2024_test_2025": {
+     "fit_year": 2024,
+     "test_year": 2025,
+     "false_alarm_rate_matched_on_fit_year": 0.0409,
+     "weights": {
+      "B0": {
+       "coef": [
+        1.688
+       ],
+       "intercept": -4.623
+      },
+      "B1": {
+       "coef": [
+        1.624,
+        0.04,
+        1.067,
+        -0.455
+       ],
+       "intercept": -4.997
+      },
+      "C_fc": {
+       "coef": [
+        0.196,
+        1.265,
+        -0.403
+       ],
+       "intercept": -3.742
+      },
+      "B1_conservative": {
+       "coef": [
+        1.61,
+        0.857,
+        -0.177
+       ],
+       "intercept": -4.951
+      },
+      "ceiling_not_a_forecast": {
+       "coef": [
+        1.714,
+        -0.467,
+        1.484
+       ],
+       "intercept": -5.345
+      }
+     },
+     "cutoffs": {
+      "B0": 0.1684,
+      "B1": 0.16381,
+      "C_fc": 0.10659,
+      "B1_conservative": 0.15543,
+      "ceiling_not_a_forecast": 0.14553,
+      "A": 0.1818,
+      "L": 0.21237,
+      "D": 0.0687,
+      "E": 0.21053,
+      "C_observed_rain": 0.31108
+     },
+     "test": {
+      "rows": 2414,
+      "floods": 83,
+      "new_since_issue": 51,
+      "visible_at_issue": 32,
+      "models": {
+       "L": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.299,
+        "roc_auc": 0.875,
+        "brier": 0.0291,
+        "cutoff": 0.21237,
+        "at_cutoff": {
+         "floods_caught": 39,
+         "floods_missed": 44,
+         "false_alarms": 93,
+         "precision": 0.295,
+         "recall": 0.47,
+         "f1": 0.363,
+         "false_alarm_rate": 0.0399
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 13,
+          "recall": 0.255
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 26,
+          "recall": 0.812
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 22,
+          "recall": 0.629
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 17,
+          "recall": 0.354
+         }
+        },
+        "ece": 0.0142
+       },
+       "A": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.437,
+        "roc_auc": 0.864,
+        "brier": 0.0244,
+        "cutoff": 0.1818,
+        "at_cutoff": {
+         "floods_caught": 41,
+         "floods_missed": 42,
+         "false_alarms": 92,
+         "precision": 0.308,
+         "recall": 0.494,
+         "f1": 0.38,
+         "false_alarm_rate": 0.0395
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 11,
+          "recall": 0.216
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 30,
+          "recall": 0.938
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 22,
+          "recall": 0.629
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 19,
+          "recall": 0.396
+         }
+        },
+        "ece": 0.0151
+       },
+       "D": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.325,
+        "roc_auc": 0.847,
+        "brier": 0.0297,
+        "cutoff": 0.0687,
+        "at_cutoff": {
+         "floods_caught": 42,
+         "floods_missed": 41,
+         "false_alarms": 92,
+         "precision": 0.313,
+         "recall": 0.506,
+         "f1": 0.387,
+         "false_alarm_rate": 0.0395
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 10,
+          "recall": 0.196
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 32,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 21,
+          "recall": 0.6
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 21,
+          "recall": 0.438
+         }
+        },
+        "ece": 0.018
+       },
+       "E": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.214,
+        "roc_auc": 0.784,
+        "brier": 0.031,
+        "cutoff": 0.21053,
+        "at_cutoff": {
+         "floods_caught": 25,
+         "floods_missed": 58,
+         "false_alarms": 100,
+         "precision": 0.2,
+         "recall": 0.301,
+         "f1": 0.24,
+         "false_alarm_rate": 0.0429
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 16,
+          "recall": 0.314
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 9,
+          "recall": 0.281
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 14,
+          "recall": 0.4
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 11,
+          "recall": 0.229
+         }
+        },
+        "ece": 0.0192
+       },
+       "C_observed_rain": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.13,
+        "roc_auc": 0.804,
+        "brier": 0.0359,
+        "cutoff": 0.31108,
+        "at_cutoff": {
+         "floods_caught": 14,
+         "floods_missed": 69,
+         "false_alarms": 89,
+         "precision": 0.136,
+         "recall": 0.169,
+         "f1": 0.151,
+         "false_alarm_rate": 0.0382
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 5,
+          "recall": 0.098
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 9,
+          "recall": 0.281
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 9,
+          "recall": 0.257
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 5,
+          "recall": 0.104
+         }
+        },
+        "ece": 0.033
+       },
+       "B0": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.299,
+        "roc_auc": 0.875,
+        "brier": 0.0281,
+        "cutoff": 0.1684,
+        "at_cutoff": {
+         "floods_caught": 39,
+         "floods_missed": 44,
+         "false_alarms": 94,
+         "precision": 0.293,
+         "recall": 0.47,
+         "f1": 0.361,
+         "false_alarm_rate": 0.0403
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 13,
+          "recall": 0.255
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 26,
+          "recall": 0.812
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 22,
+          "recall": 0.629
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 17,
+          "recall": 0.354
+         }
+        },
+        "ece": 0.0059
+       },
+       "B1": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.301,
+        "roc_auc": 0.893,
+        "brier": 0.028,
+        "cutoff": 0.16381,
+        "at_cutoff": {
+         "floods_caught": 39,
+         "floods_missed": 44,
+         "false_alarms": 98,
+         "precision": 0.285,
+         "recall": 0.47,
+         "f1": 0.355,
+         "false_alarm_rate": 0.042
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 14,
+          "recall": 0.275
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 25,
+          "recall": 0.781
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 22,
+          "recall": 0.629
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 17,
+          "recall": 0.354
+         }
+        },
+        "ece": 0.0047
+       },
+       "C_fc": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.101,
+        "roc_auc": 0.755,
+        "brier": 0.0322,
+        "cutoff": 0.10659,
+        "at_cutoff": {
+         "floods_caught": 4,
+         "floods_missed": 79,
+         "false_alarms": 26,
+         "precision": 0.133,
+         "recall": 0.048,
+         "f1": 0.071,
+         "false_alarm_rate": 0.0112
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 2,
+          "recall": 0.039
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 2,
+          "recall": 0.062
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 3,
+          "recall": 0.086
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 1,
+          "recall": 0.021
+         }
+        },
+        "ece": 0.0114
+       },
+       "B1_conservative": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.313,
+        "roc_auc": 0.893,
+        "brier": 0.0278,
+        "cutoff": 0.15543,
+        "at_cutoff": {
+         "floods_caught": 41,
+         "floods_missed": 42,
+         "false_alarms": 93,
+         "precision": 0.306,
+         "recall": 0.494,
+         "f1": 0.378,
+         "false_alarm_rate": 0.0399
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 16,
+          "recall": 0.314
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 25,
+          "recall": 0.781
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 23,
+          "recall": 0.657
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 18,
+          "recall": 0.375
+         }
+        },
+        "ece": 0.0035
+       },
+       "ceiling_not_a_forecast": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.364,
+        "roc_auc": 0.902,
+        "brier": 0.0267,
+        "cutoff": 0.14553,
+        "at_cutoff": {
+         "floods_caught": 45,
+         "floods_missed": 38,
+         "false_alarms": 117,
+         "precision": 0.278,
+         "recall": 0.542,
+         "f1": 0.367,
+         "false_alarm_rate": 0.0502
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 51,
+          "caught": 19,
+          "recall": 0.373
+         },
+         "visible_at_issue": {
+          "floods": 32,
+          "caught": 26,
+          "recall": 0.812
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 26,
+          "recall": 0.743
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 19,
+          "recall": 0.396
+         }
+        },
+        "ece": 0.0067
+       }
+      },
+      "bootstrap_pr_auc_B1_minus_B0": {
+       "mean": 0.005,
+       "ci95": [
+        -0.042,
+        0.055
+       ],
+       "share_b_ahead": 0.551,
+       "resamples": 1000
+      },
+      "bootstrap_pr_auc_B1_minus_D": {
+       "mean": -0.032,
+       "ci95": [
+        -0.137,
+        0.062
+       ],
+       "share_b_ahead": 0.287,
+       "resamples": 1000
+      },
+      "bootstrap_recall_B1_minus_B0": {
+       "mean": 0.0,
+       "ci95": [
+        -0.031,
+        0.034
+       ],
+       "resamples": 1000
+      },
+      "bootstrap_recall_new_B1_minus_B0": {
+       "mean": 0.018,
+       "ci95": [
+        0.0,
+        0.062
+       ],
+       "resamples": 1000
+      },
+      "by_division": {
+       "Barishal": {
+        "floods": 8,
+        "rows": 194,
+        "L": 0.29,
+        "B0": 0.29,
+        "B1": 0.15,
+        "D": 0.074
+       },
+       "Chattogram": {
+        "floods": 6,
+        "rows": 273,
+        "L": 0.087,
+        "B0": 0.087,
+        "B1": 0.083,
+        "D": 0.052
+       },
+       "Dhaka": {
+        "floods": 9,
+        "rows": 460,
+        "L": 0.238,
+        "B0": 0.238,
+        "B1": 0.277,
+        "D": 0.472
+       },
+       "Khulna": {
+        "floods": 12,
+        "rows": 374,
+        "L": 0.199,
+        "B0": 0.199,
+        "B1": 0.255,
+        "D": 0.56
+       },
+       "Mymensingh": {
+        "floods": 6,
+        "rows": 148,
+        "L": 0.466,
+        "B0": 0.466,
+        "B1": 0.44,
+        "D": 0.399
+       },
+       "Rajshahi": {
+        "floods": 17,
+        "rows": 390,
+        "L": 0.439,
+        "B0": 0.439,
+        "B1": 0.43,
+        "D": 0.492
+       },
+       "Rangpur": {
+        "floods": 6,
+        "rows": 374,
+        "L": 0.043,
+        "B0": 0.043,
+        "B1": 0.06,
+        "D": 0.097
+       },
+       "Sylhet": {
+        "floods": 19,
+        "rows": 201,
+        "L": 0.645,
+        "B0": 0.645,
+        "B1": 0.589,
+        "D": 0.698
+       }
+      }
+     }
+    },
+    "swap_fit_2025_test_2024": {
+     "fit_year": 2025,
+     "test_year": 2024,
+     "false_alarm_rate_matched_on_fit_year": 0.0395,
+     "weights": {
+      "B0": {
+       "coef": [
+        1.549
+       ],
+       "intercept": -4.487
+      },
+      "B1": {
+       "coef": [
+        1.537,
+        0.397,
+        0.637,
+        0.085
+       ],
+       "intercept": -5.106
+      },
+      "C_fc": {
+       "coef": [
+        0.244,
+        1.122,
+        -0.056
+       ],
+       "intercept": -3.931
+      },
+      "B1_conservative": {
+       "coef": [
+        1.531,
+        0.724,
+        -0.066
+       ],
+       "intercept": -4.784
+      },
+      "ceiling_not_a_forecast": {
+       "coef": [
+        1.496,
+        -0.136,
+        1.315
+       ],
+       "intercept": -5.149
+      }
+     },
+     "cutoffs": {
+      "B0": 0.15331,
+      "B1": 0.16305,
+      "C_fc": 0.09927,
+      "B1_conservative": 0.1516,
+      "ceiling_not_a_forecast": 0.15254,
+      "A": 0.1818,
+      "L": 0.21277,
+      "D": 0.06871,
+      "E": 0.21067,
+      "C_observed_rain": 0.30836
+     },
+     "test": {
+      "rows": 2235,
+      "floods": 84,
+      "new_since_issue": 53,
+      "visible_at_issue": 31,
+      "models": {
+       "L": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.347,
+        "roc_auc": 0.906,
+        "brier": 0.0303,
+        "cutoff": 0.21277,
+        "at_cutoff": {
+         "floods_caught": 46,
+         "floods_missed": 38,
+         "false_alarms": 88,
+         "precision": 0.343,
+         "recall": 0.548,
+         "f1": 0.422,
+         "false_alarm_rate": 0.0409
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 17,
+          "recall": 0.321
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 29,
+          "recall": 0.935
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 30,
+          "recall": 0.612
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 16,
+          "recall": 0.457
+         }
+        },
+        "ece": 0.0135
+       },
+       "A": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.417,
+        "roc_auc": 0.873,
+        "brier": 0.0268,
+        "cutoff": 0.1818,
+        "at_cutoff": {
+         "floods_caught": 44,
+         "floods_missed": 40,
+         "false_alarms": 88,
+         "precision": 0.333,
+         "recall": 0.524,
+         "f1": 0.407,
+         "false_alarm_rate": 0.0409
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 13,
+          "recall": 0.245
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 31,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 27,
+          "recall": 0.551
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 17,
+          "recall": 0.486
+         }
+        },
+        "ece": 0.0173
+       },
+       "D": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.379,
+        "roc_auc": 0.765,
+        "brier": 0.0316,
+        "cutoff": 0.06871,
+        "at_cutoff": {
+         "floods_caught": 40,
+         "floods_missed": 44,
+         "false_alarms": 88,
+         "precision": 0.312,
+         "recall": 0.476,
+         "f1": 0.377,
+         "false_alarm_rate": 0.0409
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 9,
+          "recall": 0.17
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 31,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 25,
+          "recall": 0.51
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 15,
+          "recall": 0.429
+         }
+        },
+        "ece": 0.0205
+       },
+       "E": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.281,
+        "roc_auc": 0.85,
+        "brier": 0.0325,
+        "cutoff": 0.21067,
+        "at_cutoff": {
+         "floods_caught": 25,
+         "floods_missed": 59,
+         "false_alarms": 83,
+         "precision": 0.231,
+         "recall": 0.298,
+         "f1": 0.26,
+         "false_alarm_rate": 0.0386
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 12,
+          "recall": 0.226
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 13,
+          "recall": 0.419
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 20,
+          "recall": 0.408
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 5,
+          "recall": 0.143
+         }
+        },
+        "ece": 0.0163
+       },
+       "C_observed_rain": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.2,
+        "roc_auc": 0.819,
+        "brier": 0.0368,
+        "cutoff": 0.30836,
+        "at_cutoff": {
+         "floods_caught": 31,
+         "floods_missed": 53,
+         "false_alarms": 92,
+         "precision": 0.252,
+         "recall": 0.369,
+         "f1": 0.3,
+         "false_alarm_rate": 0.0428
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 17,
+          "recall": 0.321
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 14,
+          "recall": 0.452
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 21,
+          "recall": 0.429
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 10,
+          "recall": 0.286
+         }
+        },
+        "ece": 0.0403
+       },
+       "B0": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.347,
+        "roc_auc": 0.906,
+        "brier": 0.0291,
+        "cutoff": 0.15331,
+        "at_cutoff": {
+         "floods_caught": 46,
+         "floods_missed": 38,
+         "false_alarms": 90,
+         "precision": 0.338,
+         "recall": 0.548,
+         "f1": 0.418,
+         "false_alarm_rate": 0.0418
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 17,
+          "recall": 0.321
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 29,
+          "recall": 0.935
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 30,
+          "recall": 0.612
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 16,
+          "recall": 0.457
+         }
+        },
+        "ece": 0.0055
+       },
+       "B1": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.373,
+        "roc_auc": 0.898,
+        "brier": 0.0283,
+        "cutoff": 0.16305,
+        "at_cutoff": {
+         "floods_caught": 43,
+         "floods_missed": 41,
+         "false_alarms": 91,
+         "precision": 0.321,
+         "recall": 0.512,
+         "f1": 0.394,
+         "false_alarm_rate": 0.0423
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 17,
+          "recall": 0.321
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 26,
+          "recall": 0.839
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 27,
+          "recall": 0.551
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 16,
+          "recall": 0.457
+         }
+        },
+        "ece": 0.0091
+       },
+       "C_fc": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.125,
+        "roc_auc": 0.746,
+        "brier": 0.035,
+        "cutoff": 0.09927,
+        "at_cutoff": {
+         "floods_caught": 20,
+         "floods_missed": 64,
+         "false_alarms": 196,
+         "precision": 0.093,
+         "recall": 0.238,
+         "f1": 0.133,
+         "false_alarm_rate": 0.0911
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 10,
+          "recall": 0.189
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 10,
+          "recall": 0.323
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 15,
+          "recall": 0.306
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 5,
+          "recall": 0.143
+         }
+        },
+        "ece": 0.0118
+       },
+       "B1_conservative": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.429,
+        "roc_auc": 0.908,
+        "brier": 0.027,
+        "cutoff": 0.1516,
+        "at_cutoff": {
+         "floods_caught": 46,
+         "floods_missed": 38,
+         "false_alarms": 92,
+         "precision": 0.333,
+         "recall": 0.548,
+         "f1": 0.414,
+         "false_alarm_rate": 0.0428
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 17,
+          "recall": 0.321
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 29,
+          "recall": 0.935
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 28,
+          "recall": 0.571
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 18,
+          "recall": 0.514
+         }
+        },
+        "ece": 0.0035
+       },
+       "ceiling_not_a_forecast": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.401,
+        "roc_auc": 0.925,
+        "brier": 0.0275,
+        "cutoff": 0.15254,
+        "at_cutoff": {
+         "floods_caught": 50,
+         "floods_missed": 34,
+         "false_alarms": 82,
+         "precision": 0.379,
+         "recall": 0.595,
+         "f1": 0.463,
+         "false_alarm_rate": 0.0381
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 53,
+          "caught": 23,
+          "recall": 0.434
+         },
+         "visible_at_issue": {
+          "floods": 31,
+          "caught": 27,
+          "recall": 0.871
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 29,
+          "recall": 0.592
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 21,
+          "recall": 0.6
+         }
+        },
+        "ece": 0.0062
+       }
+      },
+      "bootstrap_pr_auc_B1_minus_B0": {
+       "mean": 0.023,
+       "ci95": [
+        -0.064,
+        0.112
+       ],
+       "share_b_ahead": 0.674,
+       "resamples": 1000
+      },
+      "bootstrap_pr_auc_B1_minus_D": {
+       "mean": 0.001,
+       "ci95": [
+        -0.105,
+        0.118
+       ],
+       "share_b_ahead": 0.497,
+       "resamples": 1000
+      },
+      "bootstrap_recall_B1_minus_B0": {
+       "mean": -0.036,
+       "ci95": [
+        -0.162,
+        0.077
+       ],
+       "resamples": 1000
+      },
+      "bootstrap_recall_new_B1_minus_B0": {
+       "mean": -0.002,
+       "ci95": [
+        -0.143,
+        0.125
+       ],
+       "resamples": 1000
+      },
+      "by_division": {
+       "Barishal": {
+        "floods": 10,
+        "rows": 171,
+        "L": 0.107,
+        "B0": 0.107,
+        "B1": 0.098,
+        "D": 0.072
+       },
+       "Chattogram": {
+        "floods": 14,
+        "rows": 250,
+        "L": 0.22,
+        "B0": 0.22,
+        "B1": 0.275,
+        "D": 0.308
+       },
+       "Dhaka": {
+        "floods": 9,
+        "rows": 410,
+        "L": 0.3,
+        "B0": 0.3,
+        "B1": 0.152,
+        "D": 0.377
+       },
+       "Khulna": {
+        "floods": 2,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Mymensingh": {
+        "floods": 7,
+        "rows": 131,
+        "L": 0.536,
+        "B0": 0.536,
+        "B1": 0.629,
+        "D": 0.292
+       },
+       "Rajshahi": {
+        "floods": 4,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Rangpur": {
+        "floods": 0,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Sylhet": {
+        "floods": 38,
+        "rows": 192,
+        "L": 0.638,
+        "B0": 0.638,
+        "B1": 0.676,
+        "D": 0.711
+       }
+      }
+     }
+    }
+   }
+  },
+  "5": {
+   "coverage": {
+    "2024": {
+     "eligible_rows": 2235,
+     "with_forecast_features": 2235,
+     "share": 1.0
+    },
+    "2025": {
+     "eligible_rows": 2414,
+     "with_forecast_features": 2414,
+     "share": 1.0
+    }
+   },
+   "evidence": {
+    "2024": {
+     "floods": 84,
+     "new_since_issue": 54
+    },
+    "2025": {
+     "floods": 83,
+     "new_since_issue": 55
+    }
+   },
+   "directions": {
+    "primary_fit_2024_test_2025": {
+     "fit_year": 2024,
+     "test_year": 2025,
+     "false_alarm_rate_matched_on_fit_year": 0.0395,
+     "weights": {
+      "B0": {
+       "coef": [
+        1.595
+       ],
+       "intercept": -4.456
+      },
+      "B1": {
+       "coef": [
+        1.494,
+        0.258,
+        1.005,
+        -0.38
+       ],
+       "intercept": -4.916
+      },
+      "C_fc": {
+       "coef": [
+        0.457,
+        1.217,
+        -0.436
+       ],
+       "intercept": -3.861
+      },
+      "B1_conservative": {
+       "coef": [
+        1.481,
+        1.063,
+        -0.258
+       ],
+       "intercept": -4.835
+      },
+      "ceiling_not_a_forecast": {
+       "coef": [
+        1.548,
+        -0.664,
+        1.609
+       ],
+       "intercept": -5.036
+      }
+     },
+     "cutoffs": {
+      "B0": 0.1676,
+      "B1": 0.15857,
+      "C_fc": 0.11514,
+      "B1_conservative": 0.15215,
+      "ceiling_not_a_forecast": 0.15974,
+      "A": 0.1818,
+      "L": 0.22344,
+      "D": 0.07401,
+      "E": 0.21053,
+      "C_observed_rain": 0.2694
+     },
+     "test": {
+      "rows": 2414,
+      "floods": 83,
+      "new_since_issue": 55,
+      "visible_at_issue": 28,
+      "models": {
+       "L": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.357,
+        "roc_auc": 0.875,
+        "brier": 0.0275,
+        "cutoff": 0.22344,
+        "at_cutoff": {
+         "floods_caught": 34,
+         "floods_missed": 49,
+         "false_alarms": 67,
+         "precision": 0.337,
+         "recall": 0.41,
+         "f1": 0.37,
+         "false_alarm_rate": 0.0287
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 14,
+          "recall": 0.255
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 20,
+          "recall": 0.714
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 18,
+          "recall": 0.514
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 16,
+          "recall": 0.333
+         }
+        },
+        "ece": 0.0104
+       },
+       "A": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.357,
+        "roc_auc": 0.842,
+        "brier": 0.0268,
+        "cutoff": 0.1818,
+        "at_cutoff": {
+         "floods_caught": 34,
+         "floods_missed": 49,
+         "false_alarms": 88,
+         "precision": 0.279,
+         "recall": 0.41,
+         "f1": 0.332,
+         "false_alarm_rate": 0.0378
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 8,
+          "recall": 0.145
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 26,
+          "recall": 0.929
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 18,
+          "recall": 0.514
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 16,
+          "recall": 0.333
+         }
+        },
+        "ece": 0.0145
+       },
+       "D": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.329,
+        "roc_auc": 0.837,
+        "brier": 0.0297,
+        "cutoff": 0.07401,
+        "at_cutoff": {
+         "floods_caught": 39,
+         "floods_missed": 44,
+         "false_alarms": 73,
+         "precision": 0.348,
+         "recall": 0.47,
+         "f1": 0.4,
+         "false_alarm_rate": 0.0313
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 11,
+          "recall": 0.2
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 28,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 19,
+          "recall": 0.543
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 20,
+          "recall": 0.417
+         }
+        },
+        "ece": 0.0207
+       },
+       "E": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.214,
+        "roc_auc": 0.784,
+        "brier": 0.031,
+        "cutoff": 0.21053,
+        "at_cutoff": {
+         "floods_caught": 25,
+         "floods_missed": 58,
+         "false_alarms": 100,
+         "precision": 0.2,
+         "recall": 0.301,
+         "f1": 0.24,
+         "false_alarm_rate": 0.0429
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 19,
+          "recall": 0.345
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 6,
+          "recall": 0.214
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 14,
+          "recall": 0.4
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 11,
+          "recall": 0.229
+         }
+        },
+        "ece": 0.0192
+       },
+       "C_observed_rain": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.101,
+        "roc_auc": 0.791,
+        "brier": 0.0364,
+        "cutoff": 0.2694,
+        "at_cutoff": {
+         "floods_caught": 14,
+         "floods_missed": 69,
+         "false_alarms": 120,
+         "precision": 0.104,
+         "recall": 0.169,
+         "f1": 0.129,
+         "false_alarm_rate": 0.0515
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 3,
+          "recall": 0.055
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 11,
+          "recall": 0.393
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 8,
+          "recall": 0.229
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 6,
+          "recall": 0.125
+         }
+        },
+        "ece": 0.0349
+       },
+       "B0": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.357,
+        "roc_auc": 0.875,
+        "brier": 0.0275,
+        "cutoff": 0.1676,
+        "at_cutoff": {
+         "floods_caught": 35,
+         "floods_missed": 48,
+         "false_alarms": 73,
+         "precision": 0.324,
+         "recall": 0.422,
+         "f1": 0.366,
+         "false_alarm_rate": 0.0313
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 14,
+          "recall": 0.255
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 21,
+          "recall": 0.75
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 18,
+          "recall": 0.514
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 17,
+          "recall": 0.354
+         }
+        },
+        "ece": 0.0044
+       },
+       "B1": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.371,
+        "roc_auc": 0.891,
+        "brier": 0.0267,
+        "cutoff": 0.15857,
+        "at_cutoff": {
+         "floods_caught": 40,
+         "floods_missed": 43,
+         "false_alarms": 74,
+         "precision": 0.351,
+         "recall": 0.482,
+         "f1": 0.406,
+         "false_alarm_rate": 0.0317
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 18,
+          "recall": 0.327
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 22,
+          "recall": 0.786
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 21,
+          "recall": 0.6
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 19,
+          "recall": 0.396
+         }
+        },
+        "ece": 0.0071
+       },
+       "C_fc": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.18,
+        "roc_auc": 0.759,
+        "brier": 0.0318,
+        "cutoff": 0.11514,
+        "at_cutoff": {
+         "floods_caught": 14,
+         "floods_missed": 69,
+         "false_alarms": 37,
+         "precision": 0.275,
+         "recall": 0.169,
+         "f1": 0.209,
+         "false_alarm_rate": 0.0159
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 8,
+          "recall": 0.145
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 6,
+          "recall": 0.214
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 6,
+          "recall": 0.171
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 8,
+          "recall": 0.167
+         }
+        },
+        "ece": 0.0132
+       },
+       "B1_conservative": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.352,
+        "roc_auc": 0.884,
+        "brier": 0.0273,
+        "cutoff": 0.15215,
+        "at_cutoff": {
+         "floods_caught": 40,
+         "floods_missed": 43,
+         "false_alarms": 76,
+         "precision": 0.345,
+         "recall": 0.482,
+         "f1": 0.402,
+         "false_alarm_rate": 0.0326
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 17,
+          "recall": 0.309
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 23,
+          "recall": 0.821
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 22,
+          "recall": 0.629
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 18,
+          "recall": 0.375
+         }
+        },
+        "ece": 0.0093
+       },
+       "ceiling_not_a_forecast": {
+        "rows": 2414,
+        "floods": 83,
+        "flood_rate": 0.0344,
+        "pr_auc": 0.359,
+        "roc_auc": 0.897,
+        "brier": 0.0267,
+        "cutoff": 0.15974,
+        "at_cutoff": {
+         "floods_caught": 38,
+         "floods_missed": 45,
+         "false_alarms": 85,
+         "precision": 0.309,
+         "recall": 0.458,
+         "f1": 0.369,
+         "false_alarm_rate": 0.0365
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 55,
+          "caught": 15,
+          "recall": 0.273
+         },
+         "visible_at_issue": {
+          "floods": 28,
+          "caught": 23,
+          "recall": 0.821
+         },
+         "clear_flood": {
+          "floods": 35,
+          "caught": 22,
+          "recall": 0.629
+         },
+         "borderline_flood": {
+          "floods": 48,
+          "caught": 16,
+          "recall": 0.333
+         }
+        },
+        "ece": 0.0082
+       }
+      },
+      "bootstrap_pr_auc_B1_minus_B0": {
+       "mean": 0.015,
+       "ci95": [
+        -0.028,
+        0.053
+       ],
+       "share_b_ahead": 0.77,
+       "resamples": 1000
+      },
+      "bootstrap_pr_auc_B1_minus_D": {
+       "mean": 0.033,
+       "ci95": [
+        -0.065,
+        0.12
+       ],
+       "share_b_ahead": 0.775,
+       "resamples": 1000
+      },
+      "bootstrap_recall_B1_minus_B0": {
+       "mean": 0.063,
+       "ci95": [
+        -0.014,
+        0.159
+       ],
+       "resamples": 1000
+      },
+      "bootstrap_recall_new_B1_minus_B0": {
+       "mean": 0.071,
+       "ci95": [
+        0.0,
+        0.163
+       ],
+       "resamples": 1000
+      },
+      "by_division": {
+       "Barishal": {
+        "floods": 8,
+        "rows": 194,
+        "L": 0.17,
+        "B0": 0.17,
+        "B1": 0.159,
+        "D": 0.074
+       },
+       "Chattogram": {
+        "floods": 6,
+        "rows": 273,
+        "L": 0.063,
+        "B0": 0.063,
+        "B1": 0.066,
+        "D": 0.056
+       },
+       "Dhaka": {
+        "floods": 9,
+        "rows": 460,
+        "L": 0.409,
+        "B0": 0.409,
+        "B1": 0.41,
+        "D": 0.526
+       },
+       "Khulna": {
+        "floods": 12,
+        "rows": 374,
+        "L": 0.307,
+        "B0": 0.307,
+        "B1": 0.39,
+        "D": 0.467
+       },
+       "Mymensingh": {
+        "floods": 6,
+        "rows": 148,
+        "L": 0.608,
+        "B0": 0.608,
+        "B1": 0.509,
+        "D": 0.399
+       },
+       "Rajshahi": {
+        "floods": 17,
+        "rows": 390,
+        "L": 0.339,
+        "B0": 0.339,
+        "B1": 0.453,
+        "D": 0.434
+       },
+       "Rangpur": {
+        "floods": 6,
+        "rows": 374,
+        "L": 0.042,
+        "B0": 0.042,
+        "B1": 0.083,
+        "D": 0.091
+       },
+       "Sylhet": {
+        "floods": 19,
+        "rows": 201,
+        "L": 0.777,
+        "B0": 0.777,
+        "B1": 0.732,
+        "D": 0.639
+       }
+      }
+     }
+    },
+    "swap_fit_2025_test_2024": {
+     "fit_year": 2025,
+     "test_year": 2024,
+     "false_alarm_rate_matched_on_fit_year": 0.0378,
+     "weights": {
+      "B0": {
+       "coef": [
+        1.623
+       ],
+       "intercept": -4.538
+      },
+      "B1": {
+       "coef": [
+        1.484,
+        0.105,
+        0.919,
+        0.024
+       ],
+       "intercept": -4.999
+      },
+      "C_fc": {
+       "coef": [
+        0.258,
+        1.376,
+        -0.144
+       ],
+       "intercept": -4.062
+      },
+      "B1_conservative": {
+       "coef": [
+        1.544,
+        0.645,
+        -0.027
+       ],
+       "intercept": -4.797
+      },
+      "ceiling_not_a_forecast": {
+       "coef": [
+        1.47,
+        -0.208,
+        1.182
+       ],
+       "intercept": -4.973
+      }
+     },
+     "cutoffs": {
+      "B0": 0.1537,
+      "B1": 0.1567,
+      "C_fc": 0.11149,
+      "B1_conservative": 0.15635,
+      "ceiling_not_a_forecast": 0.14705,
+      "A": 0.1818,
+      "L": 0.18513,
+      "D": 0.0697,
+      "E": 0.21429,
+      "C_observed_rain": 0.2934
+     },
+     "test": {
+      "rows": 2235,
+      "floods": 84,
+      "new_since_issue": 54,
+      "visible_at_issue": 30,
+      "models": {
+       "L": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.368,
+        "roc_auc": 0.879,
+        "brier": 0.0292,
+        "cutoff": 0.18513,
+        "at_cutoff": {
+         "floods_caught": 44,
+         "floods_missed": 40,
+         "false_alarms": 102,
+         "precision": 0.301,
+         "recall": 0.524,
+         "f1": 0.383,
+         "false_alarm_rate": 0.0474
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 15,
+          "recall": 0.278
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 29,
+          "recall": 0.967
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 29,
+          "recall": 0.592
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 15,
+          "recall": 0.429
+         }
+        },
+        "ece": 0.0168
+       },
+       "A": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.427,
+        "roc_auc": 0.831,
+        "brier": 0.0262,
+        "cutoff": 0.1818,
+        "at_cutoff": {
+         "floods_caught": 42,
+         "floods_missed": 42,
+         "false_alarms": 85,
+         "precision": 0.331,
+         "recall": 0.5,
+         "f1": 0.398,
+         "false_alarm_rate": 0.0395
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 12,
+          "recall": 0.222
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 30,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 25,
+          "recall": 0.51
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 17,
+          "recall": 0.486
+         }
+        },
+        "ece": 0.0235
+       },
+       "D": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.353,
+        "roc_auc": 0.763,
+        "brier": 0.032,
+        "cutoff": 0.0697,
+        "at_cutoff": {
+         "floods_caught": 40,
+         "floods_missed": 44,
+         "false_alarms": 89,
+         "precision": 0.31,
+         "recall": 0.476,
+         "f1": 0.376,
+         "false_alarm_rate": 0.0414
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 10,
+          "recall": 0.185
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 30,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 25,
+          "recall": 0.51
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 15,
+          "recall": 0.429
+         }
+        },
+        "ece": 0.0203
+       },
+       "E": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.281,
+        "roc_auc": 0.85,
+        "brier": 0.0325,
+        "cutoff": 0.21429,
+        "at_cutoff": {
+         "floods_caught": 25,
+         "floods_missed": 59,
+         "false_alarms": 83,
+         "precision": 0.231,
+         "recall": 0.298,
+         "f1": 0.26,
+         "false_alarm_rate": 0.0386
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 11,
+          "recall": 0.204
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 14,
+          "recall": 0.467
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 20,
+          "recall": 0.408
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 5,
+          "recall": 0.143
+         }
+        },
+        "ece": 0.0163
+       },
+       "C_observed_rain": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.235,
+        "roc_auc": 0.803,
+        "brier": 0.0349,
+        "cutoff": 0.2934,
+        "at_cutoff": {
+         "floods_caught": 29,
+         "floods_missed": 55,
+         "false_alarms": 77,
+         "precision": 0.274,
+         "recall": 0.345,
+         "f1": 0.305,
+         "false_alarm_rate": 0.0358
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 14,
+          "recall": 0.259
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 15,
+          "recall": 0.5
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 18,
+          "recall": 0.367
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 11,
+          "recall": 0.314
+         }
+        },
+        "ece": 0.0331
+       },
+       "B0": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.368,
+        "roc_auc": 0.879,
+        "brier": 0.0286,
+        "cutoff": 0.1537,
+        "at_cutoff": {
+         "floods_caught": 44,
+         "floods_missed": 40,
+         "false_alarms": 108,
+         "precision": 0.289,
+         "recall": 0.524,
+         "f1": 0.373,
+         "false_alarm_rate": 0.0502
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 15,
+          "recall": 0.278
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 29,
+          "recall": 0.967
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 29,
+          "recall": 0.592
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 15,
+          "recall": 0.429
+         }
+        },
+        "ece": 0.008
+       },
+       "B1": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.425,
+        "roc_auc": 0.891,
+        "brier": 0.0275,
+        "cutoff": 0.1567,
+        "at_cutoff": {
+         "floods_caught": 45,
+         "floods_missed": 39,
+         "false_alarms": 96,
+         "precision": 0.319,
+         "recall": 0.536,
+         "f1": 0.4,
+         "false_alarm_rate": 0.0446
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 17,
+          "recall": 0.315
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 28,
+          "recall": 0.933
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 29,
+          "recall": 0.592
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 16,
+          "recall": 0.457
+         }
+        },
+        "ece": 0.0078
+       },
+       "C_fc": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.112,
+        "roc_auc": 0.766,
+        "brier": 0.0349,
+        "cutoff": 0.11149,
+        "at_cutoff": {
+         "floods_caught": 28,
+         "floods_missed": 56,
+         "false_alarms": 163,
+         "precision": 0.147,
+         "recall": 0.333,
+         "f1": 0.204,
+         "false_alarm_rate": 0.0758
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 17,
+          "recall": 0.315
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 11,
+          "recall": 0.367
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 18,
+          "recall": 0.367
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 10,
+          "recall": 0.286
+         }
+        },
+        "ece": 0.0092
+       },
+       "B1_conservative": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.446,
+        "roc_auc": 0.888,
+        "brier": 0.0268,
+        "cutoff": 0.15635,
+        "at_cutoff": {
+         "floods_caught": 46,
+         "floods_missed": 38,
+         "false_alarms": 101,
+         "precision": 0.313,
+         "recall": 0.548,
+         "f1": 0.398,
+         "false_alarm_rate": 0.047
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 17,
+          "recall": 0.315
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 29,
+          "recall": 0.967
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 29,
+          "recall": 0.592
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 17,
+          "recall": 0.486
+         }
+        },
+        "ece": 0.01
+       },
+       "ceiling_not_a_forecast": {
+        "rows": 2235,
+        "floods": 84,
+        "flood_rate": 0.0376,
+        "pr_auc": 0.403,
+        "roc_auc": 0.906,
+        "brier": 0.0277,
+        "cutoff": 0.14705,
+        "at_cutoff": {
+         "floods_caught": 46,
+         "floods_missed": 38,
+         "false_alarms": 91,
+         "precision": 0.336,
+         "recall": 0.548,
+         "f1": 0.416,
+         "false_alarm_rate": 0.0423
+        },
+        "subsets": {
+         "new_since_issue": {
+          "floods": 54,
+          "caught": 16,
+          "recall": 0.296
+         },
+         "visible_at_issue": {
+          "floods": 30,
+          "caught": 30,
+          "recall": 1.0
+         },
+         "clear_flood": {
+          "floods": 49,
+          "caught": 29,
+          "recall": 0.592
+         },
+         "borderline_flood": {
+          "floods": 35,
+          "caught": 17,
+          "recall": 0.486
+         }
+        },
+        "ece": 0.0052
+       }
+      },
+      "bootstrap_pr_auc_B1_minus_B0": {
+       "mean": 0.047,
+       "ci95": [
+        -0.008,
+        0.119
+       ],
+       "share_b_ahead": 0.952,
+       "resamples": 1000
+      },
+      "bootstrap_pr_auc_B1_minus_D": {
+       "mean": 0.077,
+       "ci95": [
+        -0.02,
+        0.169
+       ],
+       "share_b_ahead": 0.943,
+       "resamples": 1000
+      },
+      "bootstrap_recall_B1_minus_B0": {
+       "mean": 0.012,
+       "ci95": [
+        -0.026,
+        0.053
+       ],
+       "resamples": 1000
+      },
+      "bootstrap_recall_new_B1_minus_B0": {
+       "mean": 0.036,
+       "ci95": [
+        0.0,
+        0.083
+       ],
+       "resamples": 1000
+      },
+      "by_division": {
+       "Barishal": {
+        "floods": 10,
+        "rows": 171,
+        "L": 0.064,
+        "B0": 0.064,
+        "B1": 0.074,
+        "D": 0.072
+       },
+       "Chattogram": {
+        "floods": 14,
+        "rows": 250,
+        "L": 0.169,
+        "B0": 0.169,
+        "B1": 0.17,
+        "D": 0.225
+       },
+       "Dhaka": {
+        "floods": 9,
+        "rows": 410,
+        "L": 0.4,
+        "B0": 0.4,
+        "B1": 0.443,
+        "D": 0.361
+       },
+       "Khulna": {
+        "floods": 2,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Mymensingh": {
+        "floods": 7,
+        "rows": 131,
+        "L": 0.526,
+        "B0": 0.526,
+        "B1": 0.563,
+        "D": 0.292
+       },
+       "Rajshahi": {
+        "floods": 4,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Rangpur": {
+        "floods": 0,
+        "note": "fewer than 5 floods: not scored"
+       },
+       "Sylhet": {
+        "floods": 38,
+        "rows": 192,
+        "L": 0.653,
+        "B0": 0.653,
+        "B1": 0.683,
+        "D": 0.674
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "primary_lead": 3,
+ "lead_7": "not testable: it would need previous_day8, which the archive does not have",
+ "criteria_lead_3": {
+  "1_skill": {
+   "pass": false,
+   "difference": 0.002,
+   "bootstrap": {
+    "mean": 0.005,
+    "ci95": [
+     -0.042,
+     0.055
+    ],
+    "share_b_ahead": 0.551,
+    "resamples": 1000
+   }
+  },
+  "2_probability_quality": {
+   "pass": true,
+   "brier_B1": 0.028,
+   "brier_B0": 0.0281
+  },
+  "3_operating_cost": {
+   "pass": false,
+   "recall_B1": 0.47,
+   "recall_B0": 0.47,
+   "new_recall_B1": 0.275,
+   "new_recall_B0": 0.255,
+   "recall_difference_bootstrap": {
+    "mean": 0.0,
+    "ci95": [
+     -0.031,
+     0.034
+    ],
+    "resamples": 1000
+   }
+  },
+  "4_replication": {
+   "pass": true,
+   "difference_swap": 0.026
+  }
+ },
+ "evidence_floor_met": true,
+ "outcome": "C",
+ "decision": "Forecast rainfall does not give meaningful additional predictive skill.",
+ "compute": {
+  "xgboost": "3.4.1",
+  "total_seconds": 122.4,
+  "peak_memory_mb": 581.5
+ }
+}

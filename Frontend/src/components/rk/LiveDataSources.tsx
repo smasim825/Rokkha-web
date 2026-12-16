@@ -9,7 +9,7 @@ import React, { useEffect, useState } from "react";
 import { API_BASE } from "@/services/common/client";
 
 type Kind = "forecast" | "modelled" | "historical" | "observed";
-export type Row = { id: string; en: string; bn: string; kind: Kind; source: string; at: string | null; staleAfterH: number; note?: string; error?: boolean; dateOnly?: boolean };
+export type Row = { id: string; en: string; bn: string; kind: Kind; source: string; at: string | null; staleAfterH: number; note?: string; noteBn?: string; error?: boolean; dateOnly?: boolean };
 
 const KIND_LABEL: Record<Kind, { en: string; bn: string; cls: string }> = {
   forecast: { en: "Forecast", bn: "পূর্বাভাস", cls: "bg-rk-warning-soft text-rk-warning" },
@@ -40,33 +40,36 @@ export async function loadRows(): Promise<Row[]> {
   const jobs: Promise<Row>[] = [
     getJson("/ingestion/rain-forecast/summary").then((d) => ({
       id: "gfs", en: "Rain forecast, next 72 hours", bn: "আগামী ৭২ ঘণ্টার বৃষ্টির পূর্বাভাস", kind: "forecast" as Kind,
-      source: d.source, at: d.latest_fetched_at ?? null, staleAfterH: 36, note: `${d.count} districts`,
+      source: d.source, at: d.latest_fetched_at ?? null, staleAfterH: 36, note: `${d.count} districts`, noteBn: `${d.count}টি জেলা`,
     })),
     getJson(`/ingestion/rain-recent?site_id=district-BD6091&start_date=${dayStr(-7)}&end_date=${dayStr(0)}`).then((d) => {
       const past = (d.values || []).filter((v: any) => !v.is_forecast && !v.missing);
       const last = past[past.length - 1];
       return { id: "rain", en: "Rain in the last days", bn: "গত কয়েক দিনের বৃষ্টি", kind: "modelled" as Kind,
         source: last?.source ?? "GFS analysis via Open-Meteo", at: last?.fetched_at ?? null, staleAfterH: 36,
-        note: last ? `latest day ${String(last.date).slice(0, 10)}` : "no recent days returned" };
+        note: last ? `latest day ${String(last.date).slice(0, 10)}` : "no recent days returned",
+        noteBn: last ? `সর্বশেষ দিন ${String(last.date).slice(0, 10)}` : "সাম্প্রতিক কোনো দিনের তথ্য আসেনি" };
     }),
     getJson(`/ingestion/river?site_id=surma-sunamganj&start_date=${dayStr(-7)}&end_date=${dayStr(0)}`).then((d) => {
       const vals = (d.values || []).filter((v: any) => !v.missing);
       const last = vals[vals.length - 1];
       return { id: "glofas", en: "River flow (discharge), modelled", bn: "নদীর প্রবাহ (মডেল-ভিত্তিক)", kind: "modelled" as Kind,
         source: last?.source ?? "GloFAS via Open-Meteo", at: last?.fetched_at ?? null, staleAfterH: 36,
-        note: "A model estimate at a river grid cell, not a gauge reading" };
+        note: "A model estimate at a river grid cell, not a gauge reading", noteBn: "নদীর গ্রিড-বিন্দুতে মডেলের অনুমান, গেজের পাঠ নয়" };
     }),
     getJson(`/ingestion/rain?site_id=district-BD6091&start_date=${dayStr(-21)}&end_date=${dayStr(0)}`).then((d) => {
       const days = (d.values || []).filter((v: any) => !v.missing);
       const last = days[days.length - 1];
       return { id: "era5", en: "Historical rainfall (ERA5)", bn: "অতীতের বৃষ্টি (ERA5)", kind: "historical" as Kind,
         source: last?.source ?? "ERA5 reanalysis via Open-Meteo", at: last?.fetched_at ?? null, staleAfterH: 24 * 14,
-        note: last ? `latest stored day ${String(last.date).slice(0, 10)}; ERA5 lags by several days` : "no recent days returned" };
+        note: last ? `latest stored day ${String(last.date).slice(0, 10)}; ERA5 lags by several days` : "no recent days returned",
+        noteBn: last ? `সর্বশেষ সংরক্ষিত দিন ${String(last.date).slice(0, 10)}; ERA5 কয়েক দিন পিছিয়ে থাকে` : "সাম্প্রতিক কোনো দিনের তথ্য আসেনি" };
     }),
     getJson("/geospatial/flood/satellite-observations/latest").then((d) => ({
       id: "sat", en: "Satellite flood passes (Sentinel-1)", bn: "স্যাটেলাইটে বন্যা (সেন্টিনেল-১)", kind: "observed" as Kind,
       source: "Copernicus Global Flood Monitoring", at: d.date ? `${d.date}T00:00:00Z` : null, staleAfterH: 24 * 7, dateOnly: true,
       note: `${d.count} of 64 districts seen in the last ${d.max_age_days} days`,
+      noteBn: `সর্বশেষ ${d.max_age_days} দিনে ৬৪টির মধ্যে ${d.count}টি জেলায় পাস দেখা গেছে`,
     })),
   ];
   const labels = ["gfs", "rain", "glofas", "era5", "sat"];
@@ -115,7 +118,7 @@ export function LiveDataSources({ bn }: { bn: boolean }) {
               const st = stateOf(r);
               return (
                 <tr key={r.id} className="border-t border-rk-line align-top">
-                  <td className="px-3 py-2"><div className="font-semibold text-rk-forest">{tr(r.en, r.bn)}</div>{r.source && <div className="text-[11px] text-rk-muted">{r.source}</div>}{r.note && <div className="text-[11px] text-rk-muted">{r.note}</div>}</td>
+                  <td className="px-3 py-2"><div className="font-semibold text-rk-forest">{tr(r.en, r.bn)}</div>{r.source && <div className="text-[11px] text-rk-muted">{r.source}</div>}{r.note && <div className="text-[11px] text-rk-muted">{bn && r.noteBn ? r.noteBn : r.note}</div>}</td>
                   <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${KIND_LABEL[r.kind].cls}`}>{tr(KIND_LABEL[r.kind].en, KIND_LABEL[r.kind].bn)}</span></td>
                   <td className={`px-3 py-2 ${st.cls}`}>{st.text}</td>
                   <td className="px-3 py-2 tabular-nums text-rk-muted">{when(r)}</td>
@@ -151,23 +154,33 @@ export function DataStatusStrip({ bn }: { bn: boolean }) {
     glofas: ["River discharge (modelled)", "নদীর প্রবাহ (মডেল)"], era5: ["Historical rain (ERA5)", "অতীতের বৃষ্টি (ERA5)"], sat: ["Satellite observation", "স্যাটেলাইট পর্যবেক্ষণ"],
   };
   const upToDate = rows ? rows.filter((r) => !r.error && r.at && !isStale(r)).length : 0;
+  const kindWord = (k: Kind) => tr(KIND_LABEL[k].en, KIND_LABEL[k].bn);
   return (
-    <section aria-label={tr("Live data status", "তথ্যের অবস্থা")} className="border-y border-rk-line bg-white">
-      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 text-[12px] md:px-6">
-        <span className="font-bold text-rk-forest">
+    <div aria-label={tr("Live data status", "তথ্যের অবস্থা")} role="region" className="rounded-2xl border border-rk-line bg-rk-surface p-5 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-rk-heading font-extrabold text-rk-forest">{tr("The data behind these numbers", "এই সংখ্যাগুলোর পেছনের তথ্য")}</h2>
+        <p className="text-rk-small font-semibold text-rk-muted">
           {rows ? tr(`${upToDate} of ${rows.length} live sources up to date`, `${rows.length}টির মধ্যে ${upToDate}টি তথ্যসূত্র হালনাগাদ`) : tr("Checking data sources…", "তথ্যসূত্র যাচাই হচ্ছে…")}
-        </span>
-        {rows?.map((r) => {
+        </p>
+      </div>
+      <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
+        {(rows ?? []).map((r) => {
           const bad = r.error || !r.at || isStale(r);
           return (
-            <span key={r.id} className="inline-flex items-center gap-1.5 text-rk-muted">
-              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${bad ? "bg-rk-warning" : "bg-rk-success"}`} />
-              <span className="text-rk-forest">{tr(short[r.id][0], short[r.id][1])}:</span>
-              {r.error ? tr("unavailable", "পাওয়া যাচ্ছে না") : !r.at ? tr("no data stored", "তথ্য নেই") : isStale(r) ? tr(`outdated, ${ago(r.at, false)}`, `পুরনো, ${ago(r.at, true)}`) : ago(r.at, bn)}
-            </span>
+            <li key={r.id} className="flex items-start gap-2.5 border-t border-rk-line py-2.5 first:border-t-0 sm:[&:nth-child(2)]:border-t-0">
+              <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${bad ? "bg-rk-warning-accent" : "bg-rk-success"}`} />
+              <div className="min-w-0">
+                <p className="text-rk-small font-bold text-rk-forest">{tr(short[r.id][0], short[r.id][1])} <span className="font-semibold text-rk-muted">· {kindWord(r.kind)}</span></p>
+                <p className="text-[13px] text-rk-muted">
+                  {r.error ? tr("Unavailable right now", "এই মুহূর্তে পাওয়া যাচ্ছে না") : !r.at ? tr("No data stored yet", "এখনও কোনো তথ্য জমা নেই") : isStale(r) ? tr(`Outdated: updated ${ago(r.at, false)}`, `পুরনো: হালনাগাদ ${ago(r.at, true)}`) : tr(`Updated ${ago(r.at, false)}`, `হালনাগাদ ${ago(r.at, true)}`)}
+                </p>
+              </div>
+            </li>
           );
         })}
-      </div>
-    </section>
+        {!rows && Array.from({ length: 4 }).map((_, i) => <li key={i} className="py-2.5"><span className="block h-9 animate-pulse rounded-lg bg-rk-secondary" /></li>)}
+      </ul>
+      <p className="mt-2 text-[12.5px] text-rk-muted">{tr("River water-level gauges (BWDB / FFWC) are not connected yet, so no live gauge reading is shown anywhere.", "নদীর পানিস্তর গেজ (বিডব্লিউডিবি / এফএফডব্লিউসি) এখনও যুক্ত নয়, তাই কোথাও সরাসরি গেজ-মান দেখানো হয় না।")}</p>
+    </div>
   );
 }

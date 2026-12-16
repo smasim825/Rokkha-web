@@ -63,7 +63,7 @@ test("the flood map shows the same counts and keeps the day in the address", asy
 });
 
 test("Warnings: one card per flagged district, a mini map per day, same level words, no demo labels", async ({ page }) => {
-  await page.goto(`/alerts?day=${DAY}`);
+  await page.goto(`/alerts?day=${DAY}&source=scenario`);
   await expect(page.getByRole("heading", { name: "Flood warnings" })).toBeVisible({ timeout: 30_000 });
   const cards = page.locator("article[data-warning]");
   await expect(cards.first()).toBeVisible();

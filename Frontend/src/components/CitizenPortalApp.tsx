@@ -109,6 +109,12 @@ const HydroExplorer = dynamic(
   { ssr: false, loading: () => <LoadingScreen /> },
 );
 
+// About page: loaded only on /about.
+const AboutPage = dynamic(
+  () => import("@/components/about/AboutPage").then((mod) => mod.AboutPage),
+  { ssr: false, loading: () => <LoadingScreen /> },
+);
+
 // Rokkha Intelligence page (charts and long text): loaded only on /intelligence.
 const IntelligencePage = dynamic(
   () =>
@@ -439,6 +445,7 @@ const PAGE_METADATA: Record<
       subtitle:
         "Compare all 64 districts by historical flood frequency (2016–2024) and inspect daily Sentinel-1 radar flood coverage.",
     },
+    about: { eyebrow: "ABOUT", title: "About Rokkha", subtitle: "Who built Rokkha, what works and what does not yet." },
     hydro: {
       eyebrow: "ERA5 RAINFALL & GLOFAS DISCHARGE",
       title: "Rain and river flow",
@@ -488,6 +495,7 @@ const PAGE_METADATA: Record<
       subtitle:
         "ঐতিহাসিক বন্যার পুনরাবৃত্তির ভিত্তিতে ৬৪ জেলার তুলনা এবং সেন্টিনেল-১ রাডার স্যাটেলাইট কভারেজ পর্যবেক্ষণ।",
     },
+    about: { eyebrow: "সম্পর্কে", title: "রক্ষা সম্পর্কে", subtitle: "কারা রক্ষা বানিয়েছে, কী কাজ করে আর কী এখনও করে না।" },
     hydro: {
       eyebrow: "ইআরএ৫ বৃষ্টিপাত ও গ্লোফাস ডিসচার্জ",
       title: "বৃষ্টিপাত ও নদীর পরিমাপক",
@@ -989,6 +997,7 @@ export function CitizenPortalApp({
         path === "alerts" ||
         path === "satellite" ||
         path === "hydro" ||
+        path === "about" ||
         path === "shelters" ||
         path === "rescue" ||
         path === "contacts" ||
@@ -1062,11 +1071,13 @@ export function CitizenPortalApp({
               )}
 
               {activeView === "hydro" && <HydroExplorer lang={lang} />}
+              {activeView === "about" && <AboutPage lang={lang} onAction={handleNavAction} />}
 
               {activeView !== "overview" &&
                 activeView !== "login" &&
                 activeView !== "intelligence" &&
-                activeView !== "hydro" && (
+                activeView !== "hydro" &&
+                activeView !== "about" && (
                   <section className={`w-full mx-auto py-2 sm:py-3 space-y-2 sm:space-y-3 ${activeView === "rescue" ? "max-w-[1840px] px-2 sm:px-3 lg:px-4" : activeView === "map" ? "max-w-[1360px] px-4 sm:px-6 md:px-8 lg:px-10" : "max-w-[1360px] px-3 sm:px-6 md:px-8"}`}>
                     {/* Page Header & Global Context Controls (hidden on Forecast & Early Warnings to avoid duplicate titles with the section header) */}
                     {activeView === "shelters" && (
@@ -1074,13 +1085,11 @@ export function CitizenPortalApp({
                         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-rk-muted">
                           <button type="button" onClick={() => navigateToPage("overview")} className="hover:text-rk-forest">{lang === "bn" ? "হোম" : "Home"}</button>
                           <span>/</span>
-                          <span>{lang === "bn" ? "জরুরি সহায়তা" : "Emergency Aid"}</span>
-                          <span>/</span>
                           <span className="font-semibold text-rk-forest">{PAGE_METADATA[lang][activeView].title}</span>
                         </nav>
                         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#185A62] shrink-0">
+                            <div className="h-10 w-10 rounded-xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#165B43] shrink-0">
                               <Shield className="w-5 h-5" aria-hidden="true" />
                             </div>
                             <div>
@@ -1119,7 +1128,7 @@ export function CitizenPortalApp({
                                 size="sm"
                                 onClick={handleDetectMyLocation}
                                 disabled={gpsState.kind === "locating"}
-                                className="h-9 px-3 bg-[#185A62] hover:bg-[#114835] text-white flex items-center gap-1.5 text-xs font-semibold rounded-lg"
+                                className="h-9 px-3 bg-[#165B43] hover:bg-[#114835] text-white flex items-center gap-1.5 text-xs font-semibold rounded-lg"
                               >
                                 <Crosshair aria-hidden="true" className={`w-3.5 h-3.5 ${gpsState.kind === "locating" ? "motion-safe:animate-spin" : ""}`} />
                                 <span>{gpsState.kind === "locating" ? (lang === "bn" ? "খোঁজা হচ্ছে..." : "Locating...") : t.btn_gps}</span>
@@ -1131,7 +1140,7 @@ export function CitizenPortalApp({
                                 onClick={() => setIsDistrictReportOpen(true)}
                                 className="border-rk-line bg-white hover:bg-rk-page text-rk-forest font-semibold text-xs px-3 h-9 rounded-lg flex items-center gap-1.5"
                               >
-                                <FileText className="w-3.5 h-3.5 text-[#185A62]" aria-hidden="true" />
+                                <FileText className="w-3.5 h-3.5 text-[#165B43]" aria-hidden="true" />
                                 <span>{t.btn_my_district}</span>
                                 <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#EAF7EF] text-[#156B3D] font-bold">
                                   {lang === "bn" ? DISTRICTS_BN[selectedPcode] || selectedName : selectedName}

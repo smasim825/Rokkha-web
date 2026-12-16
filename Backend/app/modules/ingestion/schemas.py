@@ -104,6 +104,11 @@ class RunResponse(BaseModel):
 
     message: str | None
 
+    # What validation did with the values this run fetched (None for runs made before validation existed).
+    # accepted = stored; flagged = stored with a visible flag; rejected = quarantined, not stored;
+    # sites_rejected = whole responses refused for a structural fault.
+    validation: dict | None = None
+
 
 class DailyValue(BaseModel):
 

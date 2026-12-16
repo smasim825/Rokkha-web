@@ -30,9 +30,16 @@
 │   └── GET  /api/v1/health/database
 ├── Flood Predictions & Alerts
 │   ├── GET  /api/v1/predictions/model
+│   ├── GET  /api/v1/predictions/model/review
 │   ├── POST /api/v1/predictions
 │   ├── GET  /api/v1/predictions?target_date=YYYY-MM-DD
-│   └── GET  /api/v1/alerts?target_date=YYYY-MM-DD&min_level=watch|alert
+│   ├── GET  /api/v1/alerts?target_date=YYYY-MM-DD&min_level=watch|alert
+│   └── GET  /api/v1/alerts/history?target_date=YYYY-MM-DD
+├── River links
+│   ├── GET  /api/v1/geospatial/river-links
+│   ├── GET  /api/v1/geospatial/river-links/{pcode}
+│   ├── GET  /api/v1/geospatial/spatial-evidence
+│   └── GET  /api/v1/geospatial/spatial-evidence/{pcode}
 ├── Geospatial & Flood Intelligence
 │   ├── GET  /api/v1/geospatial/flood/events
 │   ├── GET  /api/v1/geospatial/flood/districts
@@ -152,6 +159,33 @@ Retrieve daily flood predictions for all 64 districts for a specific date.
 ```
 - **Error (404 Not Found):** `{"detail": "No predictions stored for that day. Create them with POST /api/v1/predictions."}`
 
+#### `GET /api/v1/predictions/model/review`
+The second-look evaluation of the serving model (AI Performance → Limitations, `ModelSecondLook`; the Warnings page reads `today_in_validated_season`). 404 when no review exists; the UI then shows nothing rather than a claim.
+Fields: `model_version`, `applies_to_current_model` (false → the card warns the numbers are out of date), `validated_months` (`[4..11]`), `today`, `today_in_validated_season`, `reproduction`, `threshold_audit` (`validation_2022`, `test_2023_2024`, `check_2025`, each `{watch, alert}` with `floods_caught/missed`, `false_alarms`, `precision`, `recall`, `f1`), `edge_over_persistence` (`mean_difference`, `ci95`, `share_of_resamples_model_ahead`), `month_sensitivity`, `leave_one_division_out`, `candidates[]` (`validation_pr_auc`, `test_pr_auc`, `check_2025_pr_auc`), `protocol`, `decision`.
+`experimental_candidate` (Milestone 03, `null` if not built): a model **without satellite persistence**, never used for forecasts or alerts. Fields: `status` (`experimental`), `applies_to_current_model`, `production_model_sha256`, `protocol_sha256`, `candidate` (`sha256`, `features`, `settings`, `rounds`, `option`), `removed_features`, `feature_families_gain_share`, `eligible_rows`, `periods.{validation_2022|test_2023_2024|check_2025}.models["A production (delivered)"|"B candidate (no satellite persistence)"|"C rain-only"|"D persistence"|"E climatology"]` (`pr_auc`, `roc_auc`, `brier`, `watch_cutoff`, `at_watch`, `pr_auc_district_bootstrap_vs_A`, `subsets` clear/borderline/onset/continuing/first_seen/near-miss; A and B also `pr_curve`, `ece_10_bins`, `by_division`), `calibration`, `leave_one_division_out`, `seeds`, `criteria` (four, each `pass`), `qualifies`, `onset_complement`, `missed_flood_overlap`, `matched_false_alarm_check` (post-hoc), `selection`, `tier2`, `decision`. Shown by `components/intelligence/ExperimentalCandidate.tsx` inside `ModelSecondLook` (English and Bangla, dashed border and "Experimental" badge).
+`lead_time_research` (Milestone 04, `null` if not built): research only. Fields: `status`, `applies_to_current_model`, `production_model_sha256`, `protocol_sha256`, `candidate` (`lead_days`, `sha256`, `features`), `primary_lead_days` (3), `eligible_rows`, `leads["1"|"3"|"5"|"7"]` = `{periods.{validation_2022|test_2023_2024|check_2025}: {floods, new_since_issue, visible_at_issue, models["L candidate"|"A production reused"|"D persistence"|"E climatology"|"A0 same-day reference (not a forecast)"]: {pr_auc, brier, caught, false_alarms, new_since_issue_caught}}, best_baseline_2022, matched_false_alarm_rate_2022, criteria{1_skill..4_spatial: bool}, meets_all_criteria, skill_ci95_2022}`, `qualifies`, `decision`. Counts are at the same 2022 false-alarm rate for every method. Shown by `components/intelligence/LeadTimeResearch.tsx` after the M03 panel.
+
+`forecast_rain_research` (Milestone 05, `null` if not built): research only, exploratory. Fields: `status` ("research"), `classification`, `applies_to_current_model`, `production_model_sha256`, `protocol_sha256`, `archive` (`model`, `forecast_values_loaded`, `offsets_days`, `initialisation_time_available` (false), `operational_backtest_possible` (false)), `forecast_quality[offset]` = `{correlation, mean_absolute_error_mm, bias_mm}` against ERA5 daily rain, `primary_lead_days` (3), `lead_7` (why it cannot be tested), `leads["1"|"3"|"5"]` = `{coverage[year], evidence[year], test_2025, test_2024}` where each test side is `{rows, floods, new_since_issue, models["L"|"A"|"D"|"B0"|"B1"|"C_fc"|"ceiling_not_a_forecast"]: {pr_auc, brier, ece, caught, missed, false_alarms, new_since_issue_caught}, skill_gain_ci95, recall_gain_ci95}` (`test_2025` = fit 2024; `test_2024` = fit 2025), `criteria{1_skill..4_replication: bool}`, `outcome` ("A"|"B"|"C"|"D"), `decision`, `limitations[]`. `ceiling_not_a_forecast` uses observed rain and is a diagnostic only. Shown by `components/intelligence/ForecastRainResearch.tsx` after the M04 panel; absent when `null`, an unavailable message when `leads` is empty.
+
+#### `GET /api/v1/alerts/history`
+`?target_date=YYYY-MM-DD` → `{target_date, predictions_stored, issued_at, count, events[]}`; each event has `pcode`, `name`, `change` (`created|escalated|de_escalated|resolved`), `from_level`, `to_level`, `probability`, `model_version` and `at`. Events are ordered by time then district. `predictions_stored:false` means no forecast exists for that day; `count:0` with `true` means nothing changed since it was first issued. Shown on the Alerts page under "How these alerts changed".
+
+#### `GET /api/v1/alerts` — day facts (added)
+Besides `alerts[]`: `issued_at`, `data_through`, and `day` = `{in_tested_season, expired, reasons[], valid_from, valid_until}`. A 404 means no forecast is stored for that day. The Alerts page (`StoredAlerts.tsx`, `services/alerts.ts`) never falls back to the simulated scenario: 404 shows "No forecast is stored", an error shows "could not be loaded". The simulated week is a separate, labelled tab (`?source=scenario`).
+
+#### `GET /api/v1/geospatial/river-links` and `/{pcode}`
+Credibility of each district's river link. District row: `pcode`, `name`, `class` (`verified_local|verified_catchment|nearby_unverified|not_local|unavailable`), `direction` (upstream/downstream, catchment only), `reasons[]`, `site_id`, `site_name`, `distance_km`, `inside_district`, `match_status`, `network_relation`, `reach_in_district`, `subbasin_overlaps_district`. List response adds `counts`, `classes`, `meaning`, `limits`, `note`; 404 if the assessment was not built. Used by the district details panel (`DistrictIntelPanel`, river row): only `verified_local` is shown as the district's own river, everything else as regional context, with the distance.
+
+Milestone 06 added fields to each district row (additive; nothing was removed): `river_path_km` (distance along the river between the river point and the district's reach, null when not connected), `subbasin_overlap_share` (0-1), `evidence_strength` (`strong|moderate|weak|none`, a review aid with a declared rule, returned at top level as `catchment.strength_rule`), `has_better_evidenced_alternative`. The list adds a `catchment` overview; `/{pcode}` adds `catchment` and `strength_rule`. Classes were not changed.
+
+#### `GET /api/v1/geospatial/spatial-evidence` and `/{pcode}` (Milestone 06)
+One honest record per district of how its river, rain and ground evidence is tied to the place. The list has 64 compact rows (`pcode`, `name`, `division`, `link_class`, `evidence_strength`, `river_path_km`, `straight_distance_km`, `has_better_alternative`, `rain_cells`, `rain_point_cell_share`, `elevation_median_m`, `share_at_or_below_5m`, `ever_flooded_share`; blocks not built are `null`, never 0) plus national summaries `river`, `rain`, `terrain`, `gauge`, and `evidence_kinds`, `provenance`. `/{pcode}` returns four blocks, each with `kind` and `status` (`available|unavailable`, with `reason` when unavailable); 404 for an unknown code:
+- `river`: `kind` is `local_river_evidence` only for `verified_local`, otherwise `regional_river_context`; `data_kind` is always `modelled_river_discharge` and `is_physical_gauge` is always `false`. Also `link_class`, `direction`, `river_site`, `straight_distance_km`, `river_path_km`, `network_relation`, `subbasin_overlap_share`, `evidence_strength`, `connected_points[]`, `expert_review[]` (what a hydrologist must still confirm) and `better_evidenced_alternative` (**advisory only: the forecast does not use it**).
+- `gauge`: always `unavailable`. FFWC stations are known by name but not by coordinates, so none can be placed in, upstream of or downstream of a district; Rokkha does not guess a location.
+- `rain`: `method: single_point_era5_cell`, `point_cell_share_of_area`, `cells_covering_district`, and `measured` (agreement with the district's area-weighted ERA5 mean over one monsoon season: correlation, MAE, heavy-day agreement). Descriptive; the forecast input is unchanged.
+- `terrain`: `kind: static_susceptibility`. Height (Copernicus DEM GLO-90, several metres of error), height relative to the 5 km surroundings, distance to rivers, share seen flooded in 10 past satellite analyses (a place never observed is unknown, not dry), modelled JRC hazard shares, permanent water. Static: never a current flood.
+The frontend shows these on Intelligence > Geography (`GeographyEvidence`) and inside every alert's evidence panel (`SpatialFacts`). A failed read is `null` in `services/spatialEvidence.ts` and shown as "could not be loaded", never as "no data".
+
 #### `GET /api/v1/alerts`
 Retrieve early warning alerts for districts exceeding warning thresholds, along with real registered critical assets at risk.
 - **Query Parameters:**
@@ -163,9 +197,14 @@ Retrieve early warning alerts for districts exceeding warning thresholds, along 
   "target_date": "2022-06-18",
   "model_version": "2026.11.12-xgboost-v1",
   "count": 7,
+  "publishable_count": 7,
+  "validated_months": [4, 5, 6, 7, 8, 9, 10, 11],
   "alerts": [
     {
       "alert_id": "BD6090|2022-06-18",
+      "source": "rokkha_model",
+      "official": false,
+      "lifecycle": {"status": "active", "publishable": true, "reasons": [], "caveats": [], "valid_from": "2022-06-17T18:00:00Z", "valid_until": "2022-06-18T18:00:00Z"},
       "level": "alert",
       "district": {
         "pcode": "BD6090",
@@ -400,6 +439,19 @@ Next 7-day hourly precipitation forecast from NOAA GFS.
 - **Query Parameters:**
   - `site_id` (string, required): e.g. `district-BD6090`.
 
+#### `GET /api/v1/ingestion/freshness` (added)
+Per-source currency and completeness: `{generated_at, processing_version, readiness, sources[]}`. Each source (`era5_rain`, `gfs_recent_rain`, `glofas_river`, `gfs_rain_forecast`, `sentinel1_flood_passes`, `jrc_flood_hazard`) has `status` (`fresh|stale|missing|static`), `latest_observation`, `age_days`, `last_successful_ingestion`, `last_error`, `coverage` (`values_expected`, `values_stored`, `ratio`, `missing_periods[]`), `validation` (`flagged_in_window`, `quarantined_in_window`), `suitable_for_forecasting` and `suitability_reason`. `readiness` = `{target_date, rain_stored_through, can_forecast, problems[], reduced_inputs[], summary}`. `missing` means nothing is stored: never zero.
+Ingestion run documents (`/ingestion/runs`) gain `validation: {accepted, flagged, rejected, sites_rejected}` (null on older runs). Stored daily values gain `data_class`, `processing_version`, `validation{status,flags}`.
+
+#### `GET /api/v1/evidence/districts` and `/{pcode}` (added)
+`/evidence/districts` → `{count, districts[{pcode,name,division,forecast_supported}]}`. `/evidence/districts/{pcode}?target_date=YYYY-MM-DD` → `{district, target_date, generated_at, forecast, alert, evidence[], missing[], data_trust, limitations, source}`.
+- `forecast`: `status` (`available|unavailable|unsupported|inputs_missing`), `prediction_id` (`pcode|date`, same as the Alerts `alert_id`), `level` (`none|watch|alert|null`), `probability`, `model_version`, `issued_at`, `data_through`, `input_quality`, `message`. `unavailable` is **not** low risk.
+- `alert`: `status` (`active|withheld|expired|none|unavailable`), `alert_id`, `level`, `lifecycle` (same object as `/alerts`), `day`, `history[]` (that district's change events).
+- `evidence[]` items: `id` (`rain|river|satellite|hazard|rain_forecast`), `kind` (`observed_model|modelled|observed|historical_hazard|forecast`), `status` (`available|stale|missing|static|unknown`), `source`, `observed_at`, `relevance`, `freshness`, `facts`, `limitations` (English), `technical` (`data_class`, `used_in_forecast`, river `link`).
+- `data_trust.readiness` describes the data stored **today**, not the forecast day (the panel says so for other days).
+Used by `components/evidence/DistrictEvidence.tsx` (`services/evidence.ts`, wording in `lib/evidenceText.ts`): mounted as "Evidence behind this alert" on each stored-alert card and in "Check any district" on the Alerts page.
+`GET /predictions` documents gain `input_quality` (`rain`, `river`, `satellite`, `notes[]`); `GET /predictions/model/review` gains `missed_floods`.
+
 ---
 
 ### 3.6. Accounts and "My Place" report (added 13 Nov 2026)
@@ -439,10 +491,12 @@ Implemented in `src/services/rescue.ts`; full shapes in `Backend/docs/FRONTEND_A
 
 | Method | Path | Who | Used by |
 |---|---|---|---|
-| `POST` | `/sos` | anyone | `SosCenter` (the red SOS button on every page) |
+| `POST` | `/sos` | anyone | `SosCenter` (the red SOS button on every page). Sends `quick_answers` (the five Yes / No / Not sure questions, only those answered) beside `serious_injury`; an older server ignores the field |
 | `GET` | `/sos/status/{client_id}` | the sender | `SosCenter`, every 20 seconds while a request is open |
 | `POST` | `/sos/status/{client_id}/cancel` | the sender | "I no longer need help" |
-| `GET` | `/sos?status=&mine=` | rescuer, admin | `RescuePanel` (`/rescue`): the shared board, refreshed every 30 seconds |
+| `GET` | `/sos?status=&mine=` | rescuer, admin | the rescue workspace (`/rescue`): the shared board, refreshed every 30 seconds |
+| `GET` | `/ops/state` | rescuer, admin | Each real person also carries `quick_answers` (the sender's own answers) and `ai_summary` (`status`, `text`, `ai_generated`; a reading aid that never changes priority or assignment), shown by `RequestAnswers` in the selection card. Both are null for older requests |
+| `GET` | `/ingestion/coverage` | anyone | Hydro → Sources: per-dataset first / last stored day, days stored and missing periods (`CoverageList`). Older servers answer 404 and the page falls back to per-district counts |
 | `POST` | `/sos/{id}/accept`, `/progress`, `/release`, `/support-request`, `/support` | a rescuer in a team | the buttons in `RescuePanel` (since 18 Nov 2026; replaces `PATCH /sos/{id}`). A 409 shows the server's message and reloads the board |
 | `GET` | `/admin/users`, `PATCH` `/admin/users/{id}/role`, `PATCH` `/admin/users/{id}/team` | admin | `AdminPanel` (`/admin`) |
 | `GET` / `POST` | `/admin/teams` | admin | `AdminPanel`: list and create rescue teams |

@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
 
 from app.modules.accounts.router import current_user, optional_user, refuse_demo, require_real_admin, require_role
 from app.modules.operations import snapshot
-from app.modules.rescue import service
+from app.modules.rescue import service, summary
 from app.modules.admin import audit
 from app.modules.accounts import repository as accounts_repository
 from app.modules.accounts.schemas import UserResponse
@@ -64,6 +64,7 @@ async def send_sos(
     data: SosCreate,
     request: Request,
     response: Response,
+    background: BackgroundTasks,
     user: dict | None = Depends(optional_user),
 ):
 
@@ -88,6 +89,9 @@ async def send_sos(
     # A retry of a request that is already stored: 200, same answer, nothing new saved.
     if not created:
         response.status_code = status.HTTP_200_OK
+    else:
+        # After the answer is sent, so a slow or failing AI can never delay or block help.
+        background.add_task(summary.attach, stored["id"])
 
     return stored
 

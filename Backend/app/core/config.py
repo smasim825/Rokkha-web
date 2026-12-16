@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.1-8b-instant"
 
+    # Off by default. When on, each new help request is sent (without name, phone or
+    # coordinates) to Groq AFTER it has been saved, to write a short summary for
+    # moderators. It never decides anything. Turning it on shares emergency text with
+    # a third party, so it needs an explicit decision.
+    SOS_AI_SUMMARY: bool = False
+
     # The Command centre's simulated people in need and moving demo teams.
     # A real moderator can also switch them off at run time (PUT /ops/demo-world).
     DEMO_WORLD_ENABLED: bool = True
@@ -58,7 +64,9 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_file=".env",
-        extra="ignore"
+        extra="ignore",
+        # A missing or invalid setting must never print the other values (API keys) in the error message.
+        hide_input_in_errors=True,
     )
 
 

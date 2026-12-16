@@ -7,6 +7,22 @@ const HOSTED_API = "https://rokkha-backend.onrender.com/api/v1";
 
 export const API_BASE: string = process.env.NEXT_PUBLIC_API_URL || HOSTED_API;
 
+/** How long a read waits for the server. A sleeping Render server can take ~40 s to wake; past this the caller shows its labelled fallback or an error instead of loading forever. */
+export const READ_TIMEOUT_MS = 45000;
+
+/** fetch() that gives up after `ms`, and still honours a caller's own `signal`. Reads only: never used for sending a help request. */
+export function timedFetch(input: RequestInfo | URL, init: RequestInit = {}, ms: number = READ_TIMEOUT_MS): Promise<Response> {
+  // A plain AbortController: AbortSignal.timeout / .any are missing in older phone browsers.
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  const outer = init.signal;
+  if (outer) {
+    if (outer.aborted) ctl.abort();
+    else outer.addEventListener("abort", () => ctl.abort(), { once: true });
+  }
+  return fetch(input, { ...init, signal: ctl.signal }).finally(() => clearTimeout(timer));
+}
+
 export function pointInRing(lng: number, lat: number, ring: number[][]): boolean {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {

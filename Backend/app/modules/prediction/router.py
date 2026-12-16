@@ -8,6 +8,7 @@ from app.modules.prediction.schemas import (
     PredictionRequest,
 )
 from app.modules.prediction.service import (
+    model_review,
     InputsMissing,
     ModelNotReady,
     create_predictions,
@@ -30,6 +31,17 @@ router = APIRouter(
 async def get_model():
 
     return model_info()
+
+
+@router.get("/model/review")
+async def get_model_review():
+
+    review = model_review()
+
+    if review is None:
+        raise HTTPException(status_code=404, detail="No model review has been generated for this server.")
+
+    return review
 
 
 @router.post(

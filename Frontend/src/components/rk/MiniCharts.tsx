@@ -29,8 +29,8 @@ const niceMax = (v: number) => {
 
 export interface Bar { label: string; value: number | null; note?: string }
 
-export const BarChart: React.FC<{ bars: Bar[]; unit: string; caption: string; height?: number; tickEvery?: number; color?: string; empty: string }> = ({
-  bars, unit, caption, height = 200, tickEvery = 6, color = "var(--rk-river-text)", empty,
+export const BarChart: React.FC<{ bars: Bar[]; unit: string; caption: string; height?: number; tickEvery?: number; color?: string; empty: string; bn?: boolean }> = ({
+  bars, unit, caption, height = 200, tickEvery = 6, color = "var(--rk-river-text)", empty, bn = false,
 }) => {
   const [boxRef, W] = useWidth();
   const present = bars.filter((b) => b.value != null) as { label: string; value: number }[];
@@ -56,7 +56,7 @@ export const BarChart: React.FC<{ bars: Bar[]; unit: string; caption: string; he
         {bars.map((b, i) => {
           const x = L + i * bw + 1;
           return b.value == null
-            ? <rect key={i} x={x} y={T} width={Math.max(1, bw - 2)} height={H - T - B} fill="url(#rk-hatch)" opacity="0.7"><title>{`${b.label}: no value stored`}</title></rect>
+            ? <rect key={i} x={x} y={T} width={Math.max(1, bw - 2)} height={H - T - B} fill="url(#rk-hatch)" opacity="0.7"><title>{`${b.label}: ${bn ? "কোনো মান সংরক্ষিত নেই" : "no value stored"}`}</title></rect>
             : <rect key={i} x={x} y={y(b.value)} width={Math.max(1, bw - 2)} height={Math.max(1, H - B - y(b.value))} fill={color} rx="1"><title>{`${b.label}: ${b.value} ${unit}`}</title></rect>;
         })}
         {bars.map((b, i) => (i % step === 0 ? <text key={i} x={L + i * bw + bw / 2} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--rk-muted)">{b.label}</text> : null))}
@@ -64,8 +64,8 @@ export const BarChart: React.FC<{ bars: Bar[]; unit: string; caption: string; he
       </svg>
       <figcaption className="sr-only">{caption}</figcaption>
       <details className="mt-1 text-[12px] text-rk-muted">
-        <summary className="cursor-pointer">Data table</summary>
-        <div className="mt-1 max-h-40 overflow-auto"><table className="w-full"><tbody>{bars.map((b, i) => <tr key={i}><td className="pr-3">{b.label}</td><td>{b.value == null ? "no value stored" : `${b.value} ${unit}`}</td></tr>)}</tbody></table></div>
+        <summary className="cursor-pointer">{bn ? "তথ্যের তালিকা" : "Data table"}</summary>
+        <div className="mt-1 max-h-40 overflow-auto"><table className="w-full"><tbody>{bars.map((b, i) => <tr key={i}><td className="pr-3">{b.label}</td><td>{b.value == null ? (bn ? "কোনো মান সংরক্ষিত নেই" : "no value stored") : `${b.value} ${unit}`}</td></tr>)}</tbody></table></div>
       </details>
     </figure>
   );

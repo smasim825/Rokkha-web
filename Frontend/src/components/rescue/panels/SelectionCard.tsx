@@ -12,6 +12,7 @@ import { kmNumber } from "@/lib/geo";
 import { classifyRoute, SAFETY_COLOR, SAFETY_TEXT } from "@/lib/routeSafety";
 import { useHazards } from "../useHazards";
 import { STATE_COLOR, STATE_TEXT, TEAM_FALLBACK_COLOR, initials, type Selection } from "../commandMapLayers";
+import RequestAnswers from "../RequestAnswers";
 import {
   BTN_MAIN, LINK, PANEL, areaDestination, canDirect, makeTr, n, personDestination, personLabel, placeText,
   statusColor, statusText, straightKm, teamFits, teamPoint, type Destination, type Tr,
@@ -170,6 +171,7 @@ function PersonFacts({ p, state, bn, tr, onChooseTeam, onAssign }: { p: OpsPerso
       {(place || p.note || p.phone) && (
         <p className="text-xs text-rk-muted">{[place, p.phone, p.note].filter(Boolean).join(" · ")}</p>
       )}
+      <RequestAnswers request={p} bn={bn} />
       {holder && <p className="text-xs font-semibold text-rk-forest">{tr(`${holder.name} is on it (${statusText(holder.status, false)}).`, `${holder.name} দায়িত্বে (${statusText(holder.status, true)})।`)}</p>}
       {onAssign && !support ? (
         <div className="flex items-center justify-end gap-2">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ANSWER_LABEL, QUICK, toQuickAnswers, type QuickAnswer, type QuickId } from "../lib/sosQuick";
 import { Check, Crosshair, LifeBuoy, MapPin, MessageSquare, Minus, Pencil, Phone, Plus, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -119,7 +120,18 @@ export const SosCenter: React.FC<SosCenterProps> = ({
   const [isLocating, setIsLocating] = useState(false);
   const [people, setPeople] = useState(1);
   const [needs, setNeeds] = useState<Need[]>([]);
-  const [seriousInjury, setSeriousInjury] = useState<boolean | null>(null);
+  // The five quick questions. Missing key = not answered. "unsure" is kept apart from "not answered" in the note.
+  const [answers, setAnswers] = useState<Partial<Record<QuickId, QuickAnswer>>>({});
+  const seriousInjury: boolean | null = answers.injured === "yes" ? true : answers.injured === "no" ? false : null;
+  const answer = (id: QuickId, value: QuickAnswer) => {
+    setAnswers((cur) => {
+      if (cur[id] === value) { const { [id]: _drop, ...rest } = cur; return rest; }
+      return { ...cur, [id]: value };
+    });
+    // A "Yes" suggests the matching kind of help. It shows ticked below, so the person can untick it.
+    const hint = value === "yes" ? QUICK.find((q) => q.id === id)?.suggests : undefined;
+    if (hint) setNeeds((list) => (list.includes(hint) ? list : [...list, hint]));
+  };
   const [vulnerable, setVulnerable] = useState<Vulnerable[]>([]);
   const [note, setNote] = useState("");
   const [name, setName] = useState(contactName);
@@ -153,7 +165,7 @@ export const SosCenter: React.FC<SosCenterProps> = ({
     if (found.needs.length) setNeeds((list) => Array.from(new Set([...list, ...found.needs])));
     if (found.vulnerable.length) setVulnerable((list) => Array.from(new Set([...list, ...found.vulnerable])));
     if (found.people) setPeople(found.people);
-    if (found.seriousInjury) setSeriousInjury(true);
+    if (found.seriousInjury) setAnswers((cur) => ({ ...cur, injured: "yes" }));
     setNote((current) => (current ? `${current} ${said}` : said).slice(0, 500));
   };
   // The request as it will be sent, shown for a last check before saving.
@@ -265,6 +277,7 @@ export const SosCenter: React.FC<SosCenterProps> = ({
       accuracy_m: position ? position.accuracy_m : null,
       place: described ? typed : null,
       place_label: placeLabel,
+      quick_answers: toQuickAnswers(answers),
       note: note.trim().slice(0, 500),
       contact_name: name.trim().slice(0, 80),
       contact_phone: phone.trim().slice(0, 20),
@@ -289,7 +302,7 @@ export const SosCenter: React.FC<SosCenterProps> = ({
     setReview(null);
     setNote("");
     setNeeds([]);
-    setSeriousInjury(null);
+    setAnswers({});
     setVulnerable([]);
     await sync();
   };
@@ -536,6 +549,14 @@ export const SosCenter: React.FC<SosCenterProps> = ({
                       <dt className="font-bold text-rk-muted">{tr("Help needed", "যে সাহায্য দরকার")}</dt>
                       <dd className="font-bold">{review.needs.map((n) => tr(NEED_LABEL[n].en, NEED_LABEL[n].bn)).join(", ")}</dd>
                     </div>
+                    {Object.keys(answers).length > 0 && (
+                      <div>
+                        <dt className="font-bold text-rk-muted">{tr("Your quick answers", "আপনার দ্রুত উত্তর")}</dt>
+                        <dd>{QUICK.filter((q) => answers[q.id]).map((q) => (
+                          <span key={q.id} className="block">{tr(q.shortEn, q.shortBn)}: <b>{tr(ANSWER_LABEL[answers[q.id]!].en, ANSWER_LABEL[answers[q.id]!].bn)}</b></span>
+                        ))}</dd>
+                      </div>
+                    )}
                     <div>
                       <dt className="font-bold text-rk-muted">{tr("People", "মানুষ")}</dt>
                       <dd className="font-bold">
@@ -710,21 +731,31 @@ export const SosCenter: React.FC<SosCenterProps> = ({
                         </Button>
                       </div>
                     </div>
-                    <div>
-                      <div id="sos-injury-label" className="text-sm font-bold text-rk-muted mb-1.5">{tr("Is anyone seriously ill or injured?", "কেউ কি গুরুতর অসুস্থ বা আহত?")}</div>
-                      <div className="flex gap-2" role="group" aria-labelledby="sos-injury-label">
-                        {([[true, tr("Yes", "হ্যাঁ")], [false, tr("No", "না")]] as Array<[boolean, string]>).map(([value, label]) => (
-                          <button
-                            key={String(value)}
-                            type="button"
-                            aria-pressed={seriousInjury === value}
-                            onClick={() => setSeriousInjury((current) => (current === value ? null : value))}
-                            className={`h-11 px-5 rounded-xl border-2 text-sm font-bold ${seriousInjury === value ? "border-rk-danger bg-rk-danger-soft text-rk-danger" : "border-rk-line bg-white"}`}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
+                    <div className="space-y-2.5">
+                      <p className="text-sm font-bold text-rk-ink">{tr("Quick questions. Answer what you can; you can skip any.", "দ্রুত প্রশ্ন। যা পারেন উত্তর দিন; যেকোনোটি বাদ দিতে পারেন।")}</p>
+                      {QUICK.map((q, i) => (
+                        <div key={q.id} role="group" aria-labelledby={`sos-q-${q.id}`} className="rounded-xl border border-rk-line bg-white p-3">
+                          <p id={`sos-q-${q.id}`} className="text-[15px] font-bold leading-snug text-rk-ink">{num(i + 1)}. {tr(q.en, q.bn)}</p>
+                          <p className="mt-0.5 text-[13px] text-rk-muted">{tr(q.helpEn, q.helpBn)}</p>
+                          <div className="mt-2 grid grid-cols-3 gap-2">
+                            {(["yes", "no", "unsure"] as QuickAnswer[]).map((v) => {
+                              const on = answers[q.id] === v;
+                              return (
+                                <button
+                                  key={v}
+                                  type="button"
+                                  aria-pressed={on}
+                                  onClick={() => answer(q.id, v)}
+                                  className={`min-h-11 rounded-xl border-2 px-2 text-sm font-bold transition-colors ${on ? (v === "yes" ? "border-rk-danger bg-rk-danger-soft text-rk-danger" : "border-rk-brand bg-rk-brand-soft text-rk-forest") : "border-rk-line bg-white text-rk-ink hover:bg-rk-page"}`}
+                                >
+                                  {on && <Check className="mr-1 inline h-4 w-4 -mt-0.5" aria-hidden="true" />}
+                                  {tr(ANSWER_LABEL[v].en, ANSWER_LABEL[v].bn)}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                     <div>
                       <div id="sos-vulnerable-label" className="text-sm font-bold text-rk-muted mb-1.5">{tr("Anyone who needs extra care? (optional)", "বিশেষ যত্ন দরকার এমন কেউ? (ঐচ্ছিক)")}</div>

@@ -15,6 +15,7 @@ from app.modules.ingestion.router import router as ingestion_router
 from app.modules.ingestion.repository import close_interrupted_runs
 from app.modules.prediction.router import router as prediction_router
 from app.modules.alerts.router import router as alerts_router
+from app.modules.evidence.router import router as evidence_router
 from app.modules.admin.router import router as admin_center_router, public_router as announcements_router
 from app.modules.accounts.router import router as accounts_router, admin_router
 from app.modules.rescue.router import router as rescue_router, teams_router
@@ -196,6 +197,11 @@ app.include_router(
 
 app.include_router(
     alerts_router,
+    prefix=settings.API_V1_PREFIX
+)
+
+app.include_router(
+    evidence_router,
     prefix=settings.API_V1_PREFIX
 )
 

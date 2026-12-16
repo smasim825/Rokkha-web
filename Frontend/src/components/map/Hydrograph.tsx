@@ -83,7 +83,7 @@ export const Hydrograph: React.FC<Props> = ({ series, usual, bn, days = 90 }) =>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(usual)} y2={y(usual)} stroke="#71866A" strokeDasharray="2 3" strokeWidth="1.2" />
           </g>
         )}
-        {lastObs && hasForecast && <line x1={x(lastObs.i)} x2={x(lastObs.i)} y1={PAD.t} y2={H - PAD.b} stroke="#123A42" strokeOpacity=".35" strokeDasharray="3 3" />}
+        {lastObs && hasForecast && <line x1={x(lastObs.i)} x2={x(lastObs.i)} y1={PAD.t} y2={H - PAD.b} stroke="#173D32" strokeOpacity=".35" strokeDasharray="3 3" />}
         {segments.map((s, k) => (
           <path key={k} d={s.d} fill="none" stroke={s.forecast ? "#B87955" : "#2C6573"} strokeWidth="2" strokeDasharray={s.forecast ? "5 4" : undefined} strokeLinejoin="round" />
         ))}
@@ -92,8 +92,8 @@ export const Hydrograph: React.FC<Props> = ({ series, usual, bn, days = 90 }) =>
         <text x={W - PAD.r} y={H - 6} textAnchor="end" fontSize="9.5" fill="#4F5F53" fontFamily="var(--font-plex-mono), monospace">{dateLabel(pts[pts.length - 1].date)}</text>
         {h && hover != null && (
           <g>
-            <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="#123A42" strokeOpacity=".5" />
-            {h.value != null && <circle cx={x(hover)} cy={y(h.value)} r="3" fill="#123A42" />}
+            <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="#173D32" strokeOpacity=".5" />
+            {h.value != null && <circle cx={x(hover)} cy={y(h.value)} r="3" fill="#173D32" />}
           </g>
         )}
       </svg>

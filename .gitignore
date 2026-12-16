@@ -46,6 +46,7 @@ Frontend/design-system/
 # HydroSHEDS downloads and the geometry built from them: large, and licence-restricted until reviewed.
 Backend/data/hydro/raw/
 Backend/data/hydro/processed/
+Backend/data/terrain/raw/
 Backend/data/forecasting/outputs/
 Backend/data/archive/ffwc_*/
 Backend/data/archive/gfs_*/

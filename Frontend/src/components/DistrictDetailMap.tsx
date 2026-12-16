@@ -99,7 +99,7 @@ export const DistrictDetailMap: React.FC<DistrictDetailMapProps> = ({
           id: "district-boundary-line",
           type: "line",
           source: "district-boundary",
-          paint: { "line-color": "#123A42", "line-width": 3, "line-dasharray": [3, 3] },
+          paint: { "line-color": "#173D32", "line-width": 3, "line-dasharray": [3, 3] },
         });
         try {
           const coords: [number, number][] = [];
@@ -127,10 +127,10 @@ export const DistrictDetailMap: React.FC<DistrictDetailMapProps> = ({
       const centerEl = document.createElement("div");
       centerEl.style.cssText = "display:flex;flex-direction:column;align-items:center;pointer-events:none;";
       centerEl.innerHTML = `
-        <div style="background:#123A42;color:#FFFFFF;font-weight:800;font-size:11px;padding:3px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.35);margin-bottom:3px;letter-spacing:0.3px;">
+        <div style="background:#173D32;color:#FFFFFF;font-weight:800;font-size:11px;padding:3px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.35);margin-bottom:3px;letter-spacing:0.3px;">
           ${esc(districtName)}
         </div>
-        <div style="width:18px;height:18px;background:#1F6F78;border:3px solid #FFFFFF;border-radius:50%;box-shadow:0 2px 8px rgba(23,61,50,0.45);"></div>
+        <div style="width:18px;height:18px;background:#247A5B;border:3px solid #FFFFFF;border-radius:50%;box-shadow:0 2px 8px rgba(23,61,50,0.45);"></div>
       `;
       new maplibregl.Marker({ element: centerEl, anchor: "bottom" }).setLngLat([lng, lat]).addTo(map);
 
@@ -156,7 +156,7 @@ export const DistrictDetailMap: React.FC<DistrictDetailMapProps> = ({
         const distKm = item.distance_kilometers.toFixed(1);
         const popup = new maplibregl.Popup({ offset: 16, closeButton: false }).setHTML(
           `<div style="font-family:sans-serif;font-size:12px;line-height:1.4;">
-            <strong style="color:#123A42;">${esc(asset.name)}</strong><br/>
+            <strong style="color:#173D32;">${esc(asset.name)}</strong><br/>
             <span style="color:#4F5F53;">${esc(typeLabel(asset.asset_type, isBn))}</span><br/>
             <span style="color:#2C6573;font-weight:600;">${isBn ? toBnNum(distKm) : distKm} ${isBn ? "কিমি দূরে" : "km away"}</span>
           </div>`

@@ -11,13 +11,13 @@ import { scopeNote } from "@/lib/dataStatus";
 import {
   ArrowRight,
   BrainCircuit,
-  ExternalLink,
+  Home,
   LifeBuoy,
   Map as MapIcon,
   MapPin,
   Phone,
-  ShieldCheck,
   Users,
+  Waves,
 } from "lucide-react";
 import { Language, toBnNum } from "../../lib/translations";
 import type { DistrictPrediction } from "../../types/api";
@@ -72,6 +72,20 @@ export const HomePage: React.FC<HomePageProps> = ({
   // Districts the model gave no number for: counted apart, never folded into "low".
   const notCovered = predictions.filter((p) => p.probability === null).length;
   const dataThrough = predictions.find((p) => p.status === "predicted" && p.data_through)?.data_through ?? null;
+
+  const svc = [
+    { icon: MapPin, en: "Check your area", bn: "আপনার এলাকা দেখুন", d: "Pick your district or tap the map to see the flood information held for that place.", db: "আপনার জেলা বেছে নিন বা মানচিত্রে ট্যাপ করুন; সেই এলাকার বন্যার তথ্য দেখুন।", run: () => onAction({ kind: "check" }) },
+    { icon: MapIcon, en: "Flood map", bn: "বন্যার মানচিত্র", d: "Forecast, observed and historical layers, each labelled with its source and date.", db: "পূর্বাভাস, পর্যবেক্ষণ ও অতীতের স্তর; প্রতিটিতে উৎস ও তারিখ লেখা।", run: () => go("map") },
+    { icon: Waves, en: "Rain and rivers", bn: "বৃষ্টি ও নদী", d: "Rain forecast, modelled river flow, satellite passes and the data archive.", db: "বৃষ্টির পূর্বাভাস, নদীর প্রবাহ মডেল, স্যাটেলাইট পাস ও তথ্যভান্ডার।", run: () => onAction({ kind: "view", view: "hydro" }) },
+    { icon: Home, en: "Find a shelter", bn: "আশ্রয়কেন্দ্র খুঁজুন", d: "Shelters and clinics near you, without needing an account.", db: "কাছের আশ্রয়কেন্দ্র ও ক্লিনিক; অ্যাকাউন্ট লাগে না।", run: () => go("shelters") },
+    { icon: BrainCircuit, en: "How the model performs", bn: "মডেল কেমন কাজ করে", d: "What the flood model was tested on, how well, and where it is not yet validated.", db: "মডেল কীসের ওপর পরীক্ষা হয়েছে, কতটা ভালো, আর কোথায় এখনও যাচাই হয়নি।", run: () => go("intelligence") },
+  ];
+  const kinds = [
+    { k: "observed", en: "Observed", bn: "পর্যবেক্ষণ", d: "Something measured or seen: a satellite radar pass over a district.", db: "মাপা বা দেখা তথ্য: কোনো জেলার ওপর স্যাটেলাইট রাডারের পাস।", bar: "bg-rk-success" },
+    { k: "forecast", en: "Forecast", bn: "পূর্বাভাস", d: "A weather model looking ahead: rain expected over the next three days.", db: "সামনে তাকানো আবহাওয়া মডেল: আগামী তিন দিনে কত বৃষ্টি হতে পারে।", bar: "bg-rk-warning-accent" },
+    { k: "modelled", en: "Modelled", bn: "মডেলের অনুমান", d: "A computer estimate, such as river flow at a grid cell. It is not a gauge reading.", db: "কম্পিউটারের অনুমান, যেমন নদীর প্রবাহ। এটি গেজে মাপা মান নয়।", bar: "bg-rk-river-text" },
+    { k: "historical", en: "Historical", bn: "অতীতের তথ্য", d: "A rebuilt record of the past: ERA5 rainfall and mapped flood events since 2016.", db: "অতীতের পুনর্গঠিত রেকর্ড: ২০১৬ সাল থেকে ERA5 বৃষ্টি ও মানচিত্রে আঁকা বন্যা।", bar: "bg-rk-moss" },
+  ];
 
   return (
     <div className="w-full bg-rk-page">
@@ -203,236 +217,107 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      <DataStatusStrip bn={isBn} />
+      <section aria-label={tr("Data behind the numbers", "সংখ্যার পেছনের তথ্য")} className={`${wrap} py-10 md:py-12`}>
+        <DataStatusStrip bn={isBn} />
+      </section>
 
-      {/* ── How the data becomes a warning: the real pipeline, with what kind of data each step is ── */}
-      <section aria-labelledby="rk-home-pipeline" className={`${wrap} py-12 md:py-16`}>
-        <h2 id="rk-home-pipeline" className="text-[26px] font-extrabold text-rk-forest md:text-[32px]">
-          {tr("How Rokkha turns data into flood information", "রক্ষা কীভাবে তথ্যকে বন্যার তথ্যে পরিণত করে")}
-        </h2>
-        <p className="mt-2 max-w-3xl text-[15px] text-rk-ink">
-          {tr("An observation is something measured or seen. A model is a computer estimate. A forecast looks ahead. Rokkha keeps them apart and labels each one.",
-              "পর্যবেক্ষণ মানে মাপা বা দেখা তথ্য। মডেল মানে কম্পিউটারের অনুমান। পূর্বাভাস সামনে তাকায়। রক্ষা এগুলো আলাদা রাখে এবং প্রতিটিকে চিহ্নিত করে।")}
-        </p>
-        <ol className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {[
-            { k: "forecast", en: "Weather forecasts", bn: "আবহাওয়ার পূর্বাভাস", t: "Forecast", tb: "পূর্বাভাস", d: "GFS rain for the next days, one point per district.", db: "আগামী কয়েক দিনের জিএফএস বৃষ্টি, প্রতি জেলায় একটি বিন্দু।" },
-            { k: "modelled", en: "River discharge modelling", bn: "নদীর প্রবাহ মডেল", t: "Modelled", tb: "মডেল-ভিত্তিক", d: "GloFAS flow at nine river points. Not a gauge reading.", db: "নয়টি নদী-বিন্দুতে গ্লোফাস প্রবাহ। মাপা গেজ-মান নয়।" },
-            { k: "historical", en: "Historical rainfall and floods", bn: "অতীতের বৃষ্টি ও বন্যা", t: "Historical", tb: "ঐতিহাসিক", d: "ERA5 rainfall since 2016 and mapped UNOSAT flood events.", db: "২০১৬ সাল থেকে ERA5 বৃষ্টি ও ইউনোস্যাটের মানচিত্রে আঁকা বন্যা।" },
-            { k: "observed", en: "Satellite observations", bn: "স্যাটেলাইট পর্যবেক্ষণ", t: "Observed", tb: "পর্যবেক্ষণ", d: "Sentinel-1 radar passes every few days: what the satellite saw.", db: "কয়েক দিন পরপর সেন্টিনেল-১ রাডার পাস: স্যাটেলাইটে যা দেখা গেছে।" },
-            { k: "geo", en: "Geographic analysis", bn: "ভৌগোলিক বিশ্লেষণ", t: "Method", tb: "পদ্ধতি", d: "Official district boundaries decide which district a place and each data point belong to.", db: "সরকারি জেলা-সীমানা ঠিক করে একটি স্থান ও প্রতিটি তথ্য কোন জেলার।" },
-            { k: "risk", en: "Risk reading and community help", bn: "ঝুঁকির ব্যাখ্যা ও জনসহায়তা", t: "Model estimate", tb: "মডেলের অনুমান", d: "A district-level chance of flooding, in plain words, and a way to ask for help. Not an official warning.", db: "জেলা-পর্যায়ের বন্যার সম্ভাবনা সহজ ভাষায় এবং সাহায্য চাওয়ার উপায়। সরকারি সতর্কতা নয়।" },
-          ].map((x, i) => (
-            <li key={x.k} className="rounded-xl border border-rk-line bg-white p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[12px] font-bold text-rk-muted">{String(i + 1).padStart(2, "0")}</span>
-                <span className="rounded-full bg-rk-secondary px-2 py-0.5 text-[11px] font-bold text-rk-forest">{isBn ? x.tb : x.t}</span>
+      {/* Observed, forecast, modelled, historical: the one distinction every other screen depends on. */}
+      <section aria-labelledby="rk-home-kinds" className="border-y border-rk-line bg-rk-surface">
+        <div className={`${wrap} grid gap-8 py-12 md:py-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14`}>
+          <div>
+            <h2 id="rk-home-kinds" className="text-[26px] font-extrabold leading-tight text-rk-forest md:text-[32px]">
+              {tr("Seen, forecast or estimated: Rokkha always says which", "দেখা, পূর্বাভাস না অনুমান: রক্ষা সবসময় বলে দেয়")}
+            </h2>
+            <p className="mt-3 max-w-md text-rk-ink">
+              {tr("A satellite seeing water is not the same as a model expecting it. Every number and map layer carries one of these four labels.", "স্যাটেলাইটে পানি দেখা আর মডেলের পানি আসার অনুমান এক নয়। প্রতিটি সংখ্যা ও মানচিত্র-স্তরে এই চারটির একটি লেবেল থাকে।")}
+            </p>
+            <BigAction tone="quiet" className="mt-5" icon={Waves} onClick={() => onAction({ kind: "view", view: "hydro" })}>
+              {tr("Explore the data behind it", "পেছনের তথ্য দেখুন")}
+            </BigAction>
+          </div>
+          <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+            {kinds.map((x) => (
+              <div key={x.k} className="flex gap-3">
+                <span className={`mt-1 h-auto w-1 shrink-0 self-stretch rounded-full ${x.bar}`} aria-hidden="true" />
+                <div>
+                  <dt className="text-rk-heading font-extrabold text-rk-forest">{isBn ? x.bn : x.en}</dt>
+                  <dd className="mt-1 text-rk-small text-rk-ink">{isBn ? x.db : x.d}</dd>
+                </div>
               </div>
-              <h3 className="mt-1.5 text-[16px] font-bold text-rk-forest">{isBn ? x.bn : x.en}</h3>
-              <p className="mt-1 text-[13.5px] text-rk-ink">{isBn ? x.db : x.d}</p>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* What a person can do here, as one list rather than another set of identical cards. */}
+      <section aria-labelledby="rk-home-do" className={`${wrap} grid gap-6 py-12 md:py-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14`}>
+        <h2 id="rk-home-do" className="text-[26px] font-extrabold leading-tight text-rk-forest md:text-[32px]">
+          {tr("What you can do here", "এখানে আপনি কী করতে পারেন")}
+        </h2>
+        <ul className="divide-y divide-rk-line rounded-2xl border border-rk-line bg-rk-surface">
+          {svc.map((x) => (
+            <li key={x.en}>
+              <button type="button" onClick={x.run} className="group flex min-h-[72px] w-full items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-rk-brand-soft/60 sm:px-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rk-brand-soft text-rk-brand-strong"><x.icon className="h-5 w-5" aria-hidden="true" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-rk-heading font-extrabold text-rk-forest">{isBn ? x.bn : x.en}</span>
+                  <span className="mt-0.5 block text-rk-small text-rk-muted">{isBn ? x.db : x.d}</span>
+                </span>
+                <ArrowRight className="h-5 w-5 shrink-0 text-rk-muted transition-transform group-hover:translate-x-0.5 group-hover:text-rk-brand" aria-hidden="true" />
+              </button>
             </li>
           ))}
-        </ol>
-        <div className="mt-5">
-          <BigAction icon={MapIcon} onClick={() => onAction({ kind: "view", view: "hydro" })}>
-            {tr("Explore the data behind it", "পেছনের তথ্য দেখুন")}
-          </BigAction>
-        </div>
+        </ul>
       </section>
 
-      {/* ── 2. THREE CORE PILLARS (Only the Essential Needed Features) ── */}
-      <section className={`${wrap} py-14 md:py-20`}>
-        <div className="text-center max-w-2xl mx-auto">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-rk-brand-strong">
-            {tr("Core Capabilities", "মূল সুবিধাসমূহ")}
-          </p>
-          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-rk-forest tracking-tight">
-            {tr(
-              "How Rokkha Protects Communities",
-              "রক্ষা কীভাবে জানমাল রক্ষা করে",
-            )}
-          </h2>
-          <p className="mt-2 text-[15px] sm:text-[16px] text-rk-muted">
-            {tr(
-              "Combining satellite intelligence, local topography, and real-time community coordination into three essential tools.",
-              "স্যাটেলাইট তথ্য, মাটির গঠন ও সরাসরি উদ্ধার সমন্বয়ের মাধ্যমে তিনটি মূল সেবা।",
-            )}
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {/* Pillar 1: AI Flood Forecasting */}
-          <div className="group rounded-3xl border border-rk-line bg-rk-surface p-6 sm:p-7 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rk-brand-soft text-rk-brand">
-                <BrainCircuit className="h-6 w-6" aria-hidden="true" />
-              </div>
-              <h3 className="mt-4 text-xl font-extrabold text-rk-forest font-display">
-                {tr("Daily AI Forecasting", "দৈনিক এআই পূর্বাভাস")}
-              </h3>
-              <p className="mt-2 text-[14.5px] text-rk-muted leading-relaxed">
-                {tr(
-                  "Calibrated machine-learning model computes flood risk every morning across 56 districts from Sentinel-1 radar, rainfall sums, and GloFAS river discharge.",
-                  "প্রতিদিন সকালে সেন্টিনেল-১ রাডার, বৃষ্টিপাত ও নদীর প্রবাহ বিশ্লেষণ করে ৫৬টি জেলায় সম্ভাব্য প্লাবনের পূর্বাভাস দেয়।",
-                )}
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-rk-line/80">
-              <button
-                type="button"
-                onClick={() => go("map")}
-                className="inline-flex items-center gap-1.5 text-[14px] font-bold text-rk-brand hover:text-rk-brand-strong"
-              >
-                {tr("Open Forecast Map", "পূর্বাভাস মানচিত্র দেখুন")}{" "}
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+      {/* Emergency numbers: a dark band so it cannot be mistaken for decoration. */}
+      <section aria-labelledby="rk-home-emergency" className="bg-rk-forest text-white">
+        <div className={`${wrap} flex flex-col gap-6 py-10 md:py-12 lg:flex-row lg:items-center lg:justify-between`}>
+          <div className="max-w-xl">
+            <h2 id="rk-home-emergency" className="text-[24px] font-extrabold leading-tight md:text-[28px]">
+              {tr("If you are in danger, call first", "বিপদে থাকলে আগে ফোন করুন")}
+            </h2>
+            <p className="mt-2 text-white/85">
+              {tr("These are national helplines. Rokkha is not an emergency service and cannot send a rescue team by itself.", "এগুলো জাতীয় হটলাইন। রক্ষা জরুরি সেবা নয় এবং নিজে থেকে উদ্ধারকারী দল পাঠাতে পারে না।")}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-rk-small">
+              <button type="button" onClick={() => go("contacts")} className="min-h-11 font-bold underline underline-offset-2">{tr("All verified relief numbers", "সব যাচাই-করা নম্বর")}</button>
+              <button type="button" onClick={() => go(isStaff ? "rescue" : "login")} className="inline-flex min-h-11 items-center gap-1.5 font-bold underline underline-offset-2">
+                <Users className="h-4 w-4" aria-hidden="true" />
+                {isStaff ? tr("Rescue board", "উদ্ধার বোর্ড") : tr("Rescue team login", "উদ্ধারকারী লগইন")}
               </button>
             </div>
           </div>
-
-          {/* Pillar 2: Point Risk Check */}
-          <div className="group rounded-3xl border border-rk-line bg-rk-surface p-6 sm:p-7 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rk-secondary text-rk-forest">
-                <MapPin className="h-6 w-6" aria-hidden="true" />
-              </div>
-              <h3 className="mt-4 text-xl font-extrabold text-rk-forest font-display">
-                {tr("Point-in-Zone Risk Check", "নির্দিষ্ট এলাকার ঝুঁকি যাচাই")}
-              </h3>
-              <p className="mt-2 text-[14.5px] text-rk-muted leading-relaxed">
-                {tr(
-                  "Tap anywhere on the map or use GPS to inspect modelled flood depths (~90m grid) and verify historical UNOSAT satellite flood inundation records.",
-                  "মানচিত্রে যেকোনো স্থানে ট্যাপ করে বা জিপিএস দিয়ে ৯০ মিটার গ্রিডে পানির সম্ভাব্য গভীরতা ও অতীতের প্লাবন রেকর্ড যাচাই করুন।",
-                )}
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-rk-line/80">
-              <button
-                type="button"
-                onClick={() => onAction({ kind: "check" })}
-                className="inline-flex items-center gap-1.5 text-[14px] font-bold text-rk-forest hover:text-rk-brand"
-              >
-                {tr("Inspect a Location", "এলাকা যাচাই করুন")}{" "}
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-          </div>
-
-          {/* Pillar 3: Emergency Assistance & Shelters */}
-          <div className="group rounded-3xl border border-rk-line bg-rk-surface p-6 sm:p-7 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rk-warning-soft text-rk-warning-accent">
-                <LifeBuoy className="h-6 w-6" aria-hidden="true" />
-              </div>
-              <h3 className="mt-4 text-xl font-extrabold text-rk-forest font-display">
-                {tr("Verified Shelters & Rescue", "নিবন্ধিত আশ্রয় ও উদ্ধার")}
-              </h3>
-              <p className="mt-2 text-[14.5px] text-rk-muted leading-relaxed">
-                {tr(
-                  "Locate verified flood shelters, clinics, and submit urgent SOS assistance requests directly to coordinated volunteer and rescue teams without an account.",
-                  "কাছের আশ্রয়কেন্দ্র ও ক্লিনিক খুঁজুন এবং কোনো অ্যাকাউন্ট ছাড়াই জরুরি উদ্ধার বা ত্রাণের অনুরোধ সরাসরি পাঠান।",
-                )}
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-rk-line/80">
-              <button
-                type="button"
-                onClick={() => go("shelters")}
-                className="inline-flex items-center gap-1.5 text-[14px] font-bold text-rk-forest hover:text-rk-brand"
-              >
-                {tr("Find Safe Shelters", "আশ্রয়কেন্দ্র দেখুন")}{" "}
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 3. EMERGENCY HOTLINES & VERIFIED ACCESS ── */}
-      <section className="border-t border-rk-line bg-rk-secondary/60 py-10 md:py-14">
-        <div className={wrap}>
-          <div className="rounded-3xl border border-rk-line bg-rk-surface p-6 sm:p-8 shadow-xs">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div>
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-rk-brand-strong flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-rk-brand" />
-                  {tr(
-                    "Immediate Emergency Access",
-                    "জরুরি সরকারি হটলাইন ও সেবা",
-                  )}
-                </span>
-                <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-rk-forest">
-                  {tr(
-                    "In Immediate Flood Distress?",
-                    "জরুরি বিপদে সাহায্য দরকার?",
-                  )}
-                </h3>
-                <p className="mt-1 text-sm text-rk-muted max-w-xl">
-                  {tr(
-                    "Call toll-free national helplines for immediate disaster response and emergency relief.",
-                    "যেকোনো জরুরি দুর্যোগকালীন সহায়তার জন্য টোল-ফ্রি জাতীয় হটলাইনে যোগাযোগ করুন।",
-                  )}
-                </p>
-              </div>
-
-              {/* Verified Hotlines Pills */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                {[
-                  {
-                    num: "999",
-                    label: tr("National Emergency", "জাতীয় জরুরি সেবা"),
-                  },
-                  {
-                    num: "1090",
-                    label: tr("Disaster Early Warning", "দুর্যোগ আগাম বার্তা"),
-                  },
-                  {
-                    num: "333",
-                    label: tr("Citizen Information", "সরকারি তথ্য সেবা"),
-                  },
-                ].map((item) => (
-                  <a
-                    key={item.num}
-                    href={`tel:${item.num}`}
-                    className="inline-flex items-center gap-2 rounded-xl border border-rk-line bg-rk-secondary px-3.5 py-2 font-mono text-xs sm:text-sm font-bold text-rk-forest hover:border-rk-brand transition-colors"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-rk-brand shrink-0" />
-                    <span className="font-extrabold">{item.num}</span>
-                    <span className="text-rk-muted font-sans text-xs">
-                      ({item.label})
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 pt-5 border-t border-rk-line flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-rk-muted">
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => go("contacts")}
-                  className="font-bold text-rk-brand hover:underline"
-                >
-                  {tr("All Verified Relief Numbers", "সব উদ্ধার ও ত্রাণ নম্বর")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => go(isStaff ? "rescue" : "login")}
-                  className="inline-flex items-center gap-1 font-bold text-rk-forest hover:text-rk-brand"
-                >
-                  <Users className="h-3.5 w-3.5" />
-                  <span>
-                    {isStaff
-                      ? tr("Rescue Board", "উদ্ধার বোর্ড")
-                      : tr("Rescue Team Login", "উদ্ধারকারী লগইন")}
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
+          <ul className="grid gap-3 sm:grid-cols-3 lg:min-w-[560px]">
+            {[
+              { n: "999", en: "National emergency", bn: "জাতীয় জরুরি সেবা" },
+              { n: "1090", en: "Flood warnings (recorded)", bn: "বন্যার সতর্কবার্তা (রেকর্ড করা)" },
+              { n: "333", en: "Citizen information", bn: "সরকারি তথ্য সেবা" },
+            ].map((h) => (
+              <li key={h.n}>
+                <a href={`tel:${h.n}`} className="flex min-h-[88px] flex-col justify-center rounded-xl border border-white/25 bg-white/10 px-4 py-3 transition-colors hover:bg-white/20">
+                  <span className="flex items-center gap-2 font-display text-[28px] font-extrabold leading-none"><Phone className="h-5 w-5" aria-hidden="true" />{num(h.n)}</span>
+                  <span className="mt-1.5 text-[13px] text-white/85">{isBn ? h.bn : h.en}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>
   );
 };
+
+function Stat({ n, label, color, dashed }: { n: string; label: string; color: string; dashed?: boolean }) {
+  return (
+    <div className="rounded-xl bg-rk-page px-3 py-3">
+      <dd className="order-2 font-display text-[30px] font-extrabold leading-none text-rk-forest">{n}</dd>
+      <dt className="mt-1.5 flex items-center gap-1.5 text-rk-small font-semibold text-rk-muted">
+        <span className="h-3 w-3 shrink-0 rounded-[3px]" style={dashed ? { border: "1.5px dashed var(--rk-muted)" } : { background: color }} aria-hidden="true" />
+        {label}
+      </dt>
+    </div>
+  );
+}
 
 export default HomePage;

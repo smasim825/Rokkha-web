@@ -6,11 +6,13 @@
 // Bangladesh → division → district → upazila → point. One district-level data layer at a time, coloured
 // with feature-state (no data re-upload per change).
 //
-// DEMO BUILD: this map makes no backend calls. Forecast, satellite, rain, river and station values come from
-// a deterministic simulated 5-day flood scenario generated in this file (seeded by district pcode + date, so a
-// refresh shows the same picture). It is NOT a real forecast and NOT an official warning. Only the flood
-// history and modelled hazard shares (src/data/district_flood_history.json), the district list and model
-// coverage are real static records. Network use is limited to map tiles and static files under /geo.
+// DATA SOURCES. Two layers read real server data: "Observed" (latest Sentinel-1 pass per district) and
+// "Rain forecast" (GFS 72 h total per district). Both show "Not available" when the server has nothing and
+// "Saved copy" when the app is in sample-data mode. Forecast, river and station values still come from a
+// deterministic simulated 5-day flood scenario generated in this file (seeded by district pcode + date); that
+// is NOT a real forecast and NOT an official warning, and is labelled "Simulated scenario". The flood history
+// and modelled hazard shares (src/data/district_flood_history.json), district list and model coverage are
+// static records. Other network use: map tiles and static files under /geo.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type MapGeoJSONFeature } from "maplibre-gl";
@@ -57,6 +59,8 @@ import { useScenario } from "@/state/scenario";
 import { STATUS, STATUS_TONE, dataStatusOf, freshnessText, scopeNote as scopeNoteText } from "@/lib/dataStatus";
 import { getScenarioRivers, type RiverSeries, type ScenarioDay, type ScenarioWeek } from "@/services/scenario";
 import { readGpsPosition } from "../../services/auth";
+import { getLatestSatelliteObservations, getRainForecastSummary } from "../../services/api";
+import { useSampleParts } from "../../services/dataSource";
 import historyJson from "@/data/district_flood_history.json";
 import districtListJson from "@/data/district_list.json";
 import riversJson from "@/data/bangladesh_rivers.json";
@@ -689,9 +693,27 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   // Satellite and rain of the chosen day come with the shared day view; history is the real static record.
   const dayView = shared.view;
   // Once the day has loaded, a missing list means "not available" (empty map → "No data"), not "still loading".
-  const satellite = useMemo(() => (dayView?.satellite ? new Map(dayView.satellite.map((r) => [r.pcode, r])) : dayView ? new Map<string, SatelliteLatest>() : null), [dayView]);
+  // The "Observed" and "Rain forecast" layers read REAL server data (Sentinel-1 passes, GFS rain), never the simulated
+  // scenario: the same endpoints the Rain & rivers page uses. A day after today has no pass yet, so it shows no data.
+  const futureDay = day > today;
+  const realDay = futureDay ? today : day;
+  const sampleParts = useSampleParts();
+  const [realSat, setRealSat] = useState<SatelliteLatest[] | null>(null);
+  const [realRain, setRealRain] = useState<RainForecastRow[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setRealSat(null);
+    getLatestSatelliteObservations(realDay).then((rows) => { if (!cancelled) setRealSat(rows as unknown as SatelliteLatest[]); }).catch(() => { if (!cancelled) setRealSat([]); });
+    return () => { cancelled = true; };
+  }, [realDay]);
+  useEffect(() => {
+    let cancelled = false;
+    getRainForecastSummary(72).then((d) => { if (!cancelled) setRealRain((d?.districts as RainForecastRow[] | undefined) ?? []); }).catch(() => { if (!cancelled) setRealRain([]); });
+    return () => { cancelled = true; };
+  }, []);
+  const satellite = useMemo(() => (futureDay ? new Map<string, SatelliteLatest>() : realSat ? new Map(realSat.map((r) => [r.pcode, r])) : null), [futureDay, realSat]);
   const history: Map<string, HistoryRow> = HISTORY;
-  const rainForecast = useMemo(() => (dayView?.rain ? new Map(dayView.rain.map((r) => [r.district_pcode, r])) : dayView ? new Map<string, RainForecastRow>() : null), [dayView]);
+  const rainForecast = useMemo(() => (realRain ? new Map(realRain.map((r) => [r.district_pcode, r])) : null), [realRain]);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeResult, setActiveResult] = useState(0);
@@ -943,33 +965,33 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           type: "line",
           source: "upazilas",
           filter: ["!=", ["get", "outline"], true],
-          paint: { "line-color": "#123A42", "line-opacity": 0.5, "line-width": 0.8, "line-dasharray": [3, 2] },
+          paint: { "line-color": "#173D32", "line-opacity": 0.5, "line-width": 0.8, "line-dasharray": [3, 2] },
         });
         map.addLayer({
           id: "division-line",
           type: "line",
           source: "divisions",
-          paint: { "line-color": "#123A42", "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.4, 9, 2.6] },
+          paint: { "line-color": "#173D32", "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.4, 9, 2.6] },
         });
         map.addLayer({
           id: "hover-line",
           type: "line",
           source: "districts",
-          paint: { "line-color": "#123A42", "line-width": ["case", hover, 2.4, 0] } as any,
+          paint: { "line-color": "#173D32", "line-width": ["case", hover, 2.4, 0] } as any,
         });
         map.addLayer({
           id: "upazila-hover-line",
           type: "line",
           source: "upazilas",
           filter: ["!=", ["get", "outline"], true],
-          paint: { "line-color": "#123A42", "line-width": ["case", hover, 2, 0] } as any,
+          paint: { "line-color": "#173D32", "line-width": ["case", hover, 2, 0] } as any,
         });
-        map.addLayer({ id: "sel-division", type: "line", source: "divisions", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#123A42", "line-width": 3, "line-opacity": 0.85 } });
-        map.addLayer({ id: "sel-district", type: "line", source: "districts", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#123A42", "line-width": 3.2 } });
-        map.addLayer({ id: "sel-district-fine", type: "line", source: "upazilas", filter: ["==", ["get", "outline"], true], paint: { "line-color": "#123A42", "line-width": 3.4 } });
-        map.addLayer({ id: "sel-upazila", type: "line", source: "upazilas", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#1F6F78", "line-width": 3, "line-opacity": 0.95 } });
+        map.addLayer({ id: "sel-division", type: "line", source: "divisions", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#173D32", "line-width": 3, "line-opacity": 0.85 } });
+        map.addLayer({ id: "sel-district", type: "line", source: "districts", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#173D32", "line-width": 3.2 } });
+        map.addLayer({ id: "sel-district-fine", type: "line", source: "upazilas", filter: ["==", ["get", "outline"], true], paint: { "line-color": "#173D32", "line-width": 3.4 } });
+        map.addLayer({ id: "sel-upazila", type: "line", source: "upazilas", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#247A5B", "line-width": 3, "line-opacity": 0.95 } });
         map.addLayer({ id: "mask-fill", type: "fill", source: "mask", paint: { "fill-color": "#FAF8F2", "fill-opacity": 1 } }); // Bangladesh only: nothing of the neighbours shows
-        map.addLayer({ id: "mask-line", type: "line", source: "mask", paint: { "line-color": "#123A42", "line-width": 2, "line-opacity": 0.85 } });
+        map.addLayer({ id: "mask-line", type: "line", source: "mask", paint: { "line-color": "#173D32", "line-width": 2, "line-opacity": 0.85 } });
         // River-flow stations: a ring with a centre dot (never mistaken for an area), status colour inside.
         map.addSource("stations", { type: "geojson", data: EMPTY_FC, promoteId: "id" });
         map.addLayer({
@@ -978,7 +1000,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           source: "stations",
           paint: {
             "circle-radius": ["case", ["boolean", ["feature-state", "selected"], false], 16, ["boolean", ["feature-state", "hover"], false], 13, 0],
-            "circle-color": "#1F6F78",
+            "circle-color": "#247A5B",
             "circle-opacity": 0.22,
           } as any,
         });
@@ -989,11 +1011,11 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 6, 10, 8.5],
             "circle-color": ["to-color", ["coalesce", ["feature-state", "color"], "#C9C5BA"]],
-            "circle-stroke-color": "#123A42",
+            "circle-stroke-color": "#173D32",
             "circle-stroke-width": 2.4,
           } as any,
         });
-        map.addLayer({ id: "station-core", type: "circle", source: "stations", paint: { "circle-radius": 2, "circle-color": "#123A42" } });
+        map.addLayer({ id: "station-core", type: "circle", source: "stations", paint: { "circle-radius": 2, "circle-color": "#173D32" } });
         // FFWC flood-history gauge stations (Phase 1): hidden until history mode is switched on.
         map.addSource("ffwc-stations", { type: "geojson", data: EMPTY_FC, promoteId: "id" });
         map.addLayer({
@@ -1005,7 +1027,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 4, 10, 7],
             "circle-color": ["case", ["==", ["get", "status"], "nopeak"], "#FFFFFF", ["get", "color"]],
-            "circle-stroke-color": "#123A42",
+            "circle-stroke-color": "#173D32",
             "circle-stroke-width": 1.6,
           } as any,
         });
@@ -1041,7 +1063,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           paint: {
             "circle-radius": ["case", ["<=", ["get", "level"], 1], 4.2, 3],
             "circle-color": "#FFFFFF",
-            "circle-stroke-color": "#123A42",
+            "circle-stroke-color": "#173D32",
             "circle-stroke-width": ["case", ["<=", ["get", "level"], 1], 2.2, 1.6],
           },
         });
@@ -1054,7 +1076,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 3.5, 12, 6],
             "circle-color": ["match", ["get", "flag"], "observed", "#1F5F8B", "hazard", "#B87955", "#FFFFFF"],
-            "circle-stroke-color": "#123A42",
+            "circle-stroke-color": "#173D32",
             "circle-stroke-width": 1.2,
           },
         });
@@ -1142,7 +1164,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
       if (p.level !== 2) continue;
       const v = layer.value(p.pcode, data, bn);
       const dim = focus ? p.pcode !== focus : focusDivision ? p.division_pcode !== focusDivision : false;
-      const to = showFill ? v.color ?? classColor(layer, v.cls) : "#F7F4EE";
+      const to = showFill ? v.color ?? classColor(layer, v.cls) : "#F4F0E6";
       map.setFeatureState({ source: "districts", id: p.pcode }, { nodata: showFill ? isNodata(layer, v.cls) : false, dim });
       moves.push({ id: p.pcode, from: shownColors.current.get(p.pcode) ?? to, to });
     }
@@ -1695,7 +1717,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
       const name = B ? sh.bn : sh.en;
       const status = B ? SHELTER_STATUS[sh.status].bn : SHELTER_STATUS[sh.status].en;
       const box = document.createElement("div");
-      box.style.cssText = `font-family:${font};color:#123A42;`;
+      box.style.cssText = `font-family:${font};color:#173D32;`;
       box.innerHTML = `<div style="font:700 13.5px/1.3 ${font};">${esc(name)}</div>
         <div style="margin-top:3px;font:600 12.5px/1.3 ${font};color:#56645D;">${kmTxt(sh.routeKm)} · ~${minTxt(sh.routeKm)} ${B ? "হেঁটে" : "walk"} · ${esc(status)}</div>`;
       const go = document.createElement("button");
@@ -1764,11 +1786,11 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
         tag.style.cssText = `position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);pointer-events:none;font-family:${font};`;
         tag.innerHTML = `<div style="max-width:190px;width:max-content;padding:5px 9px;border-radius:10px;background:#fff;border:2px solid ${ROUTE_BLUE};box-shadow:0 4px 12px rgba(11,71,161,.28);text-align:center;">
           <div style="font:800 9.5px/1.2 ${font};letter-spacing:.06em;text-transform:uppercase;color:${ROUTE_BLUE};">${best ? (B ? "নিকটতম আশ্রয়কেন্দ্র" : "Nearest shelter") : (B ? "বেছে নেওয়া আশ্রয়কেন্দ্র" : "Chosen shelter")}</div>
-          <div style="margin-top:1px;font:700 12.5px/1.25 ${font};color:#123A42;">${esc(name)}</div>
+          <div style="margin-top:1px;font:700 12.5px/1.25 ${font};color:#173D32;">${esc(name)}</div>
         </div>`;
       } else {
         tag.textContent = full ? `${B ? "পূর্ণ" : "Full"} · ${kmTxt(sh.routeKm)}` : kmTxt(sh.routeKm);
-        tag.style.cssText += `white-space:nowrap;padding:2px 7px;border-radius:9999px;background:rgba(255,255,255,.96);border:1px solid ${full ? "#C9C5BA" : "#B3392D"};box-shadow:0 1px 4px rgba(23,61,50,.2);color:${full ? "#7A766C" : "#123A42"};font-weight:700;font-size:11px;line-height:1.3;`;
+        tag.style.cssText += `white-space:nowrap;padding:2px 7px;border-radius:9999px;background:rgba(255,255,255,.96);border:1px solid ${full ? "#C9C5BA" : "#B3392D"};box-shadow:0 1px 4px rgba(23,61,50,.2);color:${full ? "#7A766C" : "#173D32"};font-weight:700;font-size:11px;line-height:1.3;`;
       }
       el.appendChild(tag);
 
@@ -2100,11 +2122,14 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   const statusOf = (L: typeof layer): { en: string; bn: string; tone: string } => {
     if (L.id === "history" || L.id === "hazard") return { en: "Fixed record", bn: "স্থায়ী রেকর্ড", tone: "bg-rk-secondary text-rk-clay-text" };
     if (L.id === "observed" && isForecastDay) return { en: "No pass yet for this day", bn: "এই দিনের ছবি এখনো নেই", tone: "bg-rk-secondary text-rk-muted" };
-    const fromDay = L.id === "observed" || L.id === "rainfc";
-    if (fromDay && !dayView) return { en: "Loading…", bn: "লোড হচ্ছে…", tone: "bg-rk-secondary text-rk-muted" };
-    if ((L.id === "observed" && !dayView?.satellite) || (L.id === "rainfc" && !dayView?.rain))
-      return { en: "Not available", bn: "পাওয়া যাচ্ছে না", tone: "border border-dashed border-rk-muted text-rk-muted" };
-    if (week.saved || (fromDay && dayView?.saved)) return { ...STATUS.saved, tone: STATUS_TONE.saved };
+    if (L.id === "observed" || L.id === "rainfc") {
+      const rows = L.id === "observed" ? satellite : rainForecast;
+      if (rows === null) return { en: "Loading…", bn: "লোড হচ্ছে…", tone: "bg-rk-secondary text-rk-muted" };
+      if (rows.size === 0) return { en: "Not available", bn: "পাওয়া যাচ্ছে না", tone: "border border-dashed border-rk-muted text-rk-muted" };
+      if (L.id === "observed" && sampleParts.includes("satellite")) return { ...STATUS.saved, tone: STATUS_TONE.saved };
+      return { en: "Real data from the server", bn: "সার্ভারের প্রকৃত তথ্য", tone: "bg-rk-success-soft text-rk-success" };
+    }
+    if (week.saved) return { ...STATUS.saved, tone: STATUS_TONE.saved };
     if (week.simulated) return { ...STATUS.simulated, tone: STATUS_TONE.simulated };
     return { ...STATUS.model, tone: STATUS_TONE.model };
   };
@@ -2241,7 +2266,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     return (
       <div className="rounded-2xl border border-rk-line bg-white/95 p-3.5 shadow-[var(--rk-shadow-float)] backdrop-blur">
         <div className="flex items-start gap-2.5">
-          <div className="h-8 w-8 shrink-0 rounded-xl bg-[#EAF7EF] text-[#185A62] inline-flex items-center justify-center">
+          <div className="h-8 w-8 shrink-0 rounded-xl bg-[#EAF7EF] text-[#165B43] inline-flex items-center justify-center">
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
@@ -2253,7 +2278,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           type="button"
           onClick={locateMe}
           disabled={locating}
-          className="mt-3 w-full h-9 px-3 rounded-xl bg-[#185A62] text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#114835] transition-colors shadow-sm"
+          className="mt-3 w-full h-9 px-3 rounded-xl bg-[#165B43] text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#114835] transition-colors shadow-sm"
         >
           {locating ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />}
           {tr("Check my location", "আমার অবস্থান যাচাই করুন")}
@@ -2646,7 +2671,7 @@ const DemoChips = ({ onMap = false }: { onMap?: boolean }) => (
             type="button"
             onClick={() => tryDemoSpot(spot)}
             aria-pressed={active}
-            className={`shrink-0 h-7 px-3 rounded-full border text-[12.5px] font-semibold transition-colors ${active ? "border-[#185A62] bg-[#185A62] text-white" : "border-rk-line bg-white text-rk-forest hover:border-[#185A62] hover:bg-[#EAF7EF]"}`}
+            className={`shrink-0 h-7 px-3 rounded-full border text-[12.5px] font-semibold transition-colors ${active ? "border-[#165B43] bg-[#165B43] text-white" : "border-rk-line bg-white text-rk-forest hover:border-[#165B43] hover:bg-[#EAF7EF]"}`}
           >
             {bn ? spot.bn : spot.en}
           </button>
@@ -3418,7 +3443,7 @@ const DaySummary = () => {
             <button
               type="button"
               onClick={() => setShowAllDistricts(true)}
-              className="flex items-center justify-end text-[11.5px] font-semibold text-[#185A62] hover:underline px-1 py-0.5"
+              className="flex items-center justify-end text-[11.5px] font-semibold text-[#165B43] hover:underline px-1 py-0.5"
             >
               {tr("View all districts →", "সব জেলা দেখুন →")}
             </button>
@@ -3429,7 +3454,7 @@ const DaySummary = () => {
             <button
               type="button"
               onClick={() => setShowAllDistricts(false)}
-              className="text-[11.5px] font-semibold text-[#185A62] hover:underline"
+              className="text-[11.5px] font-semibold text-[#165B43] hover:underline"
             >
               {tr("Show fewer districts", "কম জেলা দেখুন")}
             </button>
@@ -3580,7 +3605,7 @@ const PanelBody = () => {
   };
 
   const layerIcon = (id: LayerId) => {
-    if (id === "forecast") return <TrendingUp className="w-4 h-4 text-[#185A62] shrink-0" aria-hidden="true" />;
+    if (id === "forecast") return <TrendingUp className="w-4 h-4 text-[#165B43] shrink-0" aria-hidden="true" />;
     if (id === "observed") return <Satellite className="w-4 h-4 text-rk-muted shrink-0" aria-hidden="true" />;
     if (id === "history") return <CalendarIcon className="w-4 h-4 text-rk-muted shrink-0" aria-hidden="true" />;
     if (id === "hazard" || id === "river") return <Waves className="w-4 h-4 text-rk-muted shrink-0" aria-hidden="true" />;
@@ -3594,7 +3619,7 @@ const PanelBody = () => {
         <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0">
             <p className="text-[13.5px] font-bold text-rk-forest flex items-center gap-1.5">
-              <Satellite className="w-4 h-4 text-[#185A62] shrink-0" aria-hidden="true" />
+              <Satellite className="w-4 h-4 text-[#165B43] shrink-0" aria-hidden="true" />
               {tr("Expert View", "বিশেষজ্ঞ মোড")}
             </p>
             <p className="text-[11.5px] text-rk-muted mt-0.5 leading-snug">
@@ -3607,7 +3632,7 @@ const PanelBody = () => {
             aria-checked={expertView}
             aria-label={tr("Toggle Expert View", "বিশেষজ্ঞ মোড চালু/বন্ধ করুন")}
             onClick={() => setExpertView((v) => !v)}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${expertView ? "bg-[#185A62]" : "bg-rk-line"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${expertView ? "bg-[#165B43]" : "bg-rk-line"}`}
           >
             <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${expertView ? "translate-x-5" : "translate-x-0"}`} />
           </button>
@@ -3630,7 +3655,7 @@ const PanelBody = () => {
           <details key={g} open={g === "flood" || activeHere || g === "water"} className="rounded-2xl border border-rk-line bg-white shadow-sm">
             <summary className="cursor-pointer list-none px-3 py-2.5 flex items-center justify-between text-[13px] font-bold text-rk-forest">
               <span className="inline-flex items-center gap-1.5">
-                <Droplets className="w-4 h-4 text-[#185A62] shrink-0" aria-hidden="true" />
+                <Droplets className="w-4 h-4 text-[#165B43] shrink-0" aria-hidden="true" />
                 <span>{g === "flood" ? tr("Flood Layers", "বন্যার স্তর") : (bn ? GROUP_LABEL[g].bn : GROUP_LABEL[g].en)}</span>
                 <span className="ml-1 rounded-md bg-[#F4F1EA] px-2 py-0.5 text-[10.5px] font-semibold text-rk-muted">
                   {n(optionCount)} {tr("active options", "টি সক্রিয়")}
@@ -3645,9 +3670,9 @@ const PanelBody = () => {
                 const meta = LAYER_META[L.id];
                 const isSelected = layerId === L.id;
                 return (
-                  <label key={L.id} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors ${isSelected ? "border-[#185A62] bg-[#EAF7EF]/70" : "border-rk-line bg-white hover:bg-rk-secondary/50"}`}>
+                  <label key={L.id} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors ${isSelected ? "border-[#165B43] bg-[#EAF7EF]/70" : "border-rk-line bg-white hover:bg-rk-secondary/50"}`}>
                     <input type="radio" name="rk-layer" value={L.id} checked={isSelected} onChange={() => setLayerId(L.id)} className="sr-only" />
-                    <span className={`h-4 w-4 shrink-0 rounded-full border flex items-center justify-center ${isSelected ? "border-[#185A62] bg-[#185A62]" : "border-rk-muted/50 bg-white"}`} aria-hidden="true">
+                    <span className={`h-4 w-4 shrink-0 rounded-full border flex items-center justify-center ${isSelected ? "border-[#165B43] bg-[#165B43]" : "border-rk-muted/50 bg-white"}`} aria-hidden="true">
                       {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
                     </span>
                     {layerIcon(L.id)}
@@ -3669,9 +3694,9 @@ const PanelBody = () => {
                 );
               })}
               {g === "flood" && (
-                <label className={`flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border px-2.5 py-2 transition-colors ${ffwcMode ? "border-[#185A62] bg-[#EAF7EF]/70" : "border-rk-line bg-white hover:bg-rk-secondary/50"}`}>
+                <label className={`flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border px-2.5 py-2 transition-colors ${ffwcMode ? "border-[#165B43] bg-[#EAF7EF]/70" : "border-rk-line bg-white hover:bg-rk-secondary/50"}`}>
                   <span className="flex items-center gap-2.5 min-w-0">
-                    <input type="checkbox" checked={ffwcMode} onChange={(e) => setFfwcMode(e.target.checked)} className="h-4 w-4 accent-[#185A62] rounded" />
+                    <input type="checkbox" checked={ffwcMode} onChange={(e) => setFfwcMode(e.target.checked)} className="h-4 w-4 accent-[#165B43] rounded" />
                     <FileText className="w-4 h-4 text-rk-muted shrink-0" aria-hidden="true" />
                     <span className="min-w-0">
                       <span className="block text-[12.5px] font-bold text-rk-forest leading-tight">{tr("Flood History", "বন্যার ইতিহাস")}</span>
@@ -3684,11 +3709,11 @@ const PanelBody = () => {
               {g === "water" && (
                 <>
                   <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-rk-line bg-white px-2.5 py-2 hover:bg-rk-secondary/50">
-                    <input type="checkbox" checked={showStations} onChange={(e) => { setShowStations(e.target.checked); if (!e.target.checked) setSelStation(null); }} className="h-4 w-4 accent-[#185A62]" />
+                    <input type="checkbox" checked={showStations} onChange={(e) => { setShowStations(e.target.checked); if (!e.target.checked) setSelStation(null); }} className="h-4 w-4 accent-[#165B43]" />
                     <span className="text-[12.5px] font-bold text-rk-forest">{tr("River-flow stations", "নদী-প্রবাহ স্টেশন")}</span>
                   </label>
                   <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-rk-line bg-white px-2.5 py-2 hover:bg-rk-secondary/50">
-                    <input type="checkbox" checked={showRivers} onChange={(e) => setShowRivers(e.target.checked)} className="h-4 w-4 accent-[#185A62]" />
+                    <input type="checkbox" checked={showRivers} onChange={(e) => setShowRivers(e.target.checked)} className="h-4 w-4 accent-[#165B43]" />
                     <span className="flex items-center gap-2 text-[12.5px] font-bold text-rk-forest"><span aria-hidden="true" className="inline-block h-0.5 w-5 rounded bg-[#4F8FA3]" /> {tr("Rivers", "নদী")}</span>
                   </label>
                 </>
@@ -3729,7 +3754,7 @@ const PanelBody = () => {
                 m.setPaintProperty("districts-fill", "fill-opacity", ["case", hov, Math.min(1, op + 0.08), ["boolean", ["feature-state", "dim"], false], op * 0.45, op]);
               }
             }}
-            className="w-20 accent-[#185A62] cursor-pointer"
+            className="w-20 accent-[#165B43] cursor-pointer"
           />
         </label>
         <div className="flex items-center gap-2.5">
@@ -3745,7 +3770,7 @@ const PanelBody = () => {
                 m.setPaintProperty("districts-fill", "fill-opacity", ["case", hov, 0.96, ["boolean", ["feature-state", "dim"], false], 0.4, 0.92]);
               }
             }}
-            className="inline-flex items-center gap-1 font-semibold text-rk-forest hover:text-[#185A62]"
+            className="inline-flex items-center gap-1 font-semibold text-rk-forest hover:text-[#165B43]"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             {tr("Reset layers", "রিসেট")}
@@ -3753,7 +3778,7 @@ const PanelBody = () => {
           <button
             type="button"
             onClick={() => setPanelTab("status")}
-            className="inline-flex items-center gap-1 font-semibold text-rk-forest hover:text-[#185A62]"
+            className="inline-flex items-center gap-1 font-semibold text-rk-forest hover:text-[#165B43]"
           >
             <Info className="w-3.5 h-3.5" aria-hidden="true" />
             {tr("Layer guide", "নির্দেশিকা")}
@@ -3772,7 +3797,7 @@ const PanelBody = () => {
             key={tab}
             type="button"
             onClick={() => setPanelTab(tab)}
-            className={`flex-1 h-9 rounded-lg text-[13px] font-semibold transition-colors ${panelTab === tab ? "bg-[#185A62] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}
+            className={`flex-1 h-9 rounded-lg text-[13px] font-semibold transition-colors ${panelTab === tab ? "bg-[#165B43] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}
           >
             {bn ? TAB_LABELS[tab].bn : TAB_LABELS[tab].en}
           </button>
@@ -3972,7 +3997,7 @@ return (
               setPlaying((v) => !v);
             }}
             aria-pressed={playing}
-            className="shrink-0 w-12 rounded-xl bg-[#185A62] text-white inline-flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold hover:bg-[#114835] shadow-sm"
+            className="shrink-0 w-12 rounded-xl bg-[#165B43] text-white inline-flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold hover:bg-[#114835] shadow-sm"
           >
             {playing ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
             {playing ? tr("Pause", "থামান") : tr("Play", "চালান")}
@@ -3988,9 +4013,9 @@ return (
                     onClick={() => setDay(d.date)}
                     aria-current={isSel ? "date" : undefined}
                     aria-label={`${offsetLabel(d.offset)}, ${shortDay(d.date)}: ${([0, 1, 2] as Level[]).map((l) => `${n(d.counts[l])} ${levelName(l)}`).join(", ")}`}
-                    className={`w-full rounded-xl border px-1.5 py-1.5 text-center transition-colors ${isSel ? "border-[#185A62] bg-[#EAF7EF]/70 ring-1 ring-[#185A62]" : "border-transparent bg-rk-page/60 hover:bg-rk-secondary"}`}
+                    className={`w-full rounded-xl border px-1.5 py-1.5 text-center transition-colors ${isSel ? "border-[#165B43] bg-[#EAF7EF]/70 ring-1 ring-[#165B43]" : "border-transparent bg-rk-page/60 hover:bg-rk-secondary"}`}
                   >
-                    <span className={`block text-[11px] font-bold leading-tight ${d.offset === 0 ? "text-[#185A62]" : "text-rk-forest"}`}>{offsetLabel(d.offset)}</span>
+                    <span className={`block text-[11px] font-bold leading-tight ${d.offset === 0 ? "text-[#165B43]" : "text-rk-forest"}`}>{offsetLabel(d.offset)}</span>
                     <span className="block text-[10px] text-rk-muted whitespace-nowrap mt-0.5">{shortDay(d.date)}</span>
                     <span aria-hidden="true" className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-rk-line">
                       {([0, 1, 2] as Level[]).map((l) => (
@@ -4061,11 +4086,11 @@ return (
         <div className="rounded-2xl border border-[#CBEAD7] bg-gradient-to-r from-[#EAF7EF] via-[#F4FBF6] to-white px-3 py-2.5 flex items-center gap-2.5">
           <div className="shrink-0 flex items-center justify-center" aria-hidden="true">
             <svg viewBox="0 0 44 44" className="h-11 w-11">
-              <rect x="8" y="12" width="28" height="22" rx="8" fill="#185A62" />
+              <rect x="8" y="12" width="28" height="22" rx="8" fill="#165B43" />
               <rect x="12.5" y="16.5" width="19" height="11" rx="4.5" fill="#EAF7EF" />
-              <circle cx="17.5" cy="22" r="2.2" fill="#185A62" />
-              <circle cx="26.5" cy="22" r="2.2" fill="#185A62" />
-              <line x1="22" y1="6.5" x2="22" y2="12" stroke="#185A62" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="17.5" cy="22" r="2.2" fill="#165B43" />
+              <circle cx="26.5" cy="22" r="2.2" fill="#165B43" />
+              <line x1="22" y1="6.5" x2="22" y2="12" stroke="#165B43" strokeWidth="2.5" strokeLinecap="round" />
               <circle cx="22" cy="5.5" r="2.5" fill="#2E9E5B" />
             </svg>
           </div>
@@ -4077,11 +4102,11 @@ return (
             <button
               type="button"
               onClick={() => setFfwcChatOpen(true)}
-              className="h-8 px-3 rounded-xl bg-[#185A62] hover:bg-[#114835] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shadow-sm"
+              className="h-8 px-3 rounded-xl bg-[#165B43] hover:bg-[#114835] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shadow-sm"
             >
               {tr("Chat with Rokkha Bot →", "রক্ষা বটের সাথে কথা বলুন →")}
             </button>
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#185A62]">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#165B43]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#2E9E5B]" aria-hidden="true" />
               {tr("Online · Always here to help", "অনলাইন · সর্বদা সহায়তায়")}
             </span>

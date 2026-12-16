@@ -12,7 +12,7 @@ import { TEAM_FALLBACK_COLOR } from "../commandMapLayers";
 import { CAPABILITY_TEXT } from "./SelectionCard";
 import { BTN_MAIN, BTN_SOFT, PANEL, errorText, makeTr } from "./ccShared";
 
-const COLOURS = ["#ef4444", "#f97316", "#eab308", "#10b981", "#14b8a6", "#0ea5e9", "#6366f1", "#8b5cf6", "#ec4899", "#123a42"];
+const COLOURS = ["#ef4444", "#f97316", "#eab308", "#10b981", "#14b8a6", "#0ea5e9", "#6366f1", "#8b5cf6", "#ec4899", "#173d32"];
 const CAPABILITIES: Capability[] = ["boat", "evacuation", "swimming", "medical", "first_aid", "food_water"];
 
 interface Props {

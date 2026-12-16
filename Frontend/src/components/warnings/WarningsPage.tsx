@@ -24,6 +24,7 @@ import {
   Waves,
 } from "lucide-react";
 import { useScenario } from "@/state/scenario";
+import { getModelReview } from "@/services/modelReview";
 import type { ScenarioDay, ScenarioPrediction } from "@/services/scenario";
 import { LEVELS, type FloodLevel } from "@/lib/levels";
 import { DISTRICTS_BN, DIVISIONS_BN, toBnNum } from "@/lib/translations";
@@ -36,6 +37,7 @@ import { PageHeader } from "../rk/PageHeader";
 import { StatTile } from "../rk/StatTile";
 import { EmptyState, ErrorState, Skeleton } from "../rk/States";
 import { RiverWatch } from "./RiverWatch";
+import { StoredAlerts } from "./StoredAlerts";
 import { DistrictMiniMap, VIEW_BOX, fillFor, useShapes, type DistrictShape } from "./DistrictMiniMap";
 
 type View = "map" | "shelters";
@@ -68,7 +70,7 @@ const ADVICE: Record<"danger" | "get_ready", { head: [string, string]; what: [st
 
 const ROW_COLS = "xl:grid-cols-[minmax(0,1fr)_92px_128px_64px_88px_84px_330px] xl:items-center xl:gap-x-4";
 
-export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
+function ScenarioWarnings({ bn, onOpenReport, onNavigate }: Props) {
   const tr = (en: string, b: string) => (bn ? b : en);
   const num = (v: number | string) => (bn ? toBnNum(String(v)) : String(v));
   const { week, day, setDay, dayData, district, setDistrict, failed } = useScenario();
@@ -145,6 +147,10 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
   );
 
   // A district picked elsewhere (or on the big map) scrolls its card into view.
+  // Asked of the backend, not guessed here: is today inside the months the model was tested on?
+  const [outsideSeason, setOutsideSeason] = useState(false);
+  useEffect(() => { getModelReview().then((r) => setOutsideSeason(r ? !r.today_in_validated_season : false)); }, []);
+
   useEffect(() => {
     if (!district) return;
     const el = listRef.current?.querySelector(`[data-warning="${district}"]`);
@@ -166,7 +172,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
         <ChevronLeft className="h-4 w-4" />
       </button>
       <span className="inline-flex items-center gap-1.5 min-w-[11rem] justify-center text-[13px] font-bold text-rk-forest px-2">
-        <CalendarIcon className="h-3.5 w-3.5 text-[#185A62]" aria-hidden="true" />
+        <CalendarIcon className="h-3.5 w-3.5 text-[#165B43]" aria-hidden="true" />
         {day ? `${offsetName(days[idx]?.offset ?? 0)} · ${dayName(day)}` : "—"}
       </span>
       <button type="button" className="rounded-lg p-1.5 text-rk-forest hover:bg-rk-secondary disabled:opacity-40" disabled={idx < 0 || idx >= days.length - 1} onClick={() => setDay(days[idx + 1].date)} aria-label={tr("Next day", "পরের দিন")}>
@@ -183,7 +189,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-2xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#185A62] shrink-0">
+            <div className="h-11 w-11 rounded-2xl bg-[#EAF7EF] border border-[#CBEAD7] flex items-center justify-center text-[#165B43] shrink-0">
               <Waves className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
@@ -205,11 +211,26 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
         </div>
       </div>
 
+      {outsideSeason && status !== "simulated" && (
+        <p role="note" className="rounded-2xl border border-[#F3D89A] bg-[#FFFBEB] px-4 py-3 text-[13.5px] text-rk-ink">
+          <strong className="font-bold text-rk-forest">{tr("Outside the tested season. ", "পরীক্ষিত মৌসুমের বাইরে। ")}</strong>
+          {tr("The model has only been tested on April to November. Winter results are unchecked, so treat these as a rough guide and follow official FFWC warnings.", "মডেলটি শুধু এপ্রিল থেকে নভেম্বরের ওপর পরীক্ষিত। শীতের ফল যাচাই হয়নি, তাই এগুলোকে মোটামুটি ধারণা হিসেবে নিন এবং সরকারি এফএফডব্লিউসি সতর্কতা অনুসরণ করুন।")}
+        </p>
+      )}
+
+      {/* Where these warnings come from: who made them, when, for which day, and what they are not. */}
+      <dl className="grid grid-cols-2 gap-x-5 gap-y-2.5 rounded-2xl border border-rk-line bg-white px-4 py-3.5 text-[13.5px] lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-1"><dt className="font-bold text-rk-forest">{tr("Type", "ধরন")}</dt><dd className="text-rk-ink">{status === "simulated" ? tr("Simulated scenario for demonstration", "প্রদর্শনের জন্য সিমুলেটেড পরিস্থিতি") : tr("Model-generated signal, not an official warning", "মডেল-তৈরি সংকেত, সরকারি সতর্কতা নয়")}</dd></div>
+        <div><dt className="font-bold text-rk-forest">{tr("Source", "সূত্র")}</dt><dd className="text-rk-ink">{tr("Rokkha flood model", "রক্ষা বন্যা মডেল")}</dd></div>
+        <div className="col-span-2 lg:col-span-1"><dt className="font-bold text-rk-forest">{tr("Issued", "প্রকাশ")}</dt><dd className="text-rk-ink">{freshness}</dd></div>
+        <div><dt className="font-bold text-rk-forest">{tr("Valid for", "প্রযোজ্য")}</dt><dd className="text-rk-ink">{day ? `${offsetName(days[idx]?.offset ?? 0)} · ${dayName(day)}` : "—"} {tr("(one day)", "(একদিন)")}</dd></div>
+      </dl>
+
       {/* Top Two-Column Grid: Flood Outlook Map + The Week at a Glance */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         {/* Left: Flood Outlook */}
         <section className="relative min-w-0 overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm flex flex-col" aria-labelledby="rk-w-map">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#185A62] text-white px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#165B43] text-white px-4 py-2.5">
             <h2 id="rk-w-map" className="text-[14px] font-bold inline-flex items-center gap-1.5">
               <MapPin className="h-4 w-4 text-white/90" aria-hidden="true" />
               {tr("Flood outlook", "বন্যার পূর্বাভাস")} : {day ? dayName(day) : ""}
@@ -270,7 +291,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
 
         {/* Right: The week at a glance */}
         <section aria-labelledby="rk-w-week" className="min-w-0 overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm flex flex-col">
-          <div className="bg-[#185A62] text-white px-4 py-2.5 flex items-center gap-2">
+          <div className="bg-[#165B43] text-white px-4 py-2.5 flex items-center gap-2">
             <CalendarIcon className="h-4 w-4 text-white/90" aria-hidden="true" />
             <h2 id="rk-w-week" className="text-[14px] font-bold">{tr("The week at a glance", "এক নজরে সপ্তাহ")}</h2>
           </div>
@@ -293,7 +314,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
                       type="button"
                       onClick={() => setDay(d.date)}
                       aria-pressed={on}
-                      className={`group flex w-full flex-col overflow-hidden rounded-xl border p-2 text-left transition ${on ? "border-[#185A62] bg-[#EAF7EF]/40 ring-1 ring-[#185A62]" : "border-rk-line bg-white hover:border-[#185A62]/50"}`}
+                      className={`group flex w-full flex-col overflow-hidden rounded-xl border p-2 text-left transition ${on ? "border-[#165B43] bg-[#EAF7EF]/40 ring-1 ring-[#165B43]" : "border-rk-line bg-white hover:border-[#165B43]/50"}`}
                     >
                       <span className="text-[12px] font-bold text-rk-forest truncate">{d.offset === 0 ? `${tr("Today", "আজ")}, ${fmt(d.date, { day: "numeric", month: "short" })}` : dayName(d.date)}</span>
                       <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-rk-muted">
@@ -332,7 +353,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex items-center gap-1.5 text-[12px] text-rk-muted">
               <span>{tr("Sort by:", "সাজান:")}</span>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "risk" | "name")} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#185A62] focus:outline-none">
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "risk" | "name")} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#165B43] focus:outline-none">
                 <option value="risk">{tr("Highest Risk First", "সর্বোচ্চ ঝুঁকি আগে")}</option>
                 <option value="name">{tr("District Name", "জেলার নাম")}</option>
               </select>
@@ -340,11 +361,11 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
             <label className="relative">
               <span className="sr-only">{tr("Search district...", "জেলা খুঁজুন...")}</span>
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-rk-muted" aria-hidden="true" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Search district...", "জেলা খুঁজুন...")} className="h-9 w-44 rounded-xl border border-rk-line bg-white pl-8 pr-3 text-[12px] text-rk-ink focus:border-[#185A62] focus:outline-none" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Search district...", "জেলা খুঁজুন...")} className="h-9 w-44 rounded-xl border border-rk-line bg-white pl-8 pr-3 text-[12px] text-rk-ink focus:border-[#165B43] focus:outline-none" />
             </label>
             <label className="inline-flex items-center gap-1">
               <Filter className="h-3.5 w-3.5 text-rk-muted" aria-hidden="true" />
-              <select aria-label={tr("Filter by division", "বিভাগ অনুযায়ী ছাঁকুন")} value={division} onChange={(e) => setDivision(e.target.value)} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#185A62] focus:outline-none">
+              <select aria-label={tr("Filter by division", "বিভাগ অনুযায়ী ছাঁকুন")} value={division} onChange={(e) => setDivision(e.target.value)} className="h-9 rounded-xl border border-rk-line bg-white px-2.5 text-[12px] font-semibold text-rk-forest focus:border-[#165B43] focus:outline-none">
                 <option value="">{tr("All Districts", "সব জেলা")}</option>
                 {divisions.map((d) => <option key={d} value={d}>{divName(d)}</option>)}
               </select>
@@ -365,95 +386,59 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
             if (!group.length) return null;
             const isDanger = lev === "danger";
             const visibleRows = all[lev] || group.length <= 6 || query || group.some((w) => w.pcode === district) ? group : group.slice(0, 5);
+            const accent = isDanger ? "#B3392D" : "#C98A12";
+            const todo = isDanger
+              ? [tr("Follow announcements from your local authority and the 1090 recorded warnings.", "স্থানীয় প্রশাসনের ঘোষণা ও ১০৯০ রেকর্ড-করা সতর্কবার্তা অনুসরণ করুন।"), tr("Know where your nearest shelter is, and keep a charged phone, documents and medicine ready.", "কাছের আশ্রয়কেন্দ্র কোথায় জেনে রাখুন; চার্জ-দেওয়া ফোন, কাগজপত্র ও ওষুধ তৈরি রাখুন।"), tr("If water reaches your home or anyone is in danger, call 999 or request help here.", "ঘরে পানি ঢুকলে বা কেউ বিপদে থাকলে ৯৯৯-এ ফোন করুন বা এখান থেকে সাহায্য চান।")]
+              : [tr("Stay alert and check this page again tomorrow.", "সতর্ক থাকুন এবং আগামীকাল আবার এই পাতা দেখুন।"), tr("Move valuables and documents to a higher place.", "মূল্যবান জিনিস ও কাগজপত্র উঁচু জায়গায় রাখুন।"), tr("Find your nearest shelter now, before you need it.", "প্রয়োজনের আগেই কাছের আশ্রয়কেন্দ্র খুঁজে রাখুন।")];
             return (
-              <div
-                key={lev}
-                className={`overflow-hidden rounded-2xl border p-3 ${isDanger ? "border-[#F5B7B1] bg-[#FEF6F6]" : "border-[#F7DF9C] bg-[#FFFDF2]"}`}
-              >
-                <div className="flex flex-wrap items-center gap-2.5 pb-2.5">
-                  <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11.5px] font-bold ${isDanger ? "bg-[#DC2626] text-white" : "bg-[#F5A623] text-[#3B2600]"}`}>
-                    {isDanger ? tr("High Risk", "উচ্চ ঝুঁকি") : tr("Moderate Risk", "মাঝারি ঝুঁকি")}
-                  </span>
-                  <p className="text-[12.5px] font-semibold text-rk-forest">
-                    {isDanger
-                      ? tr("The model's chance of unusual flooding is high in these districts. Take precautions.", "এই জেলাগুলোতে অস্বাভাবিক বন্যার মডেল-সম্ভাবনা বেশি। সতর্কতা নিন।")
-                      : tr("Higher chance than usual of unusual flooding on this day. Stay alert.", "এই দিনে অস্বাভাবিক বন্যার সম্ভাবনা স্বাভাবিকের চেয়ে বেশি। সতর্ক থাকুন।")}
-                  </p>
-                </div>
-                <div className="overflow-x-auto rounded-xl border border-black/5 bg-white">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-rk-line text-[11px] font-semibold text-rk-muted">
-                        <th className="py-2 px-3">{tr("District", "জেলা")}</th>
-                        <th className="py-2 px-2 text-center">{tr("Risk Level", "ঝুঁকির মাত্রা")}</th>
-                        <th className="py-2 px-2 text-center" title={scopeNote(bn)}>{tr("Chance", "সম্ভাবনা")}</th>
-                        <th className="py-2 px-2" title={tr("The same chance, drawn as bars", "একই সম্ভাবনা, বারে দেখানো")}>{tr("Meter", "মিটার")}</th>
-                        <th className="py-2 px-2">{tr("Status", "অবস্থা")}</th>
-                        <th className="py-2 px-3 text-right">{tr("Actions", "পদক্ষেপ")}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-rk-line/70">
-                      {visibleRows.map((w) => {
-                        const on = district === w.pcode;
-                        const activeBars = Math.max(1, Math.min(10, Math.round(w.probability * 10)));
-                        return (
-                          <tr key={w.pcode} data-warning={w.pcode} className={on ? "bg-[#EAF7EF]/60" : "hover:bg-rk-page/50"}>
-                            <td className="py-2 px-3">
-                              <p className="text-[13px] font-bold text-rk-forest leading-tight">{name(w)}</p>
-                              <p className="text-[11px] text-rk-muted">{tr(`${w.division} Division`, `${divName(w.division)} বিভাগ`)}</p>
-                            </td>
-                            <td className="py-2 px-2 text-center">
-                              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${isDanger ? "bg-[#FDECEC] text-[#B91C1C]" : "bg-[#FEF6E0] text-[#9A6300]"}`}>
-                                {isDanger ? tr("High", "বেশি") : tr("Medium", "মাঝারি")}
-                              </span>
-                            </td>
-                            <td className="py-2 px-2 text-center text-[13px] font-extrabold text-rk-forest">{pct(w.probability)}</td>
-                            <td className="py-2 px-2">
-                              <div className="flex items-end gap-0.5 h-4" aria-hidden="true">
-                                {Array.from({ length: 10 }).map((_, i) => (
-                                  <span
-                                    key={i}
-                                    className="w-1.5 rounded-t-sm"
-                                    style={{
-                                      height: "70%",
-                                      background: i < activeBars ? (isDanger ? "#DC2626" : "#F5A623") : "#E5E7EB",
-                                    }}
-                                  />
-                                ))}
-                              </div>
-                            </td>
-                            <td className="py-2 px-2">
-                              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-rk-forest whitespace-nowrap">
-                                <span className={`h-2 w-2 rounded-full ${isDanger ? "bg-[#DC2626]" : "bg-[#F5A623]"}`} aria-hidden="true" />
-                                {isDanger ? tr("Danger", "বিপদ") : tr("Get ready", "প্রস্তুত থাকুন")}
-                              </span>
-                            </td>
-                            <td className="py-2 px-3">
-                              <div className="flex justify-end gap-1.5">
-                                <CardAction icon={MapIcon} onClick={() => openOnMap(w.pcode)}>{tr("Map", "মানচিত্র")}</CardAction>
-                                <CardAction icon={Building2} onClick={() => { setDistrict(w.pcode); onNavigate("shelters"); }}>{tr("Shelters", "আশ্রয়কেন্দ্র")}</CardAction>
-                                <CardAction icon={FileText} onClick={() => onOpenReport(w.pcode, w.name)}>{tr("Report", "প্রতিবেদন")}</CardAction>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {group.length > 5 && !query && !all[lev] && !group.some((w) => w.pcode === district) && (
-                  <div className="mt-2.5 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setAll((v) => ({ ...v, [lev]: true }))}
-                      className="rounded-full border border-rk-line bg-white px-4 py-1 text-[12px] font-bold text-rk-forest shadow-sm hover:bg-rk-secondary"
-                    >
-                      {tr(`View all ${group.length} warnings →`, `সব ${num(group.length)}টি সতর্কবার্তা দেখুন →`)}
-                    </button>
+              <article key={lev} aria-label={isDanger ? tr("Danger", "বিপদ") : tr("Get ready", "প্রস্তুত থাকুন")} className="overflow-hidden rounded-2xl border border-rk-line bg-white" style={{ borderLeft: `6px solid ${accent}` }}>
+                <header className="grid gap-x-8 gap-y-3 bg-rk-page/60 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                  <div>
+                    <p className="inline-flex items-center gap-2 text-[17px] font-extrabold" style={{ color: isDanger ? "#9B2C22" : "#8A5A06" }}>
+                      <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                      {isDanger ? tr("Danger", "বিপদ") : tr("Get ready", "প্রস্তুত থাকুন")}
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[13px] font-bold text-rk-forest ring-1 ring-rk-line">{num(group.length)} {tr("districts", "টি জেলা")}</span>
+                    </p>
+                    <p className="mt-1.5 text-[14px] text-rk-ink">
+                      {isDanger
+                        ? tr("The model puts the chance of a satellite seeing unusual flood water in these districts at about 38% or more.", "এই জেলাগুলোতে স্যাটেলাইটে অস্বাভাবিক বন্যার পানি দেখার সম্ভাবনা মডেলের হিসাবে প্রায় ৩৮% বা বেশি।")
+                        : tr("The model puts the chance of unusual flood water in these districts higher than usual: between about 18% and 38%.", "এই জেলাগুলোতে অস্বাভাবিক বন্যার পানির সম্ভাবনা স্বাভাবিকের চেয়ে বেশি: প্রায় ১৮% থেকে ৩৮%।")}
+                    </p>
                   </div>
+                  <div>
+                    <p className="text-[13px] font-bold text-rk-forest">{tr("What you can do", "আপনি কী করতে পারেন")}</p>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13.5px] text-rk-ink">{todo.map((t) => <li key={t}>{t}</li>)}</ul>
+                  </div>
+                </header>
+                <ul className="divide-y divide-rk-line">
+                  {visibleRows.map((w) => {
+                    const on = district === w.pcode;
+                    return (
+                      <li key={w.pcode} data-warning={w.pcode} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5 ${on ? "bg-rk-brand-soft/60" : ""}`}>
+                        <div className="min-w-[9rem] flex-1">
+                          <p className="text-[15px] font-extrabold leading-tight text-rk-forest">{name(w)}</p>
+                          <p className="text-[12.5px] text-rk-muted">{tr(`${w.division} Division`, `${divName(w.division)} বিভাগ`)}</p>
+                        </div>
+                        <div className="flex items-center gap-2.5" title={scopeNote(bn)}>
+                          <span className="text-[20px] font-extrabold tabular-nums text-rk-forest">{pct(w.probability)}</span>
+                          <span className="hidden h-2 w-24 overflow-hidden rounded-full bg-rk-secondary sm:block" aria-hidden="true"><span className="block h-full rounded-full" style={{ width: `${Math.round(w.probability * 100)}%`, background: accent }} /></span>
+                          <span className="text-[12px] text-rk-muted">{tr("model chance", "মডেল-সম্ভাবনা")}</span>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <CardAction icon={MapIcon} onClick={() => openOnMap(w.pcode)}>{tr("Map", "মানচিত্র")}</CardAction>
+                          <CardAction icon={Building2} onClick={() => { setDistrict(w.pcode); onNavigate("shelters"); }}>{tr("Shelters", "আশ্রয়কেন্দ্র")}</CardAction>
+                          <CardAction icon={FileText} onClick={() => onOpenReport(w.pcode, w.name)}>{tr("Report", "প্রতিবেদন")}</CardAction>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {group.length > 5 && !query && !all[lev] && !group.some((w) => w.pcode === district) && (
+                  <button type="button" onClick={() => setAll((v) => ({ ...v, [lev]: true }))} className="min-h-11 w-full border-t border-rk-line text-[13px] font-bold text-rk-brand-strong hover:bg-rk-page">
+                    {tr(`Show all ${group.length} districts`, `সব ${num(group.length)}টি জেলা দেখুন`)}
+                  </button>
                 )}
-              </div>
+              </article>
             );
           })}
         </div>
@@ -466,7 +451,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
         <section className="rounded-2xl border border-rk-line bg-white p-4 shadow-sm space-y-3" aria-labelledby="rk-w-trends">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="rk-w-trends" className="text-[15px] font-extrabold text-rk-forest inline-flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-[#185A62]" aria-hidden="true" />
+              <TrendingUp className="h-4 w-4 text-[#165B43]" aria-hidden="true" />
               {tr("Chance over the forecast week", "পূর্বাভাস সপ্তাহে সম্ভাবনা")}
             </h2>
             <p className="text-[11.5px] text-rk-muted">{tr("Six districts with the highest chance on the chosen day, across every forecast day.", "বেছে নেওয়া দিনে সবচেয়ে বেশি সম্ভাবনার ছয়টি জেলা, প্রতিটি পূর্বাভাস দিনে।")}</p>
@@ -501,7 +486,7 @@ export function WarningsPage({ bn, onOpenReport, onNavigate }: Props) {
                   <svg viewBox={`0 0 ${w} ${h}`} className="mt-2 h-11 w-full overflow-visible" aria-hidden="true">
                     <polyline fill="none" stroke="#2E9E5B" strokeWidth="1.8" points={polyline} />
                     {coords.map((c, i) => (
-                      <circle key={i} cx={c.x} cy={c.y} r="2.5" fill="#185A62" />
+                      <circle key={i} cx={c.x} cy={c.y} r="2.5" fill="#165B43" />
                     ))}
                   </svg>
                   <div className="mt-1 flex justify-between text-[10.5px] text-rk-muted">
@@ -585,7 +570,51 @@ function BigMap({ shapes, chance, selected, onHover, onPick, label, title }: {
           <title>{label(s)}</title>
         </path>
       ))}
-      {sel && <path d={sel.d} fill="none" stroke="#123A42" strokeWidth={4} strokeLinejoin="round" pointerEvents="none" />}
+      {sel && <path d={sel.d} fill="none" stroke="#173D32" strokeWidth={4} strokeLinejoin="round" pointerEvents="none" />}
     </svg>
+  );
+}
+
+
+type Source = "stored" | "scenario";
+
+/**
+ * Two clearly separate sources, switched by the person and kept in the address (?source=scenario):
+ *  stored   the alerts the server stored from real model runs, with their lifecycle and history (the default);
+ *  scenario the labelled simulated week used for demonstration (it says "Simulated scenario" on every screen).
+ */
+export function WarningsPage(props: Props) {
+  const { bn } = props;
+  const tr = (en: string, b: string) => (bn ? b : en);
+  const [source, setSource] = useState<Source>(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("source") === "scenario" ? "scenario" : "stored");
+
+  const choose = (next: Source) => {
+    setSource(next);
+    const url = new URL(window.location.href);
+    if (next === "scenario") url.searchParams.set("source", "scenario"); else url.searchParams.delete("source");
+    window.history.replaceState(window.history.state, "", url);
+  };
+
+  const tab = (id: Source, label: string) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={source === id}
+      onClick={() => choose(id)}
+      className={`rounded-lg px-3 py-1.5 text-[13.5px] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-rk-brand ${source === id ? "bg-rk-brand-strong text-white" : "text-rk-forest hover:bg-rk-secondary"}`}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <div className="space-y-4">
+      <div role="tablist" aria-label={tr("Where the alerts come from", "সতর্কবার্তা কোথা থেকে আসছে")} className="inline-flex gap-1 rounded-xl border border-rk-line bg-white p-1">
+        {tab("stored", tr("Stored forecasts", "সংরক্ষিত পূর্বাভাস"))}
+        {tab("scenario", tr("Simulated scenario", "সিমুলেটেড পরিস্থিতি"))}
+      </div>
+      {source === "stored" ? <StoredAlerts bn={bn} onOpenReport={props.onOpenReport} onUseScenario={() => choose("scenario")} /> : <ScenarioWarnings {...props} />}
+    </div>
   );
 }

@@ -49,8 +49,9 @@ export function placeText(p: OpsPerson): string | null {
   const place = p.place as unknown;
   if (!place) return null;
   if (typeof place === "string") return place;
-  const o = place as { area?: string; landmark?: string };
-  return [o.area, o.landmark].filter(Boolean).join(", ") || null;
+  // A real request's place has up to six named parts; demo people have area and landmark only.
+  const o = place as { landmark?: string; village?: string; area?: string; union?: string; upazila?: string };
+  return [o.landmark, o.village, o.area, o.union, o.upazila].filter(Boolean).join(", ") || null;
 }
 
 export function personLabel(p: OpsPerson, tr: Tr): string {

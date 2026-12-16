@@ -86,6 +86,9 @@ export interface OpsPerson {
   place?: string | null;
   note?: string | null;
   reference?: string | null;
+  /** The sender's own five answers (only those answered) and a separate AI-written summary. Neither sets priority. */
+  quick_answers?: import("./rescue").SosRequest["quick_answers"];
+  ai_summary?: import("./rescue").SosRequest["ai_summary"];
 }
 
 export interface OpsArea {

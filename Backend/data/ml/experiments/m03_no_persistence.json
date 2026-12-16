@@ -1,0 +1,5147 @@
+{
+ "protocol_file": "data/ml/experiments/m03_protocol.json",
+ "protocol_sha256": "0af8018f343c347fe73d83dfb3fd5f5edd1c00f1b70dc35812b59d7771a9a4e2",
+ "production_model_sha256": "dc6e76c9db88e0dd3febbd67b1b9d028d628c118b029e34392071047f0cb3f69",
+ "production_model_version": "xgb-2026-11-11-60d30b1a",
+ "candidate": {
+  "model_file": "data/ml/experiments/m03_candidate/model.json",
+  "sha256": "e44b0d720f4793e00bec77640a55471d5e318408e41f359b94e8690870a7479e",
+  "features": [
+   "rain_1d",
+   "rain_3d",
+   "rain_7d",
+   "rain_14d",
+   "rain_30d",
+   "rain_days_4_7",
+   "rain_days_15_30",
+   "rain_week_share_of_month",
+   "rain_7d_anomaly",
+   "rain_30d_anomaly",
+   "river_log_discharge",
+   "river_change_3d",
+   "river_vs_30d_mean",
+   "river_distance_km",
+   "river_doy_anomaly",
+   "river_change_1d",
+   "river_change_7d",
+   "hazard_share_10yr",
+   "hazard_share_100yr",
+   "permanent_water_share",
+   "river_km_per_100km2",
+   "major_river_km_per_100km2",
+   "largest_river_upland_log10",
+   "coastal_basin_share",
+   "largest_upstream_area_log10",
+   "river_link_rank",
+   "month"
+  ],
+  "settings": {
+   "max_depth": 6,
+   "min_child_weight": 5,
+   "eta": 0.05,
+   "subsample": 0.8,
+   "colsample_bytree": 0.8
+  },
+  "rounds": 60,
+  "option": "rain monotone increasing"
+ },
+ "selection": {
+  "feature_sets_2020_2021": {
+   "B0 production inputs minus satellite": {
+    "features": 12,
+    "pr_auc_2020_2021": 0.1835,
+    "depth": 4,
+    "min_child_weight": 5,
+    "rounds": 146
+   },
+   "B1 + derived rain": {
+    "features": 17,
+    "pr_auc_2020_2021": 0.1622,
+    "depth": 3,
+    "min_child_weight": 5,
+    "rounds": 143
+   },
+   "B2 + river trends": {
+    "features": 20,
+    "pr_auc_2020_2021": 0.1781,
+    "depth": 4,
+    "min_child_weight": 1,
+    "rounds": 258
+   },
+   "B3 + static geography": {
+    "features": 27,
+    "pr_auc_2020_2021": 0.2013,
+    "depth": 3,
+    "min_child_weight": 1,
+    "rounds": 293
+   },
+   "B4 + daily and spatial rain": {
+    "features": 35,
+    "pr_auc_2020_2021": 0.191,
+    "depth": 4,
+    "min_child_weight": 1,
+    "rounds": 246
+   }
+  },
+  "chosen_feature_set": "B3 + static geography",
+  "options_2020_2021": {
+   "default": 0.2013,
+   "sqrt class weight": 0.2062,
+   "rain monotone increasing": 0.2177,
+   "stronger regularisation": 0.2099,
+   "column subsample 0.5": 0.2051
+  },
+  "chosen_option": "rain monotone increasing",
+  "adopt_margin": 0.005,
+  "reference_2020_2021": {
+   "production_recipe_with_satellite": 0.4324,
+   "rain_only": 0.1038
+  },
+  "tier2_daily_and_spatial_rain": {
+   "available": true,
+   "local_rain_rows_by_year": {
+    "2016": 17600,
+    "2017": 17600,
+    "2018": 17600,
+    "2019": 17600,
+    "2020": 17600,
+    "2021": 17600,
+    "2022": 17600,
+    "2023": 17600,
+    "2024": 17600,
+    "2025": 17600,
+    "2026": 2496
+   },
+   "lineage_check": {
+    "rows_compared": 23650,
+    "rain_7d_mismatches_over_0.15mm": 0
+   }
+  }
+ },
+ "eligible_rows": {
+  "validation_2022": 2543,
+  "test_2023_2024": 4783,
+  "check_2025": 2485
+ },
+ "excluded_rows": 0,
+ "excluded_rows_note": "None: every labelled-pass row of each period is scored by every model (missing inputs are handled by XGBoost).",
+ "periods": {
+  "validation_2022": {
+   "rows": 2543,
+   "floods": 112,
+   "models": {
+    "A production (delivered)": {
+     "rows": 2543,
+     "floods": 112,
+     "flood_rate": 0.044,
+     "pr_auc": 0.805,
+     "roc_auc": 0.984,
+     "brier": 0.0155,
+     "at_watch": {
+      "floods_caught": 91,
+      "floods_missed": 21,
+      "false_alarms": 55,
+      "precision": 0.623,
+      "recall": 0.812,
+      "f1": 0.705,
+      "false_alarm_rate": 0.0226
+     },
+     "watch_cutoff": 0.1818,
+     "pr_auc_district_bootstrap_vs_A": null,
+     "subsets": {
+      "clear_flood": {
+       "floods": 74,
+       "caught": 68,
+       "recall": 0.919,
+       "median_probability": 0.923
+      },
+      "borderline_flood": {
+       "floods": 38,
+       "caught": 23,
+       "recall": 0.605,
+       "median_probability": 0.369
+      },
+      "onset_flood": {
+       "floods": 32,
+       "caught": 11,
+       "recall": 0.344,
+       "median_probability": 0.123
+      },
+      "continuing_flood": {
+       "floods": 80,
+       "caught": 80,
+       "recall": 1.0,
+       "median_probability": 0.923
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 105,
+       "flagged": 29,
+       "false_alarm_rate": 0.276
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 208,
+       "floods": 11,
+       "flood_rate": 0.0529,
+       "pr_auc": 0.289,
+       "roc_auc": 0.908,
+       "brier": 0.0425,
+       "at_watch": {
+        "floods_caught": 3,
+        "floods_missed": 8,
+        "false_alarms": 9,
+        "precision": 0.25,
+        "recall": 0.273,
+        "f1": 0.261
+       }
+      },
+      "Chattogram": {
+       "rows": 301,
+       "floods": 11,
+       "flood_rate": 0.0365,
+       "pr_auc": 0.84,
+       "roc_auc": 0.991,
+       "brier": 0.0113,
+       "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 1,
+        "false_alarms": 6,
+        "precision": 0.625,
+        "recall": 0.909,
+        "f1": 0.741
+       }
+      },
+      "Dhaka": {
+       "rows": 487,
+       "floods": 16,
+       "flood_rate": 0.0329,
+       "pr_auc": 0.776,
+       "roc_auc": 0.986,
+       "brier": 0.0116,
+       "at_watch": {
+        "floods_caught": 12,
+        "floods_missed": 4,
+        "false_alarms": 8,
+        "precision": 0.6,
+        "recall": 0.75,
+        "f1": 0.667
+       }
+      },
+      "Khulna": {
+       "rows": 392,
+       "floods": 0,
+       "flood_rate": 0.0,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 0,
+        "false_alarms": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 156,
+       "floods": 9,
+       "flood_rate": 0.0577,
+       "pr_auc": 0.892,
+       "roc_auc": 0.995,
+       "brier": 0.0128,
+       "at_watch": {
+        "floods_caught": 9,
+        "floods_missed": 0,
+        "false_alarms": 5,
+        "precision": 0.643,
+        "recall": 1.0,
+        "f1": 0.783
+       }
+      },
+      "Rajshahi": {
+       "rows": 406,
+       "floods": 8,
+       "flood_rate": 0.0197,
+       "pr_auc": 0.507,
+       "roc_auc": 0.961,
+       "brier": 0.0123,
+       "at_watch": {
+        "floods_caught": 4,
+        "floods_missed": 4,
+        "false_alarms": 5,
+        "precision": 0.444,
+        "recall": 0.5,
+        "f1": 0.471
+       }
+      },
+      "Rangpur": {
+       "rows": 382,
+       "floods": 2,
+       "flood_rate": 0.0052,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 1,
+        "false_alarms": 9,
+        "precision": 0.1,
+        "recall": 0.5,
+        "f1": 0.167
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 55,
+       "flood_rate": 0.2607,
+       "pr_auc": 0.923,
+       "roc_auc": 0.974,
+       "brier": 0.0555,
+       "at_watch": {
+        "floods_caught": 52,
+        "floods_missed": 3,
+        "false_alarms": 13,
+        "precision": 0.8,
+        "recall": 0.945,
+        "f1": 0.867
+       }
+      }
+     },
+     "by_district_with_5_floods": {
+      "BD2012": {
+       "floods": 11,
+       "pr_auc": 0.876,
+       "recall": 0.909
+      },
+      "BD3048": {
+       "floods": 13,
+       "pr_auc": 0.922,
+       "recall": 0.846
+      },
+      "BD4572": {
+       "floods": 8,
+       "pr_auc": 1.0,
+       "recall": 1.0
+      },
+      "BD6036": {
+       "floods": 17,
+       "pr_auc": 0.905,
+       "recall": 0.941
+      },
+      "BD6058": {
+       "floods": 10,
+       "pr_auc": 0.882,
+       "recall": 0.9
+      },
+      "BD6090": {
+       "floods": 16,
+       "pr_auc": 0.962,
+       "recall": 0.938
+      },
+      "BD6091": {
+       "floods": 12,
+       "pr_auc": 0.956,
+       "recall": 1.0
+      }
+     },
+     "reliability": [
+      {
+       "bin": "0.00-0.02",
+       "rows": 2160,
+       "mean_predicted": 0.001,
+       "observed_rate": 0.001
+      },
+      {
+       "bin": "0.02-0.05",
+       "rows": 138,
+       "mean_predicted": 0.036,
+       "observed_rate": 0.036
+      },
+      {
+       "bin": "0.10-0.20",
+       "rows": 110,
+       "mean_predicted": 0.136,
+       "observed_rate": 0.136
+      },
+      {
+       "bin": "0.20-0.40",
+       "rows": 46,
+       "mean_predicted": 0.283,
+       "observed_rate": 0.283
+      },
+      {
+       "bin": "0.60-0.80",
+       "rows": 46,
+       "mean_predicted": 0.739,
+       "observed_rate": 0.739
+      },
+      {
+       "bin": "0.80-1.00",
+       "rows": 43,
+       "mean_predicted": 0.977,
+       "observed_rate": 0.977
+      }
+     ],
+     "ece_10_bins": 0.0014,
+     "pr_curve": [
+      {
+       "recall": 1.0,
+       "precision": 0.044
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.096
+      },
+      {
+       "recall": 0.991,
+       "precision": 0.192
+      },
+      {
+       "recall": 0.982,
+       "precision": 0.248
+      },
+      {
+       "recall": 0.973,
+       "precision": 0.285
+      },
+      {
+       "recall": 0.929,
+       "precision": 0.424
+      },
+      {
+       "recall": 0.857,
+       "precision": 0.536
+      },
+      {
+       "recall": 0.839,
+       "precision": 0.577
+      },
+      {
+       "recall": 0.812,
+       "precision": 0.623
+      },
+      {
+       "recall": 0.795,
+       "precision": 0.659
+      },
+      {
+       "recall": 0.75,
+       "precision": 0.757
+      },
+      {
+       "recall": 0.741,
+       "precision": 0.769
+      },
+      {
+       "recall": 0.705,
+       "precision": 0.814
+      },
+      {
+       "recall": 0.679,
+       "precision": 0.854
+      },
+      {
+       "recall": 0.652,
+       "precision": 0.869
+      },
+      {
+       "recall": 0.375,
+       "precision": 0.977
+      },
+      {
+       "recall": 0.268,
+       "precision": 1.0
+      },
+      {
+       "recall": 0.0,
+       "precision": 1.0
+      }
+     ],
+     "probability_histogram": [
+      {
+       "bin": "0.00-0.02",
+       "floods": 3,
+       "non_floods": 2157
+      },
+      {
+       "bin": "0.02-0.05",
+       "floods": 5,
+       "non_floods": 133
+      },
+      {
+       "bin": "0.05-0.10",
+       "floods": 0,
+       "non_floods": 0
+      },
+      {
+       "bin": "0.10-0.20",
+       "floods": 15,
+       "non_floods": 95
+      },
+      {
+       "bin": "0.20-0.40",
+       "floods": 13,
+       "non_floods": 33
+      },
+      {
+       "bin": "0.40-0.60",
+       "floods": 0,
+       "non_floods": 0
+      },
+      {
+       "bin": "0.60-1.00",
+       "floods": 76,
+       "non_floods": 13
+      }
+     ]
+    },
+    "B candidate (no satellite persistence)": {
+     "rows": 2543,
+     "floods": 112,
+     "flood_rate": 0.044,
+     "pr_auc": 0.489,
+     "roc_auc": 0.933,
+     "brier": 0.0286,
+     "at_watch": {
+      "floods_caught": 95,
+      "floods_missed": 17,
+      "false_alarms": 341,
+      "precision": 0.218,
+      "recall": 0.848,
+      "f1": 0.347,
+      "false_alarm_rate": 0.1403
+     },
+     "watch_cutoff": 0.05,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.308,
+      "ci95": [
+       -0.428,
+       -0.2
+      ],
+      "share_b_ahead": 0.0,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 74,
+       "caught": 69,
+       "recall": 0.932,
+       "median_probability": 0.445
+      },
+      "borderline_flood": {
+       "floods": 38,
+       "caught": 26,
+       "recall": 0.684,
+       "median_probability": 0.131
+      },
+      "onset_flood": {
+       "floods": 32,
+       "caught": 26,
+       "recall": 0.812,
+       "median_probability": 0.198
+      },
+      "continuing_flood": {
+       "floods": 80,
+       "caught": 69,
+       "recall": 0.863,
+       "median_probability": 0.291
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 105,
+       "flagged": 57,
+       "false_alarm_rate": 0.543
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 208,
+       "floods": 11,
+       "flood_rate": 0.0529,
+       "pr_auc": 0.383,
+       "roc_auc": 0.912,
+       "brier": 0.0464,
+       "at_watch": {
+        "floods_caught": 11,
+        "floods_missed": 0,
+        "false_alarms": 97,
+        "precision": 0.102,
+        "recall": 1.0,
+        "f1": 0.185
+       }
+      },
+      "Chattogram": {
+       "rows": 301,
+       "floods": 11,
+       "flood_rate": 0.0365,
+       "pr_auc": 0.478,
+       "roc_auc": 0.957,
+       "brier": 0.0293,
+       "at_watch": {
+        "floods_caught": 7,
+        "floods_missed": 4,
+        "false_alarms": 10,
+        "precision": 0.412,
+        "recall": 0.636,
+        "f1": 0.5
+       }
+      },
+      "Dhaka": {
+       "rows": 487,
+       "floods": 16,
+       "flood_rate": 0.0329,
+       "pr_auc": 0.567,
+       "roc_auc": 0.957,
+       "brier": 0.0208,
+       "at_watch": {
+        "floods_caught": 15,
+        "floods_missed": 1,
+        "false_alarms": 47,
+        "precision": 0.242,
+        "recall": 0.938,
+        "f1": 0.385
+       }
+      },
+      "Khulna": {
+       "rows": 392,
+       "floods": 0,
+       "flood_rate": 0.0,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 0,
+        "false_alarms": 4,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 156,
+       "floods": 9,
+       "flood_rate": 0.0577,
+       "pr_auc": 0.661,
+       "roc_auc": 0.973,
+       "brier": 0.0309,
+       "at_watch": {
+        "floods_caught": 9,
+        "floods_missed": 0,
+        "false_alarms": 37,
+        "precision": 0.196,
+        "recall": 1.0,
+        "f1": 0.327
+       }
+      },
+      "Rajshahi": {
+       "rows": 406,
+       "floods": 8,
+       "flood_rate": 0.0197,
+       "pr_auc": 0.104,
+       "roc_auc": 0.878,
+       "brier": 0.0189,
+       "at_watch": {
+        "floods_caught": 2,
+        "floods_missed": 6,
+        "false_alarms": 30,
+        "precision": 0.062,
+        "recall": 0.25,
+        "f1": 0.1
+       }
+      },
+      "Rangpur": {
+       "rows": 382,
+       "floods": 2,
+       "flood_rate": 0.0052,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 2,
+        "floods_missed": 0,
+        "false_alarms": 74,
+        "precision": 0.026,
+        "recall": 1.0,
+        "f1": 0.051
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 55,
+       "flood_rate": 0.2607,
+       "pr_auc": 0.798,
+       "roc_auc": 0.901,
+       "brier": 0.1256,
+       "at_watch": {
+        "floods_caught": 49,
+        "floods_missed": 6,
+        "false_alarms": 42,
+        "precision": 0.538,
+        "recall": 0.891,
+        "f1": 0.671
+       }
+      }
+     },
+     "by_district_with_5_floods": {
+      "BD2012": {
+       "floods": 11,
+       "pr_auc": 0.814,
+       "recall": 0.636
+      },
+      "BD3048": {
+       "floods": 13,
+       "pr_auc": 0.772,
+       "recall": 0.923
+      },
+      "BD4572": {
+       "floods": 8,
+       "pr_auc": 0.855,
+       "recall": 1.0
+      },
+      "BD6036": {
+       "floods": 17,
+       "pr_auc": 0.756,
+       "recall": 0.706
+      },
+      "BD6058": {
+       "floods": 10,
+       "pr_auc": 0.873,
+       "recall": 1.0
+      },
+      "BD6090": {
+       "floods": 16,
+       "pr_auc": 0.879,
+       "recall": 1.0
+      },
+      "BD6091": {
+       "floods": 12,
+       "pr_auc": 0.918,
+       "recall": 0.917
+      }
+     },
+     "reliability": [
+      {
+       "bin": "0.00-0.02",
+       "rows": 1790,
+       "mean_predicted": 0.003,
+       "observed_rate": 0.003
+      },
+      {
+       "bin": "0.02-0.05",
+       "rows": 317,
+       "mean_predicted": 0.035,
+       "observed_rate": 0.035
+      },
+      {
+       "bin": "0.05-0.10",
+       "rows": 181,
+       "mean_predicted": 0.077,
+       "observed_rate": 0.077
+      },
+      {
+       "bin": "0.10-0.20",
+       "rows": 105,
+       "mean_predicted": 0.133,
+       "observed_rate": 0.133
+      },
+      {
+       "bin": "0.20-0.40",
+       "rows": 76,
+       "mean_predicted": 0.303,
+       "observed_rate": 0.303
+      },
+      {
+       "bin": "0.40-0.60",
+       "rows": 54,
+       "mean_predicted": 0.481,
+       "observed_rate": 0.481
+      },
+      {
+       "bin": "0.80-1.00",
+       "rows": 20,
+       "mean_predicted": 0.9,
+       "observed_rate": 0.9
+      }
+     ],
+     "ece_10_bins": 0.0023,
+     "pr_curve": [
+      {
+       "recall": 1.0,
+       "precision": 0.044
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.072
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.073
+      },
+      {
+       "recall": 0.982,
+       "precision": 0.098
+      },
+      {
+       "recall": 0.982,
+       "precision": 0.098
+      },
+      {
+       "recall": 0.964,
+       "precision": 0.12
+      },
+      {
+       "recall": 0.964,
+       "precision": 0.124
+      },
+      {
+       "recall": 0.946,
+       "precision": 0.135
+      },
+      {
+       "recall": 0.946,
+       "precision": 0.142
+      },
+      {
+       "recall": 0.938,
+       "precision": 0.145
+      },
+      {
+       "recall": 0.938,
+       "precision": 0.15
+      },
+      {
+       "recall": 0.848,
+       "precision": 0.206
+      },
+      {
+       "recall": 0.848,
+       "precision": 0.217
+      },
+      {
+       "recall": 0.839,
+       "precision": 0.223
+      },
+      {
+       "recall": 0.839,
+       "precision": 0.225
+      },
+      {
+       "recall": 0.732,
+       "precision": 0.304
+      },
+      {
+       "recall": 0.723,
+       "precision": 0.318
+      },
+      {
+       "recall": 0.688,
+       "precision": 0.35
+      },
+      {
+       "recall": 0.679,
+       "precision": 0.358
+      },
+      {
+       "recall": 0.67,
+       "precision": 0.362
+      },
+      {
+       "recall": 0.598,
+       "precision": 0.447
+      },
+      {
+       "recall": 0.58,
+       "precision": 0.458
+      },
+      {
+       "recall": 0.455,
+       "precision": 0.548
+      },
+      {
+       "recall": 0.438,
+       "precision": 0.563
+      },
+      {
+       "recall": 0.429,
+       "precision": 0.565
+      },
+      {
+       "recall": 0.375,
+       "precision": 0.609
+      },
+      {
+       "recall": 0.366,
+       "precision": 0.603
+      },
+      {
+       "recall": 0.161,
+       "precision": 0.9
+      },
+      {
+       "recall": 0.08,
+       "precision": 1.0
+      },
+      {
+       "recall": 0.0,
+       "precision": 1.0
+      }
+     ],
+     "probability_histogram": [
+      {
+       "bin": "0.00-0.02",
+       "floods": 6,
+       "non_floods": 1784
+      },
+      {
+       "bin": "0.02-0.05",
+       "floods": 11,
+       "non_floods": 306
+      },
+      {
+       "bin": "0.05-0.10",
+       "floods": 14,
+       "non_floods": 167
+      },
+      {
+       "bin": "0.10-0.20",
+       "floods": 14,
+       "non_floods": 91
+      },
+      {
+       "bin": "0.20-0.40",
+       "floods": 23,
+       "non_floods": 53
+      },
+      {
+       "bin": "0.40-0.60",
+       "floods": 26,
+       "non_floods": 28
+      },
+      {
+       "bin": "0.60-1.00",
+       "floods": 18,
+       "non_floods": 2
+      }
+     ]
+    },
+    "C rain-only": {
+     "rows": 2543,
+     "floods": 112,
+     "flood_rate": 0.044,
+     "pr_auc": 0.4,
+     "roc_auc": 0.884,
+     "brier": 0.0322,
+     "at_watch": {
+      "floods_caught": 105,
+      "floods_missed": 7,
+      "false_alarms": 875,
+      "precision": 0.107,
+      "recall": 0.938,
+      "f1": 0.192,
+      "false_alarm_rate": 0.3599
+     },
+     "watch_cutoff": 0.0276,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.401,
+      "ci95": [
+       -0.604,
+       -0.226
+      ],
+      "share_b_ahead": 0.0,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 74,
+       "caught": 71,
+       "recall": 0.959,
+       "median_probability": 0.208
+      },
+      "borderline_flood": {
+       "floods": 38,
+       "caught": 34,
+       "recall": 0.895,
+       "median_probability": 0.064
+      },
+      "onset_flood": {
+       "floods": 32,
+       "caught": 30,
+       "recall": 0.938,
+       "median_probability": 0.064
+      },
+      "continuing_flood": {
+       "floods": 80,
+       "caught": 75,
+       "recall": 0.938,
+       "median_probability": 0.208
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 105,
+       "flagged": 68,
+       "false_alarm_rate": 0.648
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 208,
+       "floods": 11,
+       "flood_rate": 0.0529,
+       "pr_auc": 0.105,
+       "roc_auc": 0.753,
+       "brier": 0.0489,
+       "at_watch": {
+        "floods_caught": 11,
+        "floods_missed": 0,
+        "false_alarms": 97,
+        "precision": 0.102,
+        "recall": 1.0,
+        "f1": 0.185
+       }
+      },
+      "Chattogram": {
+       "rows": 301,
+       "floods": 11,
+       "flood_rate": 0.0365,
+       "pr_auc": 0.271,
+       "roc_auc": 0.892,
+       "brier": 0.0298,
+       "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 1,
+        "false_alarms": 94,
+        "precision": 0.096,
+        "recall": 0.909,
+        "f1": 0.174
+       }
+      },
+      "Dhaka": {
+       "rows": 487,
+       "floods": 16,
+       "flood_rate": 0.0329,
+       "pr_auc": 0.425,
+       "roc_auc": 0.857,
+       "brier": 0.0255,
+       "at_watch": {
+        "floods_caught": 14,
+        "floods_missed": 2,
+        "false_alarms": 151,
+        "precision": 0.085,
+        "recall": 0.875,
+        "f1": 0.155
+       }
+      },
+      "Khulna": {
+       "rows": 392,
+       "floods": 0,
+       "flood_rate": 0.0,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 0,
+        "false_alarms": 67,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 156,
+       "floods": 9,
+       "flood_rate": 0.0577,
+       "pr_auc": 0.607,
+       "roc_auc": 0.981,
+       "brier": 0.0389,
+       "at_watch": {
+        "floods_caught": 9,
+        "floods_missed": 0,
+        "false_alarms": 86,
+        "precision": 0.095,
+        "recall": 1.0,
+        "f1": 0.173
+       }
+      },
+      "Rajshahi": {
+       "rows": 406,
+       "floods": 8,
+       "flood_rate": 0.0197,
+       "pr_auc": 0.057,
+       "roc_auc": 0.825,
+       "brier": 0.0189,
+       "at_watch": {
+        "floods_caught": 7,
+        "floods_missed": 1,
+        "false_alarms": 110,
+        "precision": 0.06,
+        "recall": 0.875,
+        "f1": 0.112
+       }
+      },
+      "Rangpur": {
+       "rows": 382,
+       "floods": 2,
+       "flood_rate": 0.0052,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 2,
+        "floods_missed": 0,
+        "false_alarms": 199,
+        "precision": 0.01,
+        "recall": 1.0,
+        "f1": 0.02
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 55,
+       "flood_rate": 0.2607,
+       "pr_auc": 0.749,
+       "roc_auc": 0.874,
+       "brier": 0.1371,
+       "at_watch": {
+        "floods_caught": 52,
+        "floods_missed": 3,
+        "false_alarms": 71,
+        "precision": 0.423,
+        "recall": 0.945,
+        "f1": 0.584
+       }
+      }
+     }
+    },
+    "D persistence": {
+     "rows": 2543,
+     "floods": 112,
+     "flood_rate": 0.044,
+     "pr_auc": 0.748,
+     "roc_auc": 0.96,
+     "brier": 0.0294,
+     "at_watch": {
+      "floods_caught": 90,
+      "floods_missed": 22,
+      "false_alarms": 90,
+      "precision": 0.5,
+      "recall": 0.804,
+      "f1": 0.616,
+      "false_alarm_rate": 0.037
+     },
+     "watch_cutoff": 0.0603,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.058,
+      "ci95": [
+       -0.114,
+       -0.015
+      ],
+      "share_b_ahead": 0.004,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 74,
+       "caught": 65,
+       "recall": 0.878,
+       "median_probability": 0.234
+      },
+      "borderline_flood": {
+       "floods": 38,
+       "caught": 25,
+       "recall": 0.658,
+       "median_probability": 0.108
+      },
+      "onset_flood": {
+       "floods": 32,
+       "caught": 10,
+       "recall": 0.312,
+       "median_probability": 0.04
+      },
+      "continuing_flood": {
+       "floods": 80,
+       "caught": 80,
+       "recall": 1.0,
+       "median_probability": 0.234
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 105,
+       "flagged": 37,
+       "false_alarm_rate": 0.352
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 208,
+       "floods": 11,
+       "flood_rate": 0.0529,
+       "pr_auc": 0.24,
+       "roc_auc": 0.749,
+       "brier": 0.0483,
+       "at_watch": {
+        "floods_caught": 2,
+        "floods_missed": 9,
+        "false_alarms": 20,
+        "precision": 0.091,
+        "recall": 0.182,
+        "f1": 0.121
+       }
+      },
+      "Chattogram": {
+       "rows": 301,
+       "floods": 11,
+       "flood_rate": 0.0365,
+       "pr_auc": 0.854,
+       "roc_auc": 0.992,
+       "brier": 0.0237,
+       "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 1,
+        "false_alarms": 8,
+        "precision": 0.556,
+        "recall": 0.909,
+        "f1": 0.69
+       }
+      },
+      "Dhaka": {
+       "rows": 487,
+       "floods": 16,
+       "flood_rate": 0.0329,
+       "pr_auc": 0.715,
+       "roc_auc": 0.927,
+       "brier": 0.0217,
+       "at_watch": {
+        "floods_caught": 13,
+        "floods_missed": 3,
+        "false_alarms": 12,
+        "precision": 0.52,
+        "recall": 0.812,
+        "f1": 0.634
+       }
+      },
+      "Khulna": {
+       "rows": 392,
+       "floods": 0,
+       "flood_rate": 0.0,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 0,
+        "false_alarms": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 156,
+       "floods": 9,
+       "flood_rate": 0.0577,
+       "pr_auc": 0.902,
+       "roc_auc": 0.994,
+       "brier": 0.039,
+       "at_watch": {
+        "floods_caught": 9,
+        "floods_missed": 0,
+        "false_alarms": 6,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75
+       }
+      },
+      "Rajshahi": {
+       "rows": 406,
+       "floods": 8,
+       "flood_rate": 0.0197,
+       "pr_auc": 0.434,
+       "roc_auc": 0.923,
+       "brier": 0.0167,
+       "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 3,
+        "false_alarms": 8,
+        "precision": 0.385,
+        "recall": 0.625,
+        "f1": 0.476
+       }
+      },
+      "Rangpur": {
+       "rows": 382,
+       "floods": 2,
+       "flood_rate": 0.0052,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 2,
+        "false_alarms": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 55,
+       "flood_rate": 0.2607,
+       "pr_auc": 0.912,
+       "roc_auc": 0.955,
+       "brier": 0.1524,
+       "at_watch": {
+        "floods_caught": 51,
+        "floods_missed": 4,
+        "false_alarms": 30,
+        "precision": 0.63,
+        "recall": 0.927,
+        "f1": 0.75
+       }
+      }
+     }
+    },
+    "E climatology": {
+     "rows": 2543,
+     "floods": 112,
+     "flood_rate": 0.044,
+     "pr_auc": 0.425,
+     "roc_auc": 0.876,
+     "brier": 0.0338,
+     "at_watch": {
+      "floods_caught": 99,
+      "floods_missed": 13,
+      "false_alarms": 520,
+      "precision": 0.16,
+      "recall": 0.884,
+      "f1": 0.271,
+      "false_alarm_rate": 0.2139
+     },
+     "watch_cutoff": 0.0238,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.385,
+      "ci95": [
+       -0.535,
+       -0.22
+      ],
+      "share_b_ahead": 0.0,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 74,
+       "caught": 69,
+       "recall": 0.932,
+       "median_probability": 0.214
+      },
+      "borderline_flood": {
+       "floods": 38,
+       "caught": 30,
+       "recall": 0.789,
+       "median_probability": 0.11
+      },
+      "onset_flood": {
+       "floods": 32,
+       "caught": 24,
+       "recall": 0.75,
+       "median_probability": 0.1
+      },
+      "continuing_flood": {
+       "floods": 80,
+       "caught": 75,
+       "recall": 0.938,
+       "median_probability": 0.203
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 105,
+       "flagged": 51,
+       "false_alarm_rate": 0.486
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 208,
+       "floods": 11,
+       "flood_rate": 0.0529,
+       "pr_auc": 0.15,
+       "roc_auc": 0.757,
+       "brier": 0.0493,
+       "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 1,
+        "false_alarms": 112,
+        "precision": 0.082,
+        "recall": 0.909,
+        "f1": 0.15
+       }
+      },
+      "Chattogram": {
+       "rows": 301,
+       "floods": 11,
+       "flood_rate": 0.0365,
+       "pr_auc": 0.324,
+       "roc_auc": 0.954,
+       "brier": 0.0314,
+       "at_watch": {
+        "floods_caught": 11,
+        "floods_missed": 0,
+        "false_alarms": 45,
+        "precision": 0.196,
+        "recall": 1.0,
+        "f1": 0.328
+       }
+      },
+      "Dhaka": {
+       "rows": 487,
+       "floods": 16,
+       "flood_rate": 0.0329,
+       "pr_auc": 0.701,
+       "roc_auc": 0.885,
+       "brier": 0.0216,
+       "at_watch": {
+        "floods_caught": 13,
+        "floods_missed": 3,
+        "false_alarms": 88,
+        "precision": 0.129,
+        "recall": 0.812,
+        "f1": 0.222
+       }
+      },
+      "Khulna": {
+       "rows": 392,
+       "floods": 0,
+       "flood_rate": 0.0,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 0,
+        "false_alarms": 7,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 156,
+       "floods": 9,
+       "flood_rate": 0.0577,
+       "pr_auc": 0.206,
+       "roc_auc": 0.804,
+       "brier": 0.0514,
+       "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 1,
+        "false_alarms": 62,
+        "precision": 0.114,
+        "recall": 0.889,
+        "f1": 0.203
+       }
+      },
+      "Rajshahi": {
+       "rows": 406,
+       "floods": 8,
+       "flood_rate": 0.0197,
+       "pr_auc": 0.03,
+       "roc_auc": 0.596,
+       "brier": 0.023,
+       "at_watch": {
+        "floods_caught": 3,
+        "floods_missed": 5,
+        "false_alarms": 66,
+        "precision": 0.043,
+        "recall": 0.375,
+        "f1": 0.078
+       }
+      },
+      "Rangpur": {
+       "rows": 382,
+       "floods": 2,
+       "flood_rate": 0.0052,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 1,
+        "false_alarms": 60,
+        "precision": 0.016,
+        "recall": 0.5,
+        "f1": 0.032
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 55,
+       "flood_rate": 0.2607,
+       "pr_auc": 0.646,
+       "roc_auc": 0.817,
+       "brier": 0.1716,
+       "at_watch": {
+        "floods_caught": 53,
+        "floods_missed": 2,
+        "false_alarms": 80,
+        "precision": 0.398,
+        "recall": 0.964,
+        "f1": 0.564
+       }
+      }
+     }
+    }
+   },
+   "subset_sizes": {
+    "clear_flood": 74,
+    "borderline_flood": 38,
+    "onset_flood": 32,
+    "continuing_flood": 80,
+    "first_seen_flood": 0,
+    "near_miss_non_flood": 105
+   }
+  },
+  "test_2023_2024": {
+   "rows": 4783,
+   "floods": 109,
+   "models": {
+    "A production (delivered)": {
+     "rows": 4783,
+     "floods": 109,
+     "flood_rate": 0.0228,
+     "pr_auc": 0.46,
+     "roc_auc": 0.936,
+     "brier": 0.0156,
+     "at_watch": {
+      "floods_caught": 68,
+      "floods_missed": 41,
+      "false_alarms": 127,
+      "precision": 0.349,
+      "recall": 0.624,
+      "f1": 0.447,
+      "false_alarm_rate": 0.0272
+     },
+     "watch_cutoff": 0.1818,
+     "pr_auc_district_bootstrap_vs_A": null,
+     "subsets": {
+      "clear_flood": {
+       "floods": 61,
+       "caught": 39,
+       "recall": 0.639,
+       "median_probability": 0.756
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 29,
+       "recall": 0.604,
+       "median_probability": 0.208
+      },
+      "onset_flood": {
+       "floods": 58,
+       "caught": 18,
+       "recall": 0.31,
+       "median_probability": 0.121
+      },
+      "continuing_flood": {
+       "floods": 51,
+       "caught": 50,
+       "recall": 0.98,
+       "median_probability": 0.756
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 189,
+       "flagged": 52,
+       "false_alarm_rate": 0.275
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 375,
+       "floods": 16,
+       "flood_rate": 0.0427,
+       "pr_auc": 0.146,
+       "roc_auc": 0.858,
+       "brier": 0.0422,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 10,
+        "false_alarms": 31,
+        "precision": 0.162,
+        "recall": 0.375,
+        "f1": 0.226
+       }
+      },
+      "Chattogram": {
+       "rows": 552,
+       "floods": 14,
+       "flood_rate": 0.0254,
+       "pr_auc": 0.404,
+       "roc_auc": 0.944,
+       "brier": 0.0193,
+       "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 4,
+        "false_alarms": 16,
+        "precision": 0.385,
+        "recall": 0.714,
+        "f1": 0.5
+       }
+      },
+      "Dhaka": {
+       "rows": 886,
+       "floods": 12,
+       "flood_rate": 0.0135,
+       "pr_auc": 0.488,
+       "roc_auc": 0.889,
+       "brier": 0.0096,
+       "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 4,
+        "false_alarms": 11,
+        "precision": 0.421,
+        "recall": 0.667,
+        "f1": 0.516
+       }
+      },
+      "Khulna": {
+       "rows": 738,
+       "floods": 2,
+       "flood_rate": 0.0027,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 2,
+        "false_alarms": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 283,
+       "floods": 8,
+       "flood_rate": 0.0283,
+       "pr_auc": 0.416,
+       "roc_auc": 0.951,
+       "brier": 0.0218,
+       "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 3,
+        "false_alarms": 11,
+        "precision": 0.312,
+        "recall": 0.625,
+        "f1": 0.417
+       }
+      },
+      "Rajshahi": {
+       "rows": 786,
+       "floods": 6,
+       "flood_rate": 0.0076,
+       "pr_auc": 0.044,
+       "roc_auc": 0.833,
+       "brier": 0.0089,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 5,
+        "false_alarms": 8,
+        "precision": 0.111,
+        "recall": 0.167,
+        "f1": 0.133
+       }
+      },
+      "Rangpur": {
+       "rows": 749,
+       "floods": 1,
+       "flood_rate": 0.0013,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 1,
+        "false_alarms": 12,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "Sylhet": {
+       "rows": 414,
+       "floods": 50,
+       "flood_rate": 0.1208,
+       "pr_auc": 0.722,
+       "roc_auc": 0.939,
+       "brier": 0.0515,
+       "at_watch": {
+        "floods_caught": 38,
+        "floods_missed": 12,
+        "false_alarms": 33,
+        "precision": 0.535,
+        "recall": 0.76,
+        "f1": 0.628
+       }
+      }
+     },
+     "by_district_with_5_floods": {
+      "BD1004": {
+       "floods": 5,
+       "pr_auc": 0.259,
+       "recall": 0.6
+      },
+      "BD2012": {
+       "floods": 6,
+       "pr_auc": 0.437,
+       "recall": 0.5
+      },
+      "BD2030": {
+       "floods": 5,
+       "pr_auc": 0.792,
+       "recall": 1.0
+      },
+      "BD3048": {
+       "floods": 11,
+       "pr_auc": 0.614,
+       "recall": 0.727
+      },
+      "BD4572": {
+       "floods": 7,
+       "pr_auc": 0.544,
+       "recall": 0.714
+      },
+      "BD6036": {
+       "floods": 14,
+       "pr_auc": 0.744,
+       "recall": 0.786
+      },
+      "BD6058": {
+       "floods": 8,
+       "pr_auc": 0.66,
+       "recall": 0.625
+      },
+      "BD6090": {
+       "floods": 15,
+       "pr_auc": 0.758,
+       "recall": 0.933
+      },
+      "BD6091": {
+       "floods": 13,
+       "pr_auc": 0.75,
+       "recall": 0.615
+      }
+     },
+     "reliability": [
+      {
+       "bin": "0.00-0.02",
+       "rows": 3937,
+       "mean_predicted": 0.002,
+       "observed_rate": 0.003
+      },
+      {
+       "bin": "0.02-0.05",
+       "rows": 334,
+       "mean_predicted": 0.036,
+       "observed_rate": 0.024
+      },
+      {
+       "bin": "0.10-0.20",
+       "rows": 352,
+       "mean_predicted": 0.134,
+       "observed_rate": 0.074
+      },
+      {
+       "bin": "0.20-0.40",
+       "rows": 92,
+       "mean_predicted": 0.241,
+       "observed_rate": 0.174
+      },
+      {
+       "bin": "0.60-0.80",
+       "rows": 47,
+       "mean_predicted": 0.744,
+       "observed_rate": 0.617
+      },
+      {
+       "bin": "0.80-1.00",
+       "rows": 21,
+       "mean_predicted": 0.945,
+       "observed_rate": 0.81
+      }
+     ],
+     "ece_10_bins": 0.01,
+     "pr_curve": [
+      {
+       "recall": 1.0,
+       "precision": 0.023
+      },
+      {
+       "recall": 0.991,
+       "precision": 0.044
+      },
+      {
+       "recall": 0.991,
+       "precision": 0.044
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.079
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.079
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.079
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.079
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.079
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.079
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.079
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.079
+      },
+      {
+       "recall": 0.881,
+       "precision": 0.113
+      },
+      {
+       "recall": 0.881,
+       "precision": 0.113
+      },
+      {
+       "recall": 0.807,
+       "precision": 0.172
+      },
+      {
+       "recall": 0.716,
+       "precision": 0.259
+      },
+      {
+       "recall": 0.706,
+       "precision": 0.258
+      },
+      {
+       "recall": 0.679,
+       "precision": 0.316
+      },
+      {
+       "recall": 0.633,
+       "precision": 0.352
+      },
+      {
+       "recall": 0.624,
+       "precision": 0.349
+      },
+      {
+       "recall": 0.569,
+       "precision": 0.388
+      },
+      {
+       "recall": 0.459,
+       "precision": 0.575
+      },
+      {
+       "recall": 0.44,
+       "precision": 0.593
+      },
+      {
+       "recall": 0.431,
+       "precision": 0.595
+      },
+      {
+       "recall": 0.422,
+       "precision": 0.597
+      },
+      {
+       "recall": 0.422,
+       "precision": 0.667
+      },
+      {
+       "recall": 0.422,
+       "precision": 0.708
+      },
+      {
+       "recall": 0.422,
+       "precision": 0.719
+      },
+      {
+       "recall": 0.147,
+       "precision": 0.8
+      },
+      {
+       "recall": 0.055,
+       "precision": 0.857
+      },
+      {
+       "recall": 0.0,
+       "precision": 1.0
+      }
+     ],
+     "probability_histogram": [
+      {
+       "bin": "0.00-0.02",
+       "floods": 13,
+       "non_floods": 3924
+      },
+      {
+       "bin": "0.02-0.05",
+       "floods": 8,
+       "non_floods": 326
+      },
+      {
+       "bin": "0.05-0.10",
+       "floods": 0,
+       "non_floods": 0
+      },
+      {
+       "bin": "0.10-0.20",
+       "floods": 26,
+       "non_floods": 326
+      },
+      {
+       "bin": "0.20-0.40",
+       "floods": 16,
+       "non_floods": 76
+      },
+      {
+       "bin": "0.40-0.60",
+       "floods": 0,
+       "non_floods": 0
+      },
+      {
+       "bin": "0.60-1.00",
+       "floods": 46,
+       "non_floods": 22
+      }
+     ]
+    },
+    "B candidate (no satellite persistence)": {
+     "rows": 4783,
+     "floods": 109,
+     "flood_rate": 0.0228,
+     "pr_auc": 0.232,
+     "roc_auc": 0.936,
+     "brier": 0.0317,
+     "at_watch": {
+      "floods_caught": 106,
+      "floods_missed": 3,
+      "false_alarms": 1256,
+      "precision": 0.078,
+      "recall": 0.972,
+      "f1": 0.144,
+      "false_alarm_rate": 0.2687
+     },
+     "watch_cutoff": 0.05,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.218,
+      "ci95": [
+       -0.311,
+       -0.082
+      ],
+      "share_b_ahead": 0.001,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 61,
+       "caught": 60,
+       "recall": 0.984,
+       "median_probability": 0.49
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 46,
+       "recall": 0.958,
+       "median_probability": 0.291
+      },
+      "onset_flood": {
+       "floods": 58,
+       "caught": 55,
+       "recall": 0.948,
+       "median_probability": 0.445
+      },
+      "continuing_flood": {
+       "floods": 51,
+       "caught": 51,
+       "recall": 1.0,
+       "median_probability": 0.385
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 189,
+       "flagged": 152,
+       "false_alarm_rate": 0.804
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 375,
+       "floods": 16,
+       "flood_rate": 0.0427,
+       "pr_auc": 0.172,
+       "roc_auc": 0.854,
+       "brier": 0.0737,
+       "at_watch": {
+        "floods_caught": 16,
+        "floods_missed": 0,
+        "false_alarms": 206,
+        "precision": 0.072,
+        "recall": 1.0,
+        "f1": 0.134
+       }
+      },
+      "Chattogram": {
+       "rows": 552,
+       "floods": 14,
+       "flood_rate": 0.0254,
+       "pr_auc": 0.193,
+       "roc_auc": 0.919,
+       "brier": 0.0285,
+       "at_watch": {
+        "floods_caught": 14,
+        "floods_missed": 0,
+        "false_alarms": 129,
+        "precision": 0.098,
+        "recall": 1.0,
+        "f1": 0.178
+       }
+      },
+      "Dhaka": {
+       "rows": 886,
+       "floods": 12,
+       "flood_rate": 0.0135,
+       "pr_auc": 0.135,
+       "roc_auc": 0.938,
+       "brier": 0.0378,
+       "at_watch": {
+        "floods_caught": 12,
+        "floods_missed": 0,
+        "false_alarms": 241,
+        "precision": 0.047,
+        "recall": 1.0,
+        "f1": 0.091
+       }
+      },
+      "Khulna": {
+       "rows": 738,
+       "floods": 2,
+       "flood_rate": 0.0027,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 1,
+        "false_alarms": 61,
+        "precision": 0.016,
+        "recall": 0.5,
+        "f1": 0.031
+       }
+      },
+      "Mymensingh": {
+       "rows": 283,
+       "floods": 8,
+       "flood_rate": 0.0283,
+       "pr_auc": 0.461,
+       "roc_auc": 0.972,
+       "brier": 0.0437,
+       "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 0,
+        "false_alarms": 108,
+        "precision": 0.069,
+        "recall": 1.0,
+        "f1": 0.129
+       }
+      },
+      "Rajshahi": {
+       "rows": 786,
+       "floods": 6,
+       "flood_rate": 0.0076,
+       "pr_auc": 0.04,
+       "roc_auc": 0.896,
+       "brier": 0.0114,
+       "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 1,
+        "false_alarms": 135,
+        "precision": 0.036,
+        "recall": 0.833,
+        "f1": 0.068
+       }
+      },
+      "Rangpur": {
+       "rows": 749,
+       "floods": 1,
+       "flood_rate": 0.0013,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 1,
+        "false_alarms": 177,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "Sylhet": {
+       "rows": 414,
+       "floods": 50,
+       "flood_rate": 0.1208,
+       "pr_auc": 0.413,
+       "roc_auc": 0.885,
+       "brier": 0.1012,
+       "at_watch": {
+        "floods_caught": 50,
+        "floods_missed": 0,
+        "false_alarms": 199,
+        "precision": 0.201,
+        "recall": 1.0,
+        "f1": 0.334
+       }
+      }
+     },
+     "by_district_with_5_floods": {
+      "BD1004": {
+       "floods": 5,
+       "pr_auc": 0.215,
+       "recall": 1.0
+      },
+      "BD2012": {
+       "floods": 6,
+       "pr_auc": 0.129,
+       "recall": 1.0
+      },
+      "BD2030": {
+       "floods": 5,
+       "pr_auc": 0.559,
+       "recall": 1.0
+      },
+      "BD3048": {
+       "floods": 11,
+       "pr_auc": 0.223,
+       "recall": 1.0
+      },
+      "BD4572": {
+       "floods": 7,
+       "pr_auc": 0.544,
+       "recall": 1.0
+      },
+      "BD6036": {
+       "floods": 14,
+       "pr_auc": 0.468,
+       "recall": 1.0
+      },
+      "BD6058": {
+       "floods": 8,
+       "pr_auc": 0.35,
+       "recall": 1.0
+      },
+      "BD6090": {
+       "floods": 15,
+       "pr_auc": 0.457,
+       "recall": 1.0
+      },
+      "BD6091": {
+       "floods": 13,
+       "pr_auc": 0.598,
+       "recall": 1.0
+      }
+     },
+     "reliability": [
+      {
+       "bin": "0.00-0.02",
+       "rows": 2749,
+       "mean_predicted": 0.003,
+       "observed_rate": 0.0
+      },
+      {
+       "bin": "0.02-0.05",
+       "rows": 672,
+       "mean_predicted": 0.035,
+       "observed_rate": 0.004
+      },
+      {
+       "bin": "0.05-0.10",
+       "rows": 518,
+       "mean_predicted": 0.076,
+       "observed_rate": 0.014
+      },
+      {
+       "bin": "0.10-0.20",
+       "rows": 349,
+       "mean_predicted": 0.133,
+       "observed_rate": 0.049
+      },
+      {
+       "bin": "0.20-0.40",
+       "rows": 273,
+       "mean_predicted": 0.305,
+       "observed_rate": 0.106
+      },
+      {
+       "bin": "0.40-0.60",
+       "rows": 131,
+       "mean_predicted": 0.481,
+       "observed_rate": 0.191
+      },
+      {
+       "bin": "0.80-1.00",
+       "rows": 91,
+       "mean_predicted": 0.917,
+       "observed_rate": 0.308
+      }
+     ],
+     "ece_10_bins": 0.0498,
+     "pr_curve": [
+      {
+       "recall": 1.0,
+       "precision": 0.023
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.036
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.043
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.049
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.049
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.054
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.055
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.056
+      },
+      {
+       "recall": 0.972,
+       "precision": 0.08
+      },
+      {
+       "recall": 0.917,
+       "precision": 0.112
+      },
+      {
+       "recall": 0.908,
+       "precision": 0.117
+      },
+      {
+       "recall": 0.908,
+       "precision": 0.118
+      },
+      {
+       "recall": 0.89,
+       "precision": 0.12
+      },
+      {
+       "recall": 0.835,
+       "precision": 0.134
+      },
+      {
+       "recall": 0.752,
+       "precision": 0.165
+      },
+      {
+       "recall": 0.752,
+       "precision": 0.167
+      },
+      {
+       "recall": 0.734,
+       "precision": 0.175
+      },
+      {
+       "recall": 0.596,
+       "precision": 0.24
+      },
+      {
+       "recall": 0.495,
+       "precision": 0.238
+      },
+      {
+       "recall": 0.486,
+       "precision": 0.239
+      },
+      {
+       "recall": 0.45,
+       "precision": 0.233
+      },
+      {
+       "recall": 0.45,
+       "precision": 0.237
+      },
+      {
+       "recall": 0.44,
+       "precision": 0.236
+      },
+      {
+       "recall": 0.257,
+       "precision": 0.308
+      },
+      {
+       "recall": 0.147,
+       "precision": 0.327
+      },
+      {
+       "recall": 0.147,
+       "precision": 0.356
+      },
+      {
+       "recall": 0.147,
+       "precision": 0.381
+      },
+      {
+       "recall": 0.147,
+       "precision": 0.421
+      },
+      {
+       "recall": 0.128,
+       "precision": 0.4
+      },
+      {
+       "recall": 0.0,
+       "precision": 1.0
+      }
+     ],
+     "probability_histogram": [
+      {
+       "bin": "0.00-0.02",
+       "floods": 0,
+       "non_floods": 2749
+      },
+      {
+       "bin": "0.02-0.05",
+       "floods": 3,
+       "non_floods": 669
+      },
+      {
+       "bin": "0.05-0.10",
+       "floods": 7,
+       "non_floods": 511
+      },
+      {
+       "bin": "0.10-0.20",
+       "floods": 17,
+       "non_floods": 332
+      },
+      {
+       "bin": "0.20-0.40",
+       "floods": 29,
+       "non_floods": 244
+      },
+      {
+       "bin": "0.40-0.60",
+       "floods": 25,
+       "non_floods": 106
+      },
+      {
+       "bin": "0.60-1.00",
+       "floods": 28,
+       "non_floods": 63
+      }
+     ]
+    },
+    "C rain-only": {
+     "rows": 4783,
+     "floods": 109,
+     "flood_rate": 0.0228,
+     "pr_auc": 0.191,
+     "roc_auc": 0.894,
+     "brier": 0.0258,
+     "at_watch": {
+      "floods_caught": 107,
+      "floods_missed": 2,
+      "false_alarms": 2177,
+      "precision": 0.047,
+      "recall": 0.982,
+      "f1": 0.089,
+      "false_alarm_rate": 0.4658
+     },
+     "watch_cutoff": 0.0276,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.259,
+      "ci95": [
+       -0.357,
+       -0.156
+      ],
+      "share_b_ahead": 0.0,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 61,
+       "caught": 59,
+       "recall": 0.967,
+       "median_probability": 0.208
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 48,
+       "recall": 1.0,
+       "median_probability": 0.208
+      },
+      "onset_flood": {
+       "floods": 58,
+       "caught": 56,
+       "recall": 0.966,
+       "median_probability": 0.208
+      },
+      "continuing_flood": {
+       "floods": 51,
+       "caught": 51,
+       "recall": 1.0,
+       "median_probability": 0.208
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 189,
+       "flagged": 173,
+       "false_alarm_rate": 0.915
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 375,
+       "floods": 16,
+       "flood_rate": 0.0427,
+       "pr_auc": 0.288,
+       "roc_auc": 0.819,
+       "brier": 0.039,
+       "at_watch": {
+        "floods_caught": 15,
+        "floods_missed": 1,
+        "false_alarms": 184,
+        "precision": 0.075,
+        "recall": 0.938,
+        "f1": 0.14
+       }
+      },
+      "Chattogram": {
+       "rows": 552,
+       "floods": 14,
+       "flood_rate": 0.0254,
+       "pr_auc": 0.221,
+       "roc_auc": 0.922,
+       "brier": 0.0279,
+       "at_watch": {
+        "floods_caught": 14,
+        "floods_missed": 0,
+        "false_alarms": 243,
+        "precision": 0.054,
+        "recall": 1.0,
+        "f1": 0.103
+       }
+      },
+      "Dhaka": {
+       "rows": 886,
+       "floods": 12,
+       "flood_rate": 0.0135,
+       "pr_auc": 0.112,
+       "roc_auc": 0.886,
+       "brier": 0.0227,
+       "at_watch": {
+        "floods_caught": 12,
+        "floods_missed": 0,
+        "false_alarms": 401,
+        "precision": 0.029,
+        "recall": 1.0,
+        "f1": 0.056
+       }
+      },
+      "Khulna": {
+       "rows": 738,
+       "floods": 2,
+       "flood_rate": 0.0027,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 2,
+        "floods_missed": 0,
+        "false_alarms": 277,
+        "precision": 0.007,
+        "recall": 1.0,
+        "f1": 0.014
+       }
+      },
+      "Mymensingh": {
+       "rows": 283,
+       "floods": 8,
+       "flood_rate": 0.0283,
+       "pr_auc": 0.14,
+       "roc_auc": 0.868,
+       "brier": 0.0426,
+       "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 0,
+        "false_alarms": 162,
+        "precision": 0.047,
+        "recall": 1.0,
+        "f1": 0.09
+       }
+      },
+      "Rajshahi": {
+       "rows": 786,
+       "floods": 6,
+       "flood_rate": 0.0076,
+       "pr_auc": 0.035,
+       "roc_auc": 0.875,
+       "brier": 0.0103,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 0,
+        "false_alarms": 306,
+        "precision": 0.019,
+        "recall": 1.0,
+        "f1": 0.038
+       }
+      },
+      "Rangpur": {
+       "rows": 749,
+       "floods": 1,
+       "flood_rate": 0.0013,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 0,
+        "false_alarms": 390,
+        "precision": 0.003,
+        "recall": 1.0,
+        "f1": 0.005
+       }
+      },
+      "Sylhet": {
+       "rows": 414,
+       "floods": 50,
+       "flood_rate": 0.1208,
+       "pr_auc": 0.484,
+       "roc_auc": 0.878,
+       "brier": 0.0806,
+       "at_watch": {
+        "floods_caught": 49,
+        "floods_missed": 1,
+        "false_alarms": 214,
+        "precision": 0.186,
+        "recall": 0.98,
+        "f1": 0.313
+       }
+      }
+     }
+    },
+    "D persistence": {
+     "rows": 4783,
+     "floods": 109,
+     "flood_rate": 0.0228,
+     "pr_auc": 0.42,
+     "roc_auc": 0.823,
+     "brier": 0.0186,
+     "at_watch": {
+      "floods_caught": 63,
+      "floods_missed": 46,
+      "false_alarms": 176,
+      "precision": 0.264,
+      "recall": 0.578,
+      "f1": 0.362,
+      "false_alarm_rate": 0.0377
+     },
+     "watch_cutoff": 0.0603,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.038,
+      "ci95": [
+       -0.125,
+       0.036
+      ],
+      "share_b_ahead": 0.17,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 61,
+       "caught": 38,
+       "recall": 0.623,
+       "median_probability": 0.113
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 25,
+       "recall": 0.521,
+       "median_probability": 0.073
+      },
+      "onset_flood": {
+       "floods": 58,
+       "caught": 12,
+       "recall": 0.207,
+       "median_probability": 0.014
+      },
+      "continuing_flood": {
+       "floods": 51,
+       "caught": 51,
+       "recall": 1.0,
+       "median_probability": 0.188
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 189,
+       "flagged": 75,
+       "false_alarm_rate": 0.397
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 375,
+       "floods": 16,
+       "flood_rate": 0.0427,
+       "pr_auc": 0.084,
+       "roc_auc": 0.649,
+       "brier": 0.0418,
+       "at_watch": {
+        "floods_caught": 4,
+        "floods_missed": 12,
+        "false_alarms": 28,
+        "precision": 0.125,
+        "recall": 0.25,
+        "f1": 0.167
+       }
+      },
+      "Chattogram": {
+       "rows": 552,
+       "floods": 14,
+       "flood_rate": 0.0254,
+       "pr_auc": 0.358,
+       "roc_auc": 0.788,
+       "brier": 0.0221,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 8,
+        "false_alarms": 21,
+        "precision": 0.222,
+        "recall": 0.429,
+        "f1": 0.293
+       }
+      },
+      "Dhaka": {
+       "rows": 886,
+       "floods": 12,
+       "flood_rate": 0.0135,
+       "pr_auc": 0.426,
+       "roc_auc": 0.774,
+       "brier": 0.0112,
+       "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 4,
+        "false_alarms": 17,
+        "precision": 0.32,
+        "recall": 0.667,
+        "f1": 0.432
+       }
+      },
+      "Khulna": {
+       "rows": 738,
+       "floods": 2,
+       "flood_rate": 0.0027,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 2,
+        "false_alarms": 7,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 283,
+       "floods": 8,
+       "flood_rate": 0.0283,
+       "pr_auc": 0.438,
+       "roc_auc": 0.844,
+       "brier": 0.0232,
+       "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 3,
+        "false_alarms": 22,
+        "precision": 0.185,
+        "recall": 0.625,
+        "f1": 0.286
+       }
+      },
+      "Rajshahi": {
+       "rows": 786,
+       "floods": 6,
+       "flood_rate": 0.0076,
+       "pr_auc": 0.107,
+       "roc_auc": 0.661,
+       "brier": 0.0075,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 5,
+        "false_alarms": 26,
+        "precision": 0.037,
+        "recall": 0.167,
+        "f1": 0.061
+       }
+      },
+      "Rangpur": {
+       "rows": 749,
+       "floods": 1,
+       "flood_rate": 0.0013,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 1,
+        "false_alarms": 8,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "Sylhet": {
+       "rows": 414,
+       "floods": 50,
+       "flood_rate": 0.1208,
+       "pr_auc": 0.734,
+       "roc_auc": 0.864,
+       "brier": 0.086,
+       "at_watch": {
+        "floods_caught": 39,
+        "floods_missed": 11,
+        "false_alarms": 47,
+        "precision": 0.453,
+        "recall": 0.78,
+        "f1": 0.574
+       }
+      }
+     }
+    },
+    "E climatology": {
+     "rows": 4783,
+     "floods": 109,
+     "flood_rate": 0.0228,
+     "pr_auc": 0.17,
+     "roc_auc": 0.844,
+     "brier": 0.0224,
+     "at_watch": {
+      "floods_caught": 96,
+      "floods_missed": 13,
+      "false_alarms": 1035,
+      "precision": 0.085,
+      "recall": 0.881,
+      "f1": 0.155,
+      "false_alarm_rate": 0.2214
+     },
+     "watch_cutoff": 0.0238,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.279,
+      "ci95": [
+       -0.434,
+       -0.108
+      ],
+      "share_b_ahead": 0.002,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 61,
+       "caught": 58,
+       "recall": 0.951,
+       "median_probability": 0.154
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 38,
+       "recall": 0.792,
+       "median_probability": 0.074
+      },
+      "onset_flood": {
+       "floods": 58,
+       "caught": 46,
+       "recall": 0.793,
+       "median_probability": 0.074
+      },
+      "continuing_flood": {
+       "floods": 51,
+       "caught": 50,
+       "recall": 0.98,
+       "median_probability": 0.182
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 189,
+       "flagged": 115,
+       "false_alarm_rate": 0.608
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 375,
+       "floods": 16,
+       "flood_rate": 0.0427,
+       "pr_auc": 0.107,
+       "roc_auc": 0.717,
+       "brier": 0.0419,
+       "at_watch": {
+        "floods_caught": 15,
+        "floods_missed": 1,
+        "false_alarms": 197,
+        "precision": 0.071,
+        "recall": 0.938,
+        "f1": 0.132
+       }
+      },
+      "Chattogram": {
+       "rows": 552,
+       "floods": 14,
+       "flood_rate": 0.0254,
+       "pr_auc": 0.08,
+       "roc_auc": 0.768,
+       "brier": 0.0244,
+       "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 4,
+        "false_alarms": 85,
+        "precision": 0.105,
+        "recall": 0.714,
+        "f1": 0.183
+       }
+      },
+      "Dhaka": {
+       "rows": 886,
+       "floods": 12,
+       "flood_rate": 0.0135,
+       "pr_auc": 0.487,
+       "roc_auc": 0.943,
+       "brier": 0.0131,
+       "at_watch": {
+        "floods_caught": 11,
+        "floods_missed": 1,
+        "false_alarms": 169,
+        "precision": 0.061,
+        "recall": 0.917,
+        "f1": 0.115
+       }
+      },
+      "Khulna": {
+       "rows": 738,
+       "floods": 2,
+       "flood_rate": 0.0027,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 2,
+        "false_alarms": 14,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 283,
+       "floods": 8,
+       "flood_rate": 0.0283,
+       "pr_auc": 0.056,
+       "roc_auc": 0.693,
+       "brier": 0.0357,
+       "at_watch": {
+        "floods_caught": 7,
+        "floods_missed": 1,
+        "false_alarms": 118,
+        "precision": 0.056,
+        "recall": 0.875,
+        "f1": 0.105
+       }
+      },
+      "Rajshahi": {
+       "rows": 786,
+       "floods": 6,
+       "flood_rate": 0.0076,
+       "pr_auc": 0.054,
+       "roc_auc": 0.921,
+       "brier": 0.0099,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 0,
+        "false_alarms": 121,
+        "precision": 0.047,
+        "recall": 1.0,
+        "f1": 0.09
+       }
+      },
+      "Rangpur": {
+       "rows": 749,
+       "floods": 1,
+       "flood_rate": 0.0013,
+       "pr_auc": null,
+       "roc_auc": null,
+       "brier": null,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 0,
+        "false_alarms": 115,
+        "precision": 0.009,
+        "recall": 1.0,
+        "f1": 0.017
+       }
+      },
+      "Sylhet": {
+       "rows": 414,
+       "floods": 50,
+       "flood_rate": 0.1208,
+       "pr_auc": 0.236,
+       "roc_auc": 0.669,
+       "brier": 0.1086,
+       "at_watch": {
+        "floods_caught": 46,
+        "floods_missed": 4,
+        "false_alarms": 216,
+        "precision": 0.176,
+        "recall": 0.92,
+        "f1": 0.295
+       }
+      }
+     }
+    }
+   },
+   "subset_sizes": {
+    "clear_flood": 61,
+    "borderline_flood": 48,
+    "onset_flood": 58,
+    "continuing_flood": 51,
+    "first_seen_flood": 0,
+    "near_miss_non_flood": 189
+   }
+  },
+  "check_2025": {
+   "rows": 2485,
+   "floods": 83,
+   "models": {
+    "A production (delivered)": {
+     "rows": 2485,
+     "floods": 83,
+     "flood_rate": 0.0334,
+     "pr_auc": 0.569,
+     "roc_auc": 0.941,
+     "brier": 0.02,
+     "at_watch": {
+      "floods_caught": 54,
+      "floods_missed": 29,
+      "false_alarms": 68,
+      "precision": 0.443,
+      "recall": 0.651,
+      "f1": 0.527,
+      "false_alarm_rate": 0.0283
+     },
+     "watch_cutoff": 0.1818,
+     "pr_auc_district_bootstrap_vs_A": null,
+     "subsets": {
+      "clear_flood": {
+       "floods": 35,
+       "caught": 28,
+       "recall": 0.8,
+       "median_probability": 0.756
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 26,
+       "recall": 0.542,
+       "median_probability": 0.208
+      },
+      "onset_flood": {
+       "floods": 38,
+       "caught": 10,
+       "recall": 0.263,
+       "median_probability": 0.121
+      },
+      "continuing_flood": {
+       "floods": 45,
+       "caught": 44,
+       "recall": 0.978,
+       "median_probability": 0.756
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 128,
+       "flagged": 34,
+       "false_alarm_rate": 0.266
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 199,
+       "floods": 8,
+       "flood_rate": 0.0402,
+       "pr_auc": 0.096,
+       "roc_auc": 0.759,
+       "brier": 0.0393,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 7,
+        "false_alarms": 12,
+        "precision": 0.077,
+        "recall": 0.125,
+        "f1": 0.095
+       }
+      },
+      "Chattogram": {
+       "rows": 285,
+       "floods": 6,
+       "flood_rate": 0.0211,
+       "pr_auc": 0.234,
+       "roc_auc": 0.936,
+       "brier": 0.0191,
+       "at_watch": {
+        "floods_caught": 3,
+        "floods_missed": 3,
+        "false_alarms": 12,
+        "precision": 0.2,
+        "recall": 0.5,
+        "f1": 0.286
+       }
+      },
+      "Dhaka": {
+       "rows": 473,
+       "floods": 9,
+       "flood_rate": 0.019,
+       "pr_auc": 0.537,
+       "roc_auc": 0.887,
+       "brier": 0.0119,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 3,
+        "false_alarms": 8,
+        "precision": 0.429,
+        "recall": 0.667,
+        "f1": 0.522
+       }
+      },
+      "Khulna": {
+       "rows": 379,
+       "floods": 12,
+       "flood_rate": 0.0317,
+       "pr_auc": 0.674,
+       "roc_auc": 0.988,
+       "brier": 0.0166,
+       "at_watch": {
+        "floods_caught": 9,
+        "floods_missed": 3,
+        "false_alarms": 9,
+        "precision": 0.5,
+        "recall": 0.75,
+        "f1": 0.6
+       }
+      },
+      "Mymensingh": {
+       "rows": 152,
+       "floods": 6,
+       "flood_rate": 0.0395,
+       "pr_auc": 0.772,
+       "roc_auc": 0.933,
+       "brier": 0.0146,
+       "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 1,
+        "false_alarms": 5,
+        "precision": 0.5,
+        "recall": 0.833,
+        "f1": 0.625
+       }
+      },
+      "Rajshahi": {
+       "rows": 400,
+       "floods": 17,
+       "flood_rate": 0.0425,
+       "pr_auc": 0.605,
+       "roc_auc": 0.957,
+       "brier": 0.0259,
+       "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 7,
+        "false_alarms": 6,
+        "precision": 0.625,
+        "recall": 0.588,
+        "f1": 0.606
+       }
+      },
+      "Rangpur": {
+       "rows": 386,
+       "floods": 6,
+       "flood_rate": 0.0155,
+       "pr_auc": 0.076,
+       "roc_auc": 0.855,
+       "brier": 0.0172,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 5,
+        "false_alarms": 7,
+        "precision": 0.125,
+        "recall": 0.167,
+        "f1": 0.143
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 19,
+       "flood_rate": 0.09,
+       "pr_auc": 0.899,
+       "roc_auc": 0.991,
+       "brier": 0.0255,
+       "at_watch": {
+        "floods_caught": 19,
+        "floods_missed": 0,
+        "false_alarms": 9,
+        "precision": 0.679,
+        "recall": 1.0,
+        "f1": 0.809
+       }
+      }
+     },
+     "by_district_with_5_floods": {
+      "BD3048": {
+       "floods": 7,
+       "pr_auc": 0.736,
+       "recall": 0.857
+      },
+      "BD4055": {
+       "floods": 5,
+       "pr_auc": 0.744,
+       "recall": 0.8
+      },
+      "BD4572": {
+       "floods": 6,
+       "pr_auc": 0.811,
+       "recall": 0.833
+      },
+      "BD5038": {
+       "floods": 6,
+       "pr_auc": 0.889,
+       "recall": 0.833
+      },
+      "BD6090": {
+       "floods": 10,
+       "pr_auc": 0.973,
+       "recall": 1.0
+      }
+     },
+     "reliability": [
+      {
+       "bin": "0.00-0.02",
+       "rows": 2017,
+       "mean_predicted": 0.002,
+       "observed_rate": 0.003
+      },
+      {
+       "bin": "0.02-0.05",
+       "rows": 170,
+       "mean_predicted": 0.036,
+       "observed_rate": 0.047
+      },
+      {
+       "bin": "0.05-0.10",
+       "rows": 1,
+       "mean_predicted": 0.064,
+       "observed_rate": 0.0
+      },
+      {
+       "bin": "0.10-0.20",
+       "rows": 190,
+       "mean_predicted": 0.132,
+       "observed_rate": 0.079
+      },
+      {
+       "bin": "0.20-0.40",
+       "rows": 61,
+       "mean_predicted": 0.247,
+       "observed_rate": 0.295
+      },
+      {
+       "bin": "0.40-0.60",
+       "rows": 6,
+       "mean_predicted": 0.469,
+       "observed_rate": 0.833
+      },
+      {
+       "bin": "0.60-0.80",
+       "rows": 24,
+       "mean_predicted": 0.731,
+       "observed_rate": 0.625
+      },
+      {
+       "bin": "0.80-1.00",
+       "rows": 16,
+       "mean_predicted": 0.965,
+       "observed_rate": 0.938
+      }
+     ],
+     "ece_10_bins": 0.0052,
+     "pr_curve": [
+      {
+       "recall": 1.0,
+       "precision": 0.033
+      },
+      {
+       "recall": 0.988,
+       "precision": 0.055
+      },
+      {
+       "recall": 0.988,
+       "precision": 0.055
+      },
+      {
+       "recall": 0.952,
+       "precision": 0.109
+      },
+      {
+       "recall": 0.952,
+       "precision": 0.109
+      },
+      {
+       "recall": 0.952,
+       "precision": 0.109
+      },
+      {
+       "recall": 0.916,
+       "precision": 0.162
+      },
+      {
+       "recall": 0.819,
+       "precision": 0.228
+      },
+      {
+       "recall": 0.699,
+       "precision": 0.335
+      },
+      {
+       "recall": 0.663,
+       "precision": 0.393
+      },
+      {
+       "recall": 0.651,
+       "precision": 0.439
+      },
+      {
+       "recall": 0.639,
+       "precision": 0.491
+      },
+      {
+       "recall": 0.639,
+       "precision": 0.495
+      },
+      {
+       "recall": 0.639,
+       "precision": 0.5
+      },
+      {
+       "recall": 0.494,
+       "precision": 0.672
+      },
+      {
+       "recall": 0.494,
+       "precision": 0.707
+      },
+      {
+       "recall": 0.482,
+       "precision": 0.741
+      },
+      {
+       "recall": 0.47,
+       "precision": 0.736
+      },
+      {
+       "recall": 0.458,
+       "precision": 0.731
+      },
+      {
+       "recall": 0.422,
+       "precision": 0.761
+      },
+      {
+       "recall": 0.41,
+       "precision": 0.756
+      },
+      {
+       "recall": 0.398,
+       "precision": 0.75
+      },
+      {
+       "recall": 0.373,
+       "precision": 0.738
+      },
+      {
+       "recall": 0.361,
+       "precision": 0.732
+      },
+      {
+       "recall": 0.349,
+       "precision": 0.784
+      },
+      {
+       "recall": 0.349,
+       "precision": 0.806
+      },
+      {
+       "recall": 0.349,
+       "precision": 0.829
+      },
+      {
+       "recall": 0.12,
+       "precision": 1.0
+      },
+      {
+       "recall": 0.108,
+       "precision": 1.0
+      },
+      {
+       "recall": 0.0,
+       "precision": 1.0
+      }
+     ],
+     "probability_histogram": [
+      {
+       "bin": "0.00-0.02",
+       "floods": 7,
+       "non_floods": 2010
+      },
+      {
+       "bin": "0.02-0.05",
+       "floods": 8,
+       "non_floods": 162
+      },
+      {
+       "bin": "0.05-0.10",
+       "floods": 0,
+       "non_floods": 1
+      },
+      {
+       "bin": "0.10-0.20",
+       "floods": 15,
+       "non_floods": 175
+      },
+      {
+       "bin": "0.20-0.40",
+       "floods": 18,
+       "non_floods": 43
+      },
+      {
+       "bin": "0.40-0.60",
+       "floods": 5,
+       "non_floods": 1
+      },
+      {
+       "bin": "0.60-1.00",
+       "floods": 30,
+       "non_floods": 10
+      }
+     ]
+    },
+    "B candidate (no satellite persistence)": {
+     "rows": 2485,
+     "floods": 83,
+     "flood_rate": 0.0334,
+     "pr_auc": 0.285,
+     "roc_auc": 0.854,
+     "brier": 0.0296,
+     "at_watch": {
+      "floods_caught": 64,
+      "floods_missed": 19,
+      "false_alarms": 580,
+      "precision": 0.099,
+      "recall": 0.771,
+      "f1": 0.176,
+      "false_alarm_rate": 0.2415
+     },
+     "watch_cutoff": 0.05,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.279,
+      "ci95": [
+       -0.385,
+       -0.158
+      ],
+      "share_b_ahead": 0.0,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 35,
+       "caught": 30,
+       "recall": 0.857,
+       "median_probability": 0.291
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 34,
+       "recall": 0.708,
+       "median_probability": 0.08
+      },
+      "onset_flood": {
+       "floods": 38,
+       "caught": 30,
+       "recall": 0.789,
+       "median_probability": 0.08
+      },
+      "continuing_flood": {
+       "floods": 45,
+       "caught": 34,
+       "recall": 0.756,
+       "median_probability": 0.145
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 128,
+       "flagged": 85,
+       "false_alarm_rate": 0.664
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 199,
+       "floods": 8,
+       "flood_rate": 0.0402,
+       "pr_auc": 0.083,
+       "roc_auc": 0.748,
+       "brier": 0.0559,
+       "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 0,
+        "false_alarms": 108,
+        "precision": 0.069,
+        "recall": 1.0,
+        "f1": 0.129
+       }
+      },
+      "Chattogram": {
+       "rows": 285,
+       "floods": 6,
+       "flood_rate": 0.0211,
+       "pr_auc": 0.527,
+       "roc_auc": 0.958,
+       "brier": 0.0167,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 0,
+        "false_alarms": 62,
+        "precision": 0.088,
+        "recall": 1.0,
+        "f1": 0.162
+       }
+      },
+      "Dhaka": {
+       "rows": 473,
+       "floods": 9,
+       "flood_rate": 0.019,
+       "pr_auc": 0.416,
+       "roc_auc": 0.846,
+       "brier": 0.0167,
+       "at_watch": {
+        "floods_caught": 7,
+        "floods_missed": 2,
+        "false_alarms": 113,
+        "precision": 0.058,
+        "recall": 0.778,
+        "f1": 0.109
+       }
+      },
+      "Khulna": {
+       "rows": 379,
+       "floods": 12,
+       "flood_rate": 0.0317,
+       "pr_auc": 0.146,
+       "roc_auc": 0.851,
+       "brier": 0.0288,
+       "at_watch": {
+        "floods_caught": 7,
+        "floods_missed": 5,
+        "false_alarms": 45,
+        "precision": 0.135,
+        "recall": 0.583,
+        "f1": 0.219
+       }
+      },
+      "Mymensingh": {
+       "rows": 152,
+       "floods": 6,
+       "flood_rate": 0.0395,
+       "pr_auc": 0.423,
+       "roc_auc": 0.88,
+       "brier": 0.0282,
+       "at_watch": {
+        "floods_caught": 4,
+        "floods_missed": 2,
+        "false_alarms": 35,
+        "precision": 0.103,
+        "recall": 0.667,
+        "f1": 0.178
+       }
+      },
+      "Rajshahi": {
+       "rows": 400,
+       "floods": 17,
+       "flood_rate": 0.0425,
+       "pr_auc": 0.168,
+       "roc_auc": 0.878,
+       "brier": 0.0394,
+       "at_watch": {
+        "floods_caught": 12,
+        "floods_missed": 5,
+        "false_alarms": 48,
+        "precision": 0.2,
+        "recall": 0.706,
+        "f1": 0.312
+       }
+      },
+      "Rangpur": {
+       "rows": 386,
+       "floods": 6,
+       "flood_rate": 0.0155,
+       "pr_auc": 0.025,
+       "roc_auc": 0.669,
+       "brier": 0.0216,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 5,
+        "false_alarms": 65,
+        "precision": 0.015,
+        "recall": 0.167,
+        "f1": 0.028
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 19,
+       "flood_rate": 0.09,
+       "pr_auc": 0.649,
+       "roc_auc": 0.943,
+       "brier": 0.0493,
+       "at_watch": {
+        "floods_caught": 19,
+        "floods_missed": 0,
+        "false_alarms": 104,
+        "precision": 0.154,
+        "recall": 1.0,
+        "f1": 0.268
+       }
+      }
+     },
+     "by_district_with_5_floods": {
+      "BD3048": {
+       "floods": 7,
+       "pr_auc": 0.632,
+       "recall": 0.714
+      },
+      "BD4055": {
+       "floods": 5,
+       "pr_auc": 0.5,
+       "recall": 0.6
+      },
+      "BD4572": {
+       "floods": 6,
+       "pr_auc": 0.641,
+       "recall": 0.667
+      },
+      "BD5038": {
+       "floods": 6,
+       "pr_auc": 0.306,
+       "recall": 0.667
+      },
+      "BD6090": {
+       "floods": 10,
+       "pr_auc": 0.735,
+       "recall": 1.0
+      }
+     },
+     "reliability": [
+      {
+       "bin": "0.00-0.02",
+       "rows": 1451,
+       "mean_predicted": 0.003,
+       "observed_rate": 0.004
+      },
+      {
+       "bin": "0.02-0.05",
+       "rows": 390,
+       "mean_predicted": 0.035,
+       "observed_rate": 0.033
+      },
+      {
+       "bin": "0.05-0.10",
+       "rows": 315,
+       "mean_predicted": 0.075,
+       "observed_rate": 0.063
+      },
+      {
+       "bin": "0.10-0.20",
+       "rows": 174,
+       "mean_predicted": 0.133,
+       "observed_rate": 0.063
+      },
+      {
+       "bin": "0.20-0.40",
+       "rows": 98,
+       "mean_predicted": 0.294,
+       "observed_rate": 0.112
+      },
+      {
+       "bin": "0.40-0.60",
+       "rows": 43,
+       "mean_predicted": 0.488,
+       "observed_rate": 0.233
+      },
+      {
+       "bin": "0.80-1.00",
+       "rows": 14,
+       "mean_predicted": 0.896,
+       "observed_rate": 0.857
+      }
+     ],
+     "ece_10_bins": 0.0208,
+     "pr_curve": [
+      {
+       "recall": 1.0,
+       "precision": 0.033
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.051
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.061
+      },
+      {
+       "recall": 1.0,
+       "precision": 0.061
+      },
+      {
+       "recall": 0.94,
+       "precision": 0.067
+      },
+      {
+       "recall": 0.928,
+       "precision": 0.072
+      },
+      {
+       "recall": 0.928,
+       "precision": 0.074
+      },
+      {
+       "recall": 0.904,
+       "precision": 0.075
+      },
+      {
+       "recall": 0.892,
+       "precision": 0.074
+      },
+      {
+       "recall": 0.783,
+       "precision": 0.096
+      },
+      {
+       "recall": 0.771,
+       "precision": 0.098
+      },
+      {
+       "recall": 0.747,
+       "precision": 0.103
+      },
+      {
+       "recall": 0.735,
+       "precision": 0.104
+      },
+      {
+       "recall": 0.554,
+       "precision": 0.13
+      },
+      {
+       "recall": 0.53,
+       "precision": 0.133
+      },
+      {
+       "recall": 0.53,
+       "precision": 0.134
+      },
+      {
+       "recall": 0.518,
+       "precision": 0.137
+      },
+      {
+       "recall": 0.482,
+       "precision": 0.157
+      },
+      {
+       "recall": 0.398,
+       "precision": 0.201
+      },
+      {
+       "recall": 0.398,
+       "precision": 0.213
+      },
+      {
+       "recall": 0.373,
+       "precision": 0.217
+      },
+      {
+       "recall": 0.301,
+       "precision": 0.342
+      },
+      {
+       "recall": 0.289,
+       "precision": 0.381
+      },
+      {
+       "recall": 0.265,
+       "precision": 0.386
+      },
+      {
+       "recall": 0.253,
+       "precision": 0.412
+      },
+      {
+       "recall": 0.145,
+       "precision": 0.857
+      },
+      {
+       "recall": 0.096,
+       "precision": 0.889
+      },
+      {
+       "recall": 0.06,
+       "precision": 1.0
+      },
+      {
+       "recall": 0.036,
+       "precision": 1.0
+      },
+      {
+       "recall": 0.0,
+       "precision": 1.0
+      }
+     ],
+     "probability_histogram": [
+      {
+       "bin": "0.00-0.02",
+       "floods": 6,
+       "non_floods": 1445
+      },
+      {
+       "bin": "0.02-0.05",
+       "floods": 13,
+       "non_floods": 377
+      },
+      {
+       "bin": "0.05-0.10",
+       "floods": 20,
+       "non_floods": 295
+      },
+      {
+       "bin": "0.10-0.20",
+       "floods": 11,
+       "non_floods": 163
+      },
+      {
+       "bin": "0.20-0.40",
+       "floods": 11,
+       "non_floods": 87
+      },
+      {
+       "bin": "0.40-0.60",
+       "floods": 10,
+       "non_floods": 33
+      },
+      {
+       "bin": "0.60-1.00",
+       "floods": 12,
+       "non_floods": 2
+      }
+     ]
+    },
+    "C rain-only": {
+     "rows": 2485,
+     "floods": 83,
+     "flood_rate": 0.0334,
+     "pr_auc": 0.184,
+     "roc_auc": 0.849,
+     "brier": 0.0331,
+     "at_watch": {
+      "floods_caught": 78,
+      "floods_missed": 5,
+      "false_alarms": 1054,
+      "precision": 0.069,
+      "recall": 0.94,
+      "f1": 0.128,
+      "false_alarm_rate": 0.4388
+     },
+     "watch_cutoff": 0.0276,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.368,
+      "ci95": [
+       -0.461,
+       -0.251
+      ],
+      "share_b_ahead": 0.0,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 35,
+       "caught": 33,
+       "recall": 0.943,
+       "median_probability": 0.208
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 45,
+       "recall": 0.938,
+       "median_probability": 0.139
+      },
+      "onset_flood": {
+       "floods": 38,
+       "caught": 35,
+       "recall": 0.921,
+       "median_probability": 0.208
+      },
+      "continuing_flood": {
+       "floods": 45,
+       "caught": 43,
+       "recall": 0.956,
+       "median_probability": 0.208
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 128,
+       "flagged": 108,
+       "false_alarm_rate": 0.844
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 199,
+       "floods": 8,
+       "flood_rate": 0.0402,
+       "pr_auc": 0.067,
+       "roc_auc": 0.671,
+       "brier": 0.046,
+       "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 3,
+        "false_alarms": 80,
+        "precision": 0.059,
+        "recall": 0.625,
+        "f1": 0.108
+       }
+      },
+      "Chattogram": {
+       "rows": 285,
+       "floods": 6,
+       "flood_rate": 0.0211,
+       "pr_auc": 0.244,
+       "roc_auc": 0.914,
+       "brier": 0.0255,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 0,
+        "false_alarms": 114,
+        "precision": 0.05,
+        "recall": 1.0,
+        "f1": 0.095
+       }
+      },
+      "Dhaka": {
+       "rows": 473,
+       "floods": 9,
+       "flood_rate": 0.019,
+       "pr_auc": 0.082,
+       "roc_auc": 0.729,
+       "brier": 0.0248,
+       "at_watch": {
+        "floods_caught": 7,
+        "floods_missed": 2,
+        "false_alarms": 187,
+        "precision": 0.036,
+        "recall": 0.778,
+        "f1": 0.069
+       }
+      },
+      "Khulna": {
+       "rows": 379,
+       "floods": 12,
+       "flood_rate": 0.0317,
+       "pr_auc": 0.277,
+       "roc_auc": 0.93,
+       "brier": 0.0265,
+       "at_watch": {
+        "floods_caught": 12,
+        "floods_missed": 0,
+        "false_alarms": 138,
+        "precision": 0.08,
+        "recall": 1.0,
+        "f1": 0.148
+       }
+      },
+      "Mymensingh": {
+       "rows": 152,
+       "floods": 6,
+       "flood_rate": 0.0395,
+       "pr_auc": 0.131,
+       "roc_auc": 0.785,
+       "brier": 0.0385,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 0,
+        "false_alarms": 78,
+        "precision": 0.071,
+        "recall": 1.0,
+        "f1": 0.133
+       }
+      },
+      "Rajshahi": {
+       "rows": 400,
+       "floods": 17,
+       "flood_rate": 0.0425,
+       "pr_auc": 0.257,
+       "roc_auc": 0.909,
+       "brier": 0.0356,
+       "at_watch": {
+        "floods_caught": 17,
+        "floods_missed": 0,
+        "false_alarms": 156,
+        "precision": 0.098,
+        "recall": 1.0,
+        "f1": 0.179
+       }
+      },
+      "Rangpur": {
+       "rows": 386,
+       "floods": 6,
+       "flood_rate": 0.0155,
+       "pr_auc": 0.043,
+       "roc_auc": 0.778,
+       "brier": 0.0369,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 0,
+        "false_alarms": 197,
+        "precision": 0.03,
+        "recall": 1.0,
+        "f1": 0.057
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 19,
+       "flood_rate": 0.09,
+       "pr_auc": 0.709,
+       "roc_auc": 0.949,
+       "brier": 0.0461,
+       "at_watch": {
+        "floods_caught": 19,
+        "floods_missed": 0,
+        "false_alarms": 104,
+        "precision": 0.154,
+        "recall": 1.0,
+        "f1": 0.268
+       }
+      }
+     }
+    },
+    "D persistence": {
+     "rows": 2485,
+     "floods": 83,
+     "flood_rate": 0.0334,
+     "pr_auc": 0.499,
+     "roc_auc": 0.898,
+     "brier": 0.0273,
+     "at_watch": {
+      "floods_caught": 56,
+      "floods_missed": 27,
+      "false_alarms": 113,
+      "precision": 0.331,
+      "recall": 0.675,
+      "f1": 0.444,
+      "false_alarm_rate": 0.047
+     },
+     "watch_cutoff": 0.0603,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.059,
+      "ci95": [
+       -0.146,
+       0.039
+      ],
+      "share_b_ahead": 0.098,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 35,
+       "caught": 27,
+       "recall": 0.771,
+       "median_probability": 0.138
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 29,
+       "recall": 0.604,
+       "median_probability": 0.087
+      },
+      "onset_flood": {
+       "floods": 38,
+       "caught": 11,
+       "recall": 0.289,
+       "median_probability": 0.034
+      },
+      "continuing_flood": {
+       "floods": 45,
+       "caught": 45,
+       "recall": 1.0,
+       "median_probability": 0.169
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 128,
+       "flagged": 50,
+       "false_alarm_rate": 0.391
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 199,
+       "floods": 8,
+       "flood_rate": 0.0402,
+       "pr_auc": 0.117,
+       "roc_auc": 0.649,
+       "brier": 0.0386,
+       "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 7,
+        "false_alarms": 28,
+        "precision": 0.034,
+        "recall": 0.125,
+        "f1": 0.054
+       }
+      },
+      "Chattogram": {
+       "rows": 285,
+       "floods": 6,
+       "flood_rate": 0.0211,
+       "pr_auc": 0.126,
+       "roc_auc": 0.744,
+       "brier": 0.0197,
+       "at_watch": {
+        "floods_caught": 2,
+        "floods_missed": 4,
+        "false_alarms": 11,
+        "precision": 0.154,
+        "recall": 0.333,
+        "f1": 0.211
+       }
+      },
+      "Dhaka": {
+       "rows": 473,
+       "floods": 9,
+       "flood_rate": 0.019,
+       "pr_auc": 0.575,
+       "roc_auc": 0.835,
+       "brier": 0.0155,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 3,
+        "false_alarms": 11,
+        "precision": 0.353,
+        "recall": 0.667,
+        "f1": 0.462
+       }
+      },
+      "Khulna": {
+       "rows": 379,
+       "floods": 12,
+       "flood_rate": 0.0317,
+       "pr_auc": 0.754,
+       "roc_auc": 0.988,
+       "brier": 0.0254,
+       "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 2,
+        "false_alarms": 13,
+        "precision": 0.435,
+        "recall": 0.833,
+        "f1": 0.571
+       }
+      },
+      "Mymensingh": {
+       "rows": 152,
+       "floods": 6,
+       "flood_rate": 0.0395,
+       "pr_auc": 0.722,
+       "roc_auc": 0.906,
+       "brier": 0.0304,
+       "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 1,
+        "false_alarms": 8,
+        "precision": 0.385,
+        "recall": 0.833,
+        "f1": 0.526
+       }
+      },
+      "Rajshahi": {
+       "rows": 400,
+       "floods": 17,
+       "flood_rate": 0.0425,
+       "pr_auc": 0.65,
+       "roc_auc": 0.896,
+       "brier": 0.0341,
+       "at_watch": {
+        "floods_caught": 12,
+        "floods_missed": 5,
+        "false_alarms": 18,
+        "precision": 0.4,
+        "recall": 0.706,
+        "f1": 0.511
+       }
+      },
+      "Rangpur": {
+       "rows": 386,
+       "floods": 6,
+       "flood_rate": 0.0155,
+       "pr_auc": 0.141,
+       "roc_auc": 0.881,
+       "brier": 0.0148,
+       "at_watch": {
+        "floods_caught": 2,
+        "floods_missed": 4,
+        "false_alarms": 9,
+        "precision": 0.182,
+        "recall": 0.333,
+        "f1": 0.235
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 19,
+       "flood_rate": 0.09,
+       "pr_auc": 0.842,
+       "roc_auc": 0.982,
+       "brier": 0.0648,
+       "at_watch": {
+        "floods_caught": 18,
+        "floods_missed": 1,
+        "false_alarms": 15,
+        "precision": 0.545,
+        "recall": 0.947,
+        "f1": 0.692
+       }
+      }
+     }
+    },
+    "E climatology": {
+     "rows": 2485,
+     "floods": 83,
+     "flood_rate": 0.0334,
+     "pr_auc": 0.213,
+     "roc_auc": 0.784,
+     "brier": 0.0301,
+     "at_watch": {
+      "floods_caught": 62,
+      "floods_missed": 21,
+      "false_alarms": 533,
+      "precision": 0.104,
+      "recall": 0.747,
+      "f1": 0.183,
+      "false_alarm_rate": 0.2219
+     },
+     "watch_cutoff": 0.0238,
+     "pr_auc_district_bootstrap_vs_A": {
+      "mean": -0.352,
+      "ci95": [
+       -0.497,
+       -0.195
+      ],
+      "share_b_ahead": 0.0,
+      "resamples": 1000
+     },
+     "subsets": {
+      "clear_flood": {
+       "floods": 35,
+       "caught": 30,
+       "recall": 0.857,
+       "median_probability": 0.182
+      },
+      "borderline_flood": {
+       "floods": 48,
+       "caught": 32,
+       "recall": 0.667,
+       "median_probability": 0.042
+      },
+      "onset_flood": {
+       "floods": 38,
+       "caught": 27,
+       "recall": 0.711,
+       "median_probability": 0.058
+      },
+      "continuing_flood": {
+       "floods": 45,
+       "caught": 35,
+       "recall": 0.778,
+       "median_probability": 0.12
+      },
+      "first_seen_flood": {
+       "floods": 0,
+       "caught": 0,
+       "recall": null,
+       "median_probability": null
+      },
+      "near_miss_non_flood": {
+       "rows": 128,
+       "flagged": 77,
+       "false_alarm_rate": 0.602
+      }
+     },
+     "by_division": {
+      "Barishal": {
+       "rows": 199,
+       "floods": 8,
+       "flood_rate": 0.0402,
+       "pr_auc": 0.189,
+       "roc_auc": 0.844,
+       "brier": 0.0369,
+       "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 0,
+        "false_alarms": 101,
+        "precision": 0.073,
+        "recall": 1.0,
+        "f1": 0.137
+       }
+      },
+      "Chattogram": {
+       "rows": 285,
+       "floods": 6,
+       "flood_rate": 0.0211,
+       "pr_auc": 0.194,
+       "roc_auc": 0.786,
+       "brier": 0.019,
+       "at_watch": {
+        "floods_caught": 4,
+        "floods_missed": 2,
+        "false_alarms": 41,
+        "precision": 0.089,
+        "recall": 0.667,
+        "f1": 0.157
+       }
+      },
+      "Dhaka": {
+       "rows": 473,
+       "floods": 9,
+       "flood_rate": 0.019,
+       "pr_auc": 0.624,
+       "roc_auc": 0.904,
+       "brier": 0.0166,
+       "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 1,
+        "false_alarms": 91,
+        "precision": 0.081,
+        "recall": 0.889,
+        "f1": 0.148
+       }
+      },
+      "Khulna": {
+       "rows": 379,
+       "floods": 12,
+       "flood_rate": 0.0317,
+       "pr_auc": 0.032,
+       "roc_auc": 0.492,
+       "brier": 0.0317,
+       "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 12,
+        "false_alarms": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "Mymensingh": {
+       "rows": 152,
+       "floods": 6,
+       "flood_rate": 0.0395,
+       "pr_auc": 0.179,
+       "roc_auc": 0.863,
+       "brier": 0.0375,
+       "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 0,
+        "false_alarms": 62,
+        "precision": 0.088,
+        "recall": 1.0,
+        "f1": 0.162
+       }
+      },
+      "Rajshahi": {
+       "rows": 400,
+       "floods": 17,
+       "flood_rate": 0.0425,
+       "pr_auc": 0.206,
+       "roc_auc": 0.783,
+       "brier": 0.0372,
+       "at_watch": {
+        "floods_caught": 12,
+        "floods_missed": 5,
+        "false_alarms": 60,
+        "precision": 0.167,
+        "recall": 0.706,
+        "f1": 0.27
+       }
+      },
+      "Rangpur": {
+       "rows": 386,
+       "floods": 6,
+       "flood_rate": 0.0155,
+       "pr_auc": 0.076,
+       "roc_auc": 0.832,
+       "brier": 0.0148,
+       "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 1,
+        "false_alarms": 59,
+        "precision": 0.078,
+        "recall": 0.833,
+        "f1": 0.143
+       }
+      },
+      "Sylhet": {
+       "rows": 211,
+       "floods": 19,
+       "flood_rate": 0.09,
+       "pr_auc": 0.288,
+       "roc_auc": 0.748,
+       "brier": 0.076,
+       "at_watch": {
+        "floods_caught": 19,
+        "floods_missed": 0,
+        "false_alarms": 113,
+        "precision": 0.144,
+        "recall": 1.0,
+        "f1": 0.252
+       }
+      }
+     }
+    }
+   },
+   "subset_sizes": {
+    "clear_flood": 35,
+    "borderline_flood": 48,
+    "onset_flood": 38,
+    "continuing_flood": 45,
+    "first_seen_flood": 0,
+    "near_miss_non_flood": 128
+   }
+  }
+ },
+ "calibration_study": {
+  "chosen_by": "cross-fitted Brier on 2022 (5 district folds)",
+  "cv_brier_2022": {
+   "raw": 0.03513,
+   "isotonic": 0.03083,
+   "platt": 0.03051
+  },
+  "test_2023_2024": {
+   "brier_raw": 0.01933,
+   "brier_isotonic": 0.03167,
+   "brier_platt": 0.02944,
+   "ece_raw": 0.0073,
+   "ece_isotonic": 0.0498
+  },
+  "check_2025": {
+   "brier_raw": 0.02844,
+   "brier_isotonic": 0.02956,
+   "brier_platt": 0.02995,
+   "ece_raw": 0.0146,
+   "ece_isotonic": 0.0208
+  }
+ },
+ "leave_one_division_out": {
+  "evaluated_on_2022_criterion": {
+   "Barishal": {
+    "floods": 11,
+    "rows": 208,
+    "A recipe (with satellite)": 0.273,
+    "B candidate": 0.328,
+    "D persistence": 0.24
+   },
+   "Chattogram": {
+    "floods": 11,
+    "rows": 301,
+    "A recipe (with satellite)": 0.839,
+    "B candidate": 0.363,
+    "D persistence": 0.854
+   },
+   "Dhaka": {
+    "floods": 16,
+    "rows": 487,
+    "A recipe (with satellite)": 0.81,
+    "B candidate": 0.384,
+    "D persistence": 0.715
+   },
+   "Khulna": {
+    "floods": 0,
+    "note": "fewer than 5 floods: not scored"
+   },
+   "Mymensingh": {
+    "floods": 9,
+    "rows": 156,
+    "A recipe (with satellite)": 0.869,
+    "B candidate": 0.279,
+    "D persistence": 0.902
+   },
+   "Rajshahi": {
+    "floods": 8,
+    "rows": 406,
+    "A recipe (with satellite)": 0.554,
+    "B candidate": 0.115,
+    "D persistence": 0.434
+   },
+   "Rangpur": {
+    "floods": 2,
+    "note": "fewer than 5 floods: not scored"
+   },
+   "Sylhet": {
+    "floods": 55,
+    "rows": 211,
+    "A recipe (with satellite)": 0.91,
+    "B candidate": 0.636,
+    "D persistence": 0.912
+   },
+   "_mean": {
+    "A recipe (with satellite)": 0.709,
+    "B candidate": 0.351,
+    "D persistence": 0.676
+   }
+  },
+  "evaluated_on_2023_2024_reported_only": {
+   "Barishal": {
+    "floods": 16,
+    "rows": 375,
+    "A recipe (with satellite)": 0.139,
+    "B candidate": 0.26,
+    "D persistence": 0.084
+   },
+   "Chattogram": {
+    "floods": 14,
+    "rows": 552,
+    "A recipe (with satellite)": 0.429,
+    "B candidate": 0.15,
+    "D persistence": 0.358
+   },
+   "Dhaka": {
+    "floods": 12,
+    "rows": 886,
+    "A recipe (with satellite)": 0.492,
+    "B candidate": 0.078,
+    "D persistence": 0.426
+   },
+   "Khulna": {
+    "floods": 2,
+    "note": "fewer than 5 floods: not scored"
+   },
+   "Mymensingh": {
+    "floods": 8,
+    "rows": 283,
+    "A recipe (with satellite)": 0.48,
+    "B candidate": 0.122,
+    "D persistence": 0.438
+   },
+   "Rajshahi": {
+    "floods": 6,
+    "rows": 786,
+    "A recipe (with satellite)": 0.109,
+    "B candidate": 0.013,
+    "D persistence": 0.107
+   },
+   "Rangpur": {
+    "floods": 1,
+    "note": "fewer than 5 floods: not scored"
+   },
+   "Sylhet": {
+    "floods": 50,
+    "rows": 414,
+    "A recipe (with satellite)": 0.746,
+    "B candidate": 0.346,
+    "D persistence": 0.734
+   },
+   "_mean": {
+    "A recipe (with satellite)": 0.399,
+    "B candidate": 0.162,
+    "D persistence": 0.358
+   }
+  },
+  "note": "Fitted on 2016-2021 without the division, fixed settings and rounds from the final fit; scored by PR-AUC on raw output. Divisions with < 5 floods in the period are not scored. Static district features of the held-out division are its own geometry, not labels; rain anomalies use only its own rain."
+ },
+ "seed_reproducibility": {
+  "B candidate": {
+   "by_seed": {
+    "7": {
+     "validation_2022": 0.491,
+     "test_2023_2024": 0.253,
+     "check_2025": 0.317
+    },
+    "11": {
+     "validation_2022": 0.453,
+     "test_2023_2024": 0.232,
+     "check_2025": 0.311
+    },
+    "23": {
+     "validation_2022": 0.477,
+     "test_2023_2024": 0.242,
+     "check_2025": 0.335
+    },
+    "42": {
+     "validation_2022": 0.456,
+     "test_2023_2024": 0.242,
+     "check_2025": 0.288
+    },
+    "99": {
+     "validation_2022": 0.477,
+     "test_2023_2024": 0.244,
+     "check_2025": 0.316
+    }
+   },
+   "validation_2022_mean_sd": [
+    0.471,
+    0.014
+   ],
+   "test_2023_2024_mean_sd": [
+    0.243,
+    0.007
+   ],
+   "check_2025_mean_sd": [
+    0.313,
+    0.015
+   ]
+  },
+  "A recipe": {
+   "by_seed": {
+    "7": {
+     "validation_2022": 0.813,
+     "test_2023_2024": 0.509,
+     "check_2025": 0.607
+    },
+    "11": {
+     "validation_2022": 0.792,
+     "test_2023_2024": 0.442,
+     "check_2025": 0.567
+    },
+    "23": {
+     "validation_2022": 0.801,
+     "test_2023_2024": 0.482,
+     "check_2025": 0.585
+    },
+    "42": {
+     "validation_2022": 0.795,
+     "test_2023_2024": 0.497,
+     "check_2025": 0.577
+    },
+    "99": {
+     "validation_2022": 0.794,
+     "test_2023_2024": 0.441,
+     "check_2025": 0.592
+    }
+   },
+   "validation_2022_mean_sd": [
+    0.799,
+    0.008
+   ],
+   "test_2023_2024_mean_sd": [
+    0.474,
+    0.028
+   ],
+   "check_2025_mean_sd": [
+    0.586,
+    0.014
+   ]
+  }
+ },
+ "promotion_criteria": {
+  "1_skill": {
+   "pass": false,
+   "pr_auc_A": 0.805,
+   "pr_auc_B": 0.489,
+   "difference": -0.316,
+   "bootstrap": {
+    "mean": -0.308,
+    "ci95": [
+     -0.428,
+     -0.2
+    ],
+    "share_b_ahead": 0.0,
+    "resamples": 1000
+   }
+  },
+  "2_probability_quality": {
+   "pass": false,
+   "brier_A": 0.0155,
+   "brier_B": 0.0286
+  },
+  "3_operating_cost": {
+   "pass": false,
+   "false_alarms_A": 55,
+   "false_alarms_B": 341
+  },
+  "4_spatial": {
+   "pass": false,
+   "A recipe (with satellite)": 0.709,
+   "B candidate": 0.351,
+   "D persistence": 0.676
+  }
+ },
+ "qualifies_for_promotion_proposal": false,
+ "h2_onset_complement": {
+  "onset_floods_2022": 32,
+  "recall_A": 0.344,
+  "recall_B": 0.812,
+  "holds": true
+ },
+ "missed_flood_overlap_at_each_models_watch": {
+  "test_2023_2024": {
+   "all_floods": {
+    "both": 68,
+    "A_only": 0,
+    "B_only": 38,
+    "neither": 3
+   },
+   "by_flood_kind": {
+    "onset": {
+     "floods": 58,
+     "both": 18,
+     "A_only": 0,
+     "B_only": 37,
+     "neither": 3
+    },
+    "continuing": {
+     "floods": 51,
+     "both": 50,
+     "A_only": 0,
+     "B_only": 1,
+     "neither": 0
+    },
+    "first_seen": {
+     "floods": 0,
+     "both": 0,
+     "A_only": 0,
+     "B_only": 0,
+     "neither": 0
+    }
+   }
+  },
+  "check_2025": {
+   "all_floods": {
+    "both": 43,
+    "A_only": 11,
+    "B_only": 21,
+    "neither": 8
+   },
+   "by_flood_kind": {
+    "onset": {
+     "floods": 38,
+     "both": 9,
+     "A_only": 1,
+     "B_only": 21,
+     "neither": 7
+    },
+    "continuing": {
+     "floods": 45,
+     "both": 34,
+     "A_only": 10,
+     "B_only": 0,
+     "neither": 1
+    },
+    "first_seen": {
+     "floods": 0,
+     "both": 0,
+     "A_only": 0,
+     "B_only": 0,
+     "neither": 0
+    }
+   }
+  }
+ },
+ "feature_lineage": [
+  {
+   "feature": "rain_1d",
+   "family": "rain",
+   "source": "ERA5 reanalysis rain at the district point (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.024,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.192,
+    "days_since_last_observation": 0.025,
+    "max_flooded_share_14d": 0.209
+   }
+  },
+  {
+   "feature": "rain_3d",
+   "family": "rain",
+   "source": "ERA5 reanalysis rain at the district point (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.031,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.202,
+    "days_since_last_observation": 0.003,
+    "max_flooded_share_14d": 0.209
+   }
+  },
+  {
+   "feature": "rain_7d",
+   "family": "rain",
+   "source": "ERA5 reanalysis rain at the district point (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.029,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.262,
+    "days_since_last_observation": 0.013,
+    "max_flooded_share_14d": 0.254
+   }
+  },
+  {
+   "feature": "rain_14d",
+   "family": "rain",
+   "source": "ERA5 reanalysis rain at the district point (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.049,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.342,
+    "days_since_last_observation": 0.015,
+    "max_flooded_share_14d": 0.343
+   }
+  },
+  {
+   "feature": "rain_30d",
+   "family": "rain",
+   "source": "ERA5 reanalysis rain at the district point (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.138,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.442,
+    "days_since_last_observation": 0.036,
+    "max_flooded_share_14d": 0.46
+   }
+  },
+  {
+   "feature": "rain_days_4_7",
+   "family": "rain",
+   "source": "rain_7d - rain_3d",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.009,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.267,
+    "days_since_last_observation": 0.023,
+    "max_flooded_share_14d": 0.255
+   }
+  },
+  {
+   "feature": "rain_days_15_30",
+   "family": "rain",
+   "source": "rain_30d - rain_14d (antecedent wetness)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.009,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.415,
+    "days_since_last_observation": 0.044,
+    "max_flooded_share_14d": 0.445
+   }
+  },
+  {
+   "feature": "rain_week_share_of_month",
+   "family": "rain",
+   "source": "rain_7d / (rain_30d + 1 mm)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.018,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.002,
+    "days_since_last_observation": -0.024,
+    "max_flooded_share_14d": -0.02
+   }
+  },
+  {
+   "feature": "rain_7d_anomaly",
+   "family": "rain",
+   "source": "rain_7d / mean rain_7d of the same district and month in 2016-2021 rows",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.022,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.196,
+    "days_since_last_observation": 0.008,
+    "max_flooded_share_14d": 0.174
+   }
+  },
+  {
+   "feature": "rain_30d_anomaly",
+   "family": "rain",
+   "source": "rain_30d / mean rain_30d of the same district and month in 2016-2021 rows",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.02,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.259,
+    "days_since_last_observation": 0.033,
+    "max_flooded_share_14d": 0.247
+   }
+  },
+  {
+   "feature": "river_log_discharge",
+   "family": "river",
+   "source": "GloFAS modelled discharge at the nearest of 9 cells (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.04,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.176,
+    "days_since_last_observation": 0.024,
+    "max_flooded_share_14d": 0.138
+   }
+  },
+  {
+   "feature": "river_change_3d",
+   "family": "river",
+   "source": "GloFAS modelled discharge at the nearest of 9 cells (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.027,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": -0.075,
+    "days_since_last_observation": -0.061,
+    "max_flooded_share_14d": -0.081
+   }
+  },
+  {
+   "feature": "river_vs_30d_mean",
+   "family": "river",
+   "source": "GloFAS modelled discharge at the nearest of 9 cells (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.034,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": -0.025,
+    "days_since_last_observation": 0.006,
+    "max_flooded_share_14d": -0.057
+   }
+  },
+  {
+   "feature": "river_distance_km",
+   "family": "river",
+   "source": "GloFAS modelled discharge at the nearest of 9 cells (training table)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.045,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": -0.119,
+    "days_since_last_observation": 0.074,
+    "max_flooded_share_14d": -0.112
+   }
+  },
+  {
+   "feature": "river_doy_anomaly",
+   "family": "river",
+   "source": "log10 discharge yesterday minus log10 median of the same cell, +-15 days of year, 2016-2021 (GloFAS extract)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.083,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.218,
+    "days_since_last_observation": 0.01,
+    "max_flooded_share_14d": 0.197
+   }
+  },
+  {
+   "feature": "river_change_1d",
+   "family": "river",
+   "source": "log10 change, day before yesterday to yesterday (GloFAS extract)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.023,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": -0.057,
+    "days_since_last_observation": -0.05,
+    "max_flooded_share_14d": -0.056
+   }
+  },
+  {
+   "feature": "river_change_7d",
+   "family": "river",
+   "source": "log10 change over the 7 days to yesterday (GloFAS extract)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.026,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": -0.068,
+    "days_since_last_observation": -0.021,
+    "max_flooded_share_14d": -0.095
+   }
+  },
+  {
+   "feature": "hazard_share_10yr",
+   "family": "static",
+   "source": "JRC modelled flood hazard map, static",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.032,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.213,
+    "days_since_last_observation": -0.033,
+    "max_flooded_share_14d": 0.177
+   }
+  },
+  {
+   "feature": "hazard_share_100yr",
+   "family": "static",
+   "source": "JRC modelled flood hazard map, static",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.036,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.158,
+    "days_since_last_observation": -0.031,
+    "max_flooded_share_14d": 0.136
+   }
+  },
+  {
+   "feature": "permanent_water_share",
+   "family": "static",
+   "source": "JRC permanent water (not flood), static (district_static.json)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.026,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.19,
+    "days_since_last_observation": 0.028,
+    "max_flooded_share_14d": 0.152
+   }
+  },
+  {
+   "feature": "river_km_per_100km2",
+   "family": "static",
+   "source": "HydroRIVERS reach length inside the district per 100 km2",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.043,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.123,
+    "days_since_last_observation": -0.056,
+    "max_flooded_share_14d": 0.136
+   }
+  },
+  {
+   "feature": "major_river_km_per_100km2",
+   "family": "static",
+   "source": "HydroRIVERS length of reaches with upland area >= 10,000 km2, per 100 km2",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.017,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.193,
+    "days_since_last_observation": -0.018,
+    "max_flooded_share_14d": 0.158
+   }
+  },
+  {
+   "feature": "largest_river_upland_log10",
+   "family": "static",
+   "source": "log10 of the largest upland area among reaches touching the district",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.073,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.173,
+    "days_since_last_observation": 0.005,
+    "max_flooded_share_14d": 0.116
+   }
+  },
+  {
+   "feature": "coastal_basin_share",
+   "family": "static",
+   "source": "share of the district in HydroBASINS level-7 sub-basins flagged COAST",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.033,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.021,
+    "days_since_last_observation": 0.038,
+    "max_flooded_share_14d": 0.056
+   }
+  },
+  {
+   "feature": "largest_upstream_area_log10",
+   "family": "static",
+   "source": "log10 largest UP_AREA of sub-basins covering >= 5% of the district",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.041,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.145,
+    "days_since_last_observation": -0.001,
+    "max_flooded_share_14d": 0.094
+   }
+  },
+  {
+   "feature": "river_link_rank",
+   "family": "static",
+   "source": "river-link class (0 not_local/unavailable, 1 nearby_unverified, 2 verified_catchment, 3 verified_local)",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.022,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.189,
+    "days_since_last_observation": -0.04,
+    "max_flooded_share_14d": 0.162
+   }
+  },
+  {
+   "feature": "month",
+   "family": "calendar",
+   "source": "calendar month of the target day",
+   "carries_flood_observation": false,
+   "missing_share_all_rows": 0.0,
+   "gain_share": 0.05,
+   "spearman_with_removed_satellite_features_2016_2021": {
+    "last_flooded_share": 0.206,
+    "days_since_last_observation": 0.002,
+    "max_flooded_share_14d": 0.232
+   }
+  }
+ ],
+ "river_lineage_check": {
+  "rows_with_both": 23650,
+  "max_abs_difference": 5e-05
+ },
+ "compute": {
+  "xgboost": "3.4.1",
+  "cuda_in_build": false,
+  "tree_method": "hist",
+  "runs": {
+   "nthread_1": 0.235,
+   "nthread_4": 0.109,
+   "nthread_8": 0.331
+  },
+  "final_grid_search_seconds": 4.04,
+  "peak_memory_mb": 326.9
+ },
+ "decision": "Candidate does not meet the predeclared 2022 criteria. Production is kept unchanged."
+}

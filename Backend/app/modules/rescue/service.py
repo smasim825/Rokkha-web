@@ -110,6 +110,13 @@ def _step(event: str, status: str, at, team: dict | None = None, user: dict | No
 # SENDER SIDE
 # ==========================================
 
+def _answered(answers: dict | None) -> dict | None:
+    """Only the questions that were answered, or None when there are none."""
+
+    given = {key: value for key, value in (answers or {}).items() if value is not None}
+    return given or None
+
+
 async def create(data: dict, user: dict | None, sender_address: str) -> tuple[dict, bool]:
     """Store a request. Returns (request, created): created is False when the
     same client_id was already stored (a retry from the phone)."""
@@ -153,6 +160,9 @@ async def create(data: dict, user: dict | None, sender_address: str) -> tuple[di
         "people": data["people"],
         "serious_injury": data["serious_injury"],
         "vulnerable": data["vulnerable"],
+        # Only the questions that were answered; None when none were. Old records have no key at all.
+        "quick_answers": _answered(data.get("quick_answers")),
+        "ai_summary": None,
         "location": location.model_dump() if location else None,
         "location_source": data["location_source"],
         "accuracy_m": data["accuracy_m"],

@@ -55,3 +55,14 @@ export const satelliteSeries = (pcode: string) =>
   getJson<SatSeries>(`/geospatial/flood/districts/${pcode}/satellite-observations?start_date=2016-01-01&end_date=${new Date().toISOString().slice(0, 10)}`, 60000);
 export const floodEvents = () => getJson<FloodEvents>("/geospatial/flood/events");
 export const ingestionRuns = (limit = 20) => getJson<IngestionRun[]>(`/ingestion/runs?limit=${limit}`);
+
+export interface CoverageGap { from: string; to: string; days: number }
+export interface CoverageDataset {
+  id: string; name: string; kind: string; note: string; sites?: number; districts?: number;
+  first_date?: string | null; last_date?: string | null; days_stored?: number; span_days?: number; missing_days?: number;
+  gap_count?: number; gaps?: CoverageGap[]; latest_fetched_at?: string | null; history_kept?: boolean;
+  passes_days?: number; months_without_a_pass?: string[]; skipped_scenes?: number;
+}
+export interface ArchiveCoverage { generated_at: string; datasets: CoverageDataset[] }
+/** What the server's archive holds and where it has gaps. Added after the first release: an older server answers 404. */
+export const archiveCoverage = () => getJson<ArchiveCoverage>("/ingestion/coverage", 60000);

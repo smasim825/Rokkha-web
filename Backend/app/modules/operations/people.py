@@ -62,7 +62,19 @@ def real_details(request: dict, user: dict, kind: str) -> dict:
     # The same fields the board's SosResponse shows (stored extras never leak).
     return {"name": shown.get("contact_name"), "phone": shown.get("contact_phone"),
             "place": Place.model_validate(place).model_dump() if place else None,
-            "note": shown.get("note"), "reference": shown.get("reference")}
+            "note": shown.get("note"), "reference": shown.get("reference"),
+            # The sender's own answers, and a separate AI-written summary. Neither feeds priority.
+            "quick_answers": shown.get("quick_answers"), "ai_summary": _summary(shown.get("ai_summary"))}
+
+
+def _summary(value: dict | None) -> dict | None:
+
+    if not value:
+        return None
+
+    moment = value.get("generated_at")
+
+    return {**value, "generated_at": moment.isoformat() if hasattr(moment, "isoformat") else moment}
 
 
 def demo_details(person: dict) -> dict:

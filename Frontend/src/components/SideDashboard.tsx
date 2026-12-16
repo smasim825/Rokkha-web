@@ -21,6 +21,7 @@ export type CitizenView =
   | "alerts"
   | "satellite"
   | "hydro"
+  | "about"
   | "shelters"
   | "rescue"
   | "contacts"

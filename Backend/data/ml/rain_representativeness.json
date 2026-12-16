@@ -1,0 +1,1699 @@
+{
+ "season": [
+  "2024-06-01",
+  "2024-09-30"
+ ],
+ "districts": [
+  {
+   "pcode": "BD1004",
+   "name": "Barguna",
+   "cells": 4,
+   "point_cell_share": 0.2332,
+   "days_compared": 122,
+   "correlation_daily": 0.983,
+   "mae_daily_mm": 1.91,
+   "bias_mm": -0.49,
+   "mean_district_rain_mm": 13.21,
+   "mae_3day_mm": 4.31,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 7,
+    "point_also_reached": 6,
+    "share": 0.857
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 3.4,
+   "p90_spread_mm": 9.8
+  },
+  {
+   "pcode": "BD1006",
+   "name": "Barishal",
+   "cells": 6,
+   "point_cell_share": 0.2203,
+   "days_compared": 122,
+   "correlation_daily": 0.991,
+   "mae_daily_mm": 1.31,
+   "bias_mm": 0.22,
+   "mean_district_rain_mm": 11.74,
+   "mae_3day_mm": 2.6,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 6,
+    "point_also_reached": 6,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.25,
+   "p90_spread_mm": 15.3
+  },
+  {
+   "pcode": "BD1009",
+   "name": "Bhola",
+   "cells": 5,
+   "point_cell_share": 0.193,
+   "days_compared": 122,
+   "correlation_daily": 0.991,
+   "mae_daily_mm": 1.47,
+   "bias_mm": -0.48,
+   "mean_district_rain_mm": 16.13,
+   "mae_3day_mm": 3.28,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 8,
+    "point_also_reached": 8,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "median_spread_mm": 6.25,
+   "p90_spread_mm": 26.0
+  },
+  {
+   "pcode": "BD1042",
+   "name": "Jhalokati",
+   "cells": 3,
+   "point_cell_share": 0.4146,
+   "days_compared": 122,
+   "correlation_daily": 0.992,
+   "mae_daily_mm": 1.17,
+   "bias_mm": 0.27,
+   "mean_district_rain_mm": 11.9,
+   "mae_3day_mm": 2.41,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 5,
+    "point_also_reached": 5,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.4,
+   "p90_spread_mm": 8.0
+  },
+  {
+   "pcode": "BD1078",
+   "name": "Patuakhali",
+   "cells": 7,
+   "point_cell_share": 0.2142,
+   "days_compared": 122,
+   "correlation_daily": 0.99,
+   "mae_daily_mm": 1.67,
+   "bias_mm": -0.81,
+   "mean_district_rain_mm": 14.06,
+   "mae_3day_mm": 3.97,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 8,
+    "point_also_reached": 8,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 6.85,
+   "p90_spread_mm": 25.4
+  },
+  {
+   "pcode": "BD1079",
+   "name": "Pirojpur",
+   "cells": 3,
+   "point_cell_share": 0.3309,
+   "days_compared": 122,
+   "correlation_daily": 0.997,
+   "mae_daily_mm": 0.71,
+   "bias_mm": 0.27,
+   "mean_district_rain_mm": 11.56,
+   "mae_3day_mm": 1.47,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.4,
+   "p90_spread_mm": 9.5
+  },
+  {
+   "pcode": "BD2003",
+   "name": "Bandarban",
+   "cells": 7,
+   "point_cell_share": 0.1448,
+   "days_compared": 122,
+   "correlation_daily": 0.975,
+   "mae_daily_mm": 2.65,
+   "bias_mm": -0.44,
+   "mean_district_rain_mm": 16.66,
+   "mae_3day_mm": 5.52,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 8,
+    "point_also_reached": 6,
+    "share": 0.75
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "median_spread_mm": 7.65,
+   "p90_spread_mm": 26.8
+  },
+  {
+   "pcode": "BD2012",
+   "name": "Brahmanbaria",
+   "cells": 7,
+   "point_cell_share": 0.2103,
+   "days_compared": 122,
+   "correlation_daily": 0.986,
+   "mae_daily_mm": 1.42,
+   "bias_mm": 0.45,
+   "mean_district_rain_mm": 10.72,
+   "mae_3day_mm": 2.88,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 6.75,
+   "p90_spread_mm": 17.1
+  },
+  {
+   "pcode": "BD2013",
+   "name": "Chandpur",
+   "cells": 5,
+   "point_cell_share": 0.4027,
+   "days_compared": 122,
+   "correlation_daily": 0.998,
+   "mae_daily_mm": 0.53,
+   "bias_mm": -0.12,
+   "mean_district_rain_mm": 11.43,
+   "mae_3day_mm": 0.92,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.4,
+   "p90_spread_mm": 12.9
+  },
+  {
+   "pcode": "BD2015",
+   "name": "Chattogram",
+   "cells": 8,
+   "point_cell_share": 0.1206,
+   "days_compared": 122,
+   "correlation_daily": 0.967,
+   "mae_daily_mm": 4.41,
+   "bias_mm": -2.75,
+   "mean_district_rain_mm": 19.7,
+   "mae_3day_mm": 11.28,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 13,
+    "point_also_reached": 10,
+    "share": 0.769
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 4,
+    "point_also_reached": 3,
+    "share": 0.75
+   },
+   "median_spread_mm": 8.2,
+   "p90_spread_mm": 31.7
+  },
+  {
+   "pcode": "BD2019",
+   "name": "Cumilla",
+   "cells": 8,
+   "point_cell_share": 0.2223,
+   "days_compared": 122,
+   "correlation_daily": 0.977,
+   "mae_daily_mm": 1.57,
+   "bias_mm": -0.13,
+   "mean_district_rain_mm": 11.43,
+   "mae_3day_mm": 3.5,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 7.05,
+   "p90_spread_mm": 20.8
+  },
+  {
+   "pcode": "BD2022",
+   "name": "Cox's Bazar",
+   "cells": 6,
+   "point_cell_share": 0.0568,
+   "days_compared": 122,
+   "correlation_daily": 0.953,
+   "mae_daily_mm": 4.91,
+   "bias_mm": -0.69,
+   "mean_district_rain_mm": 22.75,
+   "mae_3day_mm": 10.88,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 15,
+    "point_also_reached": 13,
+    "share": 0.867
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "median_spread_mm": 7.6,
+   "p90_spread_mm": 34.3
+  },
+  {
+   "pcode": "BD2030",
+   "name": "Feni",
+   "cells": 4,
+   "point_cell_share": 0.4452,
+   "days_compared": 122,
+   "correlation_daily": 0.995,
+   "mae_daily_mm": 1.25,
+   "bias_mm": 0.4,
+   "mean_district_rain_mm": 14.9,
+   "mae_3day_mm": 2.83,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 6,
+    "point_also_reached": 6,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "median_spread_mm": 4.55,
+   "p90_spread_mm": 28.6
+  },
+  {
+   "pcode": "BD2046",
+   "name": "Khagrachhari",
+   "cells": 6,
+   "point_cell_share": 0.237,
+   "days_compared": 122,
+   "correlation_daily": 0.991,
+   "mae_daily_mm": 1.43,
+   "bias_mm": -0.49,
+   "mean_district_rain_mm": 13.39,
+   "mae_3day_mm": 3.13,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 9,
+    "point_also_reached": 9,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 5.75,
+   "p90_spread_mm": 24.0
+  },
+  {
+   "pcode": "BD2051",
+   "name": "Lakshmipur",
+   "cells": 5,
+   "point_cell_share": 0.219,
+   "days_compared": 122,
+   "correlation_daily": 0.982,
+   "mae_daily_mm": 1.71,
+   "bias_mm": -0.34,
+   "mean_district_rain_mm": 13.28,
+   "mae_3day_mm": 3.9,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 7,
+    "point_also_reached": 7,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 5.3,
+   "p90_spread_mm": 19.2
+  },
+  {
+   "pcode": "BD2075",
+   "name": "Noakhali",
+   "cells": 8,
+   "point_cell_share": 0.1855,
+   "days_compared": 122,
+   "correlation_daily": 0.987,
+   "mae_daily_mm": 2.19,
+   "bias_mm": -0.77,
+   "mean_district_rain_mm": 16.64,
+   "mae_3day_mm": 4.52,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 7,
+    "point_also_reached": 6,
+    "share": 0.857
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 2,
+    "point_also_reached": 1,
+    "share": 0.5
+   },
+   "median_spread_mm": 9.6,
+   "p90_spread_mm": 33.6
+  },
+  {
+   "pcode": "BD2084",
+   "name": "Rangamati",
+   "cells": 9,
+   "point_cell_share": 0.1259,
+   "days_compared": 122,
+   "correlation_daily": 0.989,
+   "mae_daily_mm": 1.86,
+   "bias_mm": -0.71,
+   "mean_district_rain_mm": 13.45,
+   "mae_3day_mm": 3.52,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 8,
+    "point_also_reached": 7,
+    "share": 0.875
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 7.65,
+   "p90_spread_mm": 33.8
+  },
+  {
+   "pcode": "BD3026",
+   "name": "Dhaka",
+   "cells": 6,
+   "point_cell_share": 0.3531,
+   "days_compared": 122,
+   "correlation_daily": 0.985,
+   "mae_daily_mm": 1.19,
+   "bias_mm": -0.42,
+   "mean_district_rain_mm": 10.18,
+   "mae_3day_mm": 2.35,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 5.3,
+   "p90_spread_mm": 16.6
+  },
+  {
+   "pcode": "BD3029",
+   "name": "Faridpur",
+   "cells": 6,
+   "point_cell_share": 0.3253,
+   "days_compared": 122,
+   "correlation_daily": 0.989,
+   "mae_daily_mm": 1.07,
+   "bias_mm": -0.12,
+   "mean_district_rain_mm": 9.38,
+   "mae_3day_mm": 2.25,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.55,
+   "p90_spread_mm": 14.5
+  },
+  {
+   "pcode": "BD3033",
+   "name": "Gazipur",
+   "cells": 4,
+   "point_cell_share": 0.355,
+   "days_compared": 122,
+   "correlation_daily": 0.986,
+   "mae_daily_mm": 1.72,
+   "bias_mm": 0.09,
+   "mean_district_rain_mm": 11.4,
+   "mae_3day_mm": 3.54,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 3,
+    "share": 0.75
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "median_spread_mm": 4.15,
+   "p90_spread_mm": 11.6
+  },
+  {
+   "pcode": "BD3035",
+   "name": "Gopalganj",
+   "cells": 4,
+   "point_cell_share": 0.3818,
+   "days_compared": 122,
+   "correlation_daily": 0.984,
+   "mae_daily_mm": 1.34,
+   "bias_mm": 0.33,
+   "mean_district_rain_mm": 10.06,
+   "mae_3day_mm": 2.69,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 1,
+    "share": 0.5
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.85,
+   "p90_spread_mm": 9.8
+  },
+  {
+   "pcode": "BD3048",
+   "name": "Kishoreganj",
+   "cells": 5,
+   "point_cell_share": 0.224,
+   "days_compared": 122,
+   "correlation_daily": 0.966,
+   "mae_daily_mm": 2.28,
+   "bias_mm": -1.08,
+   "mean_district_rain_mm": 12.54,
+   "mae_3day_mm": 5.37,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 2,
+    "share": 0.667
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 5.5,
+   "p90_spread_mm": 17.4
+  },
+  {
+   "pcode": "BD3054",
+   "name": "Madaripur",
+   "cells": 4,
+   "point_cell_share": 0.3389,
+   "days_compared": 122,
+   "correlation_daily": 0.996,
+   "mae_daily_mm": 0.85,
+   "bias_mm": -0.18,
+   "mean_district_rain_mm": 10.42,
+   "mae_3day_mm": 1.77,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 3.8,
+   "p90_spread_mm": 13.9
+  },
+  {
+   "pcode": "BD3056",
+   "name": "Manikganj",
+   "cells": 5,
+   "point_cell_share": 0.4005,
+   "days_compared": 122,
+   "correlation_daily": 0.985,
+   "mae_daily_mm": 1.33,
+   "bias_mm": -0.52,
+   "mean_district_rain_mm": 9.47,
+   "mae_3day_mm": 2.77,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 2,
+    "share": 0.667
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.9,
+   "p90_spread_mm": 14.7
+  },
+  {
+   "pcode": "BD3059",
+   "name": "Munshiganj",
+   "cells": 3,
+   "point_cell_share": 0.4914,
+   "days_compared": 122,
+   "correlation_daily": 0.993,
+   "mae_daily_mm": 0.86,
+   "bias_mm": 0.28,
+   "mean_district_rain_mm": 10.82,
+   "mae_3day_mm": 1.75,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.05,
+   "p90_spread_mm": 6.8
+  },
+  {
+   "pcode": "BD3067",
+   "name": "Narayanganj",
+   "cells": 3,
+   "point_cell_share": 0.5616,
+   "days_compared": 122,
+   "correlation_daily": 0.998,
+   "mae_daily_mm": 0.6,
+   "bias_mm": -0.07,
+   "mean_district_rain_mm": 10.78,
+   "mae_3day_mm": 1.22,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "median_spread_mm": 2.3,
+   "p90_spread_mm": 9.2
+  },
+  {
+   "pcode": "BD3068",
+   "name": "Narsingdi",
+   "cells": 4,
+   "point_cell_share": 0.5599,
+   "days_compared": 122,
+   "correlation_daily": 0.998,
+   "mae_daily_mm": 0.69,
+   "bias_mm": 0.16,
+   "mean_district_rain_mm": 11.5,
+   "mae_3day_mm": 1.28,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "median_spread_mm": 4.65,
+   "p90_spread_mm": 12.3
+  },
+  {
+   "pcode": "BD3082",
+   "name": "Rajbari",
+   "cells": 3,
+   "point_cell_share": 0.4917,
+   "days_compared": 122,
+   "correlation_daily": 0.995,
+   "mae_daily_mm": 0.7,
+   "bias_mm": 0.04,
+   "mean_district_rain_mm": 8.93,
+   "mae_3day_mm": 1.51,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.25,
+   "p90_spread_mm": 8.5
+  },
+  {
+   "pcode": "BD3086",
+   "name": "Shariatpur",
+   "cells": 4,
+   "point_cell_share": 0.4686,
+   "days_compared": 122,
+   "correlation_daily": 0.994,
+   "mae_daily_mm": 0.87,
+   "bias_mm": 0.05,
+   "mean_district_rain_mm": 10.64,
+   "mae_3day_mm": 1.58,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 3.3,
+   "p90_spread_mm": 11.5
+  },
+  {
+   "pcode": "BD3093",
+   "name": "Tangail",
+   "cells": 8,
+   "point_cell_share": 0.2083,
+   "days_compared": 122,
+   "correlation_daily": 0.979,
+   "mae_daily_mm": 1.61,
+   "bias_mm": 0.34,
+   "mean_district_rain_mm": 11.42,
+   "mae_3day_mm": 3.36,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 2,
+    "share": 0.667
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 6.7,
+   "p90_spread_mm": 20.5
+  },
+  {
+   "pcode": "BD4001",
+   "name": "Bagerhat",
+   "cells": 5,
+   "point_cell_share": 0.1713,
+   "days_compared": 122,
+   "correlation_daily": 0.977,
+   "mae_daily_mm": 1.81,
+   "bias_mm": -0.01,
+   "mean_district_rain_mm": 13.07,
+   "mae_3day_mm": 3.58,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 7,
+    "point_also_reached": 6,
+    "share": 0.857
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 7.1,
+   "p90_spread_mm": 26.6
+  },
+  {
+   "pcode": "BD4018",
+   "name": "Chuadanga",
+   "cells": 4,
+   "point_cell_share": 0.3715,
+   "days_compared": 122,
+   "correlation_daily": 0.981,
+   "mae_daily_mm": 1.5,
+   "bias_mm": 0.38,
+   "mean_district_rain_mm": 9.25,
+   "mae_3day_mm": 3.19,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.8,
+   "p90_spread_mm": 11.4
+  },
+  {
+   "pcode": "BD4041",
+   "name": "Jashore",
+   "cells": 5,
+   "point_cell_share": 0.2131,
+   "days_compared": 122,
+   "correlation_daily": 0.992,
+   "mae_daily_mm": 1.06,
+   "bias_mm": 0.37,
+   "mean_district_rain_mm": 9.8,
+   "mae_3day_mm": 2.37,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 3.3,
+   "p90_spread_mm": 11.7
+  },
+  {
+   "pcode": "BD4044",
+   "name": "Jhenaidah",
+   "cells": 7,
+   "point_cell_share": 0.2552,
+   "days_compared": 122,
+   "correlation_daily": 0.993,
+   "mae_daily_mm": 1.02,
+   "bias_mm": 0.0,
+   "mean_district_rain_mm": 9.38,
+   "mae_3day_mm": 2.01,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.65,
+   "p90_spread_mm": 15.1
+  },
+  {
+   "pcode": "BD4047",
+   "name": "Khulna",
+   "cells": 9,
+   "point_cell_share": 0.1371,
+   "days_compared": 122,
+   "correlation_daily": 0.973,
+   "mae_daily_mm": 1.86,
+   "bias_mm": 0.04,
+   "mean_district_rain_mm": 11.83,
+   "mae_3day_mm": 3.36,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 8.05,
+   "p90_spread_mm": 26.9
+  },
+  {
+   "pcode": "BD4050",
+   "name": "Kushtia",
+   "cells": 5,
+   "point_cell_share": 0.332,
+   "days_compared": 122,
+   "correlation_daily": 0.986,
+   "mae_daily_mm": 1.19,
+   "bias_mm": 0.07,
+   "mean_district_rain_mm": 8.99,
+   "mae_3day_mm": 2.65,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 3.65,
+   "p90_spread_mm": 11.2
+  },
+  {
+   "pcode": "BD4055",
+   "name": "Magura",
+   "cells": 4,
+   "point_cell_share": 0.4729,
+   "days_compared": 122,
+   "correlation_daily": 0.995,
+   "mae_daily_mm": 0.78,
+   "bias_mm": 0.15,
+   "mean_district_rain_mm": 9.33,
+   "mae_3day_mm": 1.49,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.35,
+   "p90_spread_mm": 9.7
+  },
+  {
+   "pcode": "BD4057",
+   "name": "Meherpur",
+   "cells": 3,
+   "point_cell_share": 0.6136,
+   "days_compared": 122,
+   "correlation_daily": 0.995,
+   "mae_daily_mm": 0.73,
+   "bias_mm": -0.11,
+   "mean_district_rain_mm": 9.09,
+   "mae_3day_mm": 1.51,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.55,
+   "p90_spread_mm": 10.0
+  },
+  {
+   "pcode": "BD4065",
+   "name": "Narail",
+   "cells": 4,
+   "point_cell_share": 0.4048,
+   "days_compared": 122,
+   "correlation_daily": 0.974,
+   "mae_daily_mm": 1.49,
+   "bias_mm": -0.65,
+   "mean_district_rain_mm": 9.56,
+   "mae_3day_mm": 3.75,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 2,
+    "share": 0.667
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.35,
+   "p90_spread_mm": 9.5
+  },
+  {
+   "pcode": "BD4087",
+   "name": "Satkhira",
+   "cells": 8,
+   "point_cell_share": 0.119,
+   "days_compared": 122,
+   "correlation_daily": 0.966,
+   "mae_daily_mm": 1.82,
+   "bias_mm": -0.0,
+   "mean_district_rain_mm": 11.05,
+   "mae_3day_mm": 4.14,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 6.2,
+   "p90_spread_mm": 20.4
+  },
+  {
+   "pcode": "BD4539",
+   "name": "Jamalpur",
+   "cells": 5,
+   "point_cell_share": 0.2891,
+   "days_compared": 122,
+   "correlation_daily": 0.993,
+   "mae_daily_mm": 1.01,
+   "bias_mm": 0.05,
+   "mean_district_rain_mm": 11.99,
+   "mae_3day_mm": 2.23,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 5.1,
+   "p90_spread_mm": 16.3
+  },
+  {
+   "pcode": "BD4561",
+   "name": "Mymensingh",
+   "cells": 8,
+   "point_cell_share": 0.1532,
+   "days_compared": 122,
+   "correlation_daily": 0.975,
+   "mae_daily_mm": 2.04,
+   "bias_mm": 1.0,
+   "mean_district_rain_mm": 13.74,
+   "mae_3day_mm": 5.11,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 5,
+    "point_also_reached": 5,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 7.4,
+   "p90_spread_mm": 22.9
+  },
+  {
+   "pcode": "BD4572",
+   "name": "Netrakona",
+   "cells": 5,
+   "point_cell_share": 0.2498,
+   "days_compared": 122,
+   "correlation_daily": 0.971,
+   "mae_daily_mm": 2.51,
+   "bias_mm": -0.16,
+   "mean_district_rain_mm": 17.21,
+   "mae_3day_mm": 6.37,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 7,
+    "point_also_reached": 5,
+    "share": 0.714
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 2,
+    "point_also_reached": 1,
+    "share": 0.5
+   },
+   "median_spread_mm": 5.6,
+   "p90_spread_mm": 19.8
+  },
+  {
+   "pcode": "BD4589",
+   "name": "Sherpur",
+   "cells": 4,
+   "point_cell_share": 0.3791,
+   "days_compared": 122,
+   "correlation_daily": 0.972,
+   "mae_daily_mm": 1.99,
+   "bias_mm": -0.22,
+   "mean_district_rain_mm": 12.89,
+   "mae_3day_mm": 4.25,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "median_spread_mm": 5.05,
+   "p90_spread_mm": 14.2
+  },
+  {
+   "pcode": "BD5010",
+   "name": "Bogura",
+   "cells": 6,
+   "point_cell_share": 0.2288,
+   "days_compared": 122,
+   "correlation_daily": 0.988,
+   "mae_daily_mm": 1.33,
+   "bias_mm": -0.18,
+   "mean_district_rain_mm": 11.31,
+   "mae_3day_mm": 2.77,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 5.15,
+   "p90_spread_mm": 17.0
+  },
+  {
+   "pcode": "BD5038",
+   "name": "Joypurhat",
+   "cells": 4,
+   "point_cell_share": 0.3684,
+   "days_compared": 122,
+   "correlation_daily": 0.986,
+   "mae_daily_mm": 1.34,
+   "bias_mm": -0.2,
+   "mean_district_rain_mm": 11.06,
+   "mae_3day_mm": 2.71,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 3.3,
+   "p90_spread_mm": 11.4
+  },
+  {
+   "pcode": "BD5064",
+   "name": "Naogaon",
+   "cells": 7,
+   "point_cell_share": 0.177,
+   "days_compared": 122,
+   "correlation_daily": 0.984,
+   "mae_daily_mm": 1.35,
+   "bias_mm": -0.25,
+   "mean_district_rain_mm": 10.36,
+   "mae_3day_mm": 2.75,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.9,
+   "p90_spread_mm": 18.4
+  },
+  {
+   "pcode": "BD5069",
+   "name": "Natore",
+   "cells": 4,
+   "point_cell_share": 0.2453,
+   "days_compared": 122,
+   "correlation_daily": 0.977,
+   "mae_daily_mm": 1.51,
+   "bias_mm": 0.45,
+   "mean_district_rain_mm": 9.86,
+   "mae_3day_mm": 3.3,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 2.95,
+   "p90_spread_mm": 10.3
+  },
+  {
+   "pcode": "BD5070",
+   "name": "Chapainababganj",
+   "cells": 6,
+   "point_cell_share": 0.4045,
+   "days_compared": 122,
+   "correlation_daily": 0.996,
+   "mae_daily_mm": 0.8,
+   "bias_mm": 0.15,
+   "mean_district_rain_mm": 10.27,
+   "mae_3day_mm": 1.68,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 3.75,
+   "p90_spread_mm": 18.4
+  },
+  {
+   "pcode": "BD5076",
+   "name": "Pabna",
+   "cells": 6,
+   "point_cell_share": 0.23,
+   "days_compared": 122,
+   "correlation_daily": 0.98,
+   "mae_daily_mm": 1.35,
+   "bias_mm": -0.32,
+   "mean_district_rain_mm": 9.51,
+   "mae_3day_mm": 3.01,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.0,
+   "p90_spread_mm": 11.7
+  },
+  {
+   "pcode": "BD5081",
+   "name": "Rajshahi",
+   "cells": 5,
+   "point_cell_share": 0.2845,
+   "days_compared": 122,
+   "correlation_daily": 0.986,
+   "mae_daily_mm": 1.34,
+   "bias_mm": 0.16,
+   "mean_district_rain_mm": 9.83,
+   "mae_3day_mm": 2.82,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.4,
+   "p90_spread_mm": 15.2
+  },
+  {
+   "pcode": "BD5088",
+   "name": "Sirajganj",
+   "cells": 7,
+   "point_cell_share": 0.2076,
+   "days_compared": 122,
+   "correlation_daily": 0.985,
+   "mae_daily_mm": 1.36,
+   "bias_mm": 0.18,
+   "mean_district_rain_mm": 10.87,
+   "mae_3day_mm": 2.5,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 7.6,
+   "p90_spread_mm": 18.9
+  },
+  {
+   "pcode": "BD5527",
+   "name": "Dinajpur",
+   "cells": 8,
+   "point_cell_share": 0.187,
+   "days_compared": 122,
+   "correlation_daily": 0.978,
+   "mae_daily_mm": 1.8,
+   "bias_mm": 0.7,
+   "mean_district_rain_mm": 11.74,
+   "mae_3day_mm": 3.86,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 8.0,
+   "p90_spread_mm": 27.7
+  },
+  {
+   "pcode": "BD5532",
+   "name": "Gaibandha",
+   "cells": 6,
+   "point_cell_share": 0.3242,
+   "days_compared": 122,
+   "correlation_daily": 0.988,
+   "mae_daily_mm": 1.07,
+   "bias_mm": 0.16,
+   "mean_district_rain_mm": 11.63,
+   "mae_3day_mm": 2.36,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 2,
+    "point_also_reached": 2,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.85,
+   "p90_spread_mm": 20.7
+  },
+  {
+   "pcode": "BD5549",
+   "name": "Kurigram",
+   "cells": 5,
+   "point_cell_share": 0.2669,
+   "days_compared": 122,
+   "correlation_daily": 0.981,
+   "mae_daily_mm": 2.07,
+   "bias_mm": -0.59,
+   "mean_district_rain_mm": 14.43,
+   "mae_3day_mm": 4.39,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 5,
+    "point_also_reached": 5,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "median_spread_mm": 6.75,
+   "p90_spread_mm": 23.3
+  },
+  {
+   "pcode": "BD5552",
+   "name": "Lalmonirhat",
+   "cells": 5,
+   "point_cell_share": 0.3772,
+   "days_compared": 122,
+   "correlation_daily": 0.969,
+   "mae_daily_mm": 3.13,
+   "bias_mm": -1.96,
+   "mean_district_rain_mm": 16.93,
+   "mae_3day_mm": 7.83,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 7,
+    "point_also_reached": 6,
+    "share": 0.857
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "median_spread_mm": 12.6,
+   "p90_spread_mm": 58.7
+  },
+  {
+   "pcode": "BD5573",
+   "name": "Nilphamari",
+   "cells": 5,
+   "point_cell_share": 0.3978,
+   "days_compared": 122,
+   "correlation_daily": 0.977,
+   "mae_daily_mm": 2.42,
+   "bias_mm": -1.37,
+   "mean_district_rain_mm": 14.89,
+   "mae_3day_mm": 5.55,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 4,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 8.45,
+   "p90_spread_mm": 31.4
+  },
+  {
+   "pcode": "BD5577",
+   "name": "Panchagarh",
+   "cells": 4,
+   "point_cell_share": 0.3453,
+   "days_compared": 122,
+   "correlation_daily": 0.984,
+   "mae_daily_mm": 2.27,
+   "bias_mm": -0.94,
+   "mean_district_rain_mm": 17.56,
+   "mae_3day_mm": 4.34,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 13,
+    "point_also_reached": 10,
+    "share": 0.769
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 8.7,
+   "p90_spread_mm": 39.5
+  },
+  {
+   "pcode": "BD5585",
+   "name": "Rangpur",
+   "cells": 5,
+   "point_cell_share": 0.2829,
+   "days_compared": 122,
+   "correlation_daily": 0.988,
+   "mae_daily_mm": 1.44,
+   "bias_mm": 0.65,
+   "mean_district_rain_mm": 12.84,
+   "mae_3day_mm": 3.04,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 1,
+    "point_also_reached": 1,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 3.8,
+   "p90_spread_mm": 17.2
+  },
+  {
+   "pcode": "BD5594",
+   "name": "Thakurgaon",
+   "cells": 5,
+   "point_cell_share": 0.3505,
+   "days_compared": 122,
+   "correlation_daily": 0.986,
+   "mae_daily_mm": 1.76,
+   "bias_mm": -0.88,
+   "mean_district_rain_mm": 12.94,
+   "mae_3day_mm": 3.87,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 4,
+    "point_also_reached": 3,
+    "share": 0.75
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 7.15,
+   "p90_spread_mm": 34.5
+  },
+  {
+   "pcode": "BD6036",
+   "name": "Habiganj",
+   "cells": 4,
+   "point_cell_share": 0.2656,
+   "days_compared": 122,
+   "correlation_daily": 0.981,
+   "mae_daily_mm": 2.35,
+   "bias_mm": -1.69,
+   "mean_district_rain_mm": 12.57,
+   "mae_3day_mm": 5.92,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 7,
+    "point_also_reached": 6,
+    "share": 0.857
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 4.95,
+   "p90_spread_mm": 13.9
+  },
+  {
+   "pcode": "BD6058",
+   "name": "Moulvibazar",
+   "cells": 7,
+   "point_cell_share": 0.2584,
+   "days_compared": 122,
+   "correlation_daily": 0.989,
+   "mae_daily_mm": 1.43,
+   "bias_mm": 0.2,
+   "mean_district_rain_mm": 14.3,
+   "mae_3day_mm": 3.24,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 7,
+    "point_also_reached": 7,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 0,
+    "point_also_reached": 0,
+    "share": null
+   },
+   "median_spread_mm": 10.0,
+   "p90_spread_mm": 26.6
+  },
+  {
+   "pcode": "BD6090",
+   "name": "Sunamganj",
+   "cells": 7,
+   "point_cell_share": 0.1907,
+   "days_compared": 122,
+   "correlation_daily": 0.979,
+   "mae_daily_mm": 6.11,
+   "bias_mm": 4.65,
+   "mean_district_rain_mm": 23.59,
+   "mae_3day_mm": 16.65,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 15,
+    "point_also_reached": 15,
+    "share": 1.0
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "median_spread_mm": 13.35,
+   "p90_spread_mm": 48.3
+  },
+  {
+   "pcode": "BD6091",
+   "name": "Sylhet",
+   "cells": 5,
+   "point_cell_share": 0.2043,
+   "days_compared": 122,
+   "correlation_daily": 0.985,
+   "mae_daily_mm": 4.52,
+   "bias_mm": 2.9,
+   "mean_district_rain_mm": 24.67,
+   "mae_3day_mm": 12.46,
+   "heavy_50": {
+    "threshold_mm": 50.0,
+    "district_mean_days": 19,
+    "point_also_reached": 18,
+    "share": 0.947
+   },
+   "heavy_100": {
+    "threshold_mm": 100.0,
+    "district_mean_days": 3,
+    "point_also_reached": 3,
+    "share": 1.0
+   },
+   "median_spread_mm": 9.4,
+   "p90_spread_mm": 41.3
+  }
+ ],
+ "overall": {
+  "district_days_compared": 7808,
+  "districts_scored": 64,
+  "median_district_correlation": 0.986,
+  "pooled_mae_daily_mm": 1.7,
+  "pooled_mean_district_rain_mm": 12.64,
+  "pooled_heavy_50": {
+   "threshold_mm": 50.0,
+   "district_mean_days": 310,
+   "point_also_reached": 284,
+   "share": 0.916
+  },
+  "pooled_heavy_100": {
+   "threshold_mm": 100.0,
+   "district_mean_days": 26,
+   "point_also_reached": 23,
+   "share": 0.885
+  },
+  "share_of_district_days_with_cell_spread_over_20mm": 0.11,
+  "median_mae_3day_mm": 3.16
+ },
+ "method": "area-weighted mean of the district's ERA5 cells (>= 5% area each) vs the single cell read at the district's rain point; days with any missing cell are left out",
+ "source": "ERA5 daily rain via Open-Meteo Historical Weather API; the point cells come from local rain_daily, the other cells from local rain_cell_probe_daily",
+ "limits": [
+  "One monsoon season (Jun-Sep 2024): descriptive, not a climatology.",
+  "ERA5 is a 0.25 degree product: its district mean is an estimate, not an observation, and cannot see variation inside a cell."
+ ]
+}

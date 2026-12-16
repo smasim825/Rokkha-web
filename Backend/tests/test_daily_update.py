@@ -26,12 +26,15 @@ def open_meteo(recent_rain_mm):
         params = request.url.params
         count = len(params["latitude"].split(","))
         today = datetime.now(timezone.utc).date()
+        # Like the real API, answer each location at the grid cell nearest the one asked for, in the order asked.
+        places = [{"latitude": float(a), "longitude": float(b), "utc_offset_seconds": 0}
+                  for a, b in zip(params["latitude"].split(","), params["longitude"].split(","))]
 
         if "hourly" in params:                       # GFS rain forecast: 0.5 mm every hour
             hours = int(params["forecast_days"]) * 24
             times = [(datetime.combine(today, datetime.min.time()) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(hours)]
-            location = {"latitude": 24.0, "longitude": 90.0, "hourly": {"time": times, "precipitation": [0.5] * hours}}
-            return httpx.Response(200, json=[location] * count if count > 1 else location)
+            located = [{**place, "hourly": {"time": times, "precipitation": [0.5] * hours}} for place in places]
+            return httpx.Response(200, json=located if count > 1 else located[0])
 
         if "past_days" in params:
             past = int(params["past_days"])
@@ -43,9 +46,9 @@ def open_meteo(recent_rain_mm):
             days = [(first + timedelta(days=k)).isoformat() for k in range((last - first).days + 1)]
             values = [2.0 if params["daily"] == "precipitation_sum" else 1000.0] * len(days)
 
-        location = {"latitude": 24.0, "longitude": 90.0, "daily": {"time": days, params["daily"]: values}}
+        located = [{**place, "daily": {"time": days, params["daily"]: values}} for place in places]
 
-        return httpx.Response(200, json=[location] * count if count > 1 else location)
+        return httpx.Response(200, json=located if count > 1 else located[0])
 
     return answer
 

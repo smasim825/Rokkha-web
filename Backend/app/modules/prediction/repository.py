@@ -18,6 +18,8 @@ STATIC_FILE = DATA_DIR / "ml" / "district_static.json"
 #   flood_model.json        the XGBoost model
 #   flood_model.meta.json   what it predicts, its inputs, test results, thresholds
 MODEL_DIR = DATA_DIR / "models"
+ML_DIR = DATA_DIR / "ml"
+MODEL_FILE = MODEL_DIR / "flood_model.json"
 
 PREDICTIONS = "flood_predictions"
 

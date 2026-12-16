@@ -19,6 +19,9 @@ OLD_NEED = {"rescue": "evacuation", "shelter": "other", "medical": "medical", "f
 
 Vulnerable = Literal["children", "elderly", "disability", "pregnant"]
 
+# One answer to one quick question. A question left out stays None: never guessed.
+QuickAnswer = Literal["yes", "no", "unsure"]
+
 # Where the point came from. Missing (None) for old portals: never guessed.
 LocationSource = Literal["gps", "saved_place", "manual"]
 
@@ -73,6 +76,39 @@ class Place(BaseModel):
         return any((self.village, self.area, self.landmark, self.details, self.union, self.upazila))
 
 
+class QuickAnswers(BaseModel):
+    """The five quick questions, exactly as the person answered them.
+
+    Kept apart from the AI summary, the moderator's notes, the priority and the
+    team assignment: nothing the server or an AI does later may change these."""
+
+    model_config = {"extra": "forbid"}
+
+    water_entering: QuickAnswer | None = None       # Is floodwater entering the home or building?
+    water_rising: QuickAnswer | None = None         # Is the water rising quickly around you?
+    trapped: QuickAnswer | None = None              # Is anyone trapped or unable to reach safety?
+    injured: QuickAnswer | None = None              # Is anyone injured or in urgent need of medical help?
+    needs_evacuation_help: QuickAnswer | None = None  # Does anyone need extra help to evacuate?
+
+    def answered(self) -> dict[str, str]:
+
+        return {key: value for key, value in self.model_dump().items() if value is not None}
+
+
+class AiSummary(BaseModel):
+    """A short machine-written summary of the submitted answers, for moderators.
+
+    It is never an input to priority, assignment or acceptance. "unavailable"
+    means the attempt failed or was rejected by our checks; the request itself is
+    unaffected."""
+
+    status: Literal["ready", "unavailable"]
+    text: str | None = None
+    model: str | None = None
+    generated_at: datetime | None = None
+    ai_generated: bool = True
+
+
 class SosCreate(BaseModel):
 
     # Made up by the phone (a random UUID) when the request is first saved,
@@ -103,6 +139,10 @@ class SosCreate(BaseModel):
     serious_injury: bool | None = None
 
     vulnerable: list[Vulnerable] = Field(default_factory=list, max_length=4)
+
+    # The five quick questions (yes / no / unsure). Optional: a request is never
+    # held back because a question is unanswered.
+    quick_answers: QuickAnswers | None = None
 
     note: str | None = Field(default=None, max_length=500)
 
@@ -274,6 +314,9 @@ class SosResponse(SosStatusResponse):
     people: int
     serious_injury: bool | None
     vulnerable: list[Vulnerable]
+    # Old records have neither field. quick_answers holds only the questions that were answered.
+    quick_answers: dict[str, QuickAnswer] | None = None
+    ai_summary: AiSummary | None = None
     note: str | None
     contact_hidden: bool
     contact_name: str | None

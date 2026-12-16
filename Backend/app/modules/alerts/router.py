@@ -3,8 +3,10 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
+from app.modules.alerts import history
 from app.modules.alerts.schemas import AlertListResponse
 from app.modules.alerts.service import alerts_for
+from app.modules.prediction.service import stored_predictions
 
 
 router = APIRouter(
@@ -34,3 +36,19 @@ async def get_alerts(
         )
 
     return alerts
+
+
+@router.get("/history")
+async def get_alert_history(target_date: date):
+
+    # Every level change recorded when predictions for this day were issued: created, escalated,
+    # de_escalated, resolved. Changes only; issuing the same result twice adds nothing.
+    events = await history.for_day(target_date.isoformat())
+
+    # No events can mean "nothing changed" or "no predictions were ever stored for this day": say which.
+    stored = await stored_predictions(target_date)
+
+    return {
+        "target_date": target_date.isoformat(), "predictions_stored": stored is not None,
+        "issued_at": stored["issued_at"] if stored else None, "count": len(events), "events": events,
+    }

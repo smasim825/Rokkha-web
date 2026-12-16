@@ -1,7 +1,7 @@
 "use client";
 
 // ROKKHA INTELLIGENCE — Model architecture, evaluation, and operational boundaries.
-// Tailored for judges & evaluators: tabbed workflow starting with Methodology & Features, key factors, data split, feature importance, benchmarks, and honest limits.
+// Tabbed workflow starting with Methodology & Features, key factors, data split, feature importance, benchmarks, and honest limits.
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -42,6 +42,9 @@ import {
   type Series,
 } from "./charts";
 import { GLOSSARY } from "./glossary";
+import { IntelligenceOverview } from "./IntelligenceOverview";
+import { ModelSecondLook } from "./ModelSecondLook";
+import { GeographyEvidence } from "./GeographyEvidence";
 import { LiveDataSources } from "../rk/LiveDataSources";
 
 interface Props {
@@ -50,10 +53,11 @@ interface Props {
 }
 
 const SECTIONS = [
-  { id: "engine", en: "Methodology & Features", bn: "পদ্ধতি ও ফিচার", icon: Layers },
-  { id: "split", en: "Data Split & Signals", bn: "তথ্য ও বিভাজন", icon: Database },
-  { id: "performance", en: "Evaluation & Benchmarks", bn: "মডেল যাচাই ও বেঞ্চমার্ক", icon: TrendingUp },
-  { id: "warnings", en: "Warnings & Limitations", bn: "সতর্কতা ও সীমাবদ্ধতা", icon: AlertTriangle },
+  { id: "engine", en: "How it works", bn: "কীভাবে কাজ করে", icon: Layers },
+  { id: "split", en: "How it was tested", bn: "কীভাবে পরীক্ষা হয়েছে", icon: Database },
+  { id: "performance", en: "Results", bn: "ফলাফল", icon: TrendingUp },
+  { id: "geography", en: "Geography", bn: "ভূগোল", icon: MapIcon },
+  { id: "warnings", en: "Limitations", bn: "সীমাবদ্ধতা", icon: AlertTriangle },
 ];
 
 const FEATURE_INFO: Record<string, { label: string; group: string; unit?: string }> = {
@@ -65,7 +69,7 @@ const FEATURE_INFO: Record<string, { label: string; group: string; unit?: string
   river_log_discharge: { label: "River flow (log10 m³/s)", group: "River flow" },
   river_change_3d: { label: "River flow change over 3 days", group: "River flow" },
   river_vs_30d_mean: { label: "River flow vs its 30-day mean", group: "River flow" },
-  river_distance_km: { label: "Distance to the river site", group: "Geography", unit: "km" },
+  river_distance_km: { label: "Distance to the nearest model river point", group: "Geography", unit: "km" },
   hazard_share_10yr: { label: "Land in 10-year flood zone", group: "Geography" },
   hazard_share_100yr: { label: "Land in 100-year flood zone", group: "Geography" },
   last_flooded_share: { label: "Flooded share, latest pass", group: "Recent satellite" },
@@ -76,7 +80,7 @@ const FEATURE_INFO: Record<string, { label: string; group: string; unit?: string
 
 const GROUP_COLOR: Record<string, string> = {
   "Recent satellite": "#6FA9B5",
-  Rain: "#1F6F78",
+  Rain: "#247A5B",
   "River flow": "#2C6573",
   Geography: "#B87955",
   Season: "#71866A",
@@ -144,7 +148,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
     return o[key] ?? null;
   };
   const perfSeries: Series[] = t ? [
-    { id: "model", label: "Rokkha model", color: "#1F6F78", values: [metricOf(v22, perfMetric), metricOf(t.model, perfMetric), metricOf(c25.model, perfMetric)] },
+    { id: "model", label: "Rokkha model", color: "#247A5B", values: [metricOf(v22, perfMetric), metricOf(t.model, perfMetric), metricOf(c25.model, perfMetric)] },
     { id: "persistence", label: "Persistence baseline", color: "#B87955", values: [null, metricOf(t.baseline_persistence, perfMetric, "decision"), metricOf(c25.persistence, perfMetric, "decision")] },
     { id: "climatology", label: "Climatology baseline", color: "#8C8778", values: [null, metricOf(t.baseline_climatology, perfMetric, "decision"), metricOf(c25.climatology, perfMetric, "decision")] },
     ...(perfMetric === "pr_auc" ? [
@@ -166,16 +170,16 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
   const scatterPoints = t
     ? scatterPeriod === "test"
       ? [
-        { id: "mw", label: "Model · Watch", x: t.model.at_watch.recall, y: t.model.at_watch.precision, color: "#1F6F78", group: "model" },
-        { id: "ma", label: "Model · Alert", x: t.model.at_alert.recall, y: t.model.at_alert.precision, color: "#123A42", group: "model" },
+        { id: "mw", label: "Model · Watch", x: t.model.at_watch.recall, y: t.model.at_watch.precision, color: "#247A5B", group: "model" },
+        { id: "ma", label: "Model · Alert", x: t.model.at_alert.recall, y: t.model.at_alert.precision, color: "#173D32", group: "model" },
         { id: "p", label: "Persistence", x: t.baseline_persistence.decision.recall, y: t.baseline_persistence.decision.precision, color: "#B87955", group: "baselines" },
         { id: "c", label: "Climatology", x: t.baseline_climatology.decision.recall, y: t.baseline_climatology.decision.precision, color: "#8C8778", group: "baselines" },
         { id: "nw", label: "No satellite · Watch", x: t.without_satellite_inputs.test.at_watch.recall, y: t.without_satellite_inputs.test.at_watch.precision, color: "#6FA9B5", group: "ablation" },
         { id: "na", label: "No satellite · Alert", x: t.without_satellite_inputs.test.at_alert.recall, y: t.without_satellite_inputs.test.at_alert.precision, color: "#2C6573", group: "ablation" },
       ]
       : [
-        { id: "mw", label: "Model · Watch", x: c25.model.at_watch.recall, y: c25.model.at_watch.precision, color: "#1F6F78", group: "model" },
-        { id: "ma", label: "Model · Alert", x: c25.model.at_alert.recall, y: c25.model.at_alert.precision, color: "#123A42", group: "model" },
+        { id: "mw", label: "Model · Watch", x: c25.model.at_watch.recall, y: c25.model.at_watch.precision, color: "#247A5B", group: "model" },
+        { id: "ma", label: "Model · Alert", x: c25.model.at_alert.recall, y: c25.model.at_alert.precision, color: "#173D32", group: "model" },
         { id: "p", label: "Persistence", x: c25.persistence.decision.recall, y: c25.persistence.decision.precision, color: "#B87955", group: "baselines" },
         { id: "c", label: "Climatology", x: c25.climatology.decision.recall, y: c25.climatology.decision.precision, color: "#8C8778", group: "baselines" },
       ]
@@ -237,19 +241,17 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider rounded-md bg-rk-secondary px-2.5 py-1 text-rk-forest border border-rk-line">
-                  Rokkha Intelligence
-                </span>
-                <span className="font-mono text-[11px] rounded-md bg-rk-brand/10 text-rk-brand-strong border border-rk-brand/25 px-2.5 py-1 font-semibold">
+                <span className="rounded-md bg-rk-brand/10 text-rk-brand-strong border border-rk-brand/25 px-2.5 py-1 text-[12px] font-semibold">
+                  {tr("Model", "মডেল")}{" "}
                   {/^\d/.test(String(meta?.model_version ?? "2026.1")) ? "v" : ""}{meta?.model_version ?? "2026.1"}
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-rk-muted">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  {modelStatus ? tr("Status: Active", "অবস্থা: সক্রিয়") : tr("Status: Standby", "অবস্থা: প্রস্তুত")}
+                <span className="inline-flex items-center gap-1.5 text-[12px] text-rk-muted">
+                  <span className={`h-2 w-2 rounded-full ${modelStatus ? "bg-rk-success" : "bg-rk-warning-accent"}`} aria-hidden="true" />
+                  {modelStatus ? tr("Model loaded", "মডেল লোড হয়েছে") : tr("Model not loaded", "মডেল লোড হয়নি")}
                 </span>
               </div>
               <h1 className="mt-2 text-2xl md:text-3xl font-extrabold text-rk-forest tracking-tight">
-                {tr("Model Architecture, Evaluation & Benchmarks", "মডেল কাঠামো, মূল্যায়ন ও বেঞ্চমার্ক")}
+                {tr("AI performance: what it does and how well it has been tested", "এআই পারফরম্যান্স: কী করে এবং কতটা পরীক্ষিত")}
               </h1>
             </div>
 
@@ -261,6 +263,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
               <MapIcon className="h-4 w-4" aria-hidden="true" /> {tr("Open Flood Map", "বন্যার মানচিত্র")}
             </button>
           </div>
+          <IntelligenceOverview tr={tr} />
           <div className="mt-4"><LiveDataSources bn={bn} /></div>
           <section aria-label={tr("What the model predicts", "মডেল কী পূর্বাভাস দেয়")} className="mt-4 rounded-2xl border border-rk-line bg-white p-4 md:p-5">
             <h2 className="text-[15px] font-bold text-rk-forest">{tr("What the model predicts, and what has not been validated", "মডেল কী পূর্বাভাস দেয়, আর কী এখনও যাচাই হয়নি")}</h2>
@@ -360,13 +363,14 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                   id="imp"
                   title={tr("What the model relies on (Feature Gain Share)", "মডেল কীসের ওপর নির্ভর করে (ফিচার গেইন শেয়ার)")}
                   kind="model-output"
-                  measures="Share of total XGBoost split gain by input group (normalized to 100%)"
-                  units="share of gain (%)"
-                  period="Training set 2016–2021 (13,839 district-days)"
+                  bn={bn}
+                  measures={{ en: "Share of total XGBoost split gain by input group (normalized to 100%)", bn: "ইনপুট-গোষ্ঠী অনুযায়ী XGBoost-এর মোট স্প্লিট গেইনের অংশ (মোট ১০০%)" }}
+                  units={{ en: "share of gain (%)", bn: "গেইনের অংশ (%)" }}
+                  period={{ en: "Training set 2016–2021 (13,839 district-days)", bn: "প্রশিক্ষণ ২০১৬–২০২১ (১৩,৮৩৯ জেলা-দিন)" }}
                   source="flood_model.meta.json · input_importance"
-                  howToRead="Longer bars indicate greater contribution to decision tree gain splits across 49 trees."
-                  takeaway="Recent satellite radar observation accounts for ~59% of model decisions. Multi-day rainfall sums provide the second strongest predictive signal (~20%)."
-                  limits="Feature gain represents training decision utility, not independent causal hydrological mechanism."
+                  howToRead={{ en: "Longer bars mean the group was used more often to split the decision trees.", bn: "দীর্ঘ দণ্ড মানে ওই গোষ্ঠী সিদ্ধান্ত-গাছে বেশি ব্যবহৃত হয়েছে।" }}
+                  takeaway={{ en: "Recent satellite radar observation accounts for about 59% of the model's decisions. Multi-day rainfall sums are second, at about 20%.", bn: "মডেলের সিদ্ধান্তের প্রায় ৫৯% আসে সাম্প্রতিক স্যাটেলাইট রাডার পর্যবেক্ষণ থেকে। কয়েক দিনের বৃষ্টির যোগফল দ্বিতীয়, প্রায় ২০%।" }}
+                  limits={{ en: "This shows how much the model used each group while training. It does not show what causes floods.", bn: "এটি দেখায় প্রশিক্ষণের সময় মডেল প্রতিটি গোষ্ঠী কতটা ব্যবহার করেছে। এটি বন্যার কারণ দেখায় না।" }}
                 >
                   {groups.length ? (
                     <div className="py-2">
@@ -417,14 +421,14 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                     </p>
                     <div className="mt-3">
                       {districts && supported.size > 0 ? (
-                        <DistrictMap fc={districts} fillFor={(p) => (supported.has(p) ? "#1F6F78" : "#B87955")} selected={null} onSelect={() => undefined} label={tr("Districts monitored daily", "যেসব জেলায় প্রতিদিন পূর্বাভাস দেওয়া হয়")} />
+                        <DistrictMap fc={districts} fillFor={(p) => (supported.has(p) ? "#247A5B" : "#B87955")} selected={null} onSelect={() => undefined} label={tr("Districts monitored daily", "যেসব জেলায় প্রতিদিন পূর্বাভাস দেওয়া হয়")} />
                       ) : (
                         <div className="p-8 text-center text-rk-muted text-sm">{tr("Loading coverage map…", "মানচিত্র লোড হচ্ছে…")}</div>
                       )}
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rk-line pt-2.5 text-[11.5px] font-mono text-rk-ink">
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#1F6F78]" aria-hidden="true" />{supported.size} {tr("Monitored Daily", "নজরদারিতে")}</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#247A5B]" aria-hidden="true" />{supported.size} {tr("Monitored Daily", "নজরদারিতে")}</span>
                     <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#B87955]" aria-hidden="true" />{64 - supported.size} {tr("Excluded (Topography Limits)", "আওতামুক্ত")}</span>
                   </div>
                 </div>
@@ -522,12 +526,13 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                   id="river"
                   title={tr("Hydraulic Signal: GloFAS River Flow", "হাইড্রোলিক সিগন্যাল: গ্লোফাস নদী-প্রবাহ")}
                   kind="model-output"
-                  measures="Modelled daily river discharge (m³/s); dashed = forecast, dotted = 30-day mean"
+                  bn={bn}
+                  measures={{ en: "Modelled daily river discharge (m³/s); dashed = forecast, dotted = 30-day mean", bn: "মডেল-ভিত্তিক দৈনিক নদী-প্রবাহ (ঘনমিটার/সেকেন্ড); ডটেড = পূর্বাভাস, বিন্দু-বিন্দু = ৩০ দিনের গড়" }}
                   units="m³/s"
-                  period="Recent 90 days + 10-day forecast"
+                  period={{ en: "Recent 90 days + 10-day forecast", bn: "সাম্প্রতিক ৯০ দিন + ১০ দিনের পূর্বাভাস" }}
                   source="Copernicus GloFAS via Open-Meteo"
-                  takeaway="Supplies 3 vital model inputs: discharge level, 3-day trend rate, and deviation from 30-day baseline."
-                  limits="Global hydrological model output (0.05° grid), not an in-situ gauge level."
+                  takeaway={{ en: "Gives the model three inputs: the flow level, its 3-day change, and how far it is from the 30-day average.", bn: "মডেলকে তিনটি ইনপুট দেয়: প্রবাহের মাত্রা, ৩ দিনের পরিবর্তন, এবং ৩০ দিনের গড় থেকে ব্যবধান।" }}
+                  limits={{ en: "Output of a global model on a 0.05° grid. It is not a gauge reading.", bn: "০.০৫° গ্রিডের বৈশ্বিক মডেলের ফল। এটি গেজের পাঠ নয়।" }}
                   controls={stations ? (
                     <label className="flex flex-wrap items-center gap-2 text-[12.5px] text-rk-ink">
                       <span className="font-semibold">{tr("Station:", "স্টেশন:")}</span>
@@ -544,12 +549,13 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                   id="events"
                   title={tr("Ground Truth: 10 Major UNOSAT Flood Analyses", "বাস্তব রেকর্ড: ১০টি প্রধান ইউনোস্যাট প্লাবন বিশ্লেষণ")}
                   kind="observation"
-                  measures="Flood area mapped across Bangladesh by satellite analysts"
-                  units="km² mapped extent"
-                  period="2016–2024 historical events"
+                  bn={bn}
+                  measures={{ en: "Flood area mapped across Bangladesh by satellite analysts", bn: "স্যাটেলাইট বিশ্লেষকদের মানচিত্রিত বাংলাদেশের বন্যাকবলিত এলাকা" }}
+                  units={{ en: "km² mapped extent", bn: "বর্গকিমি মানচিত্রিত এলাকা" }}
+                  period={{ en: "2016–2024 historical events", bn: "২০১৬–২০২৪ সালের ঐতিহাসিক ঘটনা" }}
                   source="UNOSAT Satellite Flood AI / Rapid Mapping"
-                  takeaway="Serves as the high-confidence spatial validation record backing Rokkha's 90m Point Check grid."
-                  limits="Analyses cover specific disaster activations; unmapped areas are unobserved, not confirmed dry."
+                  takeaway={{ en: "Ten flood events mapped by analysts from satellite images. Rokkha uses them as a record of where floods really reached.", bn: "বিশ্লেষকদের স্যাটেলাইট ছবি থেকে মানচিত্রিত দশটি বন্যার ঘটনা। বন্যা সত্যিই কোথায় পৌঁছেছিল তার রেকর্ড হিসেবে রক্ষা এগুলো ব্যবহার করে।" }}
+                  limits={{ en: "Each analysis covers one disaster response. An area that was not mapped was not observed; it is not confirmed dry.", bn: "প্রতিটি বিশ্লেষণ একটি দুর্যোগ-সাড়ার জন্য। যে এলাকা মানচিত্রিত হয়নি তা দেখা হয়নি; শুকনো প্রমাণিত নয়।" }}
                 >
                   <div className="rounded-xl bg-rk-forest p-3">
                     {events && events.length ? (
@@ -589,19 +595,20 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                       id="perf"
                       title={tr("Evaluation Metric Across Chronological Periods", "বিভিন্ন সময়কালে মূল্যায়নের ফলাফল")}
                       kind="evaluation"
-                      measures={`${metric.label} of Model vs. Persistence and Climatology Baselines${metric.lowerBetter ? " (lower is better)" : ""}`}
-                      units={metric.id === "brier" ? "squared probability error (0 = perfect)" : "score (0 to 1)"}
-                      period="2022 validation · 2023–2024 test · 2025 prospective check"
+                      bn={bn}
+                      measures={{ en: `${metric.label} of the model against two simple baselines${metric.lowerBetter ? " (lower is better)" : ""}`, bn: `দুটি সহজ বেসলাইনের সঙ্গে মডেলের তুলনা: ${metric.label}${metric.lowerBetter ? " (কম হলে ভালো)" : ""}` }}
+                      units={metric.id === "brier" ? { en: "squared probability error (0 = perfect)", bn: "সম্ভাবনার বর্গ-ত্রুটি (০ = নিখুঁত)" } : { en: "score (0 to 1)", bn: "স্কোর (০ থেকে ১)" }}
+                      period={{ en: "2022 validation · 2023–2024 test · 2025 later check", bn: "২০২২ যাচাই · ২০২৩–২০২৪ পরীক্ষা · ২০২৫ পরবর্তী যাচাই" }}
                       source="flood_model.meta.json & check_2025.json"
-                      howToRead="Toggle metrics to inspect different aspects of reliability. Rokkha consistently outperforms both baselines across held-out years."
+                      howToRead={{ en: "Switch the measure to see different sides of reliability. Persistence means 'today looks like the latest satellite pass'. Climatology means 'the usual flood rate for that district and month'.", bn: "পরিমাপ বদলে নির্ভরযোগ্যতার ভিন্ন দিক দেখুন। পারসিস্টেন্স মানে 'আজকের অবস্থা সর্বশেষ স্যাটেলাইট পাসের মতো'। ক্লাইমাটোলজি মানে 'ওই জেলা ও মাসের স্বাভাবিক বন্যার হার'।" }}
                       takeaway={
                         perfMetric === "alert_recall"
-                          ? "At Alert the model prioritizes precision over raw recall (0.42 vs 0.47 in 2023–24), reducing dangerous false alarm fatigue."
+                          ? { en: "At Alert the model catches 42% of floods in 2023–24, a little fewer than the persistence rule (47%). It trades some recall for fewer false alarms.", bn: "অ্যালার্ট স্তরে ২০২৩–২৪ সালে মডেল ৪২% বন্যা ধরেছে, পারসিস্টেন্স নিয়মের (৪৭%) চেয়ে সামান্য কম। কিছু রিকল ছেড়ে ভুয়া সতর্কতা কমানো হয়েছে।" }
                           : perfMetric === "alert_precision"
-                            ? "Alert warnings are twice as precise as climatology, ensuring issued alerts reflect genuine danger."
-                            : "Rokkha achieves PR-AUC 0.460 on test and 0.569 on 2025, beating persistence (0.288) and climatology (0.252) by substantial margins."
+                            ? { en: "About 60% of Alert days in 2023–24 had a flood seen by the satellite, against about 21% for the usual-rate baseline.", bn: "২০২৩–২৪ সালে অ্যালার্টের প্রায় ৬০% দিনে স্যাটেলাইট বন্যা দেখেছে; স্বাভাবিক-হারের বেসলাইনে তা প্রায় ২১%।" }
+                            : { en: "PR-AUC is 0.46 on the 2023–24 test years and 0.57 on 2025. The persistence rule scores 0.42 and 0.50, so the model's edge over it is modest. It is far ahead of the usual-rate baseline (0.17 and 0.21).", bn: "২০২৩–২৪ পরীক্ষায় PR-AUC ০.৪৬ এবং ২০২৫-এ ০.৫৭। পারসিস্টেন্স নিয়মের স্কোর ০.৪২ ও ০.৫০, তাই মডেলের সুবিধা সামান্য। স্বাভাবিক-হারের বেসলাইনের (০.১৭ ও ০.২১) চেয়ে অনেক এগিয়ে।" }
                       }
-                      limits="Evaluated at the district scale; individual village flooding depends on local micro-elevation."
+                      limits={{ en: "Scores are for whole districts. A village inside a district can flood when the district score is low. Floods are about 2% of days, so scores swing with a few events.", bn: "স্কোর পুরো জেলার জন্য। জেলার স্কোর কম হলেও জেলার ভেতরের কোনো গ্রাম প্লাবিত হতে পারে। বন্যা মাত্র প্রায় ২% দিনে, তাই কয়েকটি ঘটনায় স্কোর বদলে যায়।" }}
                       controls={
                         <div className="flex flex-wrap items-center gap-2">
                           <div role="group" aria-label="Select metric" className="flex flex-wrap gap-1">
@@ -642,13 +649,14 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                       id="pr"
                       title={tr("Warning Threshold Tradeoff: Precision vs. Recall", "সতর্কতা থ্রেশহোল্ড: প্রিসিশন বনাম রিকল")}
                       kind="evaluation"
-                      measures="Operating points for Watch and Alert thresholds against baseline rules"
-                      units="share (0 to 1)"
-                      period={scatterPeriod === "test" ? "2023–2024 test" : "2025 later check"}
+                      bn={bn}
+                      measures={{ en: "Where the Watch and Alert thresholds sit, next to the baseline rules", bn: "ওয়াচ ও অ্যালার্ট থ্রেশহোল্ড কোথায় বসে, বেসলাইন নিয়মের পাশে" }}
+                      units={{ en: "share (0 to 1)", bn: "অংশ (০ থেকে ১)" }}
+                      period={scatterPeriod === "test" ? { en: "2023–2024 test", bn: "২০২৩–২০২৪ পরীক্ষা" } : { en: "2025 later check", bn: "২০২৫ পরবর্তী যাচাই" }}
                       source="flood_model.meta.json & check_2025.json"
-                      howToRead="Higher is better precision (fewer false alarms). Farther right is better recall (fewer missed floods)."
-                      takeaway="Watch catches 62% of floods as an early warning; Alert reaches 60% precision (75% in 2025), preventing alarm exhaustion."
-                      limits="Ablation without satellite data shown for 2023–2024 test period."
+                      howToRead={{ en: "Higher means more precise (fewer false alarms). Further right means more floods caught (fewer missed).", bn: "ওপরে মানে বেশি নির্ভুল (ভুয়া সতর্কতা কম)। ডানে মানে বেশি বন্যা ধরা (ছুটে যাওয়া কম)।" }}
+                      takeaway={{ en: "Watch catches 62% of floods but 65% of Watch days are false alarms. Alert is right about 60% of the time (75% in 2025) but catches fewer floods (42%).", bn: "ওয়াচ ৬২% বন্যা ধরে, তবে ওয়াচ-দিনের ৬৫% ভুয়া সতর্কতা। অ্যালার্ট প্রায় ৬০% ক্ষেত্রে সঠিক (২০২৫-এ ৭৫%), কিন্তু কম বন্যা (৪২%) ধরে।" }}
+                      limits={{ en: "The version without satellite inputs is shown for the 2023–2024 test years only.", bn: "স্যাটেলাইট ইনপুট ছাড়া সংস্করণটি শুধু ২০২৩–২০২৪ পরীক্ষার বছরের জন্য দেখানো।" }}
                       controls={
                         <div className="flex flex-wrap items-center gap-2">
                           <div role="group" aria-label="Select period" className="flex gap-1">
@@ -666,7 +674,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                           </div>
                           <Legend
                             series={[
-                              { id: "model", label: "Model", color: "#1F6F78", values: [] },
+                              { id: "model", label: "Model", color: "#247A5B", values: [] },
                               { id: "baselines", label: "Baselines", color: "#B87955", values: [] },
                               ...(scatterPeriod === "test" ? [{ id: "ablation", label: "No-Satellite Ablation", color: "#6FA9B5", values: [] }] : []),
                             ]}
@@ -683,17 +691,18 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                       id="cal"
                       title={tr("Reliability Diagram: Probability Calibration", "সম্ভাবনার যথার্থতা ও ক্যালিব্রেশন")}
                       kind="evaluation"
-                      measures="Predicted probability (x) vs observed flood rate (y); bubble size = sample days in bin"
-                      units="probability 0–1"
-                      period="2023–2024 test and 2025 prospective check"
+                      bn={bn}
+                      measures={{ en: "Predicted probability (x) against the flood rate actually seen (y); bubble size = days in the group", bn: "পূর্বাভাসিত সম্ভাবনা (x) বনাম বাস্তবে দেখা বন্যার হার (y); বুদবুদের আকার = গোষ্ঠীর দিন সংখ্যা" }}
+                      units={{ en: "probability 0–1", bn: "সম্ভাবনা ০–১" }}
+                      period={{ en: "2023–2024 test and 2025 later check", bn: "২০২৩–২০২৪ পরীক্ষা ও ২০২৫ পরবর্তী যাচাই" }}
                       source="flood_model.meta.json · calibration_table & check_2025.json"
-                      howToRead="Points tracking the diagonal dashed line confirm stated probabilities match real-world flood frequencies."
-                      takeaway="Well calibrated across lower and moderate bins. High confidence predictions (≥ 0.8) reflect over 80% confirmed flooding in test."
-                      limits="Extreme probability bins (> 0.9) have smaller sample counts."
+                      howToRead={{ en: "Points on the dashed diagonal mean the stated probability matches how often floods really happened.", bn: "ড্যাশ-করা কর্ণে থাকা বিন্দু মানে বলা সম্ভাবনা আর বাস্তবে বন্যা হওয়ার হার মিলেছে।" }}
+                      takeaway={{ en: "In the 2023–24 test the model tended to give slightly higher probabilities than the floods that followed: of days it rated 0.8 or more, about 81% had a flood.", bn: "২০২৩–২৪ পরীক্ষায় মডেল প্রকৃত বন্যার চেয়ে কিছুটা বেশি সম্ভাবনা দিয়েছে: যেসব দিনে ০.৮ বা তার বেশি দেওয়া হয়েছিল, তার প্রায় ৮১%-এ বন্যা হয়েছিল।" }}
+                      limits={{ en: "The highest-probability groups contain few days, so their rates are uncertain.", bn: "সবচেয়ে বেশি সম্ভাবনার গোষ্ঠীগুলোতে দিন কম, তাই তাদের হার অনিশ্চিত।" }}
                       controls={
                         <Legend
                           series={[
-                            { id: "test", label: "2023–2024 Test", color: "#1F6F78", values: [] },
+                            { id: "test", label: "2023–2024 Test", color: "#247A5B", values: [] },
                             { id: "check", label: "2025 Check", color: "#B87955", values: [] },
                           ]}
                           hidden={relHidden}
@@ -703,7 +712,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                     >
                       <ReliabilityMulti
                         sets={[
-                          { id: "test", label: "2023–2024", color: "#1F6F78", bins: t.model.calibration_table },
+                          { id: "test", label: "2023–2024", color: "#247A5B", bins: t.model.calibration_table },
                           { id: "check", label: "2025", color: "#B87955", bins: c25.reliability },
                         ]}
                         hidden={relHidden}
@@ -786,12 +795,13 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                       id="div"
                       title={tr("Generalization by Division (Spatial Hold-Out)", "বিভাগভিত্তিক কার্যকারিতা (স্থানিক যাচাই)")}
                       kind="evaluation"
-                      measures="PR-AUC when tested on 2023–2024 days in each division"
-                      units="PR-AUC (0 to 1)"
-                      period="2023–2024 test period"
+                      bn={bn}
+                      measures={{ en: "PR-AUC on the 2023–2024 test days in each division", bn: "প্রতিটি বিভাগের ২০২৩–২০২৪ পরীক্ষার দিনে PR-AUC" }}
+                      units={{ en: "PR-AUC (0 to 1)", bn: "PR-AUC (০ থেকে ১)" }}
+                      period={{ en: "2023–2024 test period", bn: "২০২৩–২০২৪ পরীক্ষার সময়" }}
                       source="flood_model.meta.json · held_out_division"
-                      takeaway="Sylhet (haor basin) shows highest model skill (PR-AUC 0.72) due to severe open water extent; Barishal and Rajshahi show lower scores."
-                      limits="Divisions with fewer than 5 observed flood events (Khulna, Rangpur) omitted due to statistical instability."
+                      takeaway={{ en: "Sylhet scores highest (0.72) and also has about half of all test floods (50 of 109). Barishal (0.15) and Rajshahi (0.04) score low. Treat the model as most reliable in Sylhet.", bn: "সিলেট সবচেয়ে বেশি (০.৭২) পায় এবং পরীক্ষার প্রায় অর্ধেক বন্যা (১০৯টির মধ্যে ৫০টি) সেখানে। বরিশাল (০.১৫) ও রাজশাহী (০.০৪) কম পায়। সিলেটেই মডেলকে সবচেয়ে নির্ভরযোগ্য ধরুন।" }}
+                      limits={{ en: "Divisions with fewer than 5 observed floods (Khulna, Rangpur) are left out because a score would mean little.", bn: "যেসব বিভাগে ৫টির কম বন্যা দেখা গেছে (খুলনা, রংপুর) সেগুলো বাদ, কারণ স্কোরের অর্থ থাকে না।" }}
                     >
                       <div className="py-2">
                         <HBars
@@ -820,6 +830,20 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
       )}
 
       {/* ══════════════════════════════════════
+          TAB: GEOGRAPHY EVIDENCE (river links, rain cell, ground facts per district)
+      ══════════════════════════════════════ */}
+      {active === "geography" && (
+        <div className="animate-in fade-in duration-200">
+          <section className="bg-rk-page py-10 md:py-14">
+            <div className={wrap}>
+              <h2 className={`${h2} text-rk-forest`}>{tr("Geography behind the numbers", "সংখ্যার পেছনের ভূগোল")}</h2>
+              <GeographyEvidence tr={tr} bn={bn} />
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════
           TAB 4: WARNINGS & LIMITATIONS
       ══════════════════════════════════════ */}
       {active === "warnings" && (
@@ -833,11 +857,13 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                 </div>
                 <p className="max-w-md text-[14.5px] text-rk-muted">
                   {tr(
-                    "Hackathon judges look for transparent error analysis. We explicitly document where Rokkha excels and where it fails.",
-                    "আমরা আমাদের মডেলের সাফল্য যেমন তুলে ধরেছি, তেমনি এর সীমাবদ্ধতা ও দুর্বলতাগুলোও পরিষ্কারভাবে নথিভুক্ত করেছি।"
+                    "Where the model works well, and where it does not. Read this before relying on a result.",
+                    "মডেল কোথায় ভালো কাজ করে আর কোথায় করে না। কোনো ফলের ওপর নির্ভর করার আগে এটি পড়ুন।"
                   )}
                 </p>
               </div>
+
+              <ModelSecondLook tr={tr} bn={bn} />
 
               {/* Prominent Weakness Callout: Onset Days */}
               {t?.onset_days && (
@@ -883,12 +909,12 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                         </div>
                         <div className="rounded-xl border border-rk-line bg-white px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-xs">
                           <span className="inline-flex items-center gap-2 text-xs font-semibold text-rk-forest">
-                            <span className="h-7 w-7 rounded-full bg-[#EAF7EF] text-[#185A62] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                            <span className="h-7 w-7 rounded-full bg-[#EAF7EF] text-[#165B43] inline-flex items-center justify-center shrink-0" aria-hidden="true">
                               <Waves className="h-3.5 w-3.5" />
                             </span>
                             {tr("Total Onset Flood Events", "মোট শুরুর প্লাবন")}
                           </span>
-                          <strong className="text-lg font-extrabold text-[#185A62]">{t.onset_days.model.floods}</strong>
+                          <strong className="text-lg font-extrabold text-[#165B43]">{t.onset_days.model.floods}</strong>
                         </div>
                       </div>
                     </div>
@@ -933,7 +959,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                   },
                 ].map((c) => (
                   <div key={c.t} className="rounded-2xl border border-rk-line bg-white p-5 shadow-sm flex items-start gap-3.5">
-                    <div className="h-10 w-10 rounded-full bg-[#EAF7EF] border border-[#CBEAD7] text-[#185A62] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                    <div className="h-10 w-10 rounded-full bg-[#EAF7EF] border border-[#CBEAD7] text-[#165B43] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
                       <c.icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -949,7 +975,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                 <button
                   type="button"
                   onClick={() => onAction({ kind: "view", view: "map" })}
-                  className="w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#185A62] px-5 text-[14px] font-bold text-white hover:bg-[#114835] transition-colors shadow-sm"
+                  className="w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#165B43] px-5 text-[14px] font-bold text-white hover:bg-[#114835] transition-colors shadow-sm"
                 >
                   <MapIcon className="h-4 w-4" aria-hidden="true" /> {tr("Explore the Live Flood Map →", "লাইভ বন্যার মানচিত্র দেখুন →")}
                 </button>

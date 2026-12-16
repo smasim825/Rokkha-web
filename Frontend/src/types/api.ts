@@ -111,6 +111,7 @@ export interface AssetNearResult {
       coordinates: [number, number]; // [lng, lat]
     };
     criticality: "low" | "medium" | "high" | "critical";
+    address?: string | null;
     /** null = not recorded (most OpenStreetMap places); never read as 0 or unlimited. */
     occupancy: number | null;
     replacement_value_bdt: number | null;
