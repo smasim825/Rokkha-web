@@ -52,6 +52,7 @@ import { HomePage, ForecastState } from "@/components/site/HomePage";
 import { ContactDirectory } from "@/components/site/ContactDirectory";
 import { useScenario } from "@/state/scenario";
 import { DataFreshness } from "./rk/DataStatusPill";
+import { ModeBar } from "./rk/ModeBar";
 import { STATUS, chanceSentence, chanceText, dataStatusOf, scopeNote } from "../lib/dataStatus";
 import { WarningsPage } from "@/components/warnings/WarningsPage";
 import { AnnouncementsList } from "@/components/AnnouncementsList";
@@ -89,6 +90,7 @@ import {
 } from "@/services/api";
 import { AssetNearResult } from "@/types/api";
 import { MyLocationReport } from "@/components/MyLocationReport";
+import { CheckSafety } from "@/components/safety/CheckSafety";
 import { SosCenter } from "@/components/SosCenter";
 import {
   AccountUser,
@@ -446,6 +448,7 @@ const PAGE_METADATA: Record<
         "Compare all 64 districts by historical flood frequency (2016–2024) and inspect daily Sentinel-1 radar flood coverage.",
     },
     about: { eyebrow: "ABOUT", title: "About Rokkha", subtitle: "Who built Rokkha, what works and what does not yet." },
+    safety: { eyebrow: "CHECK YOUR SAFETY", title: "Check your safety", subtitle: "What the forecast and satellite information say for your district, and what you can do." },
     hydro: {
       eyebrow: "ERA5 RAINFALL & GLOFAS DISCHARGE",
       title: "Rain and river flow",
@@ -496,6 +499,7 @@ const PAGE_METADATA: Record<
         "ঐতিহাসিক বন্যার পুনরাবৃত্তির ভিত্তিতে ৬৪ জেলার তুলনা এবং সেন্টিনেল-১ রাডার স্যাটেলাইট কভারেজ পর্যবেক্ষণ।",
     },
     about: { eyebrow: "সম্পর্কে", title: "রক্ষা সম্পর্কে", subtitle: "কারা রক্ষা বানিয়েছে, কী কাজ করে আর কী এখনও করে না।" },
+    safety: { eyebrow: "আপনার এলাকার ঝুঁকি", title: "আপনার এলাকার ঝুঁকি দেখুন", subtitle: "আপনার জেলার জন্য পূর্বাভাস ও স্যাটেলাইট তথ্য কী বলছে এবং আপনি কী করতে পারেন।" },
     hydro: {
       eyebrow: "ইআরএ৫ বৃষ্টিপাত ও গ্লোফাস ডিসচার্জ",
       title: "বৃষ্টিপাত ও নদীর পরিমাপক",
@@ -1002,6 +1006,7 @@ export function CitizenPortalApp({
         path === "rescue" ||
         path === "contacts" ||
         path === "intelligence" ||
+        path === "safety" ||
         path === "login"
       ) {
         setActiveView(path);
@@ -1048,6 +1053,7 @@ export function CitizenPortalApp({
                 onToggleLanguage={toggleLanguage}
                 onLogOut={handleLogOut}
               />
+              {activeView !== "login" && <ModeBar view={activeView} bn={lang === "bn"} />}
 
               {/* PAGE 1: PUBLIC HOMEPAGE (citizens first; no engineering facts) */}
               {activeView === "overview" && (
@@ -1072,11 +1078,13 @@ export function CitizenPortalApp({
 
               {activeView === "hydro" && <HydroExplorer lang={lang} />}
               {activeView === "about" && <AboutPage lang={lang} onAction={handleNavAction} />}
+              {activeView === "safety" && <CheckSafety lang={lang} onAction={handleNavAction} />}
 
               {activeView !== "overview" &&
                 activeView !== "login" &&
                 activeView !== "intelligence" &&
                 activeView !== "hydro" &&
+                activeView !== "safety" &&
                 activeView !== "about" && (
                   <section className={`w-full mx-auto py-2 sm:py-3 space-y-2 sm:space-y-3 ${activeView === "rescue" ? "max-w-[1840px] px-2 sm:px-3 lg:px-4" : activeView === "map" ? "max-w-[1360px] px-4 sm:px-6 md:px-8 lg:px-10" : "max-w-[1360px] px-3 sm:px-6 md:px-8"}`}>
                     {/* Page Header & Global Context Controls (hidden on Forecast & Early Warnings to avoid duplicate titles with the section header) */}

@@ -26,6 +26,7 @@ export type CitizenView =
   | "rescue"
   | "contacts"
   | "intelligence"
+  | "safety"
   | "login";
 
 interface SideDashboardProps {

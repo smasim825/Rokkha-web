@@ -3,6 +3,8 @@ import secrets
 from datetime import timedelta
 
 from app.modules.geospatial.service import district_by_pcode, find_district, place_name
+from pymongo.errors import DuplicateKeyError
+
 from app.modules.rescue import repository
 
 
@@ -239,7 +241,11 @@ def for_viewer(request: dict, viewer: dict) -> dict:
         (request.get("team") or {}).get("id") == team_id
         or any(t["id"] == team_id for t in request.get("support_teams", []))
     )
-    allowed = viewer["role"] == "admin" or involved
+    # A one-click demo account never sees a real person's details, even if its team holds the
+    # request (possible for requests accepted before demo accounts were refused on /sos actions).
+    from app.modules.accounts.service import is_demo
+    demo_viewer = is_demo(viewer)
+    allowed = not demo_viewer and (viewer["role"] == "admin" or involved)
 
     shown = dict(request)
     shown["contact_hidden"] = not allowed and bool(request.get("contact_name") or request.get("contact_phone"))
@@ -247,6 +253,11 @@ def for_viewer(request: dict, viewer: dict) -> dict:
     if not allowed:
         shown["contact_name"] = None
         shown["contact_phone"] = None
+
+    if demo_viewer:  # free text the person wrote may name them or their address
+        shown["note"] = None
+        shown["ai_summary"] = None
+        shown["message_to_sender"] = None
 
     return shown
 
@@ -320,17 +331,29 @@ async def accept_for_team(request_id: str, team: dict, actor: dict) -> dict:
     """Make `team` the primary team of an available request (atomic). Raw request back."""
 
     team = _team_ref(team)
-    await _get(request_id)  # 404 if the request does not exist
+    request = await _get(request_id)  # 404 if the request does not exist
     moment = repository.now()
 
-    result = await repository.change_request(
-        request_id,
-        {"status": "available"},
-        {
-            "$set": {"status": "accepted", "team": team, "updated_at": moment, "support_request": None},
-            "$push": {"history": _step("accepted", "accepted", moment, team, actor)},
-        },
-    )
+    # One active request per team. This read also covers requests taken before the rule existed (they carry
+    # no active_team_id); the unique index on active_team_id below makes two simultaneous accepts safe.
+    held = await repository.active_request_of_team(team["id"], ACTIVE)
+    if held is not None and held["id"] != request_id:
+        raise NotAllowed(request, f"{team['name']} is already responding to another request "
+                                  f"({held.get('reference') or 'open request'}). Finish or release it first.")
+
+    try:
+        result = await repository.change_request(
+            request_id,
+            {"status": "available"},
+            {
+                "$set": {"status": "accepted", "team": team, "active_team_id": team["id"], "updated_at": moment,
+                         "support_request": None},
+                "$push": {"history": _step("accepted", "accepted", moment, team, actor)},
+            },
+        )
+    except DuplicateKeyError:
+        raise NotAllowed(await _get(request_id), f"{team['name']} is already responding to another request. "
+                                                 "Finish or release it first.")
 
     if result is None:
         latest = await _get(request_id)
@@ -373,14 +396,17 @@ async def progress_for_team(request_id: str, team: dict, actor: dict, status: st
     if message is not None:
         changes["message_to_sender"] = message.strip() or None
 
+    update: dict = {"$set": changes, "$push": {"history": _step(status, status, moment, team, actor, note=message)}}
+
     if status == "completed":
         changes["outcome"] = outcome
         changes["support_request"] = None
+        update["$unset"] = {"active_team_id": ""}  # the team is free again
 
     result = await repository.change_request(
         request_id,
         {"status": {"$in": allowed_from}, "team.id": team["id"]},
-        {"$set": changes, "$push": {"history": _step(status, status, moment, team, actor, note=message)}},
+        update,
     )
 
     return await _changed_or_conflict(request_id, result, "The request changed in the meantime.")
@@ -401,6 +427,7 @@ async def undo_progress_for_team(request_id: str, team: dict, status: str, previ
 
     if status == "completed":
         changes["outcome"] = None
+        changes["active_team_id"] = team["id"]  # active again: the team holds it again
 
     return await repository.change_request(
         request_id,
@@ -472,6 +499,7 @@ async def release_for_team(request_id: str, team: dict, actor: dict, reason: str
         {
             "$set": {"status": "available", "team": None, "support_teams": [], "support_request": None,
                      "updated_at": moment},
+            "$unset": {"active_team_id": ""},
             "$push": {"releases": record,
                       "history": _step("released", "available", moment, team, actor, reason, note)},
         },
@@ -560,6 +588,7 @@ async def _cancel(request: dict, event: str, viewer: dict | None, reason: str | 
         {"status": {"$in": OPEN}},
         {
             "$set": {"status": "cancelled", "updated_at": moment, "support_request": None},
+            "$unset": {"active_team_id": ""},
             "$push": {"history": _step(event, "cancelled", moment, request.get("team"), viewer, reason, note)},
         },
     )

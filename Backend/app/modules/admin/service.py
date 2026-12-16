@@ -411,7 +411,8 @@ async def system_health() -> dict:
             "paused_for_budget_last_7_days": await runs.count_documents({"status": "paused_budget", "started_at": {"$gte": week}}),
             "completed_last_7_days": await runs.count_documents({"status": "completed", "started_at": {"$gte": week}}),
         },
-        "public_read_only": bool(getattr(settings, "PUBLIC_READ_ONLY", False)),
+        "public_read_only": bool(getattr(settings, "PUBLIC_READ_ONLY", True)),
+        "public_read_only_source": getattr(settings, "PUBLIC_READ_ONLY_SOURCE", ""),
         "application_errors": {"available": False, "note": "Application errors are not stored by Rokkha yet (no error tracker is connected)."},
     }
 

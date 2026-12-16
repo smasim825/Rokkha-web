@@ -10,6 +10,7 @@ import { CAVEAT, EVENT_WORD, NOT_OFFICIAL, NOT_PUBLISHED_SEASON, STATUS_WORD, da
 import { addDays, dhakaToday, formatDay } from "@/lib/dates";
 import { chanceText } from "@/lib/dataStatus";
 import { LEVELS, levelFromAlert } from "@/lib/levels";
+import { ACTIONS } from "@/lib/safetyResult";
 import { toBnNum } from "@/lib/translations";
 import { getEvidenceDistricts, type EvidenceDistrict } from "@/services/evidence";
 import { DistrictEvidence } from "../evidence/DistrictEvidence";
@@ -100,6 +101,10 @@ export function StoredAlerts({ bn, onOpenReport, onUseScenario }: Props) {
     const status = life ? STATUS_WORD[life.status] : null;
     const chance = chanceText(a.probability, bn);
     const assets = a.assets_at_risk?.total?.assets ?? 0;
+    // History is loaded separately: when it is not (yet) there, nothing about changes is claimed.
+    const events = hist?.kind === "ok" ? hist.data.events.filter((e) => e.alert_id === a.alert_id) : null;
+    const last = events && events.length > 0 ? events[events.length - 1] : null;
+    const actions = life?.publishable ? ACTIONS[a.level === "alert" ? "danger" : "get_ready"] : null;
     return (
       <li key={a.alert_id} className="rounded-2xl border border-rk-line bg-white p-4" style={life?.publishable ? { borderLeft: `6px solid ${lv.color}` } : undefined}>
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -120,9 +125,28 @@ export function StoredAlerts({ bn, onOpenReport, onUseScenario }: Props) {
         )}
         {life?.caveats.map((c) => <p key={c} className="mt-2 text-[13px] text-rk-muted">{CAVEAT[c]?.[lang] ?? c}</p>)}
         <p className="mt-2 text-[13px] font-semibold text-rk-forest">{a.official ? "" : NOT_OFFICIAL[lang]}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5" data-testid={`alert-basis-${a.district.pcode}`}>
+          <span className="rounded-full bg-rk-secondary px-2.5 py-0.5 text-[12px] font-bold text-rk-forest">{tr("Forecast, not an observation", "পূর্বাভাস, পর্যবেক্ষণ নয়")}</span>
+          <span className="rounded-full bg-rk-secondary px-2.5 py-0.5 text-[12px] font-bold text-rk-forest">{tr("Model estimate, district-wide", "মডেলের অনুমান, পুরো জেলার")}</span>
+          {last && (last.change === "escalated" || last.change === "created") && <span className="rounded-full bg-rk-warning-soft px-2.5 py-0.5 text-[12px] font-bold text-rk-warning" data-testid={`alert-change-${a.district.pcode}`}>{EVENT_WORD[last.change][lang]} · {dhakaTime(last.at, bn)}</span>}
+          {last && last.change === "de_escalated" && <span className="rounded-full bg-rk-secondary px-2.5 py-0.5 text-[12px] font-bold text-rk-forest" data-testid={`alert-change-${a.district.pcode}`}>{EVENT_WORD[last.change][lang]} · {dhakaTime(last.at, bn)}</span>}
+        </div>
+        <p className="mt-2 text-[13.5px] text-rk-ink" data-testid={`alert-why-${a.district.pcode}`}>
+          <span className="font-bold text-rk-forest">{tr("Why it matters: ", "কেন গুরুত্বপূর্ণ: ")}</span>
+          {assets > 0
+            ? tr(`${assets} registered ${assets === 1 ? "place is" : "places are"} in this district (shelters, clinics, schools and similar). The estimate is for the whole district, not for any one of them.`, `এই জেলায় ${num(assets)}টি নিবন্ধিত স্থান আছে (আশ্রয়কেন্দ্র, ক্লিনিক, স্কুল ইত্যাদি)। অনুমান পুরো জেলার জন্য, এদের কোনো একটির জন্য নয়।`)
+            : tr("No registered place in this district is listed here. That does not mean none exist.", "এই জেলার কোনো নিবন্ধিত স্থান এখানে নেই। এর মানে এই নয় যে কিছু নেই।")}
+        </p>
+        {actions && (
+          <div className="mt-2" data-testid={`alert-actions-${a.district.pcode}`}>
+            <p className="text-[13.5px] font-bold text-rk-forest">{tr("What you can do", "আপনি কী করতে পারেন")}</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13.5px] text-rk-ink">{actions.map((x) => <li key={x.en}>{x[lang]}</li>)}</ul>
+          </div>
+        )}
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12.5px] text-rk-ink sm:grid-cols-4">
           {life && <div><dt className="font-bold text-rk-forest">{tr("Valid", "প্রযোজ্য")}</dt><dd>{tr("whole day, Bangladesh time", "পুরো দিন, বাংলাদেশ সময়")}</dd></div>}
           <div><dt className="font-bold text-rk-forest">{tr("Issued", "প্রকাশ")}</dt><dd>{dhakaTime(a.issued_at, bn)}</dd></div>
+          <div><dt className="font-bold text-rk-forest">{tr("Last changed", "সর্বশেষ পরিবর্তন")}</dt><dd data-testid={`alert-updated-${a.district.pcode}`}>{events === null ? tr("Loading…", "লোড হচ্ছে…") : last ? dhakaTime(last.at, bn) : tr("Not changed since issued", "প্রকাশের পর বদলায়নি")}</dd></div>
           <div><dt className="font-bold text-rk-forest">{tr("Registered assets", "নিবন্ধিত সম্পদ")}</dt><dd>{num(assets)}</dd></div>
           <div className="col-span-2 sm:col-span-1"><dt className="font-bold text-rk-forest">{tr("Source", "সূত্র")}</dt><dd>{a.source} · {a.model_version}</dd></div>
         </dl>

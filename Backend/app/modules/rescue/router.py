@@ -1,6 +1,6 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
 
-from app.modules.accounts.router import current_user, optional_user, refuse_demo, require_real_admin, require_role
+from app.modules.accounts.router import current_user, optional_user, require_real_admin, require_real_rescuer, require_role
 from app.modules.operations import snapshot
 from app.modules.rescue import service, summary
 from app.modules.admin import audit
@@ -29,6 +29,8 @@ router = APIRouter(
 )
 
 rescuers = require_role("rescuer", "admin")
+# Every action on a request: no demo account (403), whatever the request id (no hint whether it exists).
+real_rescuers = require_real_rescuer()
 admins = require_role("admin")
 real_admins = require_real_admin()
 
@@ -186,24 +188,21 @@ async def board(
 
 
 @router.post("/{request_id}/accept", response_model=SosResponse)
-async def accept(request_id: str, rescuer: dict = Depends(rescuers)):
+async def accept(request_id: str, rescuer: dict = Depends(real_rescuers)):
 
     # Atomic: when two teams accept at the same moment, one gets 200, the other 409.
     return await _run(service.accept(request_id, rescuer))
 
 
 @router.post("/{request_id}/progress", response_model=SosResponse)
-async def progress(request_id: str, data: SosProgress, rescuer: dict = Depends(rescuers)):
+async def progress(request_id: str, data: SosProgress, rescuer: dict = Depends(real_rescuers)):
 
     outcome = data.outcome.model_dump() if data.outcome else None
     return await _run(service.progress(request_id, rescuer, data.status, data.message_to_sender, outcome))
 
 
 @router.post("/{request_id}/release", response_model=SosResponse)
-async def release(request_id: str, data: SosRelease, rescuer: dict = Depends(rescuers)):
-
-    if rescuer["role"] == "admin":
-        await refuse_demo(rescuer, "real admin")
+async def release(request_id: str, data: SosRelease, rescuer: dict = Depends(real_rescuers)):
 
     released = await _run(service.release(request_id, rescuer, data.reason, data.note))
     if rescuer["role"] == "admin":
@@ -214,13 +213,13 @@ async def release(request_id: str, data: SosRelease, rescuer: dict = Depends(res
 
 
 @router.post("/{request_id}/support-request", response_model=SosResponse)
-async def ask_support(request_id: str, data: SosSupportRequest, rescuer: dict = Depends(rescuers)):
+async def ask_support(request_id: str, data: SosSupportRequest, rescuer: dict = Depends(real_rescuers)):
 
     return await _run(service.ask_support(request_id, rescuer, data.note))
 
 
 @router.post("/{request_id}/support", response_model=SosResponse)
-async def join_support(request_id: str, rescuer: dict = Depends(rescuers)):
+async def join_support(request_id: str, rescuer: dict = Depends(real_rescuers)):
 
     return await _run(service.join_support(request_id, rescuer))
 

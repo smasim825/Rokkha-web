@@ -56,7 +56,8 @@ async def alerts_for(target: date, min_level: str) -> dict | None:
 
     flagged = sorted(
         (p for p in stored["predictions"] if p["alert_level"] in wanted),
-        key=lambda p: -p["probability"],
+        # Most serious level first, then the higher chance, then by name so equal chances keep one stable order.
+        key=lambda p: (LEVELS.index(p["alert_level"]), -p["probability"], p["name"]),
     )
 
     alerts = []

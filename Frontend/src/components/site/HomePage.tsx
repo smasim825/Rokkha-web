@@ -237,12 +237,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
           <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {kinds.map((x) => (
-              <div key={x.k} className="flex gap-3">
-                <span className={`mt-1 h-auto w-1 shrink-0 self-stretch rounded-full ${x.bar}`} aria-hidden="true" />
-                <div>
-                  <dt className="text-rk-heading font-extrabold text-rk-forest">{isBn ? x.bn : x.en}</dt>
-                  <dd className="mt-1 text-rk-small text-rk-ink">{isBn ? x.db : x.d}</dd>
-                </div>
+              // A dl group may hold only dt and dd: the colour bar sits inside the dt, placed against the group.
+              <div key={x.k} className="relative pl-4">
+                <dt className="text-rk-heading font-extrabold text-rk-forest">
+                  <span className={`absolute bottom-0 left-0 top-1 w-1 rounded-full ${x.bar}`} aria-hidden="true" />
+                  {isBn ? x.bn : x.en}
+                </dt>
+                <dd className="mt-1 text-rk-small text-rk-ink">{isBn ? x.db : x.d}</dd>
               </div>
             ))}
           </dl>

@@ -53,7 +53,7 @@ test("history comes from the history API; an empty history says nothing changed"
   await open(page, "en", { list: () => ({ status: 200, body: LIST([ALERT()]) }), history: { target_date: "2024-08-22", predictions_stored: true, issued_at: null, count: 1, events: [EVENT] } });
   await page.getByText("How these alerts changed").click();
   await expect(page.getByText("Feni rose from Get ready to Danger.")).toBeVisible();
-  await expect(page.getByText("Raised higher")).toBeVisible();
+  await expect(page.getByTestId("alert-history").getByText("Raised higher")).toBeVisible();   // the card shows the same word as a badge, so scope to the history list
 });
 
 test("no stored forecast is missing information, not low risk, and offers the labelled simulation", async ({ page }) => {

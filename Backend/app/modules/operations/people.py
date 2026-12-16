@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from app.modules.operations import coverage, demo_world, geo
+from app.modules.operations import access, coverage, demo_world, geo
 from app.modules.rescue import service as rescue_service
 from app.modules.rescue.schemas import Place
 
@@ -53,7 +53,7 @@ def real(request: dict, now: datetime) -> dict | None:
 
 def real_details(request: dict, user: dict, kind: str) -> dict:
 
-    if kind == "demo_moderator":  # anonymous pins only (6.6)
+    if kind == "demo_moderator" or access.is_demo(user):  # anonymous pins only (6.6), demo rescuers too
         return {}
 
     shown = rescue_service.for_viewer(request, user)  # contact details only for the teams on it, and moderators

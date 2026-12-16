@@ -151,3 +151,27 @@ def test_review_shows_the_m05_forecast_rain_study_as_research_only(client):
     if study["outcome"] != "A":
         assert not all(study["criteria"].values())
     assert review["model_version"] == "xgb-2026-11-11-60d30b1a"
+
+
+def test_alerts_are_ordered_by_level_then_chance_then_name(monkeypatch):
+    """Synthetic predictions (not real districts): equal chances must keep one stable order, and a danger always precedes a get-ready."""
+    import asyncio
+    from app.modules.alerts import service
+
+    def p(pcode, name, level, prob):
+        return {"pcode": pcode, "name": name, "division": "D", "target_date": "2024-08-22", "alert_level": level, "probability": prob,
+                "issued_at": "2024-08-21T00:00:00Z", "model_version": "m", "status": "predicted", "recent_rain_days": 0}
+
+    stored = {"target_date": "2024-08-22", "model_version": "m", "issued_at": "2024-08-21T00:00:00Z", "count_predicted": 5, "alert_thresholds": {},
+              "predictions": [p("2", "Zeta", "watch", 0.30), p("3", "Beta", "alert", 0.40), p("4", "Alpha", "alert", 0.40), p("1", "Gamma", "watch", 0.30), p("5", "Quiet", "none", 0.01)]}
+
+    async def fake_stored(_target):
+        return stored
+
+    async def fake_exposure(**_kw):
+        return {"summary": {"total": {"assets": 0}, "with_observed_flooding": {}, "with_modelled_hazard_10yr": {}}, "assets": []}
+
+    monkeypatch.setattr(service, "stored_predictions", fake_stored)
+    monkeypatch.setattr(service, "exposure_report", fake_exposure)
+    out = asyncio.run(service.alerts_for(date(2024, 8, 22), "watch"))
+    assert [a["district"]["name"] for a in out["alerts"]] == ["Alpha", "Beta", "Gamma", "Zeta"]

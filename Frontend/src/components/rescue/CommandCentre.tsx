@@ -514,7 +514,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
           />
         </div>
         <div className="flex justify-center pr-12">
-          <FocusBar focus={focus} bn={bn} waiting={focusWaiting.waiting} red={focusWaiting.red} onExit={() => mapRef.current?.focusDistrict(null)} />
+          <FocusBar focus={focus} bn={bn} waiting={focusWaiting.waiting} red={focusWaiting.red} demo={kind === "demo_moderator"} onExit={() => mapRef.current?.focusDistrict(null)} />
         </div>
         </div>
         {(hint || notice) && (

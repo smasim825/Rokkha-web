@@ -2,6 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import {
+  BarChart3,
   ChevronDown,
   FileText,
   House,
@@ -13,6 +14,7 @@ import {
   Menu,
   Phone,
   ShieldCheck,
+  Waves,
   X,
 } from "lucide-react";
 import type { CitizenView } from "../SideDashboard";
@@ -39,10 +41,14 @@ type DropdownItem = {
   desc?: Words;
   icon?: React.ElementType;
   action: NavAction;
+  /** Only in the desktop "More" menu below 1536 px, where its own top-level link is folded away. */
+  foldedCopy?: boolean;
 };
 
 type NavSection = {
   id: string;
+  /** Desktop: own link only from 1536 px (below it the row overflowed by up to 90 px); "More" holds a copy. */
+  wideOnly?: boolean;
   label: Words;
   action?: NavAction;
   children?: DropdownItem[];
@@ -51,15 +57,17 @@ type NavSection = {
 function sectionsFor(): NavSection[] {
   return [
     { id: "home", label: { en: "Home", bn: "হোম" }, action: { kind: "view", view: "overview" } },
-    { id: "safety", label: { en: "Check your safety", bn: "আপনার এলাকার ঝুঁকি দেখুন" }, action: { kind: "view", view: "map" } },
+    { id: "safety", label: { en: "Check your safety", bn: "আপনার এলাকার ঝুঁকি দেখুন" }, action: { kind: "view", view: "safety" } },
     { id: "warnings", label: { en: "Current warnings", bn: "বর্তমান সতর্কতা" }, action: { kind: "view", view: "alerts" } },
     { id: "shelters", label: { en: "Shelters", bn: "আশ্রয়কেন্দ্র" }, action: { kind: "view", view: "shelters" } },
-    { id: "hydro", label: { en: "Rain & rivers", bn: "বৃষ্টি ও নদী" }, action: { kind: "view", view: "hydro" } },
-    { id: "intelligence", label: { en: "AI performance", bn: "এআই পূর্বাভাসের নির্ভুলতা" }, action: { kind: "view", view: "intelligence" } },
+    { id: "hydro", wideOnly: true, label: { en: "Rain & rivers", bn: "বৃষ্টি ও নদী" }, action: { kind: "view", view: "hydro" } },
+    { id: "intelligence", wideOnly: true, label: { en: "AI performance", bn: "এআই পূর্বাভাসের নির্ভুলতা" }, action: { kind: "view", view: "intelligence" } },
     {
       id: "more",
       label: { en: "More", bn: "আরও" },
       children: [
+        { id: "hydro-folded", foldedCopy: true, label: { en: "Rain & rivers", bn: "বৃষ্টি ও নদী" }, desc: { en: "Rain, river flow and satellite data", bn: "বৃষ্টি, নদীপ্রবাহ ও স্যাটেলাইট তথ্য" }, icon: Waves, action: { kind: "view", view: "hydro" } },
+        { id: "intelligence-folded", foldedCopy: true, label: { en: "AI performance", bn: "এআই পূর্বাভাসের নির্ভুলতা" }, desc: { en: "How well the forecast model has done", bn: "পূর্বাভাস মডেল কতটা ভালো করেছে" }, icon: BarChart3, action: { kind: "view", view: "intelligence" } },
         { id: "contacts", label: { en: "Emergency contacts", bn: "জরুরি যোগাযোগ নম্বর" }, desc: { en: "Verified rescue and relief helplines", bn: "যাচাই করা উদ্ধার ও ত্রাণ হটলাইন" }, icon: Phone, action: { kind: "view", view: "contacts" } },
         { id: "about", label: { en: "About Rokkha", bn: "রক্ষা সম্পর্কে" }, desc: { en: "Who built it, what works, what does not yet", bn: "কারা বানিয়েছে, কী কাজ করে, কী এখনও করে না" }, icon: Info, action: { kind: "view", view: "about" } },
       ],
@@ -110,7 +118,7 @@ const DesktopSection: React.FC<{
     return (
       <button
         type="button"
-        className={base}
+        className={section.wideOnly ? `${base} !hidden 2xl:!inline-flex` : base}
         aria-current={active ? "page" : undefined}
         onClick={() => section.action && onAction(section.action)}
       >
@@ -149,7 +157,7 @@ const DesktopSection: React.FC<{
                     setOpen(false);
                     onAction(child.action);
                   }}
-                  className={`flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition-colors ${
+                  className={`${child.foldedCopy ? "2xl:hidden " : ""}flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition-colors ${
                     isChildActive
                       ? "bg-rk-brand-soft text-rk-brand-strong"
                       : "hover:bg-rk-secondary text-rk-forest"
@@ -439,7 +447,7 @@ export const SiteHeader: React.FC<{
                     {tr(section.label)}
                   </p>
                   <div className="mt-1 space-y-1 pl-1">
-                    {section.children.map((child) => {
+                    {section.children.filter((child) => !child.foldedCopy).map((child) => {
                       const isChildActive = child.action.kind === "view" && child.action.view === activeView;
                       const Icon = child.icon;
                       return (

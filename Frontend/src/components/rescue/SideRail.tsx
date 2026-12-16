@@ -33,7 +33,12 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
     { key: "teams_active" as const, label: tr("teams active", "দল কাজে"), color: STATE_COLOR.green, Icon: ShieldAlert },
   ];
   return (
-    <section aria-label={tr("Live numbers", "লাইভ সংখ্যা")} className="border-b border-rk-line px-3 py-3">
+    <section aria-label={demoOnly ? tr("Simulated demo numbers", "সিমুলেটেড ডেমো সংখ্যা") : tr("Live numbers", "লাইভ সংখ্যা")} className="border-b border-rk-line px-3 py-3">
+      {demoOnly && (
+        <p data-testid="demo-counts-label" className="mb-2 inline-flex items-center rounded-full bg-rk-warning-soft px-2 py-0.5 text-[11px] font-bold text-rk-warning">
+          {tr("Simulated demo data, not real requests", "সিমুলেটেড ডেমো তথ্য, আসল অনুরোধ নয়")}
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-2">
         {items.map((it) => {
           const v = counts?.[it.key];

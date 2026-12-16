@@ -99,6 +99,29 @@ async def refuse_demo(user: dict, what: str) -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=DEMO_REFUSED)
 
 
+DEMO_REAL_SOS_REFUSED = "Demo accounts cannot act on real help requests. Try the simulated requests in the Command centre."
+
+
+def require_real_rescuer():
+
+    # Like require_role("rescuer", "admin"), but no one-click demo account: real SOS requests
+    # (every request in /sos is real; the simulated ones live in the demo world) are never
+    # accepted, moved, released or supported by a demo identity.
+    rescuer_or_admin = require_role("rescuer", "admin")
+
+    async def check(user: dict = Depends(rescuer_or_admin)) -> dict:
+
+        if service.is_demo(user):
+            from app.modules.admin import audit
+            await audit.record(user, "permission_denied", result="denied",
+                               details={"required": "real rescuer", "why": "demo account"})
+            detail = DEMO_REFUSED if user["role"] == "admin" else DEMO_REAL_SOS_REFUSED
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+        return user
+
+    return check
+
+
 def require_real_admin():
 
     # Like require_role("admin"), but the demo moderator is refused too.

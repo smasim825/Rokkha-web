@@ -568,6 +568,55 @@ its thresholds (Watch 0.1818, Alert 0.375), a river classification, or any model
   chip in the rescue district panel.
 - Tests: `tests/test_m06_spatial.py` (58), `tests/unit/spatialText.spec.ts`, `tests/e2e/geography.spec.ts`.
 
+**Milestone 07 (alerts, rescue, shelters, Check Safety).** An audit first, then only what the evidence justified.
+- *Alerts*: the lifecycle (`active|withheld|expired`, audit trail in `/alerts/history`) was already sound; stored alerts had no duplicates and were in order.
+  One real gap fixed: ordering used only the chance, so equal chances had no stable order. `alerts_for` now sorts by level, then chance, then name
+  (`tests/test_alert_lifecycle.py`). No threshold, model or lifecycle rule changed. Each alert card now says what is expected, why it matters, what to do
+  (only while the alert is active), that it is a forecast and not an observation, and when it last changed (from the history already served).
+- *Rescue*: audited, not changed. Every board transition is one atomic conditional update (`repository.change_request`), progress steps cannot be skipped
+  or reversed, only the primary team may progress a request, and assignments are protected by unique indexes (one active assignment per team and per group).
+  **Finding, not changed (needs an operator decision):** the board's direct `POST /sos/{id}/accept` does not stop a team that is already responding from
+  accepting a second request (probe: both returned 200). The assignment path forbids this. Blocking it could stop a team helping two neighbouring families,
+  so it is left as is and listed for a decision.
+- *Shelters*: the data is an unverified OpenStreetMap snapshot (no capacity, status or contact). The page already said so; it now also says Rokkha does not
+  know whether a place is open, occupied or has space. No shelter subsystem was built: `docs/SHELTER_VERIFICATION_MODEL.md` lists the data needed first.
+- *Check Safety*: new page `/safety` (nav "Check your safety", previously a link to the map). It reads the same `GET /evidence/districts/{pcode}` the Alerts page
+  reads and adds no calculation of its own (`lib/safetyResult.ts`, pure and unit-tested). Results: danger, get ready, observed flooding, forecast not current,
+  no significant risk detected, uncertain, cannot say. "No significant risk detected" is never "safe", and is only said with a forecast on a current in-season day
+  and complete recent data; otherwise the result is "uncertain" or "cannot say". A satellite pass that saw flood water is shown even when the forecast is low.
+  The position is matched to a district in the browser and is not sent anywhere.
+- Tests: `tests/e2e/check-safety.spec.ts`, `tests/unit/safetyResult.spec.ts`.
+
+**Milestone 07.6 (remediation of the M07.5 audit).** Fixes, each with regression tests; nothing about the model changed.
+
+- **Demo accounts never act on a real request (F-01).** Every request in `/sos` is a real person's; the simulated
+  people live in the demo world. `POST /sos/{id}/accept`, `/progress`, `/release`, `/support-request` and `/support`
+  now refuse any one-click demo account with **403** (`require_real_rescuer`, audited as `permission_denied`), before
+  the request is even looked up, so the answer never says whether a request exists. A demo account still opens the
+  board and the Command centre without an email: real requests appear without name, phone, note, AI summary or
+  message (`rescue.service.for_viewer`, also for a request the demo team already held), as anonymous pins in
+  `/ops/state`, and the assistant only describes the demo world to it. Real rescuers keep every permission.
+  Tests: `tests/test_demo_real_sos_boundary.py`. The hosted server ran the old code: check whether its demo team
+  still holds a real request and release it as a real admin.
+- **One active request per team (F-08).** A team is the primary team on at most one request in `accepted`,
+  `en_route`, `arrived` or `in_progress`, on both paths that give a team a request (the board's accept and a
+  moderator's order). A second accept answers **409** ("…is already responding to another request. Finish or
+  release it first."). Atomic: each active request carries an internal `active_team_id` (never in any answer)
+  under the partial unique index `active_team_unique`; release, completion, cancellation and an admin's close
+  remove it. A read also catches requests taken before the rule. A moderator re-ordering a team now releases the
+  old request before claiming the new one. Supporting another team's request does not count. Tests:
+  `tests/test_team_one_active_request.py` (including 6 simultaneous accepts: exactly one succeeds).
+- **Secure default for `PUBLIC_READ_ONLY` (F-12).** Explicit `true`/`false` (also `1`/`0`, `yes`/`no`, `on`/`off`)
+  is honoured. Missing or empty: **off** only when every MongoDB host is `localhost`/`127.0.0.1`/`::1` and the
+  `RENDER` variable is absent (a developer's machine, the test suite); otherwise **on**. Any other value: **on**.
+  The deciding rule is printed at startup (`PUBLIC_READ_ONLY=… (…)`) and returned as `public_read_only_source` in
+  the admin overview. Tests: `tests/test_read_only_defaults.py`.
+- **Satellite observation test (F-18).** `test_rows_are_valid_shares_in_date_order` failed because the daily update
+  fetches passes for all twelve months since it began (`scripts/daily_update.py`, `--months 1-12`), while the test
+  still required April–November for every row. The data was right; the check was older than that change. It now
+  requires the season only for the model's years (to 2025) and checks every row's month against the file's own
+  `months` list. No data or behaviour changed.
+
 **Configuration errors no longer echo values.** `Settings` sets `hide_input_in_errors=True`: a missing or invalid setting
 names the field but never prints other values such as API keys (`tests/test_config_secrets.py`).
 
@@ -1235,8 +1284,9 @@ When contributing:
 - Never commit `.env` or secrets.
 - Update this README when behaviour changes.
 
-On a developer's machine every endpoint is open. On the public server `PUBLIC_READ_ONLY=true` switches the
-data-changing endpoints off or makes them admin-only (see "Hosting on Render"). There is no general rate
+On a developer's machine (local database, no `RENDER` variable) every endpoint is open. Anywhere else, and on the
+public server (`PUBLIC_READ_ONLY=true`), the data-changing endpoints are off or admin-only (see "Hosting on Render"
+and Milestone 07.6: a missing or unreadable setting no longer opens them). There is no general rate
 limiting yet.
 
 **Climate Shield (Rokkha) — building toward reliable flood-risk intelligence for Bangladesh.**

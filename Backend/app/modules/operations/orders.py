@@ -293,14 +293,15 @@ async def send(team_id: str, target: dict, route: list | None, distance_m: float
     new_sos = target["ref"] if target["kind"] == "sos" else None
 
     try:
+        # Sent somewhere else before reaching the old SOS: put that one back on the board FIRST, because a
+        # team holds one active request at a time (F-08). If the new claim then fails, the undo takes it back.
+        if previous and previous != new_sos:
+            await _release_before_arrival(previous, team, actor, "other", "sent elsewhere by moderator", undo)
         if new_sos and as_support:
             await rescue_service.join_support_for_team(new_sos, team, actor)
             undo.append(partial(rescue_service.leave_support_for_team, new_sos, team))
         elif new_sos:
             await _claim(new_sos, team, actor, undo)
-        # Sent somewhere else before reaching the old SOS: put that one back on the board.
-        if previous and previous != new_sos:
-            await _release_before_arrival(previous, team, actor, "other", "sent elsewhere by moderator", undo)
     except Exception as error:
         raise await _undone(error, undo) from error
 

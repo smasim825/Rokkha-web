@@ -457,7 +457,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
         {/* Source & count summary */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-rk-muted">
           <span>
-            {tr("From an OpenStreetMap snapshot (© contributors), not checked on the ground. A hospital, clinic or school is not necessarily an evacuation shelter. Emergency:", "ওপেনস্ট্রিটম্যাপের একটি স্ন্যাপশট (© contributors) থেকে, মাঠপর্যায়ে যাচাই হয়নি। হাসপাতাল, ক্লিনিক বা স্কুল মানেই উদ্ধার-আশ্রয়কেন্দ্র নয়। জরুরি:")}{" "}
+            {tr("From an OpenStreetMap snapshot (© contributors), not checked on the ground. A hospital, clinic or school is not necessarily an evacuation shelter. Rokkha does not know whether a place is open, how many people are inside, or whether it has space, and has no contact details for it. Emergency:", "ওপেনস্ট্রিটম্যাপের একটি স্ন্যাপশট (© contributors) থেকে, মাঠপর্যায়ে যাচাই হয়নি। হাসপাতাল, ক্লিনিক বা স্কুল মানেই উদ্ধার-আশ্রয়কেন্দ্র নয়। কোনো জায়গা খোলা আছে কি না, ভেতরে কতজন আছে বা জায়গা আছে কি না তা রক্ষা জানে না, এবং কোনো যোগাযোগের তথ্যও নেই। জরুরি:")}{" "}
             <a href="tel:999" className="font-bold text-rk-forest hover:underline">{num(999)}</a>
           </span>
           {filteredAssets.length > 0 && (

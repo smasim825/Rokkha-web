@@ -32,8 +32,7 @@ def _pct(p) -> str:
 
 async def build(user: dict) -> tuple[str, dict]:
     """(the labelled context text, a small description of what it holds for the screen)."""
-    kind = access.viewer_kind(user)
-    demo_only = kind == "demo_moderator"  # sees only the demo world; real requests are anonymous pins for it
+    demo_only = access.is_demo(user)  # any demo account sees only the demo world; real requests are anonymous pins
     now = datetime.now(timezone.utc)
     lines: list[str] = []
     meta = {"generated_at": now.isoformat(timespec="seconds"), "sections": []}

@@ -1,4 +1,24 @@
+import os
+import re
+
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_TRUE = {"true", "1", "yes", "on"}
+_FALSE = {"false", "0", "no", "off"}
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def _database_is_local(uri: str) -> bool:
+
+    # mongodb://[user:pass@]host[:port][,host...]/... with every host on this machine. mongodb+srv:// is
+    # always a remote cluster (Atlas). Anything unreadable counts as not local.
+    match = re.match(r"^mongodb://(?:[^@/]*@)?([^/?]+)", uri or "")
+    if not match:
+        return False
+    hosts = [h.strip() for h in match.group(1).split(",")]
+    names = [h[1:h.index("]")] if h.startswith("[") and "]" in h else h.rsplit(":", 1)[0] for h in hosts]
+    return bool(names) and all(name in _LOCAL_HOSTS for name in names)
 
 
 class Settings(BaseSettings):
@@ -36,7 +56,13 @@ class Settings(BaseSettings):
     # are then refused with 403; reading, the point checks and user
     # accounts keep working. Until admin logins exist, this is what stops a
     # stranger from deleting assets or using up the Open-Meteo call budget.
-    PUBLIC_READ_ONLY: bool = False
+    #
+    # Secure by default (M07.6 F-12): when the setting is missing it is ON, unless this is clearly a developer's
+    # machine (every database host is localhost and the RENDER variable that Render sets is absent). A value
+    # that cannot be read as true/false also turns it ON. Only an explicit "false" opens writes elsewhere.
+    # PUBLIC_READ_ONLY_SOURCE says which rule decided (shown in the admin overview and the startup log).
+    PUBLIC_READ_ONLY: bool | None = None
+    PUBLIC_READ_ONLY_SOURCE: str = ""
 
     # River and basin geometry from HydroSHEDS may only be served publicly once the licence question in
     # data/hydro/LICENSE_REVIEW.md is settled. Off by default; attributes and topology are not affected.
@@ -61,6 +87,51 @@ class Settings(BaseSettings):
     # Road distances for rescue recommendations (OSRM table API); off in tests.
     OPS_ROAD_ROUTING: bool = True
     OPS_ROUTER_URL: str = "https://router.project-osrm.org"
+
+    @field_validator("PUBLIC_READ_ONLY", mode="before")
+    @classmethod
+    def _read_only_value(cls, value):
+
+        if value is None or isinstance(value, bool):
+            return value
+        text = str(value).strip().lower()
+        if text in _TRUE:
+            return True
+        if text in _FALSE:
+            return False
+        if text == "":
+            return None
+        return None  # unreadable: _keep_invalid_marker already recorded it, and _resolve_read_only fails closed
+
+    @model_validator(mode="before")
+    @classmethod
+    def _keep_invalid_marker(cls, data):
+
+        # Let the "invalid" marker through the bool | None type check; it is resolved in _resolve_read_only.
+        if isinstance(data, dict):
+            for key in list(data):
+                if key.upper() == "PUBLIC_READ_ONLY":
+                    raw = data[key]
+                    text = str(raw).strip().lower() if raw is not None and not isinstance(raw, bool) else None
+                    if text is not None and text not in _TRUE | _FALSE | {""}:
+                        data[key] = None
+                        data["PUBLIC_READ_ONLY_SOURCE"] = "invalid value: read-only"
+        return data
+
+    @model_validator(mode="after")
+    def _resolve_read_only(self):
+
+        if self.PUBLIC_READ_ONLY_SOURCE.startswith("invalid"):
+            self.PUBLIC_READ_ONLY = True
+        elif self.PUBLIC_READ_ONLY is not None:
+            self.PUBLIC_READ_ONLY_SOURCE = "set explicitly"
+        elif _database_is_local(self.MONGODB_URI) and not os.environ.get("RENDER"):
+            self.PUBLIC_READ_ONLY = False
+            self.PUBLIC_READ_ONLY_SOURCE = "not set; local database: writes open"
+        else:
+            self.PUBLIC_READ_ONLY = True
+            self.PUBLIC_READ_ONLY_SOURCE = "not set; not a local server: read-only"
+        return self
 
     model_config = SettingsConfigDict(
         env_file=".env",

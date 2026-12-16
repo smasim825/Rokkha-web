@@ -31,6 +31,8 @@ async def lifespan(app: FastAPI):
     # Runs once when the server starts (before "yield") and once when it
     # stops (after "yield"): connect to MongoDB and create indexes, then
     # disconnect cleanly.
+    # Which rule set the write guard (never a value of any other setting).
+    print(f"PUBLIC_READ_ONLY={settings.PUBLIC_READ_ONLY} ({settings.PUBLIC_READ_ONLY_SOURCE})")
     await Database.connect()
 
     # Ingestion runs that were cut off by the last shutdown would otherwise

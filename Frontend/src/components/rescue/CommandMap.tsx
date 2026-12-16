@@ -635,7 +635,8 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         if (waiting > 0) {
           const w = document.createElement("div");
           w.style.cssText = "margin-top:2px;color:#b91c1c;font-weight:700";
-          w.textContent = b ? `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় সাহায্য দরকার` : `${waiting} ${waiting === 1 ? "person" : "people"} waiting · ${red} area${red === 1 ? "" : "s"} need help`;
+          w.textContent = (b ? `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় সাহায্য দরকার` : `${waiting} ${waiting === 1 ? "person" : "people"} waiting · ${red} area${red === 1 ? "" : "s"} need help`)
+            + (live.current.demoOnly ? (b ? " (সিমুলেটেড ডেমো)" : " (simulated demo)") : "");
           box.append(w);
         }
         const hint = document.createElement("div");
@@ -1859,7 +1860,7 @@ function MapButton({ label, onClick, children, pressed, divider, missionView, ac
 }
 
 /** Where the map is: "Bangladesh" with a hint, or "Bangladesh › Sylhet › Sunamganj" with the counts and a way back. */
-export function FocusBar({ focus, bn, waiting, red, onExit }: { focus: MapFocus | null; bn: boolean; waiting: number; red: number; onExit: () => void }) {
+export function FocusBar({ focus, bn, waiting, red, onExit, demo = false }: { focus: MapFocus | null; bn: boolean; waiting: number; red: number; onExit: () => void; demo?: boolean }) {
   const t2 = (en: string, bnText: string) => (bn ? bnText : en);
   if (!focus) {
     return (
@@ -1880,6 +1881,7 @@ export function FocusBar({ focus, bn, waiting, red, onExit }: { focus: MapFocus 
       {waiting > 0 && (
         <span className="ml-1 hidden rounded-full px-2 py-0.5 text-[11px] font-bold sm:inline" style={{ background: STATE_COLOR.red }}>
           {t2(`${waiting} ${waiting === 1 ? "person" : "people"} waiting · ${red} ${red === 1 ? "area needs" : "areas need"} help`, `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় ${STATE_TEXT.red.bn}`)}
+          {demo && t2(" (simulated demo)", " (সিমুলেটেড ডেমো)")}
         </span>
       )}
       <button type="button" onClick={onExit} className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 font-bold hover:bg-white/25" aria-label={t2("Back to all of Bangladesh", "পুরো বাংলাদেশে ফিরুন")}>

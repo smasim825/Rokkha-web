@@ -186,6 +186,9 @@ One honest record per district of how its river, rain and ground evidence is tie
 - `terrain`: `kind: static_susceptibility`. Height (Copernicus DEM GLO-90, several metres of error), height relative to the 5 km surroundings, distance to rivers, share seen flooded in 10 past satellite analyses (a place never observed is unknown, not dry), modelled JRC hazard shares, permanent water. Static: never a current flood.
 The frontend shows these on Intelligence > Geography (`GeographyEvidence`) and inside every alert's evidence panel (`SpatialFacts`). A failed read is `null` in `services/spatialEvidence.ts` and shown as "could not be loaded", never as "no data".
 
+#### Check Safety page (`/safety`, Milestone 07)
+No new endpoint: the page reads `GET /api/v1/evidence/districts/{pcode}?target_date=` (the same record as the Alerts page) and derives one result in `lib/safetyResult.ts`. Query parameters of the page: `district` (pcode) and `date` (YYYY-MM-DD, default today in Bangladesh time). `GET /alerts` now orders alerts by level (`alert` before `watch`), then probability, then district name.
+
 #### `GET /api/v1/alerts`
 Retrieve early warning alerts for districts exceeding warning thresholds, along with real registered critical assets at risk.
 - **Query Parameters:**
@@ -484,6 +487,29 @@ modelled flood area. Depth labels are `"< 1 m"`, `"1 to 3 m"`, `"3 to 10 m"`, `"
 The map has two views that are never blended: **Model forecast** (alert / watch colours with the probability
 written on the district) and **Observed by satellite** (share of the district under unusual water). A day
 without a forecast is drawn grey, not in the "no alert" colour.
+
+### 3.6d. M07.6: demo boundary, one request per team, information mode
+
+- `POST /sos/{id}/accept|progress|release|support-request|support` answer **403** to a one-click demo account
+  (`detail`: "Demo accounts cannot act on real help requests. Try the simulated requests in the Command centre.";
+  the demo moderator keeps its old message). No screen calls these for a demo account; the console uses `/ops`.
+- `GET /sos` and `GET /ops/state` give a demo account no `contact_name`, `contact_phone`, `note`, `ai_summary` or
+  `message_to_sender` for real requests (`contact_hidden: true`). Screens already treat these as optional.
+- A second accept by a team that already holds an active request answers **409** with a sentence to show as is.
+- **Information mode strip** (`components/rk/ModeBar.tsx`, under the site header on every page but login): shown
+  only while `/scenario` says `simulated` (or the saved sample is in use). It names the mode and what the current
+  page shows: Home and Flood Map `simulated`, Check your safety `real`, Current warnings `split` (opens on real
+  stored forecasts; the "Simulated scenario" tab is the demonstration), Rescue `rescue`. Test ids `mode-bar`
+  (`data-mode`, `data-scope`) and `mode-bar-page`. The mode comes from the server, so reloads and page changes
+  keep it.
+- Flood Map area card: in simulated mode it says the level is part of the demonstration week, gives no advice,
+  and links to `/safety?district=…` (`map-safety-simulated`).
+- Demo moderator counts: `demo-counts-label` ("Simulated demo data") on the side and top number panels, whose
+  accessible name becomes "Simulated demo numbers"; district hover and focus bar add "(simulated demo)".
+- Header: below 1536 px, "Rain & rivers" and "AI performance" move into "More" (the row overflowed by up to
+  90 px and covered the language button). `/rescue` has one h1, "Rescue panel".
+- The district report map uses the shared `/geo/districts.json` (288 KB, cached with the Flood Map) instead of a
+  bundled 968 KB copy.
 
 ### 3.6c. Rescue requests, roles and admin (added 13 Nov 2026)
 

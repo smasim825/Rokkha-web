@@ -2248,9 +2248,21 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
                 <p className="text-[14px] font-bold" style={{ color: L.ink }}>{title}</p>
                 {levelBadge(lev)}
               </div>
-              <p className="text-[12px] mt-1 leading-snug" style={{ color: L.ink }}>
-                {tr(`Chance a satellite pass sees unusual flooding in this district: ${chanceText(prob)} on ${dateLabel}.`, `${dateLabel}: এই জেলায় স্যাটেলাইটে অস্বাভাবিক বন্যা দেখা যাওয়ার সম্ভাবনা ${chanceText(prob)}।`)} {advice}
-              </p>
+              {scenario.simulated ? (
+                // A simulated level is never advice: say so and point to the real check for the same district.
+                <div data-testid="map-safety-simulated">
+                  <p className="text-[12px] mt-1 leading-snug" style={{ color: L.ink }}>
+                    {tr(`Simulated scenario, ${dateLabel}: this level is part of the demonstration week, not a real warning for this district.`, `সিমুলেটেড পরিস্থিতি, ${dateLabel}: এই স্তর প্রদর্শনের সপ্তাহের অংশ, এই জেলার জন্য আসল সতর্কতা নয়।`)}
+                  </p>
+                  <a href={`/safety?district=${districtCode}`} className="mt-1.5 inline-flex min-h-[24px] items-center text-[12px] font-bold underline" style={{ color: L.ink }}>
+                    {tr("Check real information for this district", "এই জেলার আসল তথ্য যাচাই করুন")}
+                  </a>
+                </div>
+              ) : (
+                <p className="text-[12px] mt-1 leading-snug" style={{ color: L.ink }}>
+                  {tr(`Chance a satellite pass sees unusual flooding in this district: ${chanceText(prob)} on ${dateLabel}.`, `${dateLabel}: এই জেলায় স্যাটেলাইটে অস্বাভাবিক বন্যা দেখা যাওয়ার সম্ভাবনা ${chanceText(prob)}।`)} {advice}
+                </p>
+              )}
               {locationName && (
                 <p className="mt-2 text-[11px] font-medium flex items-center gap-1 truncate" style={{ color: L.ink }}>
                   <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" /> {locationName}
@@ -2270,8 +2282,8 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[13.5px] font-bold text-rk-forest leading-tight">{tr("Is your area safe?", "আপনার এলাকা কি নিরাপদ?")}</p>
-            <p className="text-[11.5px] text-rk-muted mt-0.5 leading-snug">{tr("Tap any spot on the map to check flood risk in that area.", "মানচিত্রে যেকোনো জায়গায় চাপুন বা আপনার অবস্থান যাচাই করুন।")}</p>
+            <p className="text-[13.5px] font-bold text-rk-forest leading-tight">{scenario.simulated ? tr("Your area in this scenario", "এই পরিস্থিতিতে আপনার এলাকা") : tr("Is your area safe?", "আপনার এলাকা কি নিরাপদ?")}</p>
+            <p className="text-[11.5px] text-rk-muted mt-0.5 leading-snug">{scenario.simulated ? tr("Tap a spot to see its simulated level. For real information use Check your safety.", "সিমুলেটেড স্তর দেখতে একটি জায়গায় চাপুন। আসল তথ্যের জন্য “আপনার এলাকার ঝুঁকি দেখুন” ব্যবহার করুন।") : tr("Tap any spot on the map to check flood risk in that area.", "মানচিত্রে যেকোনো জায়গায় চাপুন বা আপনার অবস্থান যাচাই করুন।")}</p>
           </div>
         </div>
         <button
