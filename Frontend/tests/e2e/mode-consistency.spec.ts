@@ -20,7 +20,8 @@ async function open(page: Page, path: string, lang: "en" | "bn" = "en") {
 
 const PAGES: { path: string; scope: string }[] = [
   { path: "/", scope: "simulated" },
-  { path: "/map", scope: "simulated" },
+  { path: "/map", scope: "split" },
+  { path: "/map?layer=forecast", scope: "simulated" },
   { path: "/alerts", scope: "split" },
   { path: "/safety", scope: "real" },
   { path: "/rescue", scope: "rescue" },
@@ -48,12 +49,17 @@ test("Bangla says the same thing", async ({ page }) => {
   const bar = page.getByTestId("mode-bar");
   await expect(bar).toContainText("প্রদর্শন মোড", { timeout: 30_000 });
   await expect(page.getByTestId("mode-bar-page")).toContainText("শুধু আসল তথ্য");
-  await open(page, "/map", "bn");
+  await open(page, "/map?layer=forecast", "bn");
   await expect(page.getByTestId("mode-bar-page")).toContainText("আসল সতর্কতা নয়", { timeout: 30_000 });
 });
 
-test("Alerts opens on real forecasts and keeps the simulated week on its own labelled tab", async ({ page }) => {
+test("Alerts opens on the labelled simulated week in demonstration mode, with real forecasts on their own tab", async ({ page }) => {
+  const s = await scenario(page);
+  test.skip(!s.simulated, "live mode");
   await open(page, "/alerts");
+  await expect(page.getByTestId("alerts-week")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Simulated scenario for demonstration").first()).toBeVisible();
+  await page.getByRole("tab", { name: "Real forecasts" }).click();
   await expect(page.getByRole("tab", { name: "Simulated scenario" }).or(page.getByRole("button", { name: "Simulated scenario" })).first()).toBeVisible({ timeout: 30_000 });
   // The real tab never shows a simulated alert: either real stored alerts or an explicit "none stored".
   await expect(page.getByText("Nothing here is simulated.").or(page.getByText(/No forecast is stored/)).first()).toBeVisible({ timeout: 30_000 });
@@ -80,7 +86,7 @@ test("the map's area card calls a simulated level simulated and links to the rea
   const day = await (await page.request.get(`${API}/scenario/day?day=${s.today}`)).json();
   const danger = (day.predictions as { pcode: string; name: string; level: string }[]).find((p) => p.level === "danger")!;
   await page.setViewportSize({ width: 1440, height: 900 });
-  await open(page, "/map");
+  await open(page, "/map?layer=forecast");
   // Choose the district the way a visitor does: the map's search box.
   const search = page.getByRole("combobox").first();
   await expect(search).toBeVisible({ timeout: 45_000 });

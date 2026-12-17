@@ -34,7 +34,8 @@
 │   ├── POST /api/v1/predictions
 │   ├── GET  /api/v1/predictions?target_date=YYYY-MM-DD
 │   ├── GET  /api/v1/alerts?target_date=YYYY-MM-DD&min_level=watch|alert
-│   └── GET  /api/v1/alerts/history?target_date=YYYY-MM-DD
+│   ├── GET  /api/v1/alerts/history?target_date=YYYY-MM-DD
+│   └── GET  /api/v1/alerts/latest
 ├── River links
 │   ├── GET  /api/v1/geospatial/river-links
 │   ├── GET  /api/v1/geospatial/river-links/{pcode}
@@ -166,6 +167,9 @@ Fields: `model_version`, `applies_to_current_model` (false → the card warns th
 `lead_time_research` (Milestone 04, `null` if not built): research only. Fields: `status`, `applies_to_current_model`, `production_model_sha256`, `protocol_sha256`, `candidate` (`lead_days`, `sha256`, `features`), `primary_lead_days` (3), `eligible_rows`, `leads["1"|"3"|"5"|"7"]` = `{periods.{validation_2022|test_2023_2024|check_2025}: {floods, new_since_issue, visible_at_issue, models["L candidate"|"A production reused"|"D persistence"|"E climatology"|"A0 same-day reference (not a forecast)"]: {pr_auc, brier, caught, false_alarms, new_since_issue_caught}}, best_baseline_2022, matched_false_alarm_rate_2022, criteria{1_skill..4_spatial: bool}, meets_all_criteria, skill_ci95_2022}`, `qualifies`, `decision`. Counts are at the same 2022 false-alarm rate for every method. Shown by `components/intelligence/LeadTimeResearch.tsx` after the M03 panel.
 
 `forecast_rain_research` (Milestone 05, `null` if not built): research only, exploratory. Fields: `status` ("research"), `classification`, `applies_to_current_model`, `production_model_sha256`, `protocol_sha256`, `archive` (`model`, `forecast_values_loaded`, `offsets_days`, `initialisation_time_available` (false), `operational_backtest_possible` (false)), `forecast_quality[offset]` = `{correlation, mean_absolute_error_mm, bias_mm}` against ERA5 daily rain, `primary_lead_days` (3), `lead_7` (why it cannot be tested), `leads["1"|"3"|"5"]` = `{coverage[year], evidence[year], test_2025, test_2024}` where each test side is `{rows, floods, new_since_issue, models["L"|"A"|"D"|"B0"|"B1"|"C_fc"|"ceiling_not_a_forecast"]: {pr_auc, brier, ece, caught, missed, false_alarms, new_since_issue_caught}, skill_gain_ci95, recall_gain_ci95}` (`test_2025` = fit 2024; `test_2024` = fit 2025), `criteria{1_skill..4_replication: bool}`, `outcome` ("A"|"B"|"C"|"D"), `decision`, `limitations[]`. `ceiling_not_a_forecast` uses observed rain and is a diagnostic only. Shown by `components/intelligence/ForecastRainResearch.tsx` after the M04 panel; absent when `null`, an unavailable message when `leads` is empty.
+
+#### `GET /api/v1/alerts/latest`
+No parameters → `{latest_stored_day, latest_day_with_alerts}` (ISO dates, or `null`). `latest_day_with_alerts` is the newest stored day with a `watch` or `alert` level. Read-only. Used by the Current warnings page: an empty day shows a `latest-alert-day` button ("Show the latest day with real warnings (date)") that opens that day (`services/alerts.ts` `getLatestDays`).
 
 #### `GET /api/v1/alerts/history`
 `?target_date=YYYY-MM-DD` → `{target_date, predictions_stored, issued_at, count, events[]}`; each event has `pcode`, `name`, `change` (`created|escalated|de_escalated|resolved`), `from_level`, `to_level`, `probability`, `model_version` and `at`. Events are ordered by time then district. `predictions_stored:false` means no forecast exists for that day; `count:0` with `true` means nothing changed since it was first issued. Shown on the Alerts page under "How these alerts changed".
@@ -498,7 +502,7 @@ without a forecast is drawn grey, not in the "no alert" colour.
 - A second accept by a team that already holds an active request answers **409** with a sentence to show as is.
 - **Information mode strip** (`components/rk/ModeBar.tsx`, under the site header on every page but login): shown
   only while `/scenario` says `simulated` (or the saved sample is in use). It names the mode and what the current
-  page shows: Home and Flood Map `simulated`, Check your safety `real`, Current warnings `split` (opens on real
+  page shows: Home and Flood Map `simulated`, Check your safety `real`, Alerts `split` (opens on real
   stored forecasts; the "Simulated scenario" tab is the demonstration), Rescue `rescue`. Test ids `mode-bar`
   (`data-mode`, `data-scope`) and `mode-bar-page`. The mode comes from the server, so reloads and page changes
   keep it.
@@ -510,6 +514,44 @@ without a forecast is drawn grey, not in the "no alert" colour.
   90 px and covered the language button). `/rescue` has one h1, "Rescue panel".
 - The district report map uses the shared `/geo/districts.json` (288 KB, cached with the Flood Map) instead of a
   bundled 968 KB copy.
+
+### 3.6f. Flood map restyle (frontend only; no API, data-source or date-logic change)
+
+- Full-width MapLibre map under the header. Basemap: OSM at `raster-saturation -1` (pale grey); neighbours stay faintly
+  visible (translucent mask); light-blue rivers on by default (`rivers.json`, main rivers thicker, `rivers-minor.json`
+  from zoom 6.8); navy national border; faint district and upazila lines. `MAX_BOUNDS` widened; "fit Bangladesh" uses
+  padding for the panels on desktop (`mapPadding`).
+- One pin per district (`.rk-pin`, HTML markers, forecast layer only) coloured by level; Danger larger with "!". Names are
+  collision-culled, Danger first.
+- Desktop (≥1024 px): left icon bar (Summary, Map layers, Divisions, Reset) opening one drawer (`<aside aria-label="Map
+  details">`; it opens by itself when a place, point, river or station is chosen); top-left card (headline "N districts
+  are in danger today", "It could reach M by <weekday>", search, locate, quick-location chips, Danger list, "View all 64
+  districts"); bottom-left legend with counts and `THRESHOLDS` (38 % / 18 %); top-right "Danger districts by day" with
+  Play, since-yesterday line and one bar per day; bottom-right Rokkha Bot, scale, zoom, fullscreen (fullscreen now keeps
+  the panels). All numbers come from the scenario week; nothing is typed in.
+- Removed from the status panel only: the donut, the three stat tiles, the duplicate count chips and the "Highest risk
+  districts" list. Everything else moved (see the feature table in the final report).
+- Rokkha Bot: quick questions "Who is in danger today?", "When is the peak?", "What should I do?" are answered from the
+  map's own day data and fixed official-style guidance (999, 1090); no model call. Other questions still go to the
+  FFWC report Q&A.
+- Phone (<1024 px): a status card above the map (`phone-status`): focus district (chosen, checked point, or highest
+  chance), level word in both languages, chance, "Do this now" checklist (`ACTIONS`), nearest shelter, Get help now,
+  See the map, Ask Rokkha Bot, 999 / 1090 footer.
+- The map's mode bar is one line: "Demonstration mode … Not an official warning. Emergency 999 · Flood warnings 1090".
+
+### 3.6e. M08: page layout changes (frontend only, plus `GET /alerts/latest`)
+
+- Alerts (`/alerts`, formerly "Current warnings"): one h1 "Alerts", tabs "Real forecasts" / "Simulated scenario". The real
+  tab's heading is "Real stored forecasts" (h2), the scenario's "Simulated week (demonstration)" (h2). An empty
+  real day links to the latest real day with warnings (`latest-alert-day`) as well as to the scenario.
+- AI performance (`/intelligence`): opens with "How well it works" (`components/intelligence/PerformanceSummary.tsx`):
+  PR-AUC bars for the model, "same as the last satellite pass" and "usual flood rate", for 2023–2024 and the 2025
+  check; "Weak at new floods" (`ai-onset`) from `test_results.onset_days.model`; what PR-AUC means; production vs
+  research. All numbers come from `GET /predictions/model` and the 2025 check file; nothing is typed in. The live
+  sources table moved out: a link opens `/hydro?section=sources` (Rain and rivers now honours `?section=`).
+- Check your safety: the result card has an icon per result kind (`cs-kind-icon`), always next to the words.
+- Rescue, one-click demo rescuer: a note (`demo-rescuer-note`) says orders come from the demo moderator, real
+  requests show only as anonymous pins and cannot be changed, and how to try the moderator view.
 
 ### 3.6c. Rescue requests, roles and admin (added 13 Nov 2026)
 
@@ -559,3 +601,24 @@ The following features **do NOT exist in the backend today**. The frontend must 
 3. **Automated Notification Subscriptions:** No email, SMS, or push webhook notification engines.
 4. **Official Warning Authority:** The backend produces ML probability estimates; official disaster warnings must reference FFWC / BWDB.
 
+
+### 3.6g Rescue room, Alerts week view, map layers and real-data map colours
+
+- **Rescue room** (`/rescue`, desktop): header with Requests / Districts / Teams / SOS tabs, a three-step guide, a request queue, the map with team cards, and a dispatch panel (`components/rescue/panels/RescueRoom.tsx`). Same endpoints as before.
+- **Alerts** (`/alerts`): in demonstration mode the page opens on the week view (`components/warnings/AlertsWeek.tsx`, data from `GET /scenario`). In live mode, or with `?adate=` or `?source=stored`, it opens on the stored alerts (`GET /alerts`). A day with no forecast is drawn as a gap, never as 0%.
+- **Flood map colours**: the map opens on the `situation` layer, built from real data only: `GET /alerts/latest` + `GET /predictions?target_date=` (used only if the latest stored day is at most 4 days old), the latest satellite observations (a pass counts for 12 days) and `GET /ingestion/rain-forecast/summary?hours=72`. First match wins: satellite flood water, Danger, Get ready, rain ≥ 75 mm / 72 h, river ≥ 1.25 × its 30-day mean, nothing unusual, no recent data. The simulated week is `?layer=forecast`, or Map layers → Flood forecast.
+- **Map layers menu**: boundaries, place names, terrain, river-flow stations, rivers by system (Brahmaputra–Jamuna, Ganges–Padma, Meghna) and the colour layers. Unions, water-level gauges and basins are listed as not available.
+- **Map gestures**: at the opening zoom the view is locked on Bangladesh; panning opens up as you zoom in. No drag inertia.
+
+### 3.6h M10: operations intelligence in the Rescue room
+
+Moderators (real or one-click demo) get an **AI plans** view next to **Quick send** in the dispatch column (desktop Requests tab), built in `OpsAssistant.tsx`. Client functions are in `services/operations.ts`.
+
+| UI | Endpoint |
+|---|---|
+| Situation, team comparison, plan cards and scores | `GET /ops/intelligence?group_id=` |
+| Ask the assistant | `POST /ops/intelligence/ask` (`{group_id, question, lang}`) |
+| Review and authorise a plan, then Confirm | `POST /ops/assignments` (unchanged; the plan id and score go in `note`) |
+| Send as support team (real request, after the lead accepted) | `POST /ops/teams/{id}/order` with `as_support: true` (unchanged) |
+
+The selected plan is drawn by `CommandMap` through its `plan` prop: dashed road routes with a "Proposed" label per team, and a thin dotted straight line where no road route exists. Nothing is written until the moderator presses Confirm. Demo requests take one team, so only a plan's lead can be sent there. Browser tests: `tests/e2e/ops-assistant.spec.ts`.

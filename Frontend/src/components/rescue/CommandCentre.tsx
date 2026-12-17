@@ -34,6 +34,8 @@ import { DistrictIntelPanel } from "./panels/DistrictIntelPanel";
 import { SampleTeamAssignDialog, SosRequestsPanel, type SosStatus } from "./panels/SosRequestsPanel";
 import { UI_DEMO_TEAMS } from "./panels/rescueUiSamples";
 import { PRIORITY_STYLE } from "@/lib/rescueLabels";
+import type { PlanOverlay } from "./CommandMap";
+import { DispatchPanel, RequestQueue, StepBar, TeamStrip } from "./panels/RescueRoom";
 import {
   BTN_SOFT, PANEL, areaDestination, canDirect, errorText, makeTr, n, personDestination, pointDestination, readStore, showLiveMissions, teamPoint, useMedia, writeStore,
   type Destination,
@@ -44,7 +46,7 @@ const PENDING_POLL_MS = 30_000;
 type Notice = { kind: "ok" | "error"; text: string } | null;
 type Pick = { purpose: "base" | "facility"; done: (p: LngLatPoint) => void } | null;
 type SheetTab = "teams" | "ops" | "ai" | null;
-type DesktopTab = "teams" | "sos" | "districts";
+type DesktopTab = "requests" | "teams" | "sos" | "districts";
 
 function MapPriorityGuide({ bn }: { bn: boolean }) {
   const tr = makeTr(bn);
@@ -85,7 +87,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   const wide = useMedia("(min-width: 1024px)");
   const { forecast } = useHazards();
   const [hot, setHot] = useState<Hover | null>(null);
-  const [desktopTab, setDesktopTab] = useState<DesktopTab>("teams");
+  const [desktopTab, setDesktopTab] = useState<DesktopTab>("requests");
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<{ teamId: string | null; personId: string | null } | null>(null);
   const mapRef = useRef<CommandMapHandle>(null);
@@ -122,6 +124,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
   const [closeOpen, setCloseOpen] = useState(false);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [preview, setPreview] = useState<[number, number][] | null>(null);
+  const [plan, setPlan] = useState<PlanOverlay | null>(null);
 
   useEffect(() => setPanels((p) => ({ ...p, ...readStore(PANELS_KEY, {}) })), []);
   const setPanel = (name: "teams" | "ops", open: boolean) =>
@@ -133,7 +136,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
 
   // A group of people opens the SOS tab on a wide screen (its recommendations and assign buttons).
   useEffect(() => {
-    if (wide && selected?.kind === "person") setDesktopTab("sos");
+    if (wide && selected?.kind === "person") setDesktopTab((t) => (t === "requests" ? t : "sos"));
   }, [wide, selected]);
 
   // Choosing a district on the map opens its briefing (Districts tab).
@@ -383,34 +386,47 @@ export function CommandCentre({ bn }: { bn: boolean }) {
     </div>
   ) : null;
 
+  const selectedPerson = groupId ? state?.people.find((p) => p.id === groupId) ?? null : null;
+  const step: 1 | 2 | 3 = !selectedPerson ? 1 : !selectedPerson.assignment && selectedPerson.status === "available" ? 2 : 3;
+
   if (wide) {
     return (
-      <div className="grid h-full w-full grid-cols-[minmax(0,7fr)_minmax(0,13fr)] gap-3 overflow-hidden bg-transparent p-0.5">
+      <div className="flex h-full w-full flex-col gap-3 p-0.5">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-rk-forest px-4 py-2.5 text-white">
+        <h2 className="text-[21px] font-extrabold leading-tight">{tr("Rescue room", "উদ্ধার কক্ষ")}</h2>
+        {kind === "demo_moderator" && <p className="text-[13px] font-semibold text-[#F7DFA0]">{tr("Practice account: requests marked Demo can be tried.", "অনুশীলনের অ্যাকাউন্ট: ‘ডেমো’ লেখা অনুরোধে চেষ্টা করা যাবে।")}</p>}
+        <div className="ml-auto flex flex-wrap gap-2" role="tablist" aria-label={tr("Rescue lists", "উদ্ধার তালিকা")}>
+          {(["requests", "districts", "teams", "sos"] as const).map((tab) => (
+            <button key={tab} type="button" role="tab" aria-selected={desktopTab === tab} onClick={() => setDesktopTab(tab)} className={`min-h-10 rounded-xl border px-3.5 text-[14px] font-bold ${desktopTab === tab ? "border-white bg-white text-rk-forest" : "border-white/35 text-white hover:bg-white/10"}`}>
+              {tab === "requests"
+                ? tr("Requests", "অনুরোধ")
+                : tab === "teams"
+                  ? `${tr("Teams", "দল")} (${n(listedTeams.length, bn)})`
+                  : tab === "sos"
+                    ? `${tr("SOS", "এসওএস")}${unread > 0 ? ` (${n(unread, bn)})` : ""}`
+                    : tr("Districts", "জেলা")}
+            </button>
+          ))}
+        </div>
+      </header>
+      <StepBar bn={bn} step={step} />
+      <div className={`grid min-h-0 flex-1 gap-3 overflow-hidden ${desktopTab === "requests" ? "grid-cols-[280px_minmax(0,1fr)_290px] xl:grid-cols-[320px_minmax(0,1fr)_340px]" : "grid-cols-[minmax(0,7fr)_minmax(0,13fr)]"}`}>
         <aside aria-label={tr("Rescue panel", "উদ্ধার প্যানেল")} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm">
-          <div className="flex items-center gap-2.5 border-b border-rk-line px-3.5 py-3">
+          {desktopTab !== "requests" && <div className="flex items-center gap-2.5 border-b border-rk-line px-3.5 py-3">
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#165B43] text-white shadow-xs"><Users className="h-5 w-5" aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
               <h2 className="text-[16px] font-extrabold leading-tight text-rk-forest">{tr("Rescue panel", "উদ্ধার প্যানেল")}</h2>
               <p className="truncate text-[11px] text-rk-muted">{tr("Teams and SOS requests", "দল ও এসওএস অনুরোধ")}</p>
             </div>
             {pending.length > 0 && realModerator && <button type="button" onClick={() => setApproveOpen(true)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-rk-line px-2 text-xs font-bold text-rk-forest"><UserPlus className="h-4 w-4" />{n(pending.length, bn)}</button>}
-          </div>
-          <SideStats counts={state?.counts ?? null} offline={offline} bn={bn} demoOnly={kind === "demo_moderator"} />
-          <div className="border-b border-rk-line px-3 py-2">
-            <div className="flex gap-1 rounded-xl bg-[#F4F1EA] p-1" role="tablist" aria-label={tr("Rescue lists", "উদ্ধার তালিকা")}>
-              {(["teams", "sos", "districts"] as const).map((tab) => (
-                <button key={tab} type="button" role="tab" aria-selected={desktopTab === tab} onClick={() => setDesktopTab(tab)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-bold ${desktopTab === tab ? "bg-[#165B43] text-white shadow-sm" : "text-rk-muted hover:text-rk-forest"}`}>
-                  {tab === "teams"
-                    ? `${tr("Teams", "দল")} (${n(listedTeams.length, bn)})`
-                    : tab === "sos"
-                      ? `${tr("SOS", "এসওএস")}${unread > 0 ? ` (${n(unread, bn)})` : ""}`
-                      : tr("Districts", "জেলা")}
-                </button>
-              ))}
-            </div>
-          </div>
+          </div>}
+          {desktopTab !== "requests" && <SideStats counts={state?.counts ?? null} offline={offline} bn={bn} demoOnly={kind === "demo_moderator"} />}
           <div className="min-h-0 flex-1 overflow-y-auto pt-3">
-            {desktopTab === "teams"
+            {desktopTab === "requests"
+              ? (state
+                ? <RequestQueue state={state} bn={bn} selectedId={groupId} onSelect={(id) => select({ kind: "person", id })} />
+                : opsPanel)
+              : desktopTab === "teams"
               ? teamsPanel(true, (team) => setAssignTarget({ teamId: team.id, personId: null }))
               : desktopTab === "sos"
                 ? opsPanel
@@ -428,10 +444,16 @@ export function CommandCentre({ bn }: { bn: boolean }) {
                 />
                 </>}
           </div>
+          {desktopTab === "requests" && (
+            <div className="border-t border-rk-line [&>section]:border-b-0">
+              <SideStats counts={state?.counts ?? null} offline={offline} bn={bn} demoOnly={kind === "demo_moderator"} />
+            </div>
+          )}
         </aside>
 
-        <section aria-label={tr("Rescue map", "উদ্ধার মানচিত্র")} className="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-[#B8CDC3] bg-white shadow-[0_8px_24px_rgba(23,61,50,0.14)]">
-          <div className="flex items-center justify-between gap-2 border-b border-rk-line bg-white px-3.5 py-2">
+        <div className="flex min-h-0 min-w-0 flex-col gap-3">
+        <section aria-label={tr("Rescue map", "উদ্ধার মানচিত্র")} className="relative flex min-h-0 flex-1 min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-[#B8CDC3] bg-white shadow-[0_8px_24px_rgba(23,61,50,0.14)]">
+          {desktopTab !== "requests" && <div className="flex items-center justify-between gap-2 border-b border-rk-line bg-white px-3.5 py-2">
             <h2 className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-rk-forest"><MapIcon className="h-4 w-4 text-[#165B43]" aria-hidden="true" />{tr("Bangladesh Map", "বাংলাদেশ মানচিত্র")}</h2>
             <div className="flex items-center gap-2">
               {pending.length > 0 && realModerator && <button type="button" onClick={() => setApproveOpen(true)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-rk-line px-2 text-xs font-bold text-rk-forest"><UserPlus className="h-4 w-4" />{n(pending.length, bn)}</button>}
@@ -440,10 +462,18 @@ export function CommandCentre({ bn }: { bn: boolean }) {
               </button>
               {menu}
             </div>
-          </div>
-          <MapPriorityGuide bn={bn} />
+          </div>}
+          {desktopTab === "requests" && (
+            <div className="absolute right-3 top-14 z-10 flex flex-col items-end gap-2">
+              <button type="button" onClick={showLiveMissions} aria-label={tr("Expand live missions map", "লাইভ মিশন মানচিত্র বড় করুন")} title={tr("Expand live missions map", "লাইভ মিশন মানচিত্র বড় করুন")} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rk-line bg-white text-rk-forest shadow-sm hover:bg-rk-page">
+                <Expand className="h-4 w-4" aria-hidden="true" />
+              </button>
+              {menu}
+            </div>
+          )}
+          {desktopTab !== "requests" && <MapPriorityGuide bn={bn} />}
           <div className="relative min-h-0 flex-1">
-            <CommandMap ref={mapRef} demoOnly={kind === "demo_moderator"} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" ? preview : null} hot={hot} onHover={setHot} teamIds={mapTeamIds} clean />
+            <CommandMap ref={mapRef} demoOnly={kind === "demo_moderator"} mode="moderator" selected={selected} onSelect={select} onPickPoint={onPickPoint} bn={bn} onFocusChange={setFocus} preview={sending || desktopTab === "sos" || desktopTab === "requests" ? preview : null} plan={desktopTab === "requests" ? plan : null} hot={hot} onHover={setHot} teamIds={mapTeamIds} clean />
             {(hint || notice) && (
               <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-1.5 px-8">
                 {hint && <div role="status" className="pointer-events-auto flex max-w-[560px] items-center gap-2 rounded-xl bg-rk-forest px-3 py-2 text-sm font-semibold text-white shadow-md"><MousePointerClick className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{hint}</span><button type="button" className="rounded-lg bg-white/15 px-2 py-0.5 text-xs font-bold" onClick={() => { setArmed(null); setPick(null); }}>{tr("Cancel", "বাতিল")}</button></div>}
@@ -477,6 +507,13 @@ export function CommandCentre({ bn }: { bn: boolean }) {
           </div>
           {reconnecting}
         </section>
+        {desktopTab === "requests" && state && (
+          <TeamStrip teams={[...teams].sort((a, b) => (priorityTeamIds.indexOf(a.id) + 1 || 99) - (priorityTeamIds.indexOf(b.id) + 1 || 99)).slice(0, 8)} bn={bn} selectedId={selected?.kind === "team" ? selected.id : null} onPick={(t) => select({ kind: "team", id: t.id })} />
+        )}
+        </div>
+        {desktopTab === "requests" && (
+          <DispatchPanel state={state} personId={groupId} bn={bn} act={(write) => act(write)} say={say} onPreview={setPreview} onPlan={setPlan} onOpenSos={() => setDesktopTab("sos")} />
+        )}
         {assignTarget && state && <TeamAssignDialog open onOpenChange={(open) => { if (!open) setAssignTarget(null); }} state={state} bn={bn} teamId={assignTarget.teamId} personId={assignTarget.personId} onNotice={say} />}
         {assignTarget && !state && (
           <SampleTeamAssignDialog
@@ -487,6 +524,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
           />
         )}
         {dialogs}
+      </div>
       </div>
     );
   }

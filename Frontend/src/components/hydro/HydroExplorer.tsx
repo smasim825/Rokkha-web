@@ -510,7 +510,12 @@ export function HydroExplorer({ lang }: { lang: Language }) {
   const tr = (en: string, b: string) => (bn ? b : en);
   const { district, setDistrict } = useScenario();
   const sites = useAsync("district-sites", () => districtSites());
+  // ?section=sources (or rivers, sat) opens that tab: other pages link straight to the source table.
   const [section, setSection] = useState<Section>("rain");
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("section");
+    if (SECTIONS.some((x) => x.id === asked)) setSection(asked as Section);
+  }, []);
   const [subTab, setSubTab] = useState<Record<string, Tab>>({ rain: "gfs", rivers: "glofas" });
   const list = useMemo(() => [...(sites.data ?? [])].sort((a, b) => a.name.localeCompare(b.name)), [sites.data]);
   const site = list.find((x) => x.district_pcode === district) ?? list.find((x) => x.district_pcode === "BD6091") ?? list[0];

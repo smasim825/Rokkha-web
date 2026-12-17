@@ -97,6 +97,17 @@ export async function getPredictions(targetDate: string): Promise<DistrictPredic
   return samplePredictions(targetDate);
 }
 
+/** Stored predictions for a day from the server only: null when it cannot be reached (never the saved sample). */
+export async function getRealPredictions(targetDate: string): Promise<DistrictPrediction[] | null> {
+  try {
+    const res = await timedFetch(`${API_BASE}/predictions?target_date=${targetDate}`);
+    if (res.ok) return (await res.json()).predictions || [];
+    return res.status < 500 ? [] : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Get Alerts for a target_date. Empty when no district reached the level,
  * and also when there is no forecast for that day (check getPredictions).

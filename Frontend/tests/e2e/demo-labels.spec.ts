@@ -34,3 +34,21 @@ test("a real moderator's numbers are not labelled as demo", async ({ page, reque
   await expect(page.getByRole("region", { name: "Live numbers" }).first()).toBeAttached({ timeout: 45_000 });
   await expect(page.getByTestId("demo-counts-label")).toHaveCount(0);
 });
+
+// M08: the one-click demo rescuer is told what it can do, and that real requests are anonymous and out of reach.
+test("demo rescuer sees what it can do and cannot act on a real request", async ({ page, request }) => {
+  const session = await request.post(`${API}/auth/demo`, { data: { role: "rescuer" } });
+  expect(session.ok()).toBeTruthy();
+  const token = (await session.json()).token as string;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(([t]) => { localStorage.setItem("rokkha_token", t); localStorage.setItem("rokkha_lang", "en"); }, [token]);
+  await page.goto("/rescue");
+  const note = page.getByTestId("demo-rescuer-note");
+  await expect(note).toBeVisible({ timeout: 45_000 });
+  await expect(note).toContainText("Demo rescue team: simulated scenario");
+  await expect(note).toContainText("anonymous pins");
+  await expect(page.getByRole("region", { name: "My team" })).toBeVisible();
+  // The boundary itself (also covered by the backend suite): accepting any real request is refused.
+  const refused = await request.post(`${API}/sos/000000000000000000000000/accept`, { headers: { Authorization: `Bearer ${token}` } });
+  expect(refused.status()).toBe(403);
+});

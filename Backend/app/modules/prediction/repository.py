@@ -112,6 +112,21 @@ async def save_predictions(documents: list[dict]) -> None:
     ])
 
 
+async def latest_days() -> dict:
+
+    # The newest day with any stored prediction, and the newest day on which a stored prediction reached
+    # Watch or Alert. Dates only: what happened on that day is read through the usual endpoints.
+    collection = get_db()[PREDICTIONS]
+    newest = await collection.find_one({}, {"_id": 0, "target_date": 1}, sort=[("target_date", -1)])
+    flagged = await collection.find_one(
+        {"alert_level": {"$in": ["watch", "alert"]}}, {"_id": 0, "target_date": 1}, sort=[("target_date", -1)]
+    )
+    return {
+        "latest_stored_day": (newest or {}).get("target_date"),
+        "latest_day_with_alerts": (flagged or {}).get("target_date"),
+    }
+
+
 async def find_predictions(target_date: str) -> list[dict]:
 
     cursor = get_db()[PREDICTIONS].find(

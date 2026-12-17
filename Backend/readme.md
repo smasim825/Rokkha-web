@@ -425,6 +425,7 @@ Run kinds: `rain_history` and `river_history` (need `start_date`, `end_date`), `
 | GET | `/predictions?target_date=` | The stored predictions for a day |
 | GET | `/alerts?target_date=&min_level=watch\|alert` | Districts over the alert thresholds, with the registered assets in each |
 | GET | `/alerts/history?target_date=` | Audit trail of how that day's alert levels changed between issues: `created`, `escalated`, `de_escalated`, `resolved`, each with the old and new level and the time. Stored in the `alert_events` collection by `POST /predictions`; re-issuing identical results adds nothing |
+| GET | `/alerts/latest` | `{latest_stored_day, latest_day_with_alerts}`: the newest day with any stored forecast, and the newest day with at least one Get ready or Danger level (`null` when none). Read-only; used by the Current warnings page so an empty day can point to the latest real warnings (M08) |
 | GET | `/predictions/model/review` | The second-look evaluation of the serving model: reproduced numbers, per-year Watch/Alert recall and precision, edge over the "same as last satellite pass" baseline with a district-cluster bootstrap interval, month sensitivity, leave-one-division-out, and every candidate model compared. `applies_to_current_model` is false when the saved review was made on a different model file (compared by sha256). 404 when no review is stored |
 
 **Alert lifecycle.** Each alert from `/alerts` now carries `source` (`rokkha_model`), `official: false` (never an FFWC or
@@ -803,6 +804,17 @@ the district report and the rescue panel all read it, so they always agree for a
 - **Demo notes match their flags**: a demo person's note ("Family on the roof, need a boat.") sets the needs and
   "water rising" that decide the priority, so the words and the priority badge agree.
 - Answers over 2 KB are gzip-compressed (the week is ~190 KB of JSON, ~11 KB sent).
+
+### Operations intelligence (rescue plans for moderators)
+
+Read-only decision support for one help request. `app/modules/operations/intelligence.py`. It never assigns or sends a team; dispatch stays on `POST /ops/assignments` and `POST /ops/teams/{id}/order`.
+
+- `GET /api/v1/ops/intelligence?group_id=` returns the situation assessment (each fact marked `reported`, `verified`, `estimated` or `unknown`), every team with availability and travel, and up to three plans (A, B, C, best score first) with routes, pros, cons, risks and contingencies. Fewer plans, or none with a `no_plan` reason, when there are not enough feasible teams.
+- `POST /api/v1/ops/intelligence/ask` with `{group_id, question, lang: "en"|"bn"}` asks Groq about those calculated results. Phone numbers and emails are removed from the question, the context carries no contact details, and an answer with numbers that are not in the context or with a road-safety claim is discarded. Returns `{source: "ai"|"unavailable", text, reason}`; without `GROQ_API_KEY` it answers `not_configured` and everything else keeps working.
+- Both endpoints are moderator-only. A demo moderator gets 403 for a real request.
+- Roads come from OSRM (with alternatives) for the six nearest free teams when `OPS_ROAD_ROUTING` is on. If OSRM has no answer the distance is marked estimated and no route geometry is returned. No boat routes are computed and no road is called safe. ETAs use the existing 15 km/h flood planning speed; the dry-road time is reported separately.
+- Suitability score (0-100) is a fixed weighted sum, not a chance of success: capability 30, response time 25, care for vulnerable people 10, capacity 10, route confidence 10, backup 10, ease of coordination 5, multiplied by a reach factor when the first team would arrive after the waiting limit for the priority. Weights are in `WEIGHTS`.
+- Tests: `tests/test_ops_intelligence.py`.
 
 ### Rescue Command centre (moderator mode, shared live map)
 

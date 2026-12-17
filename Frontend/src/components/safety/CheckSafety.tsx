@@ -6,7 +6,7 @@
 // The position stays in the browser: it is matched to a district with the boundary file already in the page, and never sent anywhere.
 
 import React, { useCallback, useEffect, useState } from "react";
-import { LocateFixed, ShieldAlert, Phone } from "lucide-react";
+import { LocateFixed, ShieldAlert, Phone, Briefcase, Route, PhoneCall, Droplets, Search, Newspaper, AlertOctagon, AlertTriangle, Waves, Clock, CheckCircle2, HelpCircle, CircleSlash, type LucideIcon } from "lucide-react";
 import type { Language } from "@/lib/translations";
 import { toBnNum } from "@/lib/translations";
 import { dhakaToday, formatDay } from "@/lib/dates";
@@ -14,6 +14,7 @@ import { ALL_DISTRICTS, findDistrictByPoint } from "@/lib/districts";
 import { getDistrictEvidence, type DistrictEvidence as Evidence } from "@/services/evidence";
 import type { Loaded } from "@/services/alerts";
 import { ACTIONS, DOUBT, HEADLINE, MEANING, TONE, safetyResult } from "@/lib/safetyResult";
+import type { ActionIcon, SafetyKind } from "@/lib/safetyResult";
 import { EVENT_WORD, NOT_OFFICIAL, STATUS_WORD, levelName } from "@/lib/alertText";
 import { DistrictEvidence } from "../evidence/DistrictEvidence";
 import type { NavAction } from "../site/SiteNavigation";
@@ -25,6 +26,18 @@ const dhakaTime = (iso: string, bn: boolean) => {
 };
 
 type Where = { state: "idle" } | { state: "locating" } | { state: "denied" } | { state: "unsupported" } | { state: "outside" } | { state: "error" };
+
+const KIND_ICON: Record<SafetyKind, { Icon: LucideIcon; color: string }> = {
+  danger: { Icon: AlertOctagon, color: "text-rk-risk-alert" },
+  get_ready: { Icon: AlertTriangle, color: "text-rk-clay-text" },
+  observed_flooding: { Icon: Waves, color: "text-rk-clay-text" },
+  forecast_not_current: { Icon: Clock, color: "text-rk-muted" },
+  no_significant_risk: { Icon: CheckCircle2, color: "text-rk-forest" },
+  uncertain: { Icon: HelpCircle, color: "text-rk-clay-text" },
+  cannot_say: { Icon: CircleSlash, color: "text-rk-muted" },
+};
+
+const ACTION_ICON: Record<ActionIcon, LucideIcon> = { bag: Briefcase, route: Route, call: PhoneCall, water: Droplets, evidence: Search, bulletin: Newspaper };
 
 export function CheckSafety({ lang, onAction }: { lang: Language; onAction: (a: NavAction) => void }) {
   const bn = lang === "bn";
@@ -126,7 +139,10 @@ export function CheckSafety({ lang, onAction }: { lang: Language; onAction: (a: 
         <>
           <section aria-labelledby="cs-result" data-testid="cs-result" data-kind={r.kind} className={`rounded-2xl border-2 p-5 ${TONE[r.kind].band}`}>
             <p className="text-[13px] font-bold text-rk-forest">{name}{tr(" district · ", " জেলা · ")}{formatDay(e.target_date, l)}</p>
-            <h2 id="cs-result" data-testid="cs-headline" className="mt-1 text-[22px] font-extrabold leading-snug text-rk-forest md:text-[26px]">{HEADLINE[r.kind][l]}</h2>
+            <div className="mt-1 flex items-start gap-3">
+              {(() => { const { Icon, color } = KIND_ICON[r.kind]; return <Icon data-testid="cs-kind-icon" className={`mt-0.5 h-8 w-8 shrink-0 md:h-9 md:w-9 ${color}`} aria-hidden="true" strokeWidth={2.25} />; })()}
+              <h2 id="cs-result" data-testid="cs-headline" className="text-[22px] font-extrabold leading-snug text-rk-forest md:text-[26px]">{HEADLINE[r.kind][l]}</h2>
+            </div>
             <p className="mt-2 text-[15px] leading-relaxed text-rk-ink" data-testid="cs-meaning">{MEANING[r.kind][l]}</p>
             {r.doubts.length > 0 && (
               <ul className="mt-3 space-y-1" data-testid="cs-doubts">
@@ -144,8 +160,18 @@ export function CheckSafety({ lang, onAction }: { lang: Language; onAction: (a: 
 
           <section aria-labelledby="cs-do" className="rounded-2xl border border-rk-line bg-white p-4" data-testid="cs-actions">
             <h2 id="cs-do" className="text-[17px] font-extrabold text-rk-forest">{tr("What you can do", "আপনি কী করতে পারেন")}</h2>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[14.5px] text-rk-ink">
-              {ACTIONS[r.kind].map((a) => <li key={a.en}>{a[l]}</li>)}
+            <ul className={`mt-3 grid gap-2.5 ${ACTIONS[r.kind].length >= 3 ? "sm:grid-cols-2 lg:grid-cols-3" : ACTIONS[r.kind].length === 2 ? "sm:grid-cols-2" : ""}`}>
+              {ACTIONS[r.kind].map((a) => {
+                const Icon = ACTION_ICON[a.icon];
+                return (
+                  <li key={a.en} className="flex items-start gap-3 rounded-xl border border-rk-line bg-rk-page p-3 text-[14px] leading-snug text-rk-ink">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rk-brand-soft text-rk-brand-strong">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="pt-0.5">{a[l]}</span>
+                  </li>
+                );
+              })}
             </ul>
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] font-bold text-rk-forest"><Phone className="h-4 w-4" aria-hidden="true" />{tr("Emergency 999", "জরুরি সেবা ৯৯৯")}<span>{tr("Recorded flood warnings 1090", "রেকর্ড করা বন্যার সতর্কবার্তা ১০৯০")}</span></p>
           </section>

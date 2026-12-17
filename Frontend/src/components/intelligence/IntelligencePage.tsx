@@ -22,7 +22,7 @@ import {
   Waves,
   XCircle,
 } from "lucide-react";
-import type { Language } from "../../lib/translations";
+import { toBnNum, type Language } from "../../lib/translations";
 import { getFloodEvents, getModelStatus } from "../../services/api";
 import check2025 from "../../data/model_check_2025.json";
 import { loadDistricts } from "../map/geoData";
@@ -45,7 +45,7 @@ import { GLOSSARY } from "./glossary";
 import { IntelligenceOverview } from "./IntelligenceOverview";
 import { ModelSecondLook } from "./ModelSecondLook";
 import { GeographyEvidence } from "./GeographyEvidence";
-import { LiveDataSources } from "../rk/LiveDataSources";
+import { PerformanceSummary } from "./PerformanceSummary";
 
 interface Props {
   lang: Language;
@@ -263,8 +263,12 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
               <MapIcon className="h-4 w-4" aria-hidden="true" /> {tr("Open Flood Map", "বন্যার মানচিত্র")}
             </button>
           </div>
+          <PerformanceSummary meta={meta} check2025={check2025} tr={tr} num={(v) => (bn ? toBnNum(String(v)) : String(v))} />
           <IntelligenceOverview tr={tr} />
-          <div className="mt-4"><LiveDataSources bn={bn} /></div>
+          <p className="mt-4 text-rk-small text-rk-muted">
+            {tr("Where each input comes from and how fresh it is right now: ", "প্রতিটি তথ্য কোথা থেকে আসে এবং এখন কতটা হালনাগাদ: ")}
+            <a href="/hydro?section=sources" className="font-bold text-rk-brand-strong underline">{tr("Rain and rivers, Sources", "বৃষ্টি ও নদী, তথ্যসূত্র")}</a>
+          </p>
           <section aria-label={tr("What the model predicts", "মডেল কী পূর্বাভাস দেয়")} className="mt-4 rounded-2xl border border-rk-line bg-white p-4 md:p-5">
             <h2 className="text-[15px] font-bold text-rk-forest">{tr("What the model predicts, and what has not been validated", "মডেল কী পূর্বাভাস দেয়, আর কী এখনও যাচাই হয়নি")}</h2>
             <dl className="mt-3 grid gap-x-6 gap-y-2.5 text-[13px] md:grid-cols-2">

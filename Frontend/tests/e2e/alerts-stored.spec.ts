@@ -31,7 +31,8 @@ test("an active alert shows level, lifecycle, provenance and that it is not offi
   const root = page.getByTestId("stored-alerts");
   await expect(root.getByRole("heading", { name: "Feni" })).toBeVisible();
   await expect(root.getByText("Active", { exact: true })).toBeVisible();
-  await expect(root.getByText("Danger", { exact: true })).toBeVisible();
+  // The level chip on the card itself (the day summary above the cards also says "Danger").
+  await expect(root.getByRole("region", { name: /Active alerts/ }).getByText("Danger", { exact: true })).toBeVisible();
   await expect(root.getByText("Rokkha model signal — not an official government warning.").first()).toBeVisible();
   await expect(root.getByText(/xgb-test/).first()).toBeVisible();
   // The alert content comes from /alerts, and nothing on it claims to be simulated.

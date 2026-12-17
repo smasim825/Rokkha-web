@@ -38,6 +38,15 @@ async def get_alerts(
     return alerts
 
 
+@router.get("/latest")
+async def get_latest_days():
+
+    # Where to look when a chosen day has nothing stored: the newest stored day, and the newest day whose
+    # stored forecasts raised a Watch or Alert (null when there is none). Read-only; nothing is made up.
+    from app.modules.prediction.repository import latest_days
+    return await latest_days()
+
+
 @router.get("/history")
 async def get_alert_history(target_date: date):
 

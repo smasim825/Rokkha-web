@@ -1,15 +1,19 @@
 "use client";
 
 import { useScenario } from "@/state/scenario";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { BigAction } from "../rk/BigAction";
 import { EmptyState, ErrorState, Skeleton } from "../rk/States";
 import { DataFreshness } from "../rk/DataStatusPill";
 import { DataStatusStrip } from "../rk/LiveDataSources";
 import { scopeNote } from "@/lib/dataStatus";
+import { getStoredAlerts } from "@/services/alerts";
+import { dhakaToday } from "@/lib/dates";
+import { TodayGlance } from "./TodayGlance";
 import {
   ArrowRight,
+  Bell,
   BrainCircuit,
   Home,
   LifeBuoy,
@@ -73,9 +77,19 @@ export const HomePage: React.FC<HomePageProps> = ({
   const notCovered = predictions.filter((p) => p.probability === null).length;
   const dataThrough = predictions.find((p) => p.status === "predicted" && p.data_through)?.data_through ?? null;
 
-  const svc = [
+  // Real stored warnings for today (never the simulated week): the badge on the Alerts tile.
+  const [realToday, setRealToday] = useState<number | null>(null);
+  useEffect(() => {
+    getStoredAlerts(dhakaToday()).then((r) => {
+      if (r.kind === "ok") setRealToday(r.data.alerts.filter((a) => a.lifecycle?.publishable !== false).length);
+      else if (r.kind === "none") setRealToday(0);
+    });
+  }, []);
+
+  const svc: { icon: React.ElementType; en: string; bn: string; d: string; db: string; run: () => void; badge?: number | null }[] = [
     { icon: MapPin, en: "Check your area", bn: "আপনার এলাকা দেখুন", d: "Pick your district or tap the map to see the flood information held for that place.", db: "আপনার জেলা বেছে নিন বা মানচিত্রে ট্যাপ করুন; সেই এলাকার বন্যার তথ্য দেখুন।", run: () => onAction({ kind: "check" }) },
     { icon: MapIcon, en: "Flood map", bn: "বন্যার মানচিত্র", d: "Forecast, observed and historical layers, each labelled with its source and date.", db: "পূর্বাভাস, পর্যবেক্ষণ ও অতীতের স্তর; প্রতিটিতে উৎস ও তারিখ লেখা।", run: () => go("map") },
+    { icon: Bell, en: "Alerts", bn: "সতর্কতা", d: "Real stored forecasts by district, with the evidence, kept apart from the simulated week.", db: "জেলাভিত্তিক আসল সংরক্ষিত পূর্বাভাস ও প্রমাণ; সিমুলেটেড সপ্তাহ থেকে আলাদা।", run: () => go("alerts"), badge: realToday },
     { icon: Waves, en: "Rain and rivers", bn: "বৃষ্টি ও নদী", d: "Rain forecast, modelled river flow, satellite passes and the data archive.", db: "বৃষ্টির পূর্বাভাস, নদীর প্রবাহ মডেল, স্যাটেলাইট পাস ও তথ্যভান্ডার।", run: () => onAction({ kind: "view", view: "hydro" }) },
     { icon: Home, en: "Find a shelter", bn: "আশ্রয়কেন্দ্র খুঁজুন", d: "Shelters and clinics near you, without needing an account.", db: "কাছের আশ্রয়কেন্দ্র ও ক্লিনিক; অ্যাকাউন্ট লাগে না।", run: () => go("shelters") },
     { icon: BrainCircuit, en: "How the model performs", bn: "মডেল কেমন কাজ করে", d: "What the flood model was tested on, how well, and where it is not yet validated.", db: "মডেল কীসের ওপর পরীক্ষা হয়েছে, কতটা ভালো, আর কোথায় এখনও যাচাই হয়নি।", run: () => go("intelligence") },
@@ -92,7 +106,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* ── 1. HERO SECTION ── */}
       <section className="rk-home-hero relative overflow-hidden">
         <Image src="/hero.webp" alt="" fill priority sizes="100vw" className="z-[-1] object-cover" style={{ objectPosition: "center 54%" }} />
-        <div className={`${wrap} relative z-10 w-full`}>
+        <div className={`${wrap} relative z-10 grid w-full gap-8 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:items-end`}>
           <div className="max-w-[620px]">
             <div className="inline-flex items-center gap-2 rounded-full border border-rk-brand/20 bg-rk-brand-soft/70 px-3.5 py-1 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-rk-brand-strong font-mono">
               <span
@@ -214,8 +228,41 @@ export const HomePage: React.FC<HomePageProps> = ({
               )}
             </div>
           </div>
+          <div className="w-full max-w-[620px] lg:ml-auto lg:max-w-[360px]">
+            <TodayGlance bn={isBn} />
+          </div>
         </div>
       </section>
+
+      {/* Quick actions: one tile per main task, overlapping the hero's lower edge. */}
+      <nav aria-labelledby="rk-home-do" className={`${wrap} relative z-20 -mt-20 md:-mt-28`}>
+        <h2 id="rk-home-do" className="sr-only">{tr("What you can do here", "এখানে আপনি কী করতে পারেন")}</h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-testid="home-tiles">
+          {svc.map((x) => (
+            <li key={x.en}>
+              <button
+                type="button"
+                onClick={x.run}
+                className="group relative flex h-full min-h-[120px] w-full flex-col items-center gap-2 rounded-2xl border border-rk-line bg-white px-3 py-4 text-center shadow-md transition hover:-translate-y-0.5 hover:border-rk-brand/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rk-brand"
+              >
+                <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-rk-brand-soft text-rk-brand-strong transition group-hover:bg-rk-brand group-hover:text-white">
+                  <x.icon className="h-6 w-6" aria-hidden="true" />
+                  {x.badge != null && x.badge > 0 && (
+                    <span className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-rk-risk-alert px-1.5 text-[12px] font-extrabold text-white ring-2 ring-white" data-testid="tile-warning-count">
+                      {num(x.badge)}
+                    </span>
+                  )}
+                </span>
+                <span className="text-[15px] font-extrabold leading-tight text-rk-forest">
+                  {isBn ? x.bn : x.en}
+                  {x.badge != null && x.badge > 0 && <span className="sr-only">{tr(`: ${x.badge} real warnings today`, `: আজ ${num(x.badge)}টি আসল সতর্কতা`)}</span>}
+                </span>
+                <span className="hidden text-[12.5px] leading-snug text-rk-muted md:block">{isBn ? x.db : x.d}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <section aria-label={tr("Data behind the numbers", "সংখ্যার পেছনের তথ্য")} className={`${wrap} py-10 md:py-12`}>
         <DataStatusStrip bn={isBn} />
@@ -248,27 +295,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             ))}
           </dl>
         </div>
-      </section>
-
-      {/* What a person can do here, as one list rather than another set of identical cards. */}
-      <section aria-labelledby="rk-home-do" className={`${wrap} grid gap-6 py-12 md:py-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14`}>
-        <h2 id="rk-home-do" className="text-[26px] font-extrabold leading-tight text-rk-forest md:text-[32px]">
-          {tr("What you can do here", "এখানে আপনি কী করতে পারেন")}
-        </h2>
-        <ul className="divide-y divide-rk-line rounded-2xl border border-rk-line bg-rk-surface">
-          {svc.map((x) => (
-            <li key={x.en}>
-              <button type="button" onClick={x.run} className="group flex min-h-[72px] w-full items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-rk-brand-soft/60 sm:px-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rk-brand-soft text-rk-brand-strong"><x.icon className="h-5 w-5" aria-hidden="true" /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-rk-heading font-extrabold text-rk-forest">{isBn ? x.bn : x.en}</span>
-                  <span className="mt-0.5 block text-rk-small text-rk-muted">{isBn ? x.db : x.d}</span>
-                </span>
-                <ArrowRight className="h-5 w-5 shrink-0 text-rk-muted transition-transform group-hover:translate-x-0.5 group-hover:text-rk-brand" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* Emergency numbers: a dark band so it cannot be mistaken for decoration. */}

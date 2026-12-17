@@ -4,8 +4,8 @@
 // Never falls back to the simulated scenario; "no forecast stored" and "could not load" are shown as exactly that.
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, History, ShieldAlert } from "lucide-react";
-import { getAlertHistory, getStoredAlerts, type AlertHistory, type Loaded, type StoredAlert, type StoredAlertList } from "@/services/alerts";
+import { CalendarDays, ChevronLeft, ChevronRight, CircleSlash, History, OctagonAlert, ShieldAlert, TriangleAlert } from "lucide-react";
+import { getAlertHistory, getLatestDays, getStoredAlerts, type AlertHistory, type LatestDays, type Loaded, type StoredAlert, type StoredAlertList } from "@/services/alerts";
 import { CAVEAT, EVENT_WORD, NOT_OFFICIAL, NOT_PUBLISHED_SEASON, STATUS_WORD, dayState, eventSentence, hoursSince, isStale, levelName, reasonText } from "@/lib/alertText";
 import { addDays, dhakaToday, formatDay } from "@/lib/dates";
 import { chanceText } from "@/lib/dataStatus";
@@ -84,6 +84,9 @@ export function StoredAlerts({ bn, onOpenReport, onUseScenario }: Props) {
     getAlertHistory(d).then(setHist);
   }, []);
   useEffect(() => load(day), [day, load]);
+  // Where to look when a day has nothing stored (dates only, from GET /alerts/latest; nothing on failure).
+  const [latest, setLatest] = useState<LatestDays | null>(null);
+  useEffect(() => { getLatestDays().then((r) => r.kind === "ok" && setLatest(r.data)); }, []);
   useEffect(() => {
     const url = new URL(window.location.href);
     if (day === dhakaToday()) url.searchParams.delete("adate"); else url.searchParams.set("adate", day);
@@ -106,7 +109,7 @@ export function StoredAlerts({ bn, onOpenReport, onUseScenario }: Props) {
     const last = events && events.length > 0 ? events[events.length - 1] : null;
     const actions = life?.publishable ? ACTIONS[a.level === "alert" ? "danger" : "get_ready"] : null;
     return (
-      <li key={a.alert_id} className="rounded-2xl border border-rk-line bg-white p-4" style={life?.publishable ? { borderLeft: `6px solid ${lv.color}` } : undefined}>
+      <li key={a.alert_id} id={`alert-${a.district.pcode}`} className="scroll-mt-24 rounded-2xl border border-rk-line bg-white p-4" style={life?.publishable ? { borderLeft: `6px solid ${lv.color}` } : undefined}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="text-[17px] font-extrabold text-rk-forest">{a.district.name}<span className="ml-2 text-[13px] font-medium text-rk-muted">{a.district.division}</span></h3>
@@ -162,7 +165,7 @@ export function StoredAlerts({ bn, onOpenReport, onUseScenario }: Props) {
     <div className="space-y-4" data-testid="stored-alerts">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-rk-title text-rk-forest">{tr("Flood alerts", "বন্যার সতর্কবার্তা")}</h1>
+          <h2 className="font-display text-rk-heading text-rk-forest">{tr("Real stored forecasts", "আসল সংরক্ষিত পূর্বাভাস")}</h2>
           <p className="mt-0.5 text-rk-small text-rk-muted">{tr("From the forecasts the server has stored. Nothing here is simulated.", "সার্ভারে সংরক্ষিত পূর্বাভাস থেকে। এখানে কিছুই সিমুলেটেড নয়।")}</p>
         </div>
         <div className="inline-flex items-center gap-1 rounded-xl border border-rk-line bg-white px-1.5 py-1" role="group" aria-label={tr("Forecast day", "পূর্বাভাসের দিন")}>
@@ -189,7 +192,16 @@ export function StoredAlerts({ bn, onOpenReport, onUseScenario }: Props) {
       {list?.kind === "none" && (
         <EmptyState
           title={tr(`No forecast is stored for ${formatDay(day, lang)}.`, `${formatDay(day, lang)} তারিখের কোনো পূর্বাভাস সংরক্ষিত নেই।`)}
-          action={<button type="button" onClick={onUseScenario} className="font-bold text-rk-brand-strong underline">{tr("View the simulated scenario instead (not real conditions)", "এর বদলে সিমুলেটেড পরিস্থিতি দেখুন (বাস্তব অবস্থা নয়)")}</button>}
+          action={
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {latest?.latest_day_with_alerts && latest.latest_day_with_alerts !== day && (
+                <button type="button" data-testid="latest-alert-day" onClick={() => setDay(latest.latest_day_with_alerts!)} className="inline-flex min-h-[40px] items-center rounded-xl bg-rk-brand px-3 font-bold text-white hover:bg-rk-brand-strong">
+                  {tr(`Show the latest day with real warnings (${formatDay(latest.latest_day_with_alerts, lang)})`, `আসল সতর্কতা থাকা সর্বশেষ দিন দেখুন (${formatDay(latest.latest_day_with_alerts, lang)})`)}
+                </button>
+              )}
+              <button type="button" onClick={onUseScenario} className="font-bold text-rk-brand-strong underline">{tr("View the simulated scenario instead (not real conditions)", "এর বদলে সিমুলেটেড পরিস্থিতি দেখুন (বাস্তব অবস্থা নয়)")}</button>
+            </span>
+          }
         >
           {tr("That is missing information, not low risk. Try another day, or follow official warnings.", "এটি তথ্যের অভাব, কম ঝুঁকি নয়। অন্য দিন দেখুন, অথবা সরকারি সতর্কতা অনুসরণ করুন।")}
         </EmptyState>
@@ -212,6 +224,52 @@ export function StoredAlerts({ bn, onOpenReport, onUseScenario }: Props) {
             <div><dt className="font-bold text-rk-forest">{tr("Built from data through", "তথ্য যতদিন পর্যন্ত")}</dt><dd>{data.data_through ? formatDay(data.data_through, lang) : "—"}</dd></div>
             <div><dt className="font-bold text-rk-forest">{tr("Model", "মডেল")}</dt><dd className="break-all">{data.model_version}</dd></div>
           </dl>
+
+          {data.count > 0 && (() => {
+            const danger = published.filter((a) => a.level === "alert");
+            const ready = published.filter((a) => a.level !== "alert");
+            const tiles = [
+              { key: "danger", n: danger.length, Icon: OctagonAlert, color: LEVELS.danger.color, soft: LEVELS.danger.soft, ink: LEVELS.danger.ink, en: "Danger", bn: "বিপদ" },
+              { key: "ready", n: ready.length, Icon: TriangleAlert, color: LEVELS.get_ready.color, soft: LEVELS.get_ready.soft, ink: LEVELS.get_ready.ink, en: "Get ready", bn: "প্রস্তুত থাকুন" },
+              { key: "held", n: unpublished.length, Icon: CircleSlash, color: "#6B7A70", soft: "#F1EFE8", ink: "#4F5F53", en: "Not published", bn: "প্রকাশিত নয়" },
+            ];
+            const chips = [...danger, ...ready, ...unpublished];
+            return (
+              <section aria-label={tr("This day at a glance", "এই দিন এক নজরে")} data-testid="alerts-glance" className="rounded-2xl border border-rk-line bg-white p-4">
+                <ul className="grid grid-cols-3 gap-2.5">
+                  {tiles.map(({ key, n, Icon, color, soft, ink, en, bn: b }) => (
+                    <li key={key} className="flex items-center gap-3 rounded-xl p-3" style={{ background: soft }} data-testid={`glance-${key}`}>
+                      <Icon className="hidden h-8 w-8 shrink-0 sm:block" style={{ color }} aria-hidden="true" />
+                      <div>
+                        <p className="font-display text-[26px] font-extrabold leading-none" style={{ color: ink }}>{num(n)}</p>
+                        <p className="mt-1 text-[12.5px] font-bold" style={{ color: ink }}>{bn ? b : en}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[12.5px] font-bold text-rk-muted">
+                  {tr("Jump to a district", "জেলায় যান")}
+                  {unpublished.length > 0 && <span className="font-medium">{tr(" · dashed: forecast level, not published", " · ড্যাশ দাগ: পূর্বাভাসের স্তর, প্রকাশিত নয়")}</span>}
+                </p>
+                <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                  {chips.map((a) => {
+                    const pub = !!a.lifecycle?.publishable;
+                    const lv = LEVELS[a.level === "alert" ? "danger" : "get_ready"];
+                    const Icon = a.level === "alert" ? OctagonAlert : TriangleAlert;
+                    return (
+                      <li key={a.alert_id}>
+                        <a href={`#alert-${a.district.pcode}`} className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold hover:shadow-sm" style={pub ? { borderColor: lv.color, background: lv.soft, color: lv.ink } : { borderColor: lv.color, borderStyle: "dashed", color: "#4F5F53" }}>
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                          {a.district.name}
+                          <span className="sr-only">{` (${levelName(a.level)[lang]}${pub ? "" : tr(", not published", ", প্রকাশিত নয়")})`}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })()}
 
           {data.count === 0 ? (
             <EmptyState title={tr("No district reached Get ready in this forecast.", "এই পূর্বাভাসে কোনো জেলা “প্রস্তুত থাকুন” স্তরে পৌঁছায়নি।")}>

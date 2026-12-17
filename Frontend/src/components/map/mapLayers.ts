@@ -17,7 +17,7 @@ export const GROUP_LABEL: Record<LayerGroup, { en: string; bn: string }> = {
   geography: { en: "Geography", bn: "ভূগোল" },
   impact: { en: "Exposure", bn: "ঝুঁকিতে কী আছে" },
 };
-export type LayerId = "forecast" | "observed" | "history" | "rain" | "rainfc" | "river" | "hazard";
+export type LayerId = "situation" | "forecast" | "observed" | "history" | "rain" | "rainfc" | "river" | "hazard";
 
 export type Words = { en: string; bn: string };
 
@@ -69,6 +69,8 @@ export interface LayerData {
   history: Map<string, HistoryRow> | null;
   /** null = not loaded yet; empty map = loaded, nothing stored. */
   rainForecast?: Map<string, RainForecastRow> | null;
+  /** Stored model forecasts from the server (never the simulated week). null = loading; empty = none recent. */
+  realPredictions?: Map<string, DistrictPrediction> | null;
 }
 
 export interface LayerDef {
@@ -105,7 +107,52 @@ const pct = (v: number, bn: boolean) => {
 const num = (v: number | string, bn: boolean) => (bn ? String(v).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]) : String(v));
 const W = (en: string, bn: string): Words => ({ en, bn });
 
+/** A satellite pass older than this no longer says anything about "now". */
+const FRESH_PASS_DAYS = 12;
+const HEAVY_RAIN_MM = 75;
+const HIGH_RIVER_RATIO = 1.25;
+
 export const LAYERS: LayerDef[] = [
+  {
+    id: "situation",
+    group: "flood",
+    kind: "reference",
+    label: W("Situation now", "এখনকার পরিস্থিতি"),
+    short: W("Now", "এখন"),
+    what: W(
+      "Each district takes the colour of the most serious thing in the real data: flood water seen by a recent satellite pass, then the model's Danger or Get ready, then heavy rain in the forecast, then a river running high.",
+      "প্রকৃত তথ্যে সবচেয়ে গুরুতর বিষয়টির রঙে প্রতিটি জেলা: সাম্প্রতিক স্যাটেলাইটে দেখা বন্যার পানি, তারপর মডেলের বিপদ বা প্রস্তুত থাকুন, তারপর ভারী বৃষ্টির পূর্বাভাস, তারপর নদীর বেশি প্রবাহ।"
+    ),
+    source: W("Sentinel-1 (Copernicus GFM), Rokkha flood model, GFS rain forecast, GloFAS river flow · not an official warning", "সেন্টিনেল-১, রক্ষা বন্যা মডেল, GFS বৃষ্টির পূর্বাভাস, GloFAS নদী-প্রবাহ · সরকারি সতর্কবার্তা নয়"),
+    dateDependent: false,
+    latest: true,
+    needs: "predictions",
+    classes: [
+      { id: "flooded", color: "#1D4ED8", label: W("Flood water seen by satellite", "স্যাটেলাইটে বন্যার পানি দেখা গেছে") },
+      { id: "danger", color: "#DC2626", label: W("Danger: flooding likely", "বিপদ: বন্যার আশঙ্কা বেশি") },
+      { id: "ready", color: "#F5A623", label: W("Get ready: flooding possible", "প্রস্তুত থাকুন: বন্যা হতে পারে") },
+      { id: "rain", color: "#7C3AED", label: W("Heavy rain coming (75 mm+)", "ভারী বৃষ্টি আসছে (৭৫ মিমি+)") },
+      { id: "river", color: "#0F9D9A", label: W("River running high", "নদীতে প্রবাহ বেশি") },
+      { id: "calm", color: "#CFE0D3", label: W("Nothing unusual in the data", "তথ্যে অস্বাভাবিক কিছু নেই") },
+      { id: "snone", color: NODATA, label: W("No recent data", "সাম্প্রতিক তথ্য নেই"), nodata: true },
+    ],
+    value: (pcode, d) => {
+      if (d.realPredictions === null && d.satellite === null && d.rainForecast == null) return { cls: "snone", text: W("Loading…", "লোড হচ্ছে…") };
+      const sat = d.satellite?.get(pcode);
+      const pass = sat?.observable && sat.observation && (sat.days_ago ?? 99) <= FRESH_PASS_DAYS ? sat.observation : null;
+      const p = d.realPredictions?.get(pcode);
+      const scored = p && p.status === "predicted" && p.probability != null ? p : null;
+      const rain = d.rainForecast?.get(pcode)?.total_mm ?? null;
+      const river = scored?.features?.river_vs_30d_mean ?? null;
+      if (pass?.flooded) return { cls: "flooded", text: W("Flood water seen by satellite", "স্যাটেলাইটে বন্যার পানি দেখা গেছে") };
+      if (scored?.alert_level === "alert") return { cls: "danger", text: W("Danger: flooding likely", "বিপদ: বন্যার আশঙ্কা বেশি") };
+      if (scored?.alert_level === "watch") return { cls: "ready", text: W("Get ready: flooding possible", "প্রস্তুত থাকুন: বন্যা হতে পারে") };
+      if (rain != null && rain >= HEAVY_RAIN_MM) return { cls: "rain", text: W(`Heavy rain coming: ${Math.round(rain)} mm`, `ভারী বৃষ্টি আসছে: ${num(Math.round(rain), true)} মিমি`) };
+      if (river != null && river >= HIGH_RIVER_RATIO) return { cls: "river", text: W(`River ×${river.toFixed(1)} its usual flow`, `নদীতে স্বাভাবিকের ×${num(river.toFixed(1), true)} প্রবাহ`) };
+      if (scored || pass) return { cls: "calm", text: W("Nothing unusual in the data", "তথ্যে অস্বাভাবিক কিছু নেই") };
+      return { cls: "snone", text: W("No recent data", "সাম্প্রতিক তথ্য নেই") };
+    },
+  },
   {
     id: "forecast",
     group: "flood",

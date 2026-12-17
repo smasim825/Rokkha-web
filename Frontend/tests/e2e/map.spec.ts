@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 // Map workflows against a running portal + backend. Assertions are about behaviour and honesty, not about
 // particular forecast values (those change daily).
 
-async function openMap(page: Page, path = "/map") {
+async function openMap(page: Page, path = "/map?layer=forecast") {
   await page.addInitScript(() => {
     try {
       localStorage.setItem("rokkha_lang", "en");
@@ -145,7 +145,7 @@ test("Bangla mode shows verified Bangla upazila names on the map, English where 
       localStorage.setItem("rokkha_lang", "bn");
     } catch {}
   });
-  await page.goto("/map");
+  await page.goto("/map?layer=forecast");
   await page.waitForSelector(".rk-map-label--division", { state: "attached", timeout: 30_000 });
   await page.getByRole("combobox").fill("সুনামগঞ্জ");
   await page.getByRole("combobox").press("Enter");

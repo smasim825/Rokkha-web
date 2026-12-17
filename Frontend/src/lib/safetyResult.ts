@@ -100,24 +100,28 @@ export const DOUBT: Record<SafetyResult["doubts"][number], Pair> = {
 };
 
 /** Practical steps by result. They are general guidance, not instructions for a specific building or road. */
-export const ACTIONS: Record<SafetyKind, Pair[]> = {
+/** The picture shown next to an action (the words always carry the meaning). */
+export type ActionIcon = "bag" | "route" | "call" | "water" | "evidence" | "bulletin";
+export type Action = Pair & { icon: ActionIcon };
+
+export const ACTIONS: Record<SafetyKind, Action[]> = {
   danger: [
-    { en: "Move valuables, documents and medicines to a high place and charge your phone.", bn: "দামি জিনিস, কাগজপত্র ও ওষুধ উঁচু জায়গায় রাখুন এবং ফোন চার্জ দিন।" },
-    { en: "Know where you would go if you must leave, and agree on it with your family.", bn: "ছাড়তে হলে কোথায় যাবেন তা ঠিক করুন এবং পরিবারের সঙ্গে একমত হন।" },
-    { en: "Follow local announcements and official bulletins. If anyone is in danger call 999.", bn: "স্থানীয় ঘোষণা ও সরকারি বুলেটিন অনুসরণ করুন। কেউ বিপদে থাকলে ৯৯৯-এ ফোন করুন।" },
+    { en: "Move valuables, documents and medicines to a high place and charge your phone.", bn: "দামি জিনিস, কাগজপত্র ও ওষুধ উঁচু জায়গায় রাখুন এবং ফোন চার্জ দিন।", icon: "bag" },
+    { en: "Know where you would go if you must leave, and agree on it with your family.", bn: "ছাড়তে হলে কোথায় যাবেন তা ঠিক করুন এবং পরিবারের সঙ্গে একমত হন।", icon: "route" },
+    { en: "Follow local announcements and official bulletins. If anyone is in danger call 999.", bn: "স্থানীয় ঘোষণা ও সরকারি বুলেটিন অনুসরণ করুন। কেউ বিপদে থাকলে ৯৯৯-এ ফোন করুন।", icon: "call" },
   ],
   get_ready: [
-    { en: "Prepare: charge your phone, store clean water and keep documents together in a bag.", bn: "প্রস্তুত থাকুন: ফোন চার্জ দিন, পরিষ্কার পানি জমান, কাগজপত্র একটি ব্যাগে রাখুন।" },
-    { en: "Watch the water near you and follow official bulletins today.", bn: "আপনার কাছের পানির স্তর দেখুন এবং আজ সরকারি বুলেটিন অনুসরণ করুন।" },
+    { en: "Prepare: charge your phone, store clean water and keep documents together in a bag.", bn: "প্রস্তুত থাকুন: ফোন চার্জ দিন, পরিষ্কার পানি জমান, কাগজপত্র একটি ব্যাগে রাখুন।", icon: "bag" },
+    { en: "Watch the water near you and follow official bulletins today.", bn: "আপনার কাছের পানির স্তর দেখুন এবং আজ সরকারি বুলেটিন অনুসরণ করুন।", icon: "water" },
   ],
   observed_flooding: [
-    { en: "Check the evidence below and what you can see around you.", bn: "নিচের প্রমাণ এবং আপনার আশপাশে যা দেখছেন তা যাচাই করুন।" },
-    { en: "Follow official bulletins. If anyone is in danger call 999.", bn: "সরকারি বুলেটিন অনুসরণ করুন। কেউ বিপদে থাকলে ৯৯৯-এ ফোন করুন।" },
+    { en: "Check the evidence below and what you can see around you.", bn: "নিচের প্রমাণ এবং আপনার আশপাশে যা দেখছেন তা যাচাই করুন।", icon: "evidence" },
+    { en: "Follow official bulletins. If anyone is in danger call 999.", bn: "সরকারি বুলেটিন অনুসরণ করুন। কেউ বিপদে থাকলে ৯৯৯-এ ফোন করুন।", icon: "call" },
   ],
-  forecast_not_current: [{ en: "Do not rely on this as an alert. Follow official bulletins from the Flood Forecasting and Warning Centre (FFWC).", bn: "এটিকে সতর্কতা হিসেবে নির্ভর করবেন না। বন্যা পূর্বাভাস ও সতর্কীকরণ কেন্দ্রের (এফএফডব্লিউসি) সরকারি বুলেটিন অনুসরণ করুন।" }],
-  no_significant_risk: [{ en: "Stay aware of local conditions. If the water near you rises, do not wait for an alert.", bn: "স্থানীয় অবস্থার দিকে নজর রাখুন। কাছের পানি বাড়লে সতর্কতার অপেক্ষা করবেন না।" }],
-  uncertain: [{ en: "Check the official FFWC bulletin and local conditions before deciding. If the water near you rises, do not wait for an alert.", bn: "সিদ্ধান্তের আগে এফএফডব্লিউসির সরকারি বুলেটিন ও স্থানীয় অবস্থা দেখুন। কাছের পানি বাড়লে সতর্কতার অপেক্ষা করবেন না।" }],
-  cannot_say: [{ en: "Check the official FFWC bulletin and local conditions. If anyone is in danger call 999.", bn: "এফএফডব্লিউসির সরকারি বুলেটিন ও স্থানীয় অবস্থা দেখুন। কেউ বিপদে থাকলে ৯৯৯-এ ফোন করুন।" }],
+  forecast_not_current: [{ en: "Do not rely on this as an alert. Follow official bulletins from the Flood Forecasting and Warning Centre (FFWC).", bn: "এটিকে সতর্কতা হিসেবে নির্ভর করবেন না। বন্যা পূর্বাভাস ও সতর্কীকরণ কেন্দ্রের (এফএফডব্লিউসি) সরকারি বুলেটিন অনুসরণ করুন।", icon: "bulletin" }],
+  no_significant_risk: [{ en: "Stay aware of local conditions. If the water near you rises, do not wait for an alert.", bn: "স্থানীয় অবস্থার দিকে নজর রাখুন। কাছের পানি বাড়লে সতর্কতার অপেক্ষা করবেন না।", icon: "water" }],
+  uncertain: [{ en: "Check the official FFWC bulletin and local conditions before deciding. If the water near you rises, do not wait for an alert.", bn: "সিদ্ধান্তের আগে এফএফডব্লিউসির সরকারি বুলেটিন ও স্থানীয় অবস্থা দেখুন। কাছের পানি বাড়লে সতর্কতার অপেক্ষা করবেন না।", icon: "bulletin" }],
+  cannot_say: [{ en: "Check the official FFWC bulletin and local conditions. If anyone is in danger call 999.", bn: "এফএফডব্লিউসির সরকারি বুলেটিন ও স্থানীয় অবস্থা দেখুন। কেউ বিপদে থাকলে ৯৯৯-এ ফোন করুন।", icon: "bulletin" }],
 };
 
 /** Tone classes: only a result that needs action is coloured as a warning; the low results are calm and never green-for-safe. */

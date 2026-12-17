@@ -4,11 +4,11 @@ from app.modules.accounts import repository as accounts_repository
 from app.modules.accounts.schemas import UserResponse
 from app.modules.admin import audit
 from app.modules.operations import access, repository
-from app.modules.operations import assignments, chat, orders, snapshot, teams
+from app.modules.operations import assignments, chat, intelligence, orders, snapshot, teams
 from app.modules.accounts.router import current_user
 from app.modules.operations.schemas import (
     AssignmentCancel, AssignmentComplete, AssignmentCreate, AssignmentReassign, AssignmentReject,
-    ApproveRequest, ChatMessage, ChatMessages, ChatPost, DemoWorldToggle, OrderRequest, PendingAccountsResponse, PublicState, TeamPatch, TeamStatusUpdate,
+    ApproveRequest, ChatMessage, IntelligenceAnswer, IntelligenceQuestion, ChatMessages, ChatPost, DemoWorldToggle, OrderRequest, PendingAccountsResponse, PublicState, TeamPatch, TeamStatusUpdate,
 )
 from app.modules.rescue import repository as rescue_repository
 from app.modules.rescue import service as rescue_service
@@ -206,6 +206,22 @@ async def recommendations(group_id: str = Query(min_length=1, max_length=100), u
     """Ranked teams for one group of people, with the reasons and the warnings for each."""
 
     return await _assignment(assignments.recommendations(user, group_id))
+
+
+@router.get("/intelligence")
+async def rescue_intelligence(group_id: str = Query(min_length=1, max_length=100), user: dict = Depends(access.moderator)):
+
+    """Situation assessment, free teams with road routes, and up to three scored rescue plans. Read-only: assigns nothing."""
+
+    return await _assignment(intelligence.analyse(user, group_id))
+
+
+@router.post("/intelligence/ask", response_model=IntelligenceAnswer)
+async def rescue_intelligence_ask(data: IntelligenceQuestion, user: dict = Depends(access.moderator)):
+
+    """A moderator's question about one request's plans, worded by the language model from de-identified server facts."""
+
+    return await _assignment(intelligence.ask(user, data.group_id, data.question.strip(), data.lang == "bn"))
 
 
 @router.get("/assignments")

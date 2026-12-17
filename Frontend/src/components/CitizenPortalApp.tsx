@@ -53,6 +53,7 @@ import { ContactDirectory } from "@/components/site/ContactDirectory";
 import { useScenario } from "@/state/scenario";
 import { DataFreshness } from "./rk/DataStatusPill";
 import { ModeBar } from "./rk/ModeBar";
+import { BottomNav } from "./site/BottomNav";
 import { STATUS, chanceSentence, chanceText, dataStatusOf, scopeNote } from "../lib/dataStatus";
 import { WarningsPage } from "@/components/warnings/WarningsPage";
 import { AnnouncementsList } from "@/components/AnnouncementsList";
@@ -1041,6 +1042,8 @@ export function CitizenPortalApp({
           className={`flex-1 w-full max-w-full bg-rk-page min-w-0 flex flex-col justify-between overflow-x-hidden ${""}`}
         >
           <main className="w-full max-w-full flex-1 flex flex-col justify-between overflow-x-hidden">
+            {/* Home: the header floats over the hero, so the mode strip goes above that area, not under the header. */}
+            {activeView === "overview" && <ModeBar view={activeView} bn={lang === "bn"} />}
             <div className={`w-full ${activeView === "overview" ? "rk-home-shell" : ""}`}>
               {/* Says when any part of the page shows the saved sample instead of live data. */}
 
@@ -1053,7 +1056,7 @@ export function CitizenPortalApp({
                 onToggleLanguage={toggleLanguage}
                 onLogOut={handleLogOut}
               />
-              {activeView !== "login" && <ModeBar view={activeView} bn={lang === "bn"} />}
+              {activeView !== "login" && activeView !== "overview" && <ModeBar view={activeView} bn={lang === "bn"} />}
 
               {/* PAGE 1: PUBLIC HOMEPAGE (citizens first; no engineering facts) */}
               {activeView === "overview" && (
@@ -1086,7 +1089,7 @@ export function CitizenPortalApp({
                 activeView !== "hydro" &&
                 activeView !== "safety" &&
                 activeView !== "about" && (
-                  <section className={`w-full mx-auto py-2 sm:py-3 space-y-2 sm:space-y-3 ${activeView === "rescue" ? "max-w-[1840px] px-2 sm:px-3 lg:px-4" : activeView === "map" ? "max-w-[1360px] px-4 sm:px-6 md:px-8 lg:px-10" : "max-w-[1360px] px-3 sm:px-6 md:px-8"}`}>
+                  <section className={`w-full mx-auto py-2 sm:py-3 space-y-2 sm:space-y-3 ${activeView === "rescue" ? "max-w-[1840px] px-2 sm:px-3 lg:px-4" : activeView === "map" ? "max-w-none px-0 !py-0 !space-y-0" : "max-w-[1360px] px-3 sm:px-6 md:px-8"}`}>
                     {/* Page Header & Global Context Controls (hidden on Forecast & Early Warnings to avoid duplicate titles with the section header) */}
                     {activeView === "shelters" && (
                       <div className="space-y-2 pb-1">
@@ -1176,6 +1179,7 @@ export function CitizenPortalApp({
                       <FloodMapExplorer
                         lang={lang}
                         checkRequest={mapCheckRequest}
+                        onRequestHelp={() => handleNavAction({ kind: "help" })}
                         onOpenDistrictReport={(pcode, name) => {
                           handleSelectDistrict(pcode, name);
                           setIsDistrictReportOpen(true);
@@ -1753,6 +1757,10 @@ export function CitizenPortalApp({
             )}
           </main>
         </div>
+        {/* Phones: the five main places in a bottom bar (not on full-screen map pages). */}
+        {!["map", "rescue", "login"].includes(activeView) && (
+          <BottomNav activeView={activeView} bn={lang === "bn"} onAction={handleNavAction} />
+        )}
         {/* Portal Access Login/Register Modal & Page (Matching User Reference Image) */}
         {activeView !== "login" && !isLoginOpen && (
           <SosCenter

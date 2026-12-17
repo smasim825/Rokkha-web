@@ -48,14 +48,20 @@ import {
   Search,
   Waves,
   X,
+  Menu,
+  Map as MapIcon,
+  Bot,
 } from "lucide-react";
 import type { DistrictPrediction, PointFloodCheck } from "../../types/api";
 import { Language, depthLabel, toBnNum } from "../../lib/translations";
 import { formatDay } from "../../lib/dates";
 import { districtAtPoint } from "@/lib/districts";
 import { distKm } from "@/lib/geo";
-import { LEVELS as LEVEL_STYLE, LEVEL_ORDER, chanceColor } from "@/lib/levels";
+import { ACTIONS, TONE } from "@/lib/safetyResult";
+import { LEVELS as LEVEL_STYLE, LEVEL_ORDER, THRESHOLDS, chanceColor } from "@/lib/levels";
 import { useScenario } from "@/state/scenario";
+import { getLatestDays } from "@/services/alerts";
+import { getRealPredictions as timedRealPredictions } from "@/services/api";
 import { STATUS, STATUS_TONE, dataStatusOf, freshnessText, scopeNote as scopeNoteText } from "@/lib/dataStatus";
 import { getScenarioRivers, type RiverSeries, type ScenarioDay, type ScenarioWeek } from "@/services/scenario";
 import { readGpsPosition } from "../../services/auth";
@@ -69,7 +75,7 @@ import { ChanceLegend } from "../rk/ChanceLegend";
 import { loadFfwcData } from "@/lib/ffwc/data";
 import { buildFfwcFeatureCollection, FfwcLegend, FfwcYearSelect, StationDetailPanel, FFWC_DEFAULT_YEAR } from "../history/HistoryPanel";
 import { AreaPanel } from "../history/AreaPanel";
-import { FloodReportChat } from "../history/FloodReportChat";
+import { FloodReportChat, type MapFacts } from "../history/FloodReportChat";
 import type { LngLat } from "@/lib/geo";
 import { CalendarDatePicker } from "../ui/CalendarDatePicker";
 import { STATION_STATUS, Station, type FlowPoint, type FlowStatus } from "./riverStations";
@@ -120,6 +126,8 @@ interface Props {
   onOpenDistrictReport: (pcode: string, name: string) => void;
   /** Changes when the visitor chose "Check a place": start pick-a-place mode. */
   checkRequest?: number;
+  /** Opens the help-request form (phone status card). */
+  onRequestHelp?: () => void;
 }
 
 type Selection = { division?: Place; district?: Place; upazila?: Place };
@@ -130,7 +138,15 @@ type DemoPlace = { district: { pcode: string; name: string; division: string }; 
 type PointResult = { loading: boolean; check: PointFloodCheck | null; place: DemoPlace | null; failed: boolean };
 
 const EMPTY_FC: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
-const MAX_BOUNDS: [[number, number], [number, number]] = [[85.8, 19.4], [95.0, 27.8]];
+// Wide enough that the country can sit between the desktop panels with neighbours faintly in view.
+const MAX_BOUNDS: [[number, number], [number, number]] = [[80.5, 16.0], [100.5, 31.0]];
+/** Room the floating panels take on a desktop map, so "fit Bangladesh" keeps the country clear of them. */
+function mapPadding(el: HTMLElement | null): maplibregl.PaddingOptions | number {
+  if (typeof window === "undefined" || window.innerWidth < 1024) return 24;
+  const w = el?.clientWidth ?? window.innerWidth;
+  const side = Math.max(0, Math.min(430, (w - 420) / 2));
+  return { top: 24, bottom: 24, left: side, right: Math.max(0, Math.min(340, side - 70)) };
+}
 const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const addDays = (iso: string, n: number) => {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -647,7 +663,7 @@ export const FloodMapExplorer: React.FC<Props> = (props) => {
   return <FloodMapView {...props} week={week} />;
 };
 
-const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, onOpenDistrictReport, checkRequest = 0 }) => {
+const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, onOpenDistrictReport, checkRequest = 0, onRequestHelp }) => {
   const bn = lang === "bn";
   const tr = (en: string, b: string) => (bn ? b : en);
   const n = (v: string | number) => (bn ? toBnNum(String(v)) : String(v));
@@ -680,7 +696,18 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   const [ready, setReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [index, setIndex] = useState<Place[] | null>(null);
-  const [layerId, setLayerId] = useState<LayerId>("forecast");
+  // The map opens coloured from real data. The simulated week is one choice in Map layers (and ?layer=forecast).
+  const [layerId, setLayerId] = useState<LayerId>(() => {
+    const asked = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("layer");
+    return LAYERS.some((L) => L.id === asked) ? (asked as LayerId) : "situation";
+  });
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (layerId === "situation") url.searchParams.delete("layer");
+    else url.searchParams.set("layer", layerId);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+    window.dispatchEvent(new CustomEvent("rokkha:map-layer", { detail: layerId }));
+  }, [layerId]);
   const [sel, setSel] = useState<Selection>({});
   const [point, setPoint] = useState<PointState | null>(null);
   const [pointResult, setPointResult] = useState<PointResult | null>(null);
@@ -713,12 +740,30 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   }, []);
   const satellite = useMemo(() => (futureDay ? new Map<string, SatelliteLatest>() : realSat ? new Map(realSat.map((r) => [r.pcode, r])) : null), [futureDay, realSat]);
   const history: Map<string, HistoryRow> = HISTORY;
+  // Stored model forecasts for the "Situation now" colours. Only a recent day counts as "now"; a saved sample never does.
+  const [realForecast, setRealForecast] = useState<{ day: string | null; rows: Map<string, DistrictPrediction> } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const none = { day: null, rows: new Map<string, DistrictPrediction>() };
+    getLatestDays()
+      .then(async (res) => {
+        const latest = res.kind === "ok" ? res.data.latest_stored_day : null;
+        if (!latest || (Date.now() - Date.parse(`${latest}T00:00:00Z`)) / 86_400_000 > 4) return none;
+        const real = await timedRealPredictions(latest);
+        return real ? { day: latest, rows: new Map(real.map((p) => [p.pcode, p])) } : none;
+      })
+      .catch(() => none)
+      .then((v) => { if (!cancelled) setRealForecast(v); });
+    return () => { cancelled = true; };
+  }, []);
   const rainForecast = useMemo(() => (realRain ? new Map(realRain.map((r) => [r.district_pcode, r])) : null), [realRain]);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeResult, setActiveResult] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [panelTab, setPanelTab] = useState<"status" | "layers">("status");
+  // Desktop: which drawer is open beside the icon bar (none by default, so the country stays clear).
+  const [drawer, setDrawer] = useState<null | "summary" | "layers" | "divisions">(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   // "Check a place": while picking, the next tap anywhere in Bangladesh checks that exact spot
@@ -741,8 +786,11 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   const [legendOpen, setLegendOpen] = useState(true);
   // Overlays and the river-flow stations.
   const [showFill, setShowFill] = useState(true);
-  const [expertView, setExpertView] = useState(false);
-  const [showRivers, setShowRivers] = useState(false);
+  const [showDivisions, setShowDivisions] = useState(true);
+  const [showDistricts, setShowDistricts] = useState(true);
+  const [showUpazilas, setShowUpazilas] = useState(true);
+  const [riverFocus, setRiverFocus] = useState<"brahmaputra" | "ganges" | "meghna" | null>(null);
+  const [showRivers, setShowRivers] = useState(true);
   const [showStations, setShowStations] = useState(false);
   const [ffwcMode, setFfwcMode] = useState(false);
   const [ffwcYear, setFfwcYear] = useState(FFWC_DEFAULT_YEAR);
@@ -816,8 +864,8 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   const layer = getLayer(layerId);
   const predictionMap = useMemo(() => new Map(dayData.predictions.map((p) => [p.pcode, p])), [dayData]);
   const data: LayerData = useMemo(
-    () => ({ predictions: predictionMap, forecastLoaded: true, satellite, history, rainForecast }),
-    [predictionMap, satellite, history, rainForecast]
+    () => ({ predictions: predictionMap, forecastLoaded: true, satellite, history, rainForecast, realPredictions: realForecast?.rows ?? null }),
+    [predictionMap, satellite, history, rainForecast, realForecast]
   );
   const issuedAt = dayData.predictions.find((p) => p.issued_at)?.issued_at;
   const byPcode = useMemo(() => new Map((index || []).map((p) => [p.pcode, p])), [index]);
@@ -825,8 +873,10 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   const upazilasOf = useCallback((districtPcode: string) => (index || []).filter((p) => p.level === 3 && p.district_pcode === districtPcode), [index]);
 
   // Latest values for map event handlers (they are registered once).
-  const live = useRef({ sel, layer, data, bn, index: byPcode, stations, showStations, selStation, showPlaces, showRivers, ffwcMode });
-  live.current = { sel, layer, data, bn, index: byPcode, stations, showStations, selStation, showPlaces, showRivers, ffwcMode };
+  const live = useRef({ sel, layer, data, bn, index: byPcode, stations, showStations, selStation, showPlaces, showRivers, ffwcMode, levels, chance: dayData.prob, pins: layerId === "forecast" && !ffwcMode });
+  live.current = { sel, layer, data, bn, index: byPcode, stations, showStations, selStation, showPlaces, showRivers, ffwcMode, levels, chance: dayData.prob, pins: layerId === "forecast" && !ffwcMode };
+  const pinsRef = useRef<{ place: Place; marker: maplibregl.Marker; el: HTMLDivElement; dot: HTMLSpanElement; name: HTMLSpanElement }[]>([]);
+  const selectRef = useRef<(p: Place) => void>(() => undefined);
 
   // Context data: small files, loaded once.
   useEffect(() => {
@@ -861,7 +911,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
       map = new maplibregl.Map({
         container: containerRef.current,
         bounds: BANGLADESH_BBOX,
-        fitBoundsOptions: { padding: 24 },
+        fitBoundsOptions: { padding: mapPadding(containerRef.current) },
         maxBounds: MAX_BOUNDS,
         minZoom: 5.6,
         maxZoom: 15,
@@ -889,8 +939,9 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
             },
           },
           layers: [
-            { id: "bg", type: "background", paint: { "background-color": "#FAF8F2" } },
-            { id: "osm", type: "raster", source: "osm", paint: { "raster-saturation": -0.75, "raster-opacity": 0.14, "raster-contrast": -0.05 } },
+            { id: "bg", type: "background", paint: { "background-color": "#F2F2EF" } },
+            // Pale grey street map: no colour of its own, so only the flood levels carry colour.
+            { id: "osm", type: "raster", source: "osm", paint: { "raster-saturation": -1, "raster-opacity": 0.6, "raster-contrast": -0.15, "raster-brightness-min": 0.18 } },
             // Copernicus DEM GLO-90 colour relief + hillshade, pre-rendered for zoom 6-9 (Backend/scripts/build_map_context.py).
             { id: "terrain", type: "raster", source: "terrain", layout: { visibility: "none" }, paint: { "raster-opacity": 0.92 } },
           ],
@@ -902,11 +953,41 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     }
     mapRef.current = map;
     map.touchZoomRotate.disableRotation();
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    map.addControl(new maplibregl.FullscreenControl(), "top-right");
+    // The map stays in place: at the opening zoom it cannot be dragged off Bangladesh, and the further in you
+    // zoom the more of the country you can pan across. No sliding on after the finger or mouse lets go.
+    {
+      const m = map;
+      m.dragPan.disable();
+      m.dragPan.enable({ maxSpeed: 0 });
+      m.scrollZoom.setWheelZoomRate(1 / 180);
+      m.scrollZoom.setZoomRate(1 / 45);
+      m.keyboard.disableRotation();
+      let home: { lng: number; lat: number; zoom: number } | null = null;
+      const setHome = () => {
+        const cam = m.cameraForBounds(BANGLADESH_BBOX, { padding: mapPadding(m.getContainer()) });
+        if (!cam?.center || cam.zoom == null) return;
+        const c = maplibregl.LngLat.convert(cam.center);
+        home = { lng: c.lng, lat: c.lat, zoom: cam.zoom };
+        m.setMinZoom(Math.max(4, cam.zoom - 0.2));
+      };
+      m.transformCameraUpdate = ({ center, zoom }) => {
+        if (!home) return {};
+        const free = Math.max(0, 1 - Math.pow(2, home.zoom + 0.05 - zoom));
+        const clamp = (v: number, mid: number, half: number) => Math.min(mid + half, Math.max(mid - half, v));
+        return { center: new maplibregl.LngLat(clamp(center.lng, home.lng, 3.4 * free), clamp(center.lat, home.lat, 3.8 * free)) };
+      };
+      m.once("load", setHome);
+      m.on("resize", setHome);
+    }
+    // Bottom to top: attribution, zoom, fullscreen, scale. Phones keep zoom at the top right, clear of the sheet.
+    const phone = window.innerWidth < 1024;
+    const shell = containerRef.current.closest<HTMLElement>(".rk-map-shell") ?? undefined;
+    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: GEO_ATTRIBUTION }), "bottom-right");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), phone ? "top-right" : "bottom-right");
+    // Fullscreen takes the whole map shell, so the panels stay with the map.
+    map.addControl(new maplibregl.FullscreenControl({ container: shell }), phone ? "top-right" : "bottom-right");
     // North is always up (rotation is switched off), so no compass; a metric scale for the current zoom and latitude.
     map.addControl(new maplibregl.ScaleControl({ unit: "metric", maxWidth: 110 }), "bottom-right");
-    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: GEO_ATTRIBUTION }), "bottom-right");
     map.on("error", (e) => {
       // Tile hiccups are retried by MapLibre; only report a broken data source.
       if ((e as any)?.sourceId && (e as any).sourceId !== "osm") setNotice("Some map data could not be loaded. Try again.");
@@ -948,30 +1029,31 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           id: "district-line",
           type: "line",
           source: "districts",
-          paint: { "line-color": "#4F5F53", "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.45, 9, 1] },
+          paint: { "line-color": "#4F5F53", "line-opacity": 0.32, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.4, 9, 0.9] },
         });
         // River network: OpenStreetMap rivers, merged by name and ranked by length (1 ≥ 150 km, 2 ≥ 40 km, 3 shorter).
         // Geographic context only, never a flood layer. Unnamed river lines load only when zoomed in.
         map.addSource("rivers", { type: "geojson", data: "/geo/rivers.json" });
         map.addSource("rivers-minor", { type: "geojson", data: EMPTY_FC });
-        const riverColor = "#4F8FA3";
-        map.addLayer({ id: "river-minor", type: "line", source: "rivers-minor", minzoom: 8.6, layout: { "line-cap": "round" }, paint: { "line-color": riverColor, "line-opacity": 0.5, "line-width": 0.7 } });
-        map.addLayer({ id: "river-small", type: "line", source: "rivers", minzoom: 7.4, filter: ["==", ["get", "rank"], 3], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": riverColor, "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 7.4, 0.6, 10, 1.4] } });
-        map.addLayer({ id: "river-medium", type: "line", source: "rivers", minzoom: 6.6, filter: ["==", ["get", "rank"], 2], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": riverColor, "line-opacity": 0.8, "line-width": ["interpolate", ["linear"], ["zoom"], 6.6, 0.7, 10, 2] } });
-        map.addLayer({ id: "river-major", type: "line", source: "rivers", filter: ["==", ["get", "rank"], 1], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": riverColor, "line-opacity": 0.9, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.3, 9, 2.8, 12, 4.5] } });
+        // Light blue, so rivers read as water and never as a flood level; main rivers are drawn thicker.
+        const riverColor = "#7DB6D8";
+        map.addLayer({ id: "river-minor", type: "line", source: "rivers-minor", minzoom: 6.8, layout: { "line-cap": "round" }, paint: { "line-color": riverColor, "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.8, 0.35, 9, 0.6], "line-width": ["interpolate", ["linear"], ["zoom"], 6.8, 0.4, 10, 0.9] } as any });
+        map.addLayer({ id: "river-small", type: "line", source: "rivers", filter: ["==", ["get", "rank"], 3], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": riverColor, "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.5, 10, 1.4] } });
+        map.addLayer({ id: "river-medium", type: "line", source: "rivers", filter: ["==", ["get", "rank"], 2], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": riverColor, "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.9, 10, 2.2] } });
+        map.addLayer({ id: "river-major", type: "line", source: "rivers", filter: ["==", ["get", "rank"], 1], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#5FA4CF", "line-opacity": 0.95, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2, 9, 3.6, 12, 5.5] } });
         map.addLayer({ id: "river-highlight", type: "line", source: "rivers", filter: ["==", ["get", "en"], "__none__"], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#1E5A6B", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 3, 10, 5], "line-opacity": 0.9 } });
         map.addLayer({
           id: "upazila-line",
           type: "line",
           source: "upazilas",
           filter: ["!=", ["get", "outline"], true],
-          paint: { "line-color": "#173D32", "line-opacity": 0.5, "line-width": 0.8, "line-dasharray": [3, 2] },
+          paint: { "line-color": "#173D32", "line-opacity": 0.3, "line-width": 0.7, "line-dasharray": [3, 2] },
         });
         map.addLayer({
           id: "division-line",
           type: "line",
           source: "divisions",
-          paint: { "line-color": "#173D32", "line-opacity": 0.75, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.4, 9, 2.6] },
+          paint: { "line-color": "#1F2F4F", "line-opacity": 0.4, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.9, 9, 1.8] },
         });
         map.addLayer({
           id: "hover-line",
@@ -990,8 +1072,9 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
         map.addLayer({ id: "sel-district", type: "line", source: "districts", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#173D32", "line-width": 3.2 } });
         map.addLayer({ id: "sel-district-fine", type: "line", source: "upazilas", filter: ["==", ["get", "outline"], true], paint: { "line-color": "#173D32", "line-width": 3.4 } });
         map.addLayer({ id: "sel-upazila", type: "line", source: "upazilas", filter: ["==", ["get", "pcode"], ""], paint: { "line-color": "#247A5B", "line-width": 3, "line-opacity": 0.95 } });
-        map.addLayer({ id: "mask-fill", type: "fill", source: "mask", paint: { "fill-color": "#FAF8F2", "fill-opacity": 1 } }); // Bangladesh only: nothing of the neighbours shows
-        map.addLayer({ id: "mask-line", type: "line", source: "mask", paint: { "line-color": "#173D32", "line-width": 2, "line-opacity": 0.85 } });
+        // Neighbours stay faintly visible for orientation; Bangladesh is the only area with data.
+        map.addLayer({ id: "mask-fill", type: "fill", source: "mask", paint: { "fill-color": "#F2F2EF", "fill-opacity": 0.55 } });
+        map.addLayer({ id: "mask-line", type: "line", source: "mask", paint: { "line-color": "#1F2F4F", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.6, 10, 2.6], "line-opacity": 0.95 } as any });
         // River-flow stations: a ring with a centre dot (never mistaken for an area), status colour inside.
         map.addSource("stations", { type: "geojson", data: EMPTY_FC, promoteId: "id" });
         map.addLayer({
@@ -1136,6 +1219,28 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
             const marker = new maplibregl.Marker({ element: el }).setLngLat(p.label).addTo(map);
             return { place: p, marker, el };
           });
+        // District pins: a coloured dot (Danger larger, with "!") and the district name under it.
+        pinsRef.current = idx
+          .filter((p) => p.level === 2)
+          .map((p) => {
+            const el = document.createElement("div");
+            el.className = "rk-pin";
+            el.style.display = "none";
+            const dot = document.createElement("span");
+            dot.className = "rk-pin__dot";
+            const name = document.createElement("span");
+            name.className = "rk-pin__name";
+            el.append(dot, name);
+            el.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              selectRef.current(p);
+            });
+            // Decorative for assistive tech: the Danger list and the search give the same districts as real controls.
+            el.setAttribute("aria-hidden", "true");
+            const marker = new maplibregl.Marker({ element: el }).setLngLat(p.label).addTo(map);
+            el.removeAttribute("aria-label");
+            return { place: p, marker, el, dot, name };
+          });
         setIndex(idx);
         setReady(true);
       } catch {
@@ -1195,11 +1300,12 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     const map = mapRef.current;
     if (!map) return;
     const z = map.getZoom();
-    const { sel: s, bn: b, showStations: showSt, selStation: selSt } = live.current;
+    const { sel: s, bn: b, showStations: showSt, selStation: selSt, pins: pinMode, levels: lv, chance } = live.current;
     const cands: { el: HTMLDivElement; at: [number, number]; pr: number; left?: boolean }[] = [];
     for (const { place, el } of labelsRef.current) {
       let show = false;
-      if (place.level === 1) show = !s.division && z < 7.3;
+      if (pinMode && !s.district) show = false; // the pins carry the names
+      else if (place.level === 1) show = !s.division && z < 7.3;
       else if (s.district) show = false;
       else if (s.division) show = place.division_pcode === s.division.pcode;
       else show = z >= 7.3;
@@ -1227,7 +1333,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     const maxRank = z < 7.2 ? 1 : z < 8.8 ? 2 : 3;
     const view = map.getBounds();
     const wanted = new Set<string>();
-    if (showRv) {
+    if (showRv && !(pinMode && !s.district && z < 8.4)) {
       for (const l of riverLabelsRef.current) {
         if (l.rank > maxRank || !view.contains(l.at as [number, number])) continue;
         const key = `${l.en ?? l.bn}|${l.at[0]}|${l.at[1]}`;
@@ -1258,6 +1364,28 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     }
     // Greedy placement: most important first; a label overlapping one already placed is hidden.
     const placed: [number, number, number, number][] = [];
+    // District pins: the dot is always drawn; only its name is dropped when it would overlap a bigger one.
+    const pinNames: { name: HTMLSpanElement; box: [number, number, number, number]; pr: number }[] = [];
+    for (const { place, el, dot, name } of pinsRef.current) {
+      const inScope = pinMode && !s.district && (!s.division || place.division_pcode === s.division.pcode);
+      el.style.display = inScope ? "flex" : "none";
+      if (!inScope) continue;
+      const lev = lv.get(place.pcode);
+      const nm = placeName(place, b);
+      const key = `${lev ?? "x"}|${nm}`;
+      if (el.dataset.k !== key) {
+        el.dataset.k = key;
+        el.dataset.level = lev == null ? "none" : String(lev);
+        dot.textContent = lev === 2 ? "!" : "";
+        name.textContent = nm;
+        const pc = chance.get(place.pcode);
+        el.title = `${nm}${lev == null ? "" : ` · ${bn ? LEVEL_STYLE[LEVEL_ORDER[lev]].bn : LEVEL_STYLE[LEVEL_ORDER[lev]].en}`}${pc == null ? "" : ` · ${Math.round(pc * 100)}%`}`;
+      }
+      const pt = map.project(place.label);
+      const w = name.offsetWidth;
+      const r = lev === 2 ? 13 : 8;
+      pinNames.push({ name, box: [pt.x - w / 2 - 3, pt.y + r, pt.x + w / 2 + 3, pt.y + r + 18], pr: lev === 2 ? 1000 : 100 + (place.bbox[2] - place.bbox[0]) * (place.bbox[3] - place.bbox[1]) * 50 });
+    }
     cands
       .map((c) => {
         const p = map.project(c.at);
@@ -1272,7 +1400,14 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
         c.el.style.visibility = hit ? "hidden" : "visible";
         if (!hit) placed.push(c.box);
       });
-  }, []);
+    pinNames
+      .sort((a, b2) => b2.pr - a.pr)
+      .forEach((c) => {
+        const hit = placed.some((q) => c.box[0] < q[2] && c.box[2] > q[0] && c.box[1] < q[3] && c.box[3] > q[1]);
+        c.name.style.visibility = hit ? "hidden" : "visible";
+        if (!hit) placed.push(c.box);
+      });
+  }, [bn]);
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
@@ -1281,7 +1416,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     return () => {
       map.off("moveend", updateLabels);
     };
-  }, [ready, updateLabels, sel, bn, showStations, selStation, stations]);
+  }, [ready, updateLabels, sel, bn, showStations, selStation, stations, levels, layerId, ffwcMode]);
 
   // ---------- river-flow stations (simulated series): draw once, re-colour by status for the chosen day ----------
   const stationsDrawn = useRef(false);
@@ -1330,6 +1465,22 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     updateLabels();
   }, [ready, showRivers, showStations, showTerrain, showPlaces, showFacilities, basemap, updateLabels, routeMode]);
 
+  // Layers menu: boundary lines, and one river system on its own (matched on the river's English name).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const vis = (on: boolean) => (on ? "visible" : "none");
+    map.setLayoutProperty("division-line", "visibility", vis(showDivisions));
+    for (const id of ["district-line", "district-nodata-line"]) map.setLayoutProperty(id, "visibility", vis(showDistricts));
+    map.setLayoutProperty("upazila-line", "visibility", vis(showUpazilas));
+    const names = riverFocus ? { brahmaputra: ["Brahmaputra", "Jamuna"], ganges: ["Ganges", "Padma"], meghna: ["Meghna"] }[riverFocus] : null;
+    ([["river-small", 3], ["river-medium", 2], ["river-major", 1]] as const).forEach(([id, rank]) => {
+      const byRank = ["==", ["get", "rank"], rank];
+      map.setFilter(id, (names ? ["all", byRank, ["any", ...names.map((x) => [">=", ["index-of", x, ["coalesce", ["get", "en"], ""]], 0])]] : byRank) as any);
+    });
+    map.setLayoutProperty("river-minor", "visibility", vis(showRivers && !riverFocus));
+  }, [ready, showDivisions, showDistricts, showUpazilas, riverFocus, showRivers]);
+
   // Flood history (FFWC): load data once on first use, then keep the map layer and year in sync.
   useEffect(() => {
     if (!ffwcMode) return;
@@ -1348,13 +1499,13 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     if (!ffwcMode) setFfwcStation(null);
   }, [ready, ffwcMode, ffwcYear, ffwcLoaded]);
 
-  // Unnamed river lines: downloaded once, the first time someone zooms in far enough to see them.
+  // Unnamed river lines: downloaded once, when rivers are shown at a zoom that draws them.
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
     let loaded = false;
     const onZoom = () => {
-      if (loaded || map.getZoom() < 8.4 || !live.current.showRivers) return;
+      if (loaded || map.getZoom() < 6.8 || !live.current.showRivers) return;
       loaded = true;
       loadMinorRivers()
         .then((fc) => (map.getSource("rivers-minor") as maplibregl.GeoJSONSource).setData(fc))
@@ -1365,7 +1516,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     return () => {
       map.off("zoomend", onZoom);
     };
-  }, [ready]);
+  }, [ready, showRivers]);
 
   // Headquarters: points + labels (labels only when zoomed in).
   useEffect(() => {
@@ -1429,7 +1580,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     if (!map) return;
     const mobile = window.innerWidth < 1024;
     map.fitBounds(bbox, {
-      padding: mobile ? { top: 76, bottom: 170, left: 24, right: 24 } : 48,
+      padding: mobile ? { top: 76, bottom: 170, left: 24, right: 24 } : mapPadding(map.getContainer()),
       maxZoom,
       duration: prefersReducedMotion() ? 0 : 1100,
       essential: false,
@@ -1492,6 +1643,13 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     },
     [byPcode, fly]
   );
+
+  selectRef.current = (p) => selectPlace(p);
+
+  // Choosing a place, point, river or station opens the summary drawer on desktop so its details are in view.
+  useEffect(() => {
+    if (sel.division || sel.district || sel.upazila || point || selStation || selRiver) setDrawer((d) => (d === "layers" ? d : "summary"));
+  }, [sel.division, sel.district, sel.upazila, point, selStation, selRiver]);
 
   const resetToBangladesh = useCallback(() => {
     setSel({});
@@ -2120,6 +2278,7 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
 
   // Where each layer's numbers come from right now. Simulated or saved data is never called live.
   const statusOf = (L: typeof layer): { en: string; bn: string; tone: string } => {
+    if (L.id === "situation") return { en: "Real data from the server", bn: "সার্ভারের প্রকৃত তথ্য", tone: "bg-rk-success-soft text-rk-success" };
     if (L.id === "history" || L.id === "hazard") return { en: "Fixed record", bn: "স্থায়ী রেকর্ড", tone: "bg-rk-secondary text-rk-clay-text" };
     if (L.id === "observed" && isForecastDay) return { en: "No pass yet for this day", bn: "এই দিনের ছবি এখনো নেই", tone: "bg-rk-secondary text-rk-muted" };
     if (L.id === "observed" || L.id === "rainfc") {
@@ -2671,10 +2830,10 @@ const StationPanel = () => {
 };
 
 // "Try a demo location": six curated spots with authored shelters and routes (works without GPS).
-const DemoChips = ({ onMap = false }: { onMap?: boolean }) => (
-  <div className={onMap ? "flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] whitespace-nowrap rounded-xl border border-rk-line bg-white/95 px-2.5 py-1.5 shadow-[var(--rk-shadow-float)] backdrop-blur" : ""}>
-    <span className={`shrink-0 text-[12px] font-medium text-rk-muted ${onMap ? "mr-0.5" : "block mb-1.5"}`}>{tr("Try a location:", "একটি স্থান দেখুন:")}</span>
-    <span className={onMap ? "contents" : "flex flex-wrap gap-1.5"}>
+const DemoChips = ({ onMap = false, bare = false }: { onMap?: boolean; bare?: boolean }) => (
+  <div className={bare ? "" : onMap ? "flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] whitespace-nowrap rounded-xl border border-rk-line bg-white/95 px-2.5 py-1.5 shadow-[var(--rk-shadow-float)] backdrop-blur" : ""}>
+    {!bare && <span className={`shrink-0 text-[12px] font-medium text-rk-muted ${onMap ? "mr-0.5" : "block mb-1.5"}`}>{tr("Try a location:", "একটি স্থান দেখুন:")}</span>}
+    <span className={bare ? "flex flex-wrap gap-1.5" : onMap ? "contents" : "flex flex-wrap gap-1.5"}>
       {(onMap ? DEMO_SPOTS.slice(0, 4) : DEMO_SPOTS).map((spot) => {
         const active = activeShelters?.spot?.id === spot.id;
         return (
@@ -3253,15 +3412,7 @@ const RegionPanel = () => {
     const divisions = index.filter((p) => p.level === 1);
     return (
       <section aria-labelledby="rk-region-title" className="space-y-3">
-        <h2 id="rk-region-title" className="text-[15px] font-bold text-rk-forest">{tr("Across Bangladesh's 64 districts", "বাংলাদেশের ৬৪ জেলায়")}</h2>
-        <ul className="flex flex-wrap gap-1.5">
-          {counts.map(({ c, count }) => (
-            <li key={c.id} className="inline-flex items-center gap-1.5 rounded-full border border-rk-line bg-rk-surface px-2.5 py-1 text-[13px] text-rk-ink">
-              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-sm ${c.nodata ? "border border-dashed border-rk-muted" : ""}`} style={{ background: c.color }} />
-              <strong>{n(count)}</strong> {bn ? c.label.bn : c.label.en}
-            </li>
-          ))}
-        </ul>
+        <h2 id="rk-region-title" className="sr-only">{tr("Divisions of Bangladesh", "বাংলাদেশের বিভাগ")}</h2>
         <div>
           <h3 className="text-[13px] font-semibold text-rk-muted">{tr("Explore a division", "একটি বিভাগ দেখুন")}</h3>
           <ul className="mt-1.5 grid grid-cols-2 gap-1.5">
@@ -3364,25 +3515,13 @@ const DaySummary = () => {
   const noChangeCount = Math.max(0, scenario.covered - up.length - down.length);
 
   const sortedByProb = Array.from(dayData.prob.entries()).sort((a, b) => b[1] - a[1]);
-  const top = sortedByProb.slice(0, 5);
-  const overviewList = showAllDistricts ? sortedByProb : sortedByProb.slice(0, 8);
 
   const open = (pc: string) => {
     const p = byPcode.get(pc);
     if (p) selectPlace(p);
   };
 
-  const totalDist = DISTRICTS.length || 64;
-  const notCovered = Math.max(0, totalDist - scenario.covered);
-  const donutSegments = [
-    { count: dayData.counts[2], color: LEVELS[2].color, label: levelName(2) },
-    { count: dayData.counts[1], color: LEVELS[1].color, label: levelName(1) },
-    { count: dayData.counts[0], color: LEVELS[0].color, label: levelName(0) },
-    { count: notCovered, color: NOT_COVERED_COLOR, label: tr("Not covered", "আওতার বাইরে") },
-  ];
-  const radius = 28;
-  const circumference = 2 * Math.PI * radius;
-  let cumulativePct = 0;
+  const notCovered = Math.max(0, (DISTRICTS.length || 64) - scenario.covered);
 
   return (
     <section aria-labelledby="rk-day-summary" className="space-y-2.5">
@@ -3396,20 +3535,6 @@ const DaySummary = () => {
             {dayData.offset > 0 ? tr("Forecast", "পূর্বাভাস") : dayData.offset === 0 ? tr("Today", "আজ") : tr("Past day", "অতীত দিন")}
           </span>
         </div>
-
-        <ul className="mt-2 grid grid-cols-3 gap-2">
-          {([0, 1, 2] as Level[]).map((l) => {
-            const bgMap = ["#EAF7EF", "#FEF6E0", "#FDECEC"][l];
-            const borderMap = ["#CBEAD7", "#F7E2B2", "#FAD2D2"][l];
-            const inkMap = ["#156B3D", "#9A6300", "#B91C1C"][l];
-            return (
-              <li key={l} className="rounded-xl border px-2 py-2 text-center transition-colors duration-300" style={{ background: bgMap, borderColor: borderMap }}>
-                <span className="block text-[19px] font-extrabold leading-none" style={{ color: inkMap }}>{n(dayData.counts[l])}</span>
-                <span className="mt-1 block text-[11px] font-semibold leading-tight" style={{ color: inkMap }}>{levelName(l)}</span>
-              </li>
-            );
-          })}
-        </ul>
 
         <p className="mt-1.5 flex items-center gap-1 text-[11.5px] text-rk-muted">
           <span>{tr(`${scenario.covered} districts · ${notCovered} not covered`, `${n(scenario.covered)}টি জেলা · ${n(notCovered)}টি আওতার বাইরে`)}</span>
@@ -3474,74 +3599,11 @@ const DaySummary = () => {
         )}
       </div>
 
-      {/* Two-column: Highest Risk Districts & Across Bangladesh Donut */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div className="rounded-2xl border border-rk-line bg-white p-3 shadow-sm">
-          <div className="flex items-center justify-between gap-1">
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-rk-muted">{tr("Highest risk districts", "সর্বোচ্চ ঝুঁকিপূর্ণ জেলা")}</h3>
-            <button type="button" onClick={() => setShowAllDistricts(true)} className="rounded-md border border-rk-line px-1.5 py-0.5 text-[10px] font-semibold text-rk-forest hover:bg-rk-secondary shrink-0">
-              {tr("View full list", "পূর্ণ তালিকা")}
-            </button>
-          </div>
-          <ol className="mt-2 space-y-1">
-            {top.map(([pc, prob], i) => {
-              const l = levels.get(pc) ?? 0;
-              return (
-                <li key={pc}>
-                  <button type="button" onClick={() => open(pc)} className="w-full py-0.5 px-1 rounded-lg flex items-center gap-1.5 text-left hover:bg-rk-secondary/70 transition-colors">
-                    <span className="w-3 text-[11px] font-mono text-rk-muted shrink-0">{n(i + 1)}</span>
-                    <span className="flex-1 truncate text-[12px] font-semibold text-rk-forest">{districtName(pc)}</span>
-                    {levelBadge(l)}
-                    <span className="text-right font-mono text-[11px] font-semibold text-rk-ink shrink-0">{chanceText(prob)}</span>
-                    <ChevronRight className="w-3 h-3 text-rk-muted shrink-0" aria-hidden="true" />
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-
-        <div className="rounded-2xl border border-rk-line bg-white p-3 shadow-sm flex flex-col justify-between">
-          <h3 className="text-[10px] font-bold uppercase tracking-wider text-rk-muted">{tr(`Across Bangladesh (${n(totalDist)} districts)`, `সারা বাংলাদেশে (${n(totalDist)} জেলা)`)}</h3>
-          <div className="mt-2 flex items-center gap-2.5">
-            <svg viewBox="0 0 80 80" className="h-[72px] w-[72px] shrink-0 -rotate-90" aria-hidden="true">
-              {donutSegments.map((seg, idx) => {
-                const pct = seg.count / totalDist;
-                const dashArray = `${pct * circumference} ${circumference}`;
-                const dashOffset = -cumulativePct * circumference;
-                cumulativePct += pct;
-                return (
-                  <circle
-                    key={idx}
-                    cx="40"
-                    cy="40"
-                    r={radius}
-                    fill="transparent"
-                    stroke={seg.color}
-                    strokeWidth="12"
-                    strokeDasharray={dashArray}
-                    strokeDashoffset={dashOffset}
-                  />
-                );
-              })}
-            </svg>
-            <ul className="space-y-1 text-[11px] min-w-0 flex-1">
-              {donutSegments.map((seg, idx) => (
-                <li key={idx} className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-sm shrink-0" style={{ background: seg.color }} aria-hidden="true" />
-                  <span className="font-bold text-rk-forest">{n(seg.count)}</span>
-                  <span className="truncate text-rk-muted">{seg.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
     </section>
   );
 };
 
-const PanelBody = () => {
+const PanelBody = ({ only }: { only?: "status" | "layers" } = {}) => {
   const statusContent = (
     <div className="space-y-3">
       {selStation && StationPanel()}
@@ -3588,7 +3650,7 @@ const PanelBody = () => {
 
       {!point && !selStation && !sel.district && DaySummary()}
 
-      {RegionPanel()}
+      {(!only || current) && RegionPanel()}
     </div>
   );
 
@@ -3626,126 +3688,134 @@ const PanelBody = () => {
 
   const layersContent = (
     <div className="space-y-3">
-      {/* Expert View Card */}
-      <div className="rounded-2xl border border-rk-line bg-white p-3 shadow-sm">
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="min-w-0">
-            <p className="text-[13.5px] font-bold text-rk-forest flex items-center gap-1.5">
-              <Satellite className="w-4 h-4 text-[#165B43] shrink-0" aria-hidden="true" />
-              {tr("Expert View", "বিশেষজ্ঞ মোড")}
-            </p>
-            <p className="text-[11.5px] text-rk-muted mt-0.5 leading-snug">
-              {tr("Satellite imagery, rainfall, river gauge & flow stations", "স্যাটেলাইট ছবি, বৃষ্টিপাত, নদী ও প্রবাহ স্টেশন")}
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={expertView}
-            aria-label={tr("Toggle Expert View", "বিশেষজ্ঞ মোড চালু/বন্ধ করুন")}
-            onClick={() => setExpertView((v) => !v)}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${expertView ? "bg-[#165B43]" : "bg-rk-line"}`}
-          >
-            <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${expertView ? "translate-x-5" : "translate-x-0"}`} />
-          </button>
-        </div>
-        <div className="mt-2">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${expertView ? "bg-[#EAF7EF] text-[#156B3D]" : "bg-rk-secondary text-rk-muted"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${expertView ? "bg-[#2E9E5B]" : "bg-rk-muted"}`} aria-hidden="true" />
-            {tr("Live sensor data", "লাইভ সেন্সর তথ্য")}
-          </span>
-        </div>
-      </div>
-
-      {/* Layer Groups */}
-      {(["flood", ...(expertView ? ["weather", "water"] : [])] as LayerGroup[]).map((g) => {
-        const radios = LAYERS.filter((L) => L.group === g).map((L) => getLayer(L.id)); // the forecast row uses the same levels as the map
-        const missing = UNAVAILABLE_LAYERS.filter((u) => u.group === g);
-        const activeHere = radios.some((L) => L.id === layerId);
-        const optionCount = radios.length + (g === "flood" ? 1 : g === "water" ? 2 : 0);
-        return (
-          <details key={g} open={g === "flood" || activeHere || g === "water"} className="rounded-2xl border border-rk-line bg-white shadow-sm">
-            <summary className="cursor-pointer list-none px-3 py-2.5 flex items-center justify-between text-[13px] font-bold text-rk-forest">
-              <span className="inline-flex items-center gap-1.5">
-                <Droplets className="w-4 h-4 text-[#165B43] shrink-0" aria-hidden="true" />
-                <span>{g === "flood" ? tr("Flood Layers", "বন্যার স্তর") : (bn ? GROUP_LABEL[g].bn : GROUP_LABEL[g].en)}</span>
-                <span className="ml-1 rounded-md bg-[#F4F1EA] px-2 py-0.5 text-[10.5px] font-semibold text-rk-muted">
-                  {n(optionCount)} {tr("active options", "টি সক্রিয়")}
-                </span>
+      {(() => {
+        const sectionCls = "group overflow-hidden rounded-xl border border-rk-line bg-white";
+        const summaryCls = "flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-[13.5px] font-bold text-rk-forest hover:bg-rk-secondary/50 group-open:bg-rk-brand-soft";
+        const chevron = <ChevronUp className="h-4 w-4 shrink-0 rotate-180 text-rk-muted transition-transform group-open:rotate-0" aria-hidden="true" />;
+        const check = (label: string, on: boolean, set: (v: boolean) => void, type: "checkbox" | "radio" = "checkbox") => (
+          <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[12.5px] text-rk-ink">
+            <input type={type} name={type === "radio" ? "rk-river-system" : undefined} checked={on} onChange={(e) => set(e.target.checked)} className="h-4 w-4 shrink-0 accent-[#165B43]" />
+            <span className="leading-tight">{label}</span>
+          </label>
+        );
+        const off = (label: string, why: string) => (
+          <label className="flex min-h-9 items-start gap-2 py-1.5 text-[12.5px] text-rk-muted">
+            <input type="checkbox" disabled className="mt-0.5 h-4 w-4 shrink-0" />
+            <span className="leading-tight">{label}<span className="block text-[11px]">{why}</span></span>
+          </label>
+        );
+        const head = (label: string) => <p className="mb-1 border-b border-rk-line pb-1 text-[11.5px] font-bold text-rk-forest">{label}</p>;
+        const radios = (ids: LayerId[]) => LAYERS.filter((L) => ids.includes(L.id)).map((d) => {
+          const L = getLayer(d.id); // the forecast row uses the same levels as the map
+          const v = sel.district ? L.value(sel.district.pcode, data, bn) : null;
+          const isSelected = layerId === L.id && !ffwcMode;
+          return (
+            <label key={L.id} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors ${isSelected ? "border-[#165B43] bg-[#EAF7EF]/70" : "border-rk-line bg-white hover:bg-rk-secondary/50"}`}>
+              <input type="radio" name="rk-layer" value={L.id} checked={isSelected} onChange={() => { setFfwcMode(false); setLayerId(L.id); }} className="h-4 w-4 shrink-0 accent-[#165B43]" />
+              {layerIcon(L.id)}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[12.5px] font-bold leading-tight text-rk-forest">{bn ? L.label.bn : L.label.en}</span>
+                <span className="mt-1 block">{statusBadge(L)}</span>
+                {v && (
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-rk-muted">
+                    <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-sm border ${isNodata(L, v.cls) ? "border-dashed" : "border-black/10"}`} style={{ background: classColor(L, v.cls) }} />
+                    {bn ? v.text.bn : v.text.en}
+                  </span>
+                )}
               </span>
-              <ChevronUp className="w-4 h-4 text-rk-muted" aria-hidden="true" />
-            </summary>
-            <div className="px-2.5 pb-2.5 space-y-1.5">
-              {radios.map((L) => {
-                const v = sel.district ? L.value(sel.district.pcode, data, bn) : null;
-                const badge = v ? alertBadge(v.cls) : null;
-                const meta = LAYER_META[L.id];
-                const isSelected = layerId === L.id;
-                return (
-                  <label key={L.id} className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors ${isSelected ? "border-[#165B43] bg-[#EAF7EF]/70" : "border-rk-line bg-white hover:bg-rk-secondary/50"}`}>
-                    <input type="radio" name="rk-layer" value={L.id} checked={isSelected} onChange={() => setLayerId(L.id)} className="sr-only" />
-                    <span className={`h-4 w-4 shrink-0 rounded-full border flex items-center justify-center ${isSelected ? "border-[#165B43] bg-[#165B43]" : "border-rk-muted/50 bg-white"}`} aria-hidden="true">
-                      {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
-                    </span>
-                    {layerIcon(L.id)}
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[12.5px] font-bold text-rk-forest leading-tight">{bn ? L.label.bn : L.label.en}</span>
-                      {meta && (
-                        <span className="block text-[11px] text-rk-muted truncate mt-0.5">{bn ? meta.desc.bn : meta.desc.en}</span>
-                      )}
-                      <span className="mt-1 block">{statusBadge(L)}</span>
-                      {v && (
-                        <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-rk-muted">
-                          <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-sm border ${isNodata(L, v.cls) ? "border-dashed" : "border-black/10"}`} style={{ background: classColor(L, v.cls) }} />
-                          {bn ? v.text.bn : v.text.en}
-                        </span>
-                      )}
-                    </span>
-                    {badge}
-                  </label>
-                );
-              })}
-              {g === "flood" && (
-                <label className={`flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border px-2.5 py-2 transition-colors ${ffwcMode ? "border-[#165B43] bg-[#EAF7EF]/70" : "border-rk-line bg-white hover:bg-rk-secondary/50"}`}>
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <input type="checkbox" checked={ffwcMode} onChange={(e) => setFfwcMode(e.target.checked)} className="h-4 w-4 accent-[#165B43] rounded" />
-                    <FileText className="w-4 h-4 text-rk-muted shrink-0" aria-hidden="true" />
+              {v ? alertBadge(v.cls) : null}
+            </label>
+          );
+        });
+        const system = (id: typeof riverFocus, label: string) => check(label, showRivers && riverFocus === id, () => { setShowRivers(true); setRiverFocus(id); }, "radio");
+        return (
+          <div className="space-y-2" data-testid="layers-menu">
+            <div className="space-y-1.5">{radios(["situation"])}</div>
+            <details open className={sectionCls}>
+              <summary className={summaryCls}>{tr("Basic layers", "মূল স্তর")}{chevron}</summary>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4 p-3">
+                <fieldset>
+                  <legend className="w-full">{head(tr("Administrative", "প্রশাসনিক"))}</legend>
+                  {check(tr("Divisions", "বিভাগ"), showDivisions, setShowDivisions)}
+                  {check(tr("Districts", "জেলা"), showDistricts, setShowDistricts)}
+                  {check(tr("Upazilas", "উপজেলা"), showUpazilas, setShowUpazilas)}
+                  {!sel.district && showUpazilas && <p className="pl-6 text-[11px] leading-tight text-rk-muted">{tr("Drawn when you pick a district", "জেলা বেছে নিলে আঁকা হয়")}</p>}
+                  {off(tr("Unions", "ইউনিয়ন"), tr("Not available", "নেই"))}
+                </fieldset>
+                <fieldset>
+                  <legend className="w-full">{head(tr("Map", "মানচিত্র"))}</legend>
+                  {check(tr("River-flow stations", "নদী-প্রবাহ স্টেশন"), showStations, (v) => { setShowStations(v); if (!v) setSelStation(null); })}
+                  {check(tr("Place names", "জায়গার নাম"), showPlaces, setShowPlaces)}
+                  {check(tr("Terrain", "ভূপ্রকৃতি"), showTerrain, setShowTerrain)}
+                  {off(tr("Water-level gauges", "পানির উচ্চতা গেজ"), tr("Not connected", "যুক্ত নেই"))}
+                </fieldset>
+                <fieldset>
+                  <legend className="w-full">{head(tr("Rivers", "নদী"))}</legend>
+                  {check(tr("Show rivers", "নদী দেখান"), showRivers, setShowRivers)}
+                  {system(null, tr("All rivers", "সব নদী"))}
+                  {system("brahmaputra", tr("Brahmaputra–Jamuna", "ব্রহ্মপুত্র–যমুনা"))}
+                  {system("ganges", tr("Ganges–Padma", "গঙ্গা–পদ্মা"))}
+                  {system("meghna", tr("Meghna", "মেঘনা"))}
+                </fieldset>
+                <fieldset>
+                  <legend className="w-full">{head(tr("Basins", "অববাহিকা"))}</legend>
+                  {off(tr("Brahmaputra", "ব্রহ্মপুত্র"), tr("Waiting for a data licence", "তথ্যের লাইসেন্সের অপেক্ষায়"))}
+                  {off(tr("Ganges", "গঙ্গা"), tr("Waiting for a data licence", "তথ্যের লাইসেন্সের অপেক্ষায়"))}
+                  {off(tr("Meghna", "মেঘনা"), tr("Waiting for a data licence", "তথ্যের লাইসেন্সের অপেক্ষায়"))}
+                  {off(tr("South-eastern hills", "দক্ষিণ-পূর্ব পাহাড়ি"), tr("Waiting for a data licence", "তথ্যের লাইসেন্সের অপেক্ষায়"))}
+                </fieldset>
+              </div>
+            </details>
+
+            <details open className={sectionCls}>
+              <summary className={summaryCls}>{tr("Inundation map", "প্লাবন মানচিত্র")}{chevron}</summary>
+              <div className="space-y-1.5 p-2.5">
+                {radios(["forecast", "observed", "history", "hazard"])}
+                <label className={`flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition-colors ${ffwcMode ? "border-[#165B43] bg-[#EAF7EF]/70" : "border-rk-line bg-white hover:bg-rk-secondary/50"}`}>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <input type="checkbox" checked={ffwcMode} onChange={(e) => setFfwcMode(e.target.checked)} className="h-4 w-4 rounded accent-[#165B43]" />
+                    <FileText className="h-4 w-4 shrink-0 text-rk-muted" aria-hidden="true" />
                     <span className="min-w-0">
-                      <span className="block text-[12.5px] font-bold text-rk-forest leading-tight">{tr("Flood History", "বন্যার ইতিহাস")}</span>
-                      <span className="block text-[11px] text-rk-muted truncate mt-0.5">{tr("Recorded major flood events database", "নথিভুক্ত প্রধান বন্যার তথ্যভাণ্ডার")}</span>
+                      <span className="block text-[12.5px] font-bold leading-tight text-rk-forest">{tr("Flood History", "বন্যার ইতিহাস")}</span>
+                      <span className="mt-0.5 block text-[11px] text-rk-muted">{tr("Recorded major floods, by year", "নথিভুক্ত বড় বন্যা, বছর অনুযায়ী")}</span>
                     </span>
                   </span>
                   {ffwcMode && <FfwcYearSelect year={ffwcYear} onChange={setFfwcYear} bn={bn} />}
                 </label>
-              )}
-              {g === "water" && (
-                <>
-                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-rk-line bg-white px-2.5 py-2 hover:bg-rk-secondary/50">
-                    <input type="checkbox" checked={showStations} onChange={(e) => { setShowStations(e.target.checked); if (!e.target.checked) setSelStation(null); }} className="h-4 w-4 accent-[#165B43]" />
-                    <span className="text-[12.5px] font-bold text-rk-forest">{tr("River-flow stations", "নদী-প্রবাহ স্টেশন")}</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-rk-line bg-white px-2.5 py-2 hover:bg-rk-secondary/50">
-                    <input type="checkbox" checked={showRivers} onChange={(e) => setShowRivers(e.target.checked)} className="h-4 w-4 accent-[#165B43]" />
-                    <span className="flex items-center gap-2 text-[12.5px] font-bold text-rk-forest"><span aria-hidden="true" className="inline-block h-0.5 w-5 rounded bg-[#4F8FA3]" /> {tr("Rivers", "নদী")}</span>
-                  </label>
-                </>
-              )}
-              {missing.map((u) => (
-                <div key={u.label.en} className="rounded-xl border border-dashed border-rk-line bg-rk-page/40 px-2.5 py-2 flex items-center justify-between gap-2" aria-disabled="true">
-                  <span className="min-w-0">
-                    <span className="block text-[12.5px] font-bold text-rk-forest truncate">{bn ? u.label.bn : u.label.en}</span>
-                    <span className="block text-[11px] text-rk-muted truncate">{tr("High-res predictive flood depth extent", "উচ্চ-রেজল্যুশন বন্যার গভীরতার মানচিত্র")}</span>
-                  </span>
-                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#F4F1EA] px-2.5 py-0.5 text-[10.5px] font-semibold text-rk-muted">
-                    <Ban className="w-3 h-3" aria-hidden="true" />
-                    {current ? tr(`Not available in ${placeName(current, bn)}`, `${placeName(current, bn)}-এ নেই`) : tr("Not available", "নেই")}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </details>
+                {UNAVAILABLE_LAYERS.filter((u) => u.group === "flood").map((u) => (
+                  <div key={u.label.en} className="rounded-xl border border-dashed border-rk-line bg-rk-page/40 px-2.5 py-2">
+                    <p className="text-[12.5px] font-bold text-rk-forest">{bn ? u.label.bn : u.label.en}</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-rk-muted"><Ban className="mr-1 inline h-3 w-3" aria-hidden="true" />{tr("Not available. ", "নেই। ")}{bn ? u.why.bn : u.why.en}</p>
+                  </div>
+                ))}
+              </div>
+            </details>
+
+            <details open={layerId === "rain" || layerId === "rainfc"} className={sectionCls}>
+              <summary className={summaryCls}>{tr("Rainfall distribution map", "বৃষ্টিপাতের মানচিত্র")}{chevron}</summary>
+              <div className="space-y-1.5 p-2.5">{radios(["rain", "rainfc"])}</div>
+            </details>
+
+            <details open={layerId === "river"} className={sectionCls}>
+              <summary className={summaryCls}>{tr("River flow by district", "জেলাভিত্তিক নদীর প্রবাহ")}{chevron}</summary>
+              <div className="space-y-1.5 p-2.5">{radios(["river"])}</div>
+            </details>
+
+            <details className={sectionCls}>
+              <summary className={summaryCls}>{tr("Watersheds and flowpath", "জলবিভাজিকা ও প্রবাহপথ")}{chevron}</summary>
+              <p className="p-3 text-[12px] leading-snug text-rk-muted">{tr("Not available on the public map yet. The basin data we have is waiting for its licence to be cleared.", "পাবলিক মানচিত্রে এখনো নেই। আমাদের অববাহিকার তথ্য লাইসেন্স অনুমোদনের অপেক্ষায় আছে।")}</p>
+            </details>
+
+            <details className={sectionCls}>
+              <summary className={summaryCls}>{tr("Forecast trends", "পূর্বাভাসের ধারা")}{chevron}</summary>
+              <div className="p-3 text-[12px] leading-snug text-rk-muted">
+                {tr("See how each district's chance rises and falls over the week.", "সপ্তাহজুড়ে প্রতিটি জেলার সম্ভাবনা কীভাবে ওঠানামা করে দেখুন।")}
+                <a href="/alerts" className="mt-2 flex min-h-10 items-center justify-center rounded-xl border border-rk-line bg-white text-[13px] font-bold text-rk-forest hover:bg-rk-secondary">{tr("Open Alerts", "সতর্কতা খুলুন")}</a>
+              </div>
+            </details>
+          </div>
         );
-      })}
+      })()}
 
       {/* Bottom Layer Opacity & Reset Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rk-line bg-white px-3 py-2 shadow-sm text-[11.5px]">
@@ -3760,10 +3830,10 @@ const PanelBody = () => {
               const val = Number(e.target.value);
               setLayerOpacity(val);
               const m = mapRef.current;
-              if (m && m.getLayer("districts-fill")) {
+              if (m && m.getLayer("district-fill")) {
                 const op = val / 100;
                 const hov = ["boolean", ["feature-state", "hover"], false];
-                m.setPaintProperty("districts-fill", "fill-opacity", ["case", hov, Math.min(1, op + 0.08), ["boolean", ["feature-state", "dim"], false], op * 0.45, op]);
+                m.setPaintProperty("district-fill", "fill-opacity", ["case", hov, Math.min(1, op + 0.08), ["boolean", ["feature-state", "dim"], false], op * 0.45, op]);
               }
             }}
             className="w-20 accent-[#165B43] cursor-pointer"
@@ -3773,13 +3843,17 @@ const PanelBody = () => {
           <button
             type="button"
             onClick={() => {
-              setLayerId("forecast");
+              setLayerId("situation");
               setFfwcMode(false);
+              setShowDivisions(true);
+              setShowDistricts(true);
+              setShowUpazilas(true);
+              setRiverFocus(null);
               setLayerOpacity(85);
               const m = mapRef.current;
-              if (m && m.getLayer("districts-fill")) {
+              if (m && m.getLayer("district-fill")) {
                 const hov = ["boolean", ["feature-state", "hover"], false];
-                m.setPaintProperty("districts-fill", "fill-opacity", ["case", hov, 0.96, ["boolean", ["feature-state", "dim"], false], 0.4, 0.92]);
+                m.setPaintProperty("district-fill", "fill-opacity", ["case", hov, 0.96, ["boolean", ["feature-state", "dim"], false], 0.4, 0.92]);
               }
             }}
             className="inline-flex items-center gap-1 font-semibold text-rk-forest hover:text-[#165B43]"
@@ -3789,7 +3863,7 @@ const PanelBody = () => {
           </button>
           <button
             type="button"
-            onClick={() => setPanelTab("status")}
+            onClick={() => (setPanelTab("status"), setDrawer("summary"))}
             className="inline-flex items-center gap-1 font-semibold text-rk-forest hover:text-[#165B43]"
           >
             <Info className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3802,8 +3876,8 @@ const PanelBody = () => {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Tabs */}
-      <div className="flex gap-1 p-1 rounded-xl bg-[#F4F1EA] mb-3">
+      {/* Tabs (phone sheet); the desktop drawers show one part each */}
+      {!only && <div className="flex gap-1 p-1 rounded-xl bg-[#F4F1EA] mb-3">
         {(["status", "layers"] as const).map((tab) => (
           <button
             key={tab}
@@ -3814,17 +3888,209 @@ const PanelBody = () => {
             {bn ? TAB_LABELS[tab].bn : TAB_LABELS[tab].en}
           </button>
         ))}
-      </div>
-      {panelTab === "status" ? statusContent : layersContent}
+      </div>}
+      {(only ?? panelTab) === "status" ? statusContent : layersContent}
     </div>
   );
 };
 
 const placeTitle = current ? placeName(current, bn) : tr("Bangladesh", "বাংলাদেশ");
 
+// ---- "Situation now": the default colours, from real data only ----
+const isNow = layerId === "situation" && !ffwcMode;
+const nowCounts = new Map<string, number>();
+if (isNow) for (const d of DISTRICTS) { const c = layer.value(d.pcode, data, bn).cls; nowCounts.set(c, (nowCounts.get(c) ?? 0) + 1); }
+const nowLoading = realForecast === null || satellite === null || rainForecast === null;
+const dateOnly = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso).toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
+const passDates = Array.from(satellite?.values() ?? []).map((r) => r.observation?.date).filter((x): x is string => !!x).sort();
+const rainAt = Array.from(rainForecast?.values() ?? []).map((r) => r.fetched_at).filter((x): x is string => !!x).sort().pop();
+const nowSources = [
+  { name: tr("Satellite flood observation", "স্যাটেলাইটে বন্যা পর্যবেক্ষণ"), when: passDates.length ? tr(`Newest pass ${dateOnly(passDates[passDates.length - 1])}`, `সর্বশেষ ছবি ${dateOnly(passDates[passDates.length - 1])}`) : tr("No pass stored", "কোনো ছবি নেই") },
+  { name: tr("Model forecast and river flow", "মডেলের পূর্বাভাস ও নদীর প্রবাহ"), when: realForecast?.day ? tr(`For ${dateOnly(realForecast.day)}`, `${dateOnly(realForecast.day)}-এর জন্য`) : tr("No recent forecast stored", "সাম্প্রতিক পূর্বাভাস নেই") },
+  { name: tr("Rain forecast, 72 hours", "বৃষ্টির পূর্বাভাস, ৭২ ঘণ্টা"), when: rainAt ? tr(`Updated ${dateOnly(rainAt)}`, `হালনাগাদ ${dateOnly(rainAt)}`) : tr("No forecast stored", "কোনো পূর্বাভাস নেই") },
+];
+const nowUrgent = (nowCounts.get("flooded") ?? 0) + (nowCounts.get("danger") ?? 0);
+const nowWatch = (nowCounts.get("ready") ?? 0) + (nowCounts.get("rain") ?? 0) + (nowCounts.get("river") ?? 0);
+const nowHeadline = nowLoading
+  ? tr("Loading the latest data…", "সর্বশেষ তথ্য লোড হচ্ছে…")
+  : (nowCounts.get("snone") ?? 0) >= (DISTRICTS.length || 64)
+    ? tr("No recent data to colour the map", "মানচিত্র রঙ করার মতো সাম্প্রতিক তথ্য নেই")
+    : nowUrgent > 0
+      ? tr(`${nowUrgent} ${nowUrgent === 1 ? "district needs" : "districts need"} attention now`, `${n(nowUrgent)}টি জেলায় এখন নজর দরকার`)
+      : nowWatch > 0
+        ? tr(`${nowWatch} ${nowWatch === 1 ? "district" : "districts"} to keep an eye on`, `${n(nowWatch)}টি জেলায় নজর রাখুন`)
+        : tr("No flooding signs in the latest data", "সর্বশেষ তথ্যে বন্যার লক্ষণ নেই");
+
+// ---- Headline numbers for the chosen day (all from the same day data as the pins and the legend) ----
+const dangerList = Array.from(dayData.prob.entries())
+  .filter(([pc]) => levels.get(pc) === 2)
+  .sort((a, b) => b[1] - a[1]);
+const dangerCount = dayData.counts[2];
+const weekdayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(bn ? "bn-BD" : "en-GB", { weekday: "long", timeZone: "UTC" });
+const peakDay = scenario.days
+  .filter((d) => d.date > day)
+  .reduce<DemoDay | null>((best, d) => (d.counts[2] > dangerCount && (!best || d.counts[2] > best.counts[2]) ? d : best), null);
+const isTodayChosen = day === today;
+const hasForecast = dayData.prob.size > 0;
+const headline = !hasForecast
+  ? tr("No forecast was issued for this day", "এই দিনের জন্য কোনো পূর্বাভাস দেওয়া হয়নি")
+  : dangerCount === 0
+    ? isTodayChosen ? tr("No district is in danger today", "আজ কোনো জেলা বিপদে নেই") : tr(`No district is in danger on ${shortDay(day)}`, `${shortDay(day)} কোনো জেলা বিপদে নেই`)
+    : isTodayChosen
+      ? tr(`${dangerCount} ${dangerCount === 1 ? "district is" : "districts are"} in danger today`, `আজ ${n(dangerCount)}টি জেলা বিপদে আছে`)
+      : tr(`${dangerCount} ${dangerCount === 1 ? "district is" : "districts are"} in danger on ${shortDay(day)}`, `${shortDay(day)} ${n(dangerCount)}টি জেলা বিপদে`);
+const peakLine = !hasForecast
+  ? null
+  : peakDay
+    ? tr(`It could reach ${peakDay.counts[2]} by ${weekdayOf(peakDay.date)}.`, `${weekdayOf(peakDay.date)} নাগাদ এটি ${n(peakDay.counts[2])}-এ পৌঁছাতে পারে।`)
+    : scenario.days.some((d) => d.date > day)
+      ? tr("No later day in this forecast is higher.", "এই পূর্বাভাসে পরের কোনো দিন এর চেয়ে বেশি নয়।")
+      : null;
+const botFacts: MapFacts = {
+  dayLabel: shortDay(day),
+  isToday: isTodayChosen,
+  danger: dangerList.map(([pc, p]) => ({ name: districtName(pc), chance: p })),
+  getReady: dayData.counts[1],
+  peak: peakDay ? { weekday: weekdayOf(peakDay.date), count: peakDay.counts[2] } : null,
+  daysAhead: scenario.days.filter((d) => d.date > day).length,
+  simulated: week.simulated,
+  covered: hasForecast,
+};
+const maxDanger = Math.max(1, ...scenario.days.map((d) => d.counts[2]));
+const upCount = Array.from(levels.entries()).filter(([pc, l]) => { const was = prevDayData.levels.get(pc); return was !== undefined && l > was; }).length;
+const downCount = Array.from(levels.entries()).filter(([pc, l]) => { const was = prevDayData.levels.get(pc); return was !== undefined && l < was; }).length;
+const sinceYesterday = !hasForecast
+  ? null
+  : upCount === 0 && downCount === 0
+    ? tr("Since yesterday: no district changed level.", "গতকালের পর থেকে: কোনো জেলার মাত্রা বদলায়নি।")
+    : tr(
+        `Since yesterday: ${upCount} ${upCount === 1 ? "district" : "districts"} went up a level, ${downCount === 0 ? "none" : downCount} went down.`,
+        `গতকালের পর থেকে: ${n(upCount)}টি জেলার মাত্রা বেড়েছে, ${downCount === 0 ? "কমেনি কোনোটিরই" : `${n(downCount)}টির কমেছে`}।`
+      );
+const totalDistricts = DISTRICTS.length || 64;
+const pctOf = (x: number) => n(Math.round(x * 100));
+const hasSelection = !!(current || point || selStation || selRiver);
+const toggleDrawer = (d: "summary" | "layers" | "divisions") => setDrawer((cur) => (cur === d ? null : d));
+const barButton = (d: "summary" | "layers" | "divisions", label: string, Icon: typeof Menu) => (
+  <button
+    type="button"
+    onClick={() => toggleDrawer(d)}
+    aria-pressed={drawer === d}
+    aria-label={label}
+    title={label}
+    className={`h-11 w-11 rounded-xl inline-flex items-center justify-center transition-colors ${drawer === d ? "bg-rk-brand text-white" : "text-rk-forest hover:bg-rk-secondary"}`}
+  >
+    <Icon className="w-5 h-5" aria-hidden="true" />
+  </button>
+);
+
+// The district legend: counts per level with the model's own thresholds (forecast layer); other layers keep their own key.
+const LegendCard = () => (
+  <div className="rounded-2xl border border-rk-line bg-white p-3.5 shadow-[var(--rk-shadow-float)]">
+    {isNow ? (
+      <div data-testid="situation-legend">
+        <h2 className="text-[15px] font-bold text-rk-forest">{tr("Situation now", "এখনকার পরিস্থিতি")}</h2>
+        <ul className="mt-2 space-y-1.5 text-[13.5px]">
+          {layer.classes.map((c) => (
+            <li key={c.id} className="flex items-center gap-2">
+              <span aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 rounded ${c.nodata ? "border border-dashed border-rk-muted" : ""}`} style={{ background: c.color }} />
+              <span className="flex-1 leading-tight text-rk-ink">{bn ? c.label.bn : c.label.en}</span>
+              <span className="font-bold text-rk-forest">{n(nowCounts.get(c.id) ?? 0)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : layerId === "forecast" && !ffwcMode ? (
+      <>
+        <h2 className="text-[15px] font-bold text-rk-forest">{isTodayChosen ? tr("Districts today", "আজ জেলাগুলো") : tr(`Districts on ${shortDay(day)}`, `${shortDay(day)} জেলাগুলো`)}</h2>
+        <ul className="mt-2 space-y-1.5 text-[14px]">
+          {([
+            { l: 2 as Level, range: tr(`over ${pctOf(THRESHOLDS.alert)}%`, `${pctOf(THRESHOLDS.alert)}%-এর বেশি`) },
+            { l: 1 as Level, range: `${pctOf(THRESHOLDS.watch)}–${pctOf(THRESHOLDS.alert)}%` },
+            { l: 0 as Level, range: tr(`under ${pctOf(THRESHOLDS.watch)}%`, `${pctOf(THRESHOLDS.watch)}%-এর কম`) },
+          ]).map(({ l, range }) => (
+            <li key={l} className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ background: LEVELS[l].color }} />
+              <span className="flex-1 text-rk-forest"><strong className="font-semibold">{levelName(l)}</strong>, <span className="text-rk-muted">{range}</span></span>
+              <span className="font-bold text-rk-forest">{n(dayData.counts[l])}</span>
+            </li>
+          ))}
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border border-dashed border-rk-muted" style={{ background: NOT_COVERED_COLOR }} />
+            <span className="flex-1 text-rk-muted">{tr("No data", "তথ্য নেই")}</span>
+            <span className="font-bold text-rk-forest">{n(Math.max(0, totalDistricts - dayData.counts[0] - dayData.counts[1] - dayData.counts[2]))}</span>
+          </li>
+        </ul>
+      </>
+    ) : (
+      Legend({ compact: true })
+    )}
+  </div>
+);
+
+const goToMap = () => document.querySelector(".rk-map-shell")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+function PhoneStatus() {
+  if (isNow) return null;
+  const pointDistrict = point && pointResult && !pointResult.loading && !pointResult.failed ? (pointResult.place?.district?.pcode ?? pointResult.check?.district?.pcode) : undefined;
+  const focus = sel.district?.pcode ?? pointDistrict ?? dangerList[0]?.[0] ?? Array.from(dayData.prob.entries()).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const lev = focus ? levels.get(focus) : undefined;
+  if (!focus || lev == null) return null;
+  const kind = lev === 2 ? "danger" : lev === 1 ? "get_ready" : "no_significant_risk";
+  const name = districtName(focus);
+  const title = lev === 2 ? tr(`${name} is in danger`, `${name} বিপদে আছে`) : lev === 1 ? tr(`${name}: get ready`, `${name}: প্রস্তুত থাকুন`) : tr(`${name}: low risk`, `${name}: কম ঝুঁকি`);
+  const when = isTodayChosen ? tr("today", "আজ") : tr(`on ${shortDay(day)}`, `${shortDay(day)}`);
+  const todo = ACTIONS[kind].slice(0, 3);
+  return (
+    <section data-testid="phone-status" aria-label={tr("Status for your area", "আপনার এলাকার অবস্থা")} className="lg:hidden space-y-3 px-3 pt-3 pb-4">
+      <div className={`rounded-2xl border-2 p-4 ${TONE[kind].band}`}>
+        <h2 className="text-[24px] font-extrabold leading-tight text-rk-forest">{title}</h2>
+        <p className="mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[14px] font-bold" style={{ background: LEVELS[lev].color, color: LEVELS[lev].on }}>
+          {LEVELS[lev].en} · {LEVELS[lev].bn}
+        </p>
+        <p className="mt-2 text-[16px] text-rk-ink">
+          {tr(`${chanceText(dayData.prob.get(focus))} chance of unusual flood water ${when}.`, `${when} অস্বাভাবিক বন্যার পানি দেখা যাওয়ার সম্ভাবনা ${chanceText(dayData.prob.get(focus))}।`)}
+        </p>
+        <p className="mt-1 text-[14px] text-rk-muted">{week.simulated ? tr("Simulated scenario. Not an official warning.", "সিমুলেটেড পরিস্থিতি। সরকারি সতর্কবার্তা নয়।") : tr("Not an official warning.", "সরকারি সতর্কবার্তা নয়।")}</p>
+      </div>
+      <div className="rounded-2xl border border-rk-line bg-white p-4">
+        <h3 className="text-[16px] font-bold text-rk-forest">{tr("Do this now", "এখনই করুন")}</h3>
+        <ul className="mt-2 space-y-2">
+          {todo.map((a, i) => (
+            <li key={i}>
+              <label className="flex min-h-11 items-start gap-3 text-[15px] text-rk-ink">
+                <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#165B43]" />
+                <span>{bn ? a.bn : a.en}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="grid gap-2">
+        <button type="button" onClick={() => { locateMe(); goToMap(); }} disabled={locating} className="min-h-12 rounded-xl bg-[#165B43] px-4 text-[16px] font-bold text-white hover:bg-[#114835] inline-flex items-center justify-center gap-2">
+          <MapPin className="w-5 h-5" aria-hidden="true" /> {tr("Show my nearest shelter", "আমার কাছের আশ্রয়কেন্দ্র দেখান")}
+        </button>
+        <button type="button" onClick={() => onRequestHelp?.()} className="min-h-12 rounded-xl bg-rk-risk-alert px-4 text-[16px] font-bold text-white inline-flex items-center justify-center gap-2" style={{ background: LEVELS[2].color }}>
+          {tr("Get help now", "এখনই সাহায্য চান")}
+        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={goToMap} className="min-h-12 rounded-xl border border-rk-line bg-white px-3 text-[15px] font-bold text-rk-forest inline-flex items-center justify-center gap-1.5">
+            <MapIcon className="w-5 h-5" aria-hidden="true" /> {tr("See the map", "মানচিত্র দেখুন")}
+          </button>
+          <button type="button" onClick={() => { setFfwcChatOpen(true); goToMap(); }} className="min-h-12 rounded-xl border border-rk-line bg-white px-3 text-[15px] font-bold text-rk-forest inline-flex items-center justify-center gap-1.5">
+            <Bot className="w-5 h-5" aria-hidden="true" /> {tr("Ask Rokkha Bot", "রক্ষা বট")}
+          </button>
+        </div>
+      </div>
+      <p className="text-center text-[14px] font-semibold text-rk-forest">
+        {tr("Life in danger? Call 999. Recorded flood warnings: 1090, press 5.", "জীবন বিপন্ন? ৯৯৯ নম্বরে ফোন করুন। রেকর্ড করা বন্যা সতর্কবার্তা: ১০৯০, ৫ চাপুন।")}
+      </p>
+    </section>
+  );
+}
+
 return (
   <div
-    className="rk-map-explorer relative grid lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-4 lg:min-h-[calc(100vh-96px)]"
+    className="rk-map-explorer relative"
     // Play stops on any manual interaction except pressing Play/Pause itself.
     onPointerDownCapture={(e) => {
       if (playing && !(e.target as Element).closest?.("[data-rk-play]")) setPlaying(false);
@@ -3834,8 +4100,11 @@ return (
     }}
     onWheelCapture={() => playing && setPlaying(false)}
   >
-    {/* MAP */}
-    <div className="relative h-[calc(100svh-150px)] min-h-[480px] lg:h-full overflow-hidden rounded-2xl border border-rk-line bg-rk-page [&_.maplibregl-ctrl-top-right]:!top-[62px] [&_.maplibregl-ctrl-top-right]:!right-[10px]">
+    {/* Phone: the status first, the map one tap away */}
+    {PhoneStatus()}
+
+    {/* MAP: full width under the header; everything else floats on it */}
+    <div className="rk-map-shell relative h-[calc(100svh-150px)] min-h-[480px] lg:h-[calc(100svh-140px)] lg:min-h-[620px] overflow-hidden border-y border-rk-line bg-[#F2F2EF]">
       {/* MapLibre's CSS makes its container position:relative, so it sits inside a positioned box. */}
       <div className="absolute inset-0">
         <div ref={containerRef} className="h-full w-full" role="region" aria-label={tr("Interactive flood map of Bangladesh", "বাংলাদেশের ইন্টারঅ্যাকটিভ বন্যা মানচিত্র")} />
@@ -3846,7 +4115,7 @@ return (
         </div>
       )}
       {ffwcMode && (
-        <div className="absolute bottom-3 left-3 z-20 space-y-2">
+        <div className="absolute bottom-3 left-3 lg:left-[72px] z-20 space-y-2">
           {ffwcError && (
             <p role="alert" className="max-w-[260px] rounded-xl border border-rk-line bg-white px-3 py-2 text-[12px] text-rk-ink shadow">
               {tr("The flood history data did not load.", "বন্যার ইতিহাসের তথ্য লোড হয়নি।")}{" "}
@@ -3862,25 +4131,50 @@ return (
       {ffwcMode && !ffwcStation && ffwcDistrict && (
         <AreaPanel districtName={ffwcDistrict.name} point={ffwcDistrict.point} year={ffwcYear} bn={bn} onClose={() => setFfwcDistrict(null)} onOpenChat={() => setFfwcChatOpen(true)} />
       )}
-      {ffwcMode && !ffwcChatOpen && (
-        <button
-          type="button"
-          onClick={() => setFfwcChatOpen(true)}
-          className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-rk-brand px-4 py-2 text-[13px] font-semibold text-white shadow-lg hover:opacity-90 sm:left-auto sm:right-3 sm:translate-x-0"
-        >
-          {tr("Ask about the reports", "প্রতিবেদন নিয়ে প্রশ্ন করুন")}
-        </button>
+      {ffwcMode && ffwcStation && (
+        <StationDetailPanel stationId={ffwcStation} year={ffwcYear} bn={bn} onClose={() => setFfwcStation(null)} onAsk={() => setFfwcChatOpen(true)} />
       )}
-      {ffwcChatOpen && <FloodReportChat bn={bn} onClose={() => setFfwcChatOpen(false)} />}
+      {ffwcMode && !ffwcStation && ffwcDistrict && (
+        <AreaPanel districtName={ffwcDistrict.name} point={ffwcDistrict.point} year={ffwcYear} bn={bn} onClose={() => setFfwcDistrict(null)} onOpenChat={() => setFfwcChatOpen(true)} />
+      )}
+      {ffwcChatOpen && <FloodReportChat bn={bn} facts={isNow ? undefined : botFacts} onClose={() => setFfwcChatOpen(false)} />}
       {mapError && (
         <div className="absolute inset-0 flex items-center justify-center p-6 text-center" role="alert">
           <p className="max-w-sm text-sm text-rk-ink">{tr("The interactive map could not start on this device", "এই ডিভাইসে মানচিত্র চালু হয়নি")} ({mapError}). {tr("The district list on this page still works.", "এই পাতার জেলার তালিকা তবুও কাজ করে।")}</p>
         </div>
       )}
 
-      {/* Top Bar: Search + Try a location + Quick locate */}
-      <div className="absolute left-3 right-3 top-3 z-20 flex flex-wrap lg:flex-nowrap items-center gap-2">
-        <div className="relative flex-1 min-w-[200px] lg:max-w-[300px]">
+      {/* Desktop: left icon bar */}
+      <nav aria-label={tr("Map tools", "মানচিত্রের সরঞ্জাম")} className="hidden lg:flex absolute left-3 top-3 z-30 flex-col gap-1 rounded-2xl border border-rk-line bg-white p-1.5 shadow-[var(--rk-shadow-float)]">
+        {barButton("summary", tr("Summary", "সারাংশ"), Menu)}
+        {barButton("layers", tr("Map layers", "মানচিত্রের স্তর"), Layers)}
+        {barButton("divisions", tr("Divisions", "বিভাগ"), MapIcon)}
+        <button
+          type="button"
+          onClick={() => {
+            resetToBangladesh();
+            setDrawer(null);
+            setLayerId("forecast");
+            setFfwcMode(false);
+          }}
+          title={tr("Show all of Bangladesh", "পুরো বাংলাদেশ")}
+          aria-label={tr("Show all of Bangladesh", "পুরো বাংলাদেশ দেখুন")}
+          className="h-11 w-11 rounded-xl inline-flex items-center justify-center text-rk-forest hover:bg-rk-secondary"
+        >
+          <RotateCcw className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </nav>
+
+      {/* Top left on desktop; on a phone only the search row shows, across the top */}
+      <div className="absolute left-3 right-3 top-3 z-20 lg:left-[76px] lg:right-auto lg:w-[372px] lg:rounded-2xl lg:border lg:border-rk-line lg:bg-white lg:p-3.5 lg:shadow-[var(--rk-shadow-float)]">
+        <div className="hidden lg:block">
+          <h1 className="text-[14px] font-semibold text-rk-muted">{placeTitle}</h1>
+          {hasSelection && !drawer && <div className="mt-1 mb-1">{Breadcrumbs()}</div>}
+          <p className="mt-1 text-[22px] font-extrabold leading-tight text-rk-forest">{isNow ? nowHeadline : headline}</p>
+          {!isNow && peakLine && <p className="mt-0.5 text-[15px] text-rk-ink">{peakLine}</p>}
+        </div>
+        <div className="flex items-center gap-2 lg:mt-3">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 w-4 h-4 text-rk-muted" aria-hidden="true" />
           <input
             type="search"
@@ -3890,7 +4184,7 @@ return (
             aria-autocomplete="list"
             aria-activedescendant={searchOpen && results[activeResult] ? `rk-res-${resultKey(results[activeResult])}` : undefined}
             aria-label={tr("Search a division, district, upazila or river station", "বিভাগ, জেলা, উপজেলা বা নদী-স্টেশন খুঁজুন")}
-            placeholder={tr("Search a place or river station...", "জায়গা বা নদী-স্টেশন খুঁজুন...")}
+            placeholder={tr("District, place or river station", "জেলা, স্থান বা নদী-স্টেশন")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -3941,64 +4235,205 @@ return (
             </ul>
           )}
         </div>
-
-        <div className="min-w-0 flex-1 hidden sm:block">{DemoChips({ onMap: true })}</div>
-
-        <button
-          type="button"
-          onClick={locateMe}
-          disabled={locating}
-          title={tr("Check my location", "আমার অবস্থান যাচাই")}
-          aria-label={tr("Check my location", "আমার অবস্থান যাচাই")}
-          className="h-10 w-10 shrink-0 rounded-xl border border-rk-line bg-white/95 shadow-[var(--rk-shadow-float)] inline-flex items-center justify-center text-rk-forest hover:bg-rk-secondary"
-        >
-          {locating ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Crosshair className="w-4 h-4" aria-hidden="true" />}
-        </button>
+          <button
+            type="button"
+            onClick={locateMe}
+            disabled={locating}
+            title={tr("Check my location", "আমার অবস্থান যাচাই")}
+            aria-label={tr("Check my location", "আমার অবস্থান যাচাই")}
+            className="h-10 w-10 shrink-0 rounded-xl border border-rk-line bg-white/95 shadow-[var(--rk-shadow-float)] lg:shadow-none inline-flex items-center justify-center text-rk-forest hover:bg-rk-secondary"
+          >
+            {locating ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Crosshair className="w-4 h-4" aria-hidden="true" />}
+          </button>
+        </div>
+        {!isNow && <div className="mt-2.5 hidden lg:block">{DemoChips({ bare: true })}</div>}
+        <div className={isNow ? "hidden" : "hidden lg:block"}>
+          {hasForecast && dangerList.length > 0 && !hasSelection && (
+            <div className="mt-3 border-t border-rk-line pt-2.5">
+              <h2 className="text-[14px] font-bold text-rk-forest">{tr("Danger", "বিপদ")}</h2>
+              <ul className="mt-1">
+                {dangerList.slice(0, 4).map(([pc, p]) => (
+                  <li key={pc}>
+                    <button type="button" onClick={() => { const pl = byPcode.get(pc); if (pl) selectPlace(pl); }} className="flex min-h-9 w-full items-center gap-2 rounded-lg px-1 text-left hover:bg-rk-secondary">
+                      <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: LEVELS[2].color }} />
+                      <span className="flex-1 truncate text-[14px] font-semibold text-rk-forest">{districtName(pc)}</span>
+                      <span className="text-[14px] font-bold text-rk-forest">{chanceText(p)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" onClick={() => { setShowAllDistricts(true); setDrawer("summary"); }} className="mt-1 min-h-9 text-[14px] font-semibold text-rk-brand-strong hover:underline">
+                {tr(`View all ${totalDistricts} districts`, `সব ${n(totalDistricts)}টি জেলা দেখুন`)}
+              </button>
+            </div>
+          )}
+          {hasForecast && (
+            <p className="mt-2 text-[13px] leading-snug text-rk-muted">
+              {tr("% is the chance a satellite would see unusual flood water.", "% হলো স্যাটেলাইটে অস্বাভাবিক বন্যার পানি দেখা যাওয়ার সম্ভাবনা।")}
+            </p>
+          )}
+        </div>
       </div>
 
       {routeMode && (
-        <div className="absolute left-3 right-12 top-[68px] sm:right-auto sm:w-[340px] z-10">{RouteCard()}</div>
+        <div className="absolute left-3 right-12 top-[68px] sm:right-auto sm:w-[340px] z-30 lg:left-[76px] lg:top-3">{RouteCard()}</div>
       )}
 
-      {/* Quick actions under the MapLibre zoom/fullscreen buttons */}
-      <div className="absolute right-[10px] top-[180px] z-10 flex flex-col gap-1.5">
+      {/* Phone quick actions under the zoom buttons */}
+      <div className="lg:hidden absolute right-[10px] top-[132px] z-10 flex flex-col gap-1.5">
         <button type="button" onClick={resetToBangladesh} title={tr("Show all of Bangladesh", "পুরো বাংলাদেশ")} aria-label={tr("Show all of Bangladesh", "পুরো বাংলাদেশ দেখুন")} className="h-[29px] w-[29px] rounded bg-white shadow-[0_0_0_2px_rgba(0,0,0,0.1)] inline-flex items-center justify-center text-rk-forest hover:bg-rk-secondary">
           <Home className="w-4 h-4" aria-hidden="true" />
         </button>
-        <button type="button" onClick={locateMe} disabled={locating} title={tr("Check my location", "আমার অবস্থান যাচাই")} aria-label={tr("Check my location", "আমার অবস্থান যাচাই")} className="h-[29px] w-[29px] rounded bg-white shadow-[0_0_0_2px_rgba(0,0,0,0.1)] inline-flex items-center justify-center text-rk-forest hover:bg-rk-secondary">
-          {locating ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Crosshair className="w-4 h-4" aria-hidden="true" />}
-        </button>
       </div>
 
-      {/* Left floating stack: Title + Is your area safe? + Risk levels guide */}
-      {!routeMode && (
-        <div className="hidden lg:flex flex-col gap-2.5 absolute left-3 top-[68px] z-10 w-[248px]">
-          <div className="rounded-2xl bg-white/80 backdrop-blur-sm px-3 py-2 shadow-sm">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-rk-muted">{tr("Flood intelligence map", "বন্যা তথ্য মানচিত্র")}</p>
-            <h1 className="text-[24px] font-extrabold leading-tight text-rk-forest">{placeTitle}</h1>
-            <div className="mt-1">{Breadcrumbs()}</div>
+      {/* Desktop drawers: opened from the icon bar, over the cards (they may cover the country while open) */}
+      {drawer && (
+        <aside
+          className="hidden lg:block absolute left-[76px] top-3 bottom-3 z-30 w-[420px] overflow-y-auto rounded-2xl border border-rk-line bg-rk-page p-3.5 shadow-[var(--rk-shadow-float)]"
+          aria-label={tr("Map details", "মানচিত্রের বিবরণ")}
+        >
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-[16px] font-bold text-rk-forest">{drawer === "summary" ? tr("Summary", "সারাংশ") : drawer === "layers" ? tr("Map layers", "মানচিত্রের স্তর") : tr("Divisions", "বিভাগ")}</h2>
+            <button type="button" onClick={() => setDrawer(null)} aria-label={tr("Close", "বন্ধ করুন")} className="h-9 w-9 rounded-lg inline-flex items-center justify-center text-rk-forest hover:bg-rk-secondary">
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
-          <LegendSafetyCard />
-          <div className="rounded-2xl border border-rk-line bg-white/95 p-3 shadow-[var(--rk-shadow-float)] backdrop-blur">
-            {Legend({ compact: true })}
-          </div>
-        </div>
+          {hasSelection && drawer !== "layers" && <div className="mb-3">{Breadcrumbs()}</div>}
+          {isDesktop && drawer === "summary" && isNow && !point && !selStation && !selRiver && (
+            <div className="space-y-3" data-testid="situation-summary">
+              {sel.district ? (
+                <div className="rounded-2xl border border-rk-line bg-white p-4">
+                  <h3 className="text-[20px] font-extrabold text-rk-forest">{districtName(sel.district.pcode)}</h3>
+                  {(() => {
+                    const v = layer.value(sel.district!.pcode, data, bn);
+                    return (
+                      <p className="mt-2 flex items-center gap-2 text-[14.5px] font-bold text-rk-forest">
+                        <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded" style={{ background: classColor(layer, v.cls) }} />
+                        {bn ? v.text.bn : v.text.en}
+                      </p>
+                    );
+                  })()}
+                  <dl className="mt-3 space-y-2.5 text-[13px]">
+                    {(["observed", "rainfc"] as LayerId[]).map((id) => {
+                      const L = getLayer(id);
+                      const v = L.value(sel.district!.pcode, data, bn);
+                      return <div key={id}><dt className="font-semibold text-rk-forest">{bn ? L.label.bn : L.label.en}</dt><dd className="text-rk-ink">{bn ? v.text.bn : v.text.en}</dd></div>;
+                    })}
+                    <div>
+                      <dt className="font-semibold text-rk-forest">{tr("River flow vs usual", "নদীর প্রবাহ বনাম স্বাভাবিক")}</dt>
+                      <dd className="text-rk-ink">{(() => { const r = realForecast?.rows.get(sel.district!.pcode)?.features?.river_vs_30d_mean; return r == null ? tr("No recent data", "সাম্প্রতিক তথ্য নেই") : tr(`×${r.toFixed(2)} of usual`, `স্বাভাবিকের ×${n(r.toFixed(2))}`); })()}</dd>
+                    </div>
+                  </dl>
+                  <a href={`/safety?district=${sel.district.pcode}`} className="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-[#165B43] text-[14px] font-bold text-white hover:bg-[#114835]">{tr("Check your safety here", "এখানে আপনার ঝুঁকি দেখুন")}</a>
+                  <button type="button" onClick={() => onOpenDistrictReport?.(sel.district!.pcode, sel.district!.name)} className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl border border-rk-line text-[14px] font-bold text-rk-forest hover:bg-rk-secondary">{tr("Flood report", "বন্যার প্রতিবেদন")}</button>
+                </div>
+              ) : (
+                <>
+                  {LegendCard()}
+                  <p className="text-[13px] text-rk-muted">{tr("Choose a district on the map to see what the data says about it.", "কোনো জেলার তথ্য দেখতে মানচিত্রে জেলাটি বেছে নিন।")}</p>
+                </>
+              )}
+            </div>
+          )}
+          {isDesktop && drawer === "summary" && (!isNow || point || selStation || selRiver) && (
+            <div className="space-y-3">
+              <LegendSafetyCard />
+              {PanelBody({ only: "status" })}
+            </div>
+          )}
+          {isDesktop && drawer === "layers" && PanelBody({ only: "layers" })}
+          {isDesktop && drawer === "divisions" && RegionPanel()}
+          <p className="mt-3 text-[12px] text-rk-muted">{GEO_ATTRIBUTION} · © OpenStreetMap contributors</p>
+        </aside>
       )}
 
-      {/* Day strip: Flood risk forecast (Next 7 days) */}
-      <div className={`${routeMode ? "hidden lg:block" : ""} absolute left-2 right-2 bottom-[140px] lg:bottom-3 lg:left-3 lg:right-[110px] lg:max-w-[660px] z-10 rounded-2xl border border-rk-line bg-white/95 shadow-[var(--rk-shadow-float)] backdrop-blur px-3 pt-2 pb-2.5`} role="group" aria-label={tr("Choose a forecast day", "পূর্বাভাসের দিন বেছে নিন")}>
+      {/* Desktop bottom left: legend with counts and thresholds */}
+      {!routeMode && !ffwcMode && (
+        <div className="hidden lg:block absolute left-[76px] bottom-3 z-10 w-[300px]">{LegendCard()}</div>
+      )}
+
+      {/* Desktop top right: days with Play */}
+      {isNow && !routeMode && (
+        <div data-testid="situation-sources" className="hidden lg:block absolute right-3 top-3 z-20 w-[300px] rounded-2xl border border-rk-line bg-white p-3.5 shadow-[var(--rk-shadow-float)]">
+          <h2 className="text-[15px] font-bold text-rk-forest">{tr("Coloured from real data", "প্রকৃত তথ্য থেকে রঙ")}</h2>
+          <dl className="mt-2 space-y-2 text-[13px]">
+            {nowSources.map((x) => (
+              <div key={x.name}>
+                <dt className="font-semibold text-rk-forest">{x.name}</dt>
+                <dd className="text-rk-muted">{x.when}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 text-[12px] leading-snug text-rk-muted">{tr("Not an official warning. Nothing unusual in the data is not the same as safe.", "সরকারি সতর্কবার্তা নয়। তথ্যে অস্বাভাবিক কিছু নেই মানেই নিরাপদ নয়।")}</p>
+          <button type="button" onClick={() => setLayerId("forecast")} className="mt-2.5 min-h-10 w-full rounded-xl border border-rk-line bg-white text-[13.5px] font-bold text-rk-forest hover:bg-rk-secondary">{tr("See the simulated flood week", "সিমুলেটেড বন্যার সপ্তাহ দেখুন")}</button>
+        </div>
+      )}
+      <div className={`${routeMode || isNow ? "hidden" : "hidden lg:block"} absolute right-3 top-3 z-20 w-[320px] rounded-2xl border border-rk-line bg-white p-3.5 shadow-[var(--rk-shadow-float)]`} role="group" aria-label={tr("Choose a forecast day", "পূর্বাভাসের দিন বেছে নিন")}>
+        <div className="flex items-center gap-2">
+          <h2 className="flex-1 text-[15px] font-bold text-rk-forest">{tr("Danger districts by day", "দিন অনুযায়ী বিপদের জেলা")}</h2>
+          <button
+            type="button"
+            data-rk-play
+            onClick={() => {
+              if (!playing && day >= scenario.end) setDay(scenario.start);
+              setPlaying((v) => !v);
+            }}
+            aria-pressed={playing}
+            className="h-9 shrink-0 rounded-lg bg-[#165B43] px-3 text-[14px] font-semibold text-white inline-flex items-center gap-1.5 hover:bg-[#114835]"
+          >
+            {playing ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
+            {playing ? tr("Pause", "থামান") : tr("Play", "চালান")}
+          </button>
+        </div>
+        {sinceYesterday && <p className="mt-1.5 text-[14px] leading-snug text-rk-ink">{sinceYesterday}</p>}
+        <ol className="mt-2 space-y-1">
+          {scenario.days.map((d) => {
+            const isSel = d.date === day;
+            return (
+              <li key={d.date}>
+                <button
+                  type="button"
+                  onClick={() => setDay(d.date)}
+                  aria-current={isSel ? "date" : undefined}
+                  aria-label={`${offsetLabel(d.offset)}, ${shortDay(d.date)}: ${([0, 1, 2] as Level[]).map((l) => `${n(d.counts[l])} ${levelName(l)}`).join(", ")}`}
+                  className={`flex h-8 w-full items-center gap-2 rounded-lg border px-2 text-left transition-colors ${isSel ? "border-[#165B43] bg-[#EAF7EF]" : "border-transparent hover:bg-rk-secondary"}`}
+                >
+                  <span className={`w-[104px] shrink-0 whitespace-nowrap text-[13px] ${isSel ? "font-bold text-[#165B43]" : "text-rk-ink"}`}>{d.offset === 0 ? tr("Today", "আজ") : `${new Date(`${d.date}T00:00:00Z`).toLocaleDateString(bn ? "bn-BD" : "en-GB", { weekday: "short", timeZone: "UTC" })} ${shortDay(d.date)}`}</span>
+                  <span aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-rk-line/60">
+                    <span className="block h-full rounded-full" style={{ width: `${(100 * d.counts[2]) / maxDanger}%`, background: LEVELS[2].color }} />
+                  </span>
+                  <span className="w-7 shrink-0 text-right text-[13px] font-bold text-rk-forest">{n(d.counts[2])}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-rk-muted">
+          {dataStatusPill()}
+          <span>{freshness}</span>
+        </div>
+      </div>
+
+      {/* Desktop bottom right: Rokkha Bot (zoom, fullscreen and scale are MapLibre's own controls below it) */}
+      {!ffwcChatOpen && (
+        <button
+          type="button"
+          onClick={() => setFfwcChatOpen(true)}
+          className="absolute bottom-[212px] right-3 z-20 hidden h-11 items-center gap-2 rounded-full bg-[#165B43] pl-3.5 pr-4 text-[14px] font-semibold text-white shadow-lg hover:bg-[#114835] lg:inline-flex"
+        >
+          <Bot className="w-5 h-5" aria-hidden="true" />
+          {tr("Ask Rokkha Bot", "রক্ষা বটকে জিজ্ঞাসা করুন")}
+        </button>
+      )}
+
+      {/* Phone: day strip */}
+      <div className={`${routeMode || isNow ? "hidden" : ""} lg:hidden absolute left-2 right-2 bottom-[140px] z-10 rounded-2xl border border-rk-line bg-white/95 shadow-[var(--rk-shadow-float)] backdrop-blur px-3 pt-2 pb-2.5`} role="group" aria-label={tr("Choose a forecast day", "পূর্বাভাসের দিন বেছে নিন")}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-[12px] font-bold text-rk-forest inline-flex items-center gap-1">
             {tr("Flood risk forecast", "বন্যার ঝুঁকির পূর্বাভাস")}
             <span className="font-normal text-rk-muted">({tr(`next ${forecastDays} days`, `পরবর্তী ${n(forecastDays)} দিন`)})</span>
           </span>
           {dataStatusPill()}
-          <span className="ml-auto hidden sm:flex items-center gap-2.5 text-[11px] text-rk-ink">
-            {([0, 1, 2] as Level[]).map((l) => (
-              <span key={l} className="inline-flex items-center gap-1 font-medium"><span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: LEVELS[l].color }} />{levelName(l)}</span>
-            ))}
-            <span className="inline-flex items-center gap-1 font-medium text-rk-muted"><span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: NOT_COVERED_COLOR }} />{tr("No data", "তথ্য নেই")}</span>
-          </span>
         </div>
         <div className="mt-2 flex items-stretch gap-2">
           <button
@@ -4086,48 +4521,6 @@ return (
         </div>
       </div>
     </div>
-
-    {/* PANEL — desktop side panel (clean card matching reference, no inner scrollbar) */}
-    <aside className="hidden lg:flex flex-col justify-between gap-2.5 rounded-2xl border border-rk-line bg-white/95 p-3.5 shadow-sm" aria-label={tr("Map details", "মানচিত্রের বিবরণ")}>
-      <div className="space-y-3">
-        {isDesktop && PanelBody()}
-      </div>
-
-      <div className="space-y-2 pt-1">
-        {/* Rokkha Bot Banner */}
-        <div className="rounded-2xl border border-[#CBEAD7] bg-gradient-to-r from-[#EAF7EF] via-[#F4FBF6] to-white px-3 py-2.5 flex items-center gap-2.5">
-          <div className="shrink-0 flex items-center justify-center" aria-hidden="true">
-            <svg viewBox="0 0 44 44" className="h-11 w-11">
-              <rect x="8" y="12" width="28" height="22" rx="8" fill="#165B43" />
-              <rect x="12.5" y="16.5" width="19" height="11" rx="4.5" fill="#EAF7EF" />
-              <circle cx="17.5" cy="22" r="2.2" fill="#165B43" />
-              <circle cx="26.5" cy="22" r="2.2" fill="#165B43" />
-              <line x1="22" y1="6.5" x2="22" y2="12" stroke="#165B43" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="22" cy="5.5" r="2.5" fill="#2E9E5B" />
-            </svg>
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[12.5px] font-bold text-rk-forest leading-tight">{tr("Need help understanding flood risk?", "বন্যার ঝুঁকি বুঝতে সাহায্য প্রয়োজন?")}</p>
-            <p className="text-[10.5px] text-rk-muted mt-0.5 leading-snug">{tr("I can answer your questions about your area, warnings, and what to do next.", "আপনার এলাকা, সতর্কতা ও করণীয় সম্পর্কে প্রশ্নের উত্তর দিতে পারি।")}</p>
-          </div>
-          <div className="shrink-0 flex flex-col items-end gap-1">
-            <button
-              type="button"
-              onClick={() => setFfwcChatOpen(true)}
-              className="h-8 px-3 rounded-xl bg-[#165B43] hover:bg-[#114835] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shadow-sm"
-            >
-              {tr("Chat with Rokkha Bot →", "রক্ষা বটের সাথে কথা বলুন →")}
-            </button>
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#165B43]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#2E9E5B]" aria-hidden="true" />
-              {tr("Online · Always here to help", "অনলাইন · সর্বদা সহায়তায়")}
-            </span>
-          </div>
-        </div>
-
-        <p className="text-[10px] text-rk-muted">{GEO_ATTRIBUTION} · © OpenStreetMap contributors</p>
-      </div>
-    </aside>
   </div>
 );
 

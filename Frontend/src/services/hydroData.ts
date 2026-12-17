@@ -48,6 +48,10 @@ export interface FloodEvents { count: number; events: FloodEventRow[]; attributi
 export interface IngestionRun { run_id: string; kind: string; status: string; source: string; start_date: string | null; end_date: string | null; started_at: string; finished_at: string | null; values_written: number | null; api_calls: number | null; message: string | null }
 
 export const districtSites = () => getJson<{ sites: DistrictSite[] }>("/ingestion/sites?kind=district").then((d) => d.sites);
+export interface RainSummaryDistrict { district_pcode: string; name: string; total_mm: number | null; hours_covered: number; fetched_at: string }
+export interface RainSummary { hours: number; kind: string; latest_fetched_at: string | null; count: number; districts: RainSummaryDistrict[] }
+/** Every district's forecast rain total over the next `hours` (GFS). */
+export const rainSummary = (hours = 24) => getJson<RainSummary>(`/ingestion/rain-forecast/summary?hours=${hours}`);
 export const rainForecast = (siteId: string) => getJson<RainForecast>(`/ingestion/rain-forecast?site_id=${encodeURIComponent(siteId)}`);
 export const rainHistory = (siteId: string, start: string, end: string) =>
   getJson<RainHistory>(`/ingestion/rain?site_id=${encodeURIComponent(siteId)}&start_date=${start}&end_date=${end}`, 60000);

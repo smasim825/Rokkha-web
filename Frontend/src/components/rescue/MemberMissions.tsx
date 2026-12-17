@@ -4,8 +4,8 @@
 // Command centre and the SOS board (spec 6.10). Always visible: the map with
 // my route and my order card (spec 6.11). One click away: chat.
 
-import React, { useRef, useState } from "react";
-import { MessageSquare, WifiOff } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Info, MessageSquare, WifiOff } from "lucide-react";
 import { CommandMap, type CommandMapHandle, type Selection } from "./CommandMap";
 import { useOpsState } from "./useOpsState";
 import { MyTeamCard } from "./MyTeamCard";
@@ -26,6 +26,9 @@ export function MemberMissions({ bn, demo }: Props) {
   const mapRef = useRef<CommandMapHandle>(null);
   const [selected, setSelected] = useState<Selection | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  // The demo note starts open on wider screens; on phones it folds to one line so the map stays usable.
+  const [noteOpen, setNoteOpen] = useState(false);
+  useEffect(() => setNoteOpen(window.matchMedia("(min-width: 640px)").matches), []);
   const channels = ops
     ? demo
       ? [{ id: "demo", label: tr("Ops room", "অপারেশন কক্ষ") }]
@@ -45,6 +48,29 @@ export function MemberMissions({ bn, demo }: Props) {
       )}
 
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex flex-col gap-2 sm:inset-x-auto sm:left-3 sm:w-[360px]">
+        {ops && demo && (
+          <details
+            data-testid="demo-rescuer-note"
+            open={noteOpen}
+            onToggle={(e) => setNoteOpen((e.currentTarget as HTMLDetailsElement).open)}
+            className="pointer-events-auto rounded-2xl border border-rk-warning-accent bg-rk-warning-soft p-3 text-[13px] leading-snug text-rk-ink shadow"
+          >
+            <summary className="flex min-h-[24px] cursor-pointer list-none items-center gap-1.5 font-bold text-rk-forest">
+              <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="flex-1">{tr("Demo rescue team: simulated scenario", "ডেমো উদ্ধারকারী দল: সিমুলেটেড পরিস্থিতি")}</span>
+              <span className="text-xs font-semibold text-rk-muted underline">{noteOpen ? tr("Hide", "লুকান") : tr("What can I do?", "কী করতে পারি?")}</span>
+            </summary>
+            <p className="mt-1">
+              {tr(
+                "Orders come from the demo moderator. Use the buttons below to report your status. Real help requests show only as anonymous pins: no names or phone numbers, and demo accounts cannot change them.",
+                "নির্দেশ আসে ডেমো মডারেটরের কাছ থেকে। নিচের বোতাম দিয়ে আপনার অবস্থা জানান। আসল সাহায্যের অনুরোধ শুধু নামহীন চিহ্ন হিসেবে দেখা যায়: নাম বা ফোন নম্বর নেই, আর ডেমো অ্যাকাউন্ট সেগুলো বদলাতে পারে না।"
+              )}
+            </p>
+            <p className="mt-1 text-rk-muted">
+              {tr("To give orders yourself, sign out and choose “Rescue login”.", "নিজে নির্দেশ দিতে চাইলে সাইন আউট করে “উদ্ধার লগ ইন” বেছে নিন।")}
+            </p>
+          </details>
+        )}
         {ops ? (
           <div className="pointer-events-auto">
             <MyTeamCard state={ops} bn={bn} />

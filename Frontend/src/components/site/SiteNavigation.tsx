@@ -58,7 +58,8 @@ function sectionsFor(): NavSection[] {
   return [
     { id: "home", label: { en: "Home", bn: "হোম" }, action: { kind: "view", view: "overview" } },
     { id: "safety", label: { en: "Check your safety", bn: "আপনার এলাকার ঝুঁকি দেখুন" }, action: { kind: "view", view: "safety" } },
-    { id: "warnings", label: { en: "Current warnings", bn: "বর্তমান সতর্কতা" }, action: { kind: "view", view: "alerts" } },
+    { id: "map", label: { en: "Flood map", bn: "বন্যা মানচিত্র" }, action: { kind: "view", view: "map" } },
+    { id: "warnings", label: { en: "Alerts", bn: "সতর্কতা" }, action: { kind: "view", view: "alerts" } },
     { id: "shelters", label: { en: "Shelters", bn: "আশ্রয়কেন্দ্র" }, action: { kind: "view", view: "shelters" } },
     { id: "hydro", wideOnly: true, label: { en: "Rain & rivers", bn: "বৃষ্টি ও নদী" }, action: { kind: "view", view: "hydro" } },
     { id: "intelligence", wideOnly: true, label: { en: "AI performance", bn: "এআই পূর্বাভাসের নির্ভুলতা" }, action: { kind: "view", view: "intelligence" } },

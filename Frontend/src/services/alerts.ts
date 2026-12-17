@@ -83,3 +83,6 @@ async function load<T>(path: string): Promise<Loaded<T>> {
 
 export const getStoredAlerts = (day: string) => load<StoredAlertList>(`/alerts?target_date=${encodeURIComponent(day)}&min_level=watch`);
 export const getAlertHistory = (day: string) => load<AlertHistory>(`/alerts/history?target_date=${encodeURIComponent(day)}`);
+/** The newest stored day, and the newest day whose stored forecasts raised Get ready or Danger (null: none). */
+export interface LatestDays { latest_stored_day: string | null; latest_day_with_alerts: string | null }
+export const getLatestDays = () => load<LatestDays>("/alerts/latest");

@@ -96,7 +96,7 @@ export function RescueConsole({ user, lang, onEntered }: Props) {
       <div>
         {pageTitle}
         {shown === "command" ? (
-          <div className="h-[calc(100dvh-125px)] min-h-[640px] lg:h-[calc(100dvh-110px)] lg:min-h-[680px]">
+          <div className="h-[calc(100dvh-125px)] min-h-[640px] lg:h-[calc(100dvh-150px)] lg:min-h-[720px]">
             <CommandCentre bn={bn} />
           </div>
         ) : shown === "live" ? (

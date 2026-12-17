@@ -358,3 +358,48 @@ export function reassignAssignment(id: string, teamId: string, route?: RoadRoute
 export function completeAssignment(id: string, peopleHelped: number, note?: string): Promise<Assignment> {
   return call<Assignment>(`/ops/assignments/${encodeURIComponent(id)}/complete`, post({ people_helped: peopleHelped, note: note || undefined }));
 }
+
+// ---------- operations intelligence (read-only decision support for moderators) ----------
+
+export interface Words { en: string; bn: string }
+export interface PlanTeam {
+  team_id: string; name: string; color: string; role: "lead" | "support"; responsibility: Words;
+  distance_m: number; eta_s: number; distance_source: string; straight_m: number; dry_road_s: number | null;
+  position: { lng: number; lat: number }; route: [number, number][] | null; alternative: [number, number][] | null;
+}
+export interface RescuePlan {
+  id: string; recommended: boolean; kinds: string[]; labels: Words[]; why: Words;
+  score: number; reach: number; breakdown: { key: string; weight: number; points: number }[]; first_eta_s: number;
+  resources: { teams: number; rescuers: number | null; people: number; equipment: string[] };
+  pros: Words[]; cons: Words[]; risks: Words[]; contingencies: Words[]; teams: PlanTeam[];
+}
+export interface IntelligenceTeam {
+  team_id: string; name: string; color: string; capabilities: string[]; equipment: string[]; size: number | null;
+  available: boolean; unavailable_reason: string | null;
+  position?: { lng: number; lat: number }; straight_m?: number;
+  travel?: { distance_m: number; eta_s: number; source: string };
+}
+export interface Intelligence {
+  group_id: string; kind: string; demo: boolean; point: { lng: number; lat: number };
+  assessment: {
+    facts: { key: string; basis: "reported" | "verified" | "estimated" | "unknown"; label: Words; value: Words }[];
+    missing: Words[]; hazards: Words[];
+  };
+  teams: IntelligenceTeam[]; plans: RescuePlan[]; no_plan: Words | null;
+  assignment: { id: string; status: string; team_id: string; team_name: string } | null;
+  method: { planning_speed_kmh: number; note: Words };
+  ai_available: boolean; generated_at: string;
+}
+
+export function getIntelligence(groupId: string): Promise<Intelligence> {
+  return call<Intelligence>(`/ops/intelligence?group_id=${encodeURIComponent(groupId)}`);
+}
+
+export function askIntelligence(groupId: string, question: string, lang: "en" | "bn"): Promise<{ source: "ai" | "unavailable"; text: string | null; reason: string }> {
+  return call("/ops/intelligence/ask", post({ group_id: groupId, question, lang }));
+}
+
+/** A second team to a request another team has already accepted (the existing support order). */
+export function sendSupportTeam(teamId: string, groupId: string, point: { lng: number; lat: number }): Promise<OpsTeam> {
+  return sendTeam(teamId, { kind: "sos", ref: groupId, lng: point.lng, lat: point.lat }, undefined, true);
+}
