@@ -22,6 +22,9 @@
 - **Check Your Safety Map**: [https://rokkha-app.vercel.app/map](https://rokkha-app.vercel.app/map)
 - **District Warnings & Alerts**: [https://rokkha-app.vercel.app/alerts](https://rokkha-app.vercel.app/alerts)
 - **AI Performance & Evaluation**: [https://rokkha-app.vercel.app/intelligence](https://rokkha-app.vercel.app/intelligence)
+- **Pitch report & system architecture**: [docs/pitch](docs/pitch/README.md)
+
+[![Rokkha system architecture](docs/pitch/architecture.png)](docs/pitch/README.md)
 - **Bilingual Interface**: Seamless instant toggle between **English** and **বাংলা** (Bengali) across all views and data reports.
 
 ---
