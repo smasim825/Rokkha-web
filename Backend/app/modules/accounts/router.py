@@ -310,7 +310,8 @@ async def list_users(
     role: Literal["user", "rescuer", "admin"] | None = None,
     status: Literal["active", "suspended"] | None = None,
     skip: int = Query(default=0, ge=0, le=100000),
-    admin: dict = Depends(require_role("admin")),
+    # Names and emails of real people: never for the one-click demo admin.
+    admin: dict = Depends(require_real_admin()),
 ):
 
     return await service.list_users(limit, q, role, status, skip)
