@@ -9,7 +9,7 @@ observations, and nothing here is used by the flood prediction.
 from app.core.config import settings
 from fastapi import APIRouter, HTTPException, Query, status
 
-from app.modules.hydro import repository
+from app.modules.hydro import ffwc_live, repository
 from app.modules.hydro.stations_router import router as physical_router
 
 router = APIRouter(prefix="/hydro", tags=["River network foundation"])
@@ -38,6 +38,12 @@ async def _ready() -> dict:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
                             "The river-network foundation has not been imported (or the last import did not finish).")
     return imported
+
+
+@router.get("/ffwc/levels")
+async def ffwc_levels():
+    """Official FFWC station water levels, danger levels and (in season) FFWC's own station forecasts."""
+    return await ffwc_live.levels()
 
 
 @router.get("/status")

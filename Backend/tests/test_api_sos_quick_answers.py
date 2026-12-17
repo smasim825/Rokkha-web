@@ -145,3 +145,21 @@ def test_senders_never_see_the_answers_summary_or_contact(client, monkeypatch):
     status = client.get(f"{SOS}/status/{body['client_id']}").json()
 
     assert "ai_summary" not in status and "contact_phone" not in status
+
+
+@pytest.mark.parametrize("typed,secret", [
+    ("call me on 01712-345678 please", "345678"),
+    ("ফোন ০১৭১২৩৪৫৬৭৮", "৩৪৫৬৭৮"),
+    ("+880 1712 345 678 second floor", "345"),
+    ("mail rahima@example.org", "rahima@example.org"),
+    ("we are at 24.84741, 91.14283", "91.14283"),
+    ("Rahima Khatun is with her mother", "Rahima"),
+])
+def test_contact_details_typed_into_the_note_are_not_sent_to_the_model(typed, secret):
+    facts = summary.facts_for({"people": 4, "needs": ["evacuation"], "note": typed, "contact_name": "Rahima Khatun",
+                               "place": {"landmark": typed}})
+    assert secret not in "\n".join(facts)
+
+
+def test_redaction_keeps_ordinary_numbers():
+    assert summary.redact("house 12, 3 children, floor 2") == "house 12, 3 children, floor 2"

@@ -622,3 +622,14 @@ Moderators (real or one-click demo) get an **AI plans** view next to **Quick sen
 | Send as support team (real request, after the lead accepted) | `POST /ops/teams/{id}/order` with `as_support: true` (unchanged) |
 
 The selected plan is drawn by `CommandMap` through its `plan` prop: dashed road routes with a "Proposed" label per team, and a thin dotted straight line where no road route exists. Nothing is written until the moderator presses Confirm. Demo requests take one team, so only a plan's lead can be sent there. Browser tests: `tests/e2e/ops-assistant.spec.ts`.
+
+### 3.6i Official river levels, government shelters, national rivers
+
+| UI | Source |
+|---|---|
+| Rain & rivers > gauges; Alerts district detail (`FfwcLevels.tsx`) | `GET /hydro/ffwc/levels` |
+| Shelters view, under the OpenStreetMap places (`OfficialShelters.tsx`) | `GET /geospatial/shelters/official?lat=&lng=` |
+| Flood map > Map layers > Government shelters (DDM) | `GET /geospatial/shelters/official` |
+| Flood map > Map layers > All mapped rivers (OpenStreetMap) | static `/geo/rivers-national-osm.json`, loaded when switched on |
+
+Show `status: "stale"` as "not live" with `table_date`; never render a missing `latest` as 0. Keep FFWC forecasts attributed to FFWC. Shelters is under **More** in the header and is no longer in the phone bottom bar. Browser tests: `tests/e2e/official-data.spec.ts`.

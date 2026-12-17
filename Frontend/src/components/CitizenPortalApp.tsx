@@ -164,6 +164,7 @@ const FloodMapExplorer = dynamic(
 
 // The shelters page draws a MapLibre map (about 0.8 MB of script). Load it only when that page is opened, so the
 // home, warnings, contacts and login pages open without it.
+const OfficialShelters = dynamic(() => import("@/components/OfficialShelters").then((mod) => mod.OfficialShelters), { ssr: false });
 const NearestShelters = dynamic(
   () => import("@/components/NearestShelters").then((mod) => mod.NearestShelters),
   {
@@ -1204,6 +1205,7 @@ export function CitizenPortalApp({
 
                     {/* PAGE 4: NEAREST EMERGENCY SHELTERS */}
                     {activeView === "shelters" && (
+                      <>
                       <NearestShelters
                         currentCoords={currentCoords}
                         origin={{ source: pointSource, place: currentPlace }}
@@ -1212,6 +1214,8 @@ export function CitizenPortalApp({
                         districtName={selectedName}
                         lang={lang}
                       />
+                      <OfficialShelters lat={currentCoords.lat} lng={currentCoords.lng} bn={lang === "bn"} />
+                      </>
                     )}
 
                     {/* Verified rescue and relief contacts (citizens). */}

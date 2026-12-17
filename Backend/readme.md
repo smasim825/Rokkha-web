@@ -311,7 +311,7 @@ What the hosted copy is set to do (all in `render.yaml`):
 | --- | --- | --- |
 | `PUBLIC_READ_ONLY` | `true` | Anyone on the internet can reach this server. In this mode ingestion runs, new predictions, weather records and saved locations are refused with **403**, and changing assets needs an admin login. Reading, the point checks, user accounts and rescue requests work normally |
 | `GROQ_API_KEY` / `GROQ_MODEL` | empty / `llama-3.1-8b-instant` | Optional. Lets `POST /assistant/explain` reword facts the page already holds (e.g. the flood-report chat) in plain English or Bangla. The model only sees the facts sent; any answer with a number not in them is dropped. Empty key = off, pages keep their own answers. Never a source of forecasts or places |
-| `SOS_AI_SUMMARY` | `false` (default) | `true`: after a help request is saved, a short summary of the sender's own answers is written with Groq (needs `GROQ_API_KEY`) and stored beside the request for moderators. Name, phone and coordinates are never sent. Off means nothing leaves the server. Switching it on shares emergency text with a third party, so it needs an explicit decision |
+| `SOS_AI_SUMMARY` | `true` (default) | `true`: after a help request is saved, a short summary of the sender's own answers is written with Groq (needs `GROQ_API_KEY`) and stored beside the request for moderators. Name, phone and coordinates are never sent. Off means nothing leaves the server. Switching it on shares emergency text with a third party, so it needs an explicit decision |
 | `DEMO_TEAMS_SELF_DISPATCH` | `false` (default) | `true`: demo teams go to demo people on their own (the old behaviour). `false`: only moderator assignments move them |
 | `OPS_ROAD_ROUTING` / `OPS_ROUTER_URL` | `true` / OSRM public server | Road distances for rescue recommendations; off (tests) or unreachable: straight line × 1.3, marked estimated |
 | `DEMO_WORLD_ENABLED` | `true` (default) | The Command centre's simulated people in need and 8 demo teams with rosters (same for every viewer, nothing stored per tick). Demo teams move when a moderator assigns them (see `DEMO_TEAMS_SELF_DISPATCH`) and answer assignments on their own. `false` switches them off; a real moderator can also toggle them with `PUT /ops/demo-world` |
@@ -815,6 +815,15 @@ Read-only decision support for one help request. `app/modules/operations/intelli
 - Roads come from OSRM (with alternatives) for the six nearest free teams when `OPS_ROAD_ROUTING` is on. If OSRM has no answer the distance is marked estimated and no route geometry is returned. No boat routes are computed and no road is called safe. ETAs use the existing 15 km/h flood planning speed; the dry-road time is reported separately.
 - Suitability score (0-100) is a fixed weighted sum, not a chance of success: capability 30, response time 25, care for vulnerable people 10, capacity 10, route confidence 10, backup 10, ease of coordination 5, multiplied by a reach factor when the first team would arrive after the waiting limit for the priority. Weights are in `WEIGHTS`.
 - Tests: `tests/test_ops_intelligence.py`.
+
+### Official government data (FFWC river levels, DDM shelters)
+
+Both are read at runtime from public pages and cached in memory. Nothing is committed to the repository or stored in the database, and neither feeds the flood model.
+
+- `GET /api/v1/hydro/ffwc/levels` (`app/modules/hydro/ffwc_live.py`): station water levels, FFWC danger levels and, when FFWC publishes them, its five-day station forecasts, from the public tables on `old.ffwc.gov.bd`. Cached 30 minutes; a failed refresh serves the last good copy with `served_from_cache: true`. `0.00` and `-` are missing values. `status` is `stale` when the table is more than a day old. Switch off with `FFWC_PUBLIC_TABLES=false`.
+- `GET /api/v1/geospatial/shelters/official[?lat=&lng=&limit=]` (`app/modules/geospatial/official_shelters.py`): shelter records from DDM AWARE. With coordinates: the nearest records with DDM's published contact. Without: all records for the map, no contacts. Cached 24 hours. Records that say "under construction" are flagged. DDM's facility/accessibility flags are 0 on every record and are not exposed. DDM states no reuse licence; switch off with `DDM_SHELTERS_ENABLED=false`.
+- The real-time FFWC API (`api.ffwc.gov.bd`) is **not** used: it needs registration (api.support@bwdb.gov.bd), and its documentation is only issued after registering. Station coordinates depend on it.
+- National river lines for the flood map are a static frontend file (`Frontend/public/geo/rivers-national-osm.json`, OpenStreetMap, ODbL), rebuilt with `scripts/build_national_rivers.py`.
 
 ### Rescue Command centre (moderator mode, shared live map)
 

@@ -20,12 +20,20 @@ const BUILT: Item[] = [
 ];
 
 const NOT_YET: Item[] = [
-  { en: "Live river gauge readings", bn: "সরাসরি নদীর গেজের মান", d: "BWDB and FFWC gauge readings are not connected. We hold a station list from FFWC's annual reports, with approximate locations only.", db: "বিডব্লিউডিবি ও এফএফডব্লিউসির গেজের মান যুক্ত নয়। আমাদের কাছে এফএফডব্লিউসির বার্ষিক রিপোর্টের স্টেশন-তালিকা আছে, অবস্থান শুধু আনুমানিক।" },
-  { en: "48 and 72 hour flood-onset forecasts", bn: "৪৮ ও ৭২ ঘণ্টার বন্যা-শুরুর পূর্বাভাস", d: "The model is validated as a day-ahead district flood-observation model. Longer lead times have not been validated.", db: "মডেলটি আগামী দিনের জেলাভিত্তিক বন্যা-পর্যবেক্ষণ মডেল হিসেবে যাচাই করা। দীর্ঘ সময়ের পূর্বাভাস যাচাই হয়নি।" },
-  { en: "A verified shelter register", bn: "যাচাই-করা আশ্রয়কেন্দ্রের তালিকা", d: "Shelters, clinics and schools come from OpenStreetMap. They have not been verified on the ground, so we do not call them verified shelters.", db: "আশ্রয়কেন্দ্র, ক্লিনিক ও স্কুলের তথ্য ওপেনস্ট্রিটম্যাপ থেকে। মাঠপর্যায়ে যাচাই হয়নি, তাই আমরা এগুলোকে যাচাই-করা আশ্রয়কেন্দ্র বলি না।" },
-  { en: "AI summaries of help requests", bn: "সাহায্য-অনুরোধের এআই সারাংশ", d: "Built but switched off until it is approved. When on, it only restates what the sender submitted, is labelled as AI-written, and never ranks a request, assigns a team or rejects anything.", db: "তৈরি আছে, তবে অনুমোদনের আগ পর্যন্ত বন্ধ। চালু হলে এটি শুধু প্রেরকের জমা-দেওয়া তথ্য সংক্ষেপে বলে, এআই-লেখা হিসেবে চিহ্নিত থাকে, এবং কখনো অনুরোধের ক্রম দেয় না, দল নিয়োগ করে না বা কিছু প্রত্যাখ্যান করে না।" },
-  { en: "A national river-network map", bn: "জাতীয় নদী-নেটওয়ার্ক মানচিত্র", d: "The river geometry we hold covers Dhaka only; the national map uses a coarse public river layer.", db: "আমাদের হাতে থাকা নদীর জ্যামিতি শুধু ঢাকার; জাতীয় মানচিত্রে মোটা সার্বজনীন নদী-স্তর ব্যবহার হয়।" },
+  { en: "Continuous live gauge data", bn: "নিরবচ্ছিন্ন সরাসরি গেজের তথ্য", d: "We show FFWC's public daily table, which can be days old and has no reading for many stations. FFWC's real-time API, with station coordinates, needs a registration we do not have yet.", db: "আমরা এফএফডব্লিউসির প্রকাশ্য দৈনিক তালিকা দেখাই, যা কয়েক দিনের পুরোনো হতে পারে এবং অনেক স্টেশনের মান থাকে না। স্টেশনের অবস্থানসহ এফএফডব্লিউসির রিয়েল-টাইম এপিআই-এর জন্য নিবন্ধন লাগে, যা এখনও আমাদের নেই।" },
+  { en: "Our own 48 and 72 hour flood forecast", bn: "আমাদের নিজস্ব ৪৮ ও ৭২ ঘণ্টার বন্যার পূর্বাভাস", d: "Our model is validated one day ahead. Adding archived rain forecasts did not give it useful skill at longer lead times, and there is no archive of past FFWC forecasts to test a new model against. In the monsoon we show FFWC's own station forecasts, labelled as theirs.", db: "আমাদের মডেল এক দিন আগের জন্য যাচাই করা। সংরক্ষিত বৃষ্টির পূর্বাভাস যোগ করেও দীর্ঘ সময়ের জন্য কাজের দক্ষতা পাওয়া যায়নি, আর নতুন মডেল পরীক্ষার মতো এফএফডব্লিউসির অতীত পূর্বাভাসের আর্কাইভ নেই। বর্ষায় আমরা এফএফডব্লিউসির নিজের স্টেশন-পূর্বাভাস তাদের নামেই দেখাই।" },
+  { en: "Knowing which shelter is open", bn: "কোন আশ্রয়কেন্দ্র খোলা আছে তা জানা", d: "We show government shelter records, but they carry no inspection date, many share one map position, and nothing tells us whether a shelter is open, full or reachable today.", db: "আমরা সরকারি আশ্রয়কেন্দ্রের রেকর্ড দেখাই, কিন্তু এতে পরিদর্শনের তারিখ নেই, অনেকগুলোর মানচিত্র-অবস্থান একই, এবং আজ কোনটি খোলা, ভর্তি বা যাওয়ার উপযোগী তা জানা যায় না।" },
+  { en: "Official river surveys", bn: "সরকারি নদী-জরিপ", d: "The national river layer comes from OpenStreetMap, simplified to about 100 m. We have no BWDB survey geometry: no channel widths, depths or embankments.", db: "জাতীয় নদী-স্তরটি ওপেনস্ট্রিটম্যাপ থেকে, প্রায় ১০০ মিটারে সরল করা। বাপাউবোর জরিপের জ্যামিতি আমাদের নেই: নদীর প্রস্থ, গভীরতা বা বাঁধের তথ্য নেই।" },
 ];
+
+type Source = Item & { meta: string; metaBn: string; href: string };
+const SOURCED: Source[] = [
+  { en: "River water levels", bn: "নদীর পানির উচ্চতা", d: "Official FFWC station readings against FFWC's danger levels, and FFWC's five-day station forecast when it publishes one. Not an output of Rokkha's model.", db: "এফএফডব্লিউসির বিপদসীমার সঙ্গে তাদের স্টেশনের সরকারি মান, আর তারা প্রকাশ করলে পাঁচ দিনের স্টেশন-পূর্বাভাস। এটি রক্ষার মডেলের ফল নয়।", meta: "FFWC / BWDB public tables · about 115 stations nationally · updated by FFWC, checked every 30 minutes, date shown with the data", metaBn: "এফএফডব্লিউসি / বাপাউবোর প্রকাশ্য তালিকা · সারাদেশে প্রায় ১১৫ স্টেশন · এফএফডব্লিউসি হালনাগাদ করে, প্রতি ৩০ মিনিটে দেখা হয়, তথ্যের সঙ্গে তারিখ থাকে", href: "http://old.ffwc.gov.bd/ffwc_charts/waterlevelobs.php" },
+  { en: "Government shelter records", bn: "সরকারি আশ্রয়কেন্দ্রের রেকর্ড", d: "Cyclone shelters, flood shelters and disaster killas as listed by the Department of Disaster Management, with published contacts.", db: "দুর্যোগ ব্যবস্থাপনা অধিদপ্তরের তালিকাভুক্ত ঘূর্ণিঝড় ও বন্যা আশ্রয়কেন্দ্র এবং দুর্যোগ কিল্লা, প্রকাশিত যোগাযোগসহ।", meta: "DDM AWARE · about 1,860 records in 50 districts · checked daily", metaBn: "ডিডিএম অ্যাওয়্যার · ৫০ জেলায় প্রায় ১,৮৬০ রেকর্ড · প্রতিদিন দেখা হয়", href: "https://aware.ddm.gov.bd/service/shelter_info" },
+  { en: "National river map", bn: "জাতীয় নদী মানচিত্র", d: "A layer on the flood map with every waterway mapped as a river. Community-mapped and simplified; the detailed Dhaka waterways are unchanged.", db: "বন্যা মানচিত্রের একটি স্তরে নদী হিসেবে চিহ্নিত সব জলপথ। স্বেচ্ছাসেবীদের আঁকা ও সরল করা; ঢাকার বিস্তারিত জলপথ আগের মতোই আছে।", meta: "OpenStreetMap via HOT / HDX, ODbL · 6,762 river lines nationally · snapshot 2 Dec 2026", metaBn: "ওপেনস্ট্রিটম্যাপ (HOT / HDX), ODbL · সারাদেশে ৬,৭৬২ নদী-রেখা · ২ ডিসেম্বর ২০২৬-এর কপি", href: "https://data.humdata.org/dataset/hotosm_bgd_waterways" },
+  { en: "AI summaries of help requests", bn: "সাহায্য-অনুরোধের এআই সারাংশ", d: "A short restatement of what the sender wrote, for moderators and rescue teams, labelled as AI-written beside the original. Phone numbers are removed before the text is sent. It never ranks, assigns or rejects a request, and it can miss details.", db: "প্রেরক যা লিখেছেন তার সংক্ষিপ্ত রূপ, মডারেটর ও উদ্ধারকারী দলের জন্য, মূল লেখার পাশে এআই-লেখা হিসেবে চিহ্নিত। পাঠানোর আগে ফোন নম্বর সরানো হয়। এটি কখনো অনুরোধের ক্রম দেয় না, দল নিয়োগ করে না বা প্রত্যাখ্যান করে না, এবং তথ্য বাদ পড়তে পারে।", meta: "Language model via Groq · runs only where the server has a Groq key", metaBn: "Groq-এর মাধ্যমে ভাষা-মডেল · সার্ভারে Groq কী থাকলেই চলে", href: "" },
+];
+
 
 export function AboutPage({ lang, onAction }: { lang: Language; onAction: (a: NavAction) => void }) {
   const bn = lang === "bn";
@@ -82,6 +90,21 @@ export function AboutPage({ lang, onAction }: { lang: Language; onAction: (a: Na
             <BigAction tone="quiet" onClick={() => onAction({ kind: "view", view: "hydro" })}>{tr("The data behind it", "পেছনের তথ্য")} <ArrowRight className="h-4 w-4" aria-hidden="true" /></BigAction>
           </div>
         </div>
+      </section>
+
+      <section className={`${wrap} pt-10 md:pt-14`} data-testid="about-sourced">
+        <h2 className="text-[24px] font-extrabold text-rk-forest md:text-[30px]">{tr("Added from official and open sources", "সরকারি ও উন্মুক্ত উৎস থেকে যুক্ত")}</h2>
+        <ul className="mt-6 divide-y divide-rk-line rounded-2xl border border-rk-line bg-rk-surface">
+          {SOURCED.map((b) => (
+            <li key={b.en} className="grid gap-1 px-5 py-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)] md:gap-8">
+              <h3 className="text-[15.5px] font-extrabold text-rk-forest">{tr(b.en, b.bn)}</h3>
+              <div>
+                <p className="text-[14.5px] text-rk-ink">{tr(b.d, b.db)}</p>
+                <p className="mt-1 text-[12.5px] text-rk-muted">{tr(b.meta, b.metaBn)}{b.href && <> · <a href={b.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-rk-brand-strong underline underline-offset-4">{tr("Source", "উৎস")}</a></>}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className={`${wrap} py-10 md:py-14`}>

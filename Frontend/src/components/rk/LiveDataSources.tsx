@@ -19,7 +19,7 @@ const KIND_LABEL: Record<Kind, { en: string; bn: string; cls: string }> = {
 };
 
 const NOT_CONNECTED: { en: string; bn: string; kind: Kind; why: string; whyBn: string }[] = [
-  { en: "River water-level gauges (BWDB / FFWC)", bn: "নদীর পানিস্তর (বিডব্লিউডিবি / এফএফডব্লিউসি)", kind: "observed", why: "Not connected to the live service yet: station locations are not verified, so no current gauge reading is shown.", whyBn: "এখনও যুক্ত নয়: স্টেশনের অবস্থান যাচাই হয়নি, তাই কোনো সর্বশেষ গেজ-মান দেখানো হয় না।" },
+  { en: "Real-time river gauge API (BWDB / FFWC)", bn: "রিয়েল-টাইম নদীর গেজ এপিআই (বাপাউবো / এফএফডব্লিউসি)", kind: "observed", why: "Needs a registration with FFWC. Their public daily water-level table is shown under Rivers > gauges instead.", whyBn: "এফএফডব্লিউসিতে নিবন্ধন লাগে। এর বদলে তাদের প্রকাশ্য দৈনিক পানিস্তরের তালিকা নদী > গেজ-এ দেখানো হয়।" },
 ];
 
 async function getJson(path: string): Promise<any> {
@@ -180,7 +180,7 @@ export function DataStatusStrip({ bn }: { bn: boolean }) {
         })}
         {!rows && Array.from({ length: 4 }).map((_, i) => <li key={i} className="py-2.5"><span className="block h-9 animate-pulse rounded-lg bg-rk-secondary" /></li>)}
       </ul>
-      <p className="mt-2 text-[12.5px] text-rk-muted">{tr("River water-level gauges (BWDB / FFWC) are not connected yet, so no live gauge reading is shown anywhere.", "নদীর পানিস্তর গেজ (বিডব্লিউডিবি / এফএফডব্লিউসি) এখনও যুক্ত নয়, তাই কোথাও সরাসরি গেজ-মান দেখানো হয় না।")}</p>
+      <p className="mt-2 text-[12.5px] text-rk-muted">{tr("River water levels come from FFWC's public daily table, shown with its date under Rivers > gauges. FFWC's real-time API is not connected.", "নদীর পানিস্তর এফএফডব্লিউসির প্রকাশ্য দৈনিক তালিকা থেকে, তারিখসহ নদী > গেজ-এ দেখানো হয়। এফএফডব্লিউসির রিয়েল-টাইম এপিআই যুক্ত নয়।")}</p>
     </div>
   );
 }

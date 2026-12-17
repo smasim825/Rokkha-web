@@ -4,7 +4,7 @@
 // Hidden on wider screens (the header has the same links) and on full-screen map pages.
 
 import React, { useEffect } from "react";
-import { Bell, Home, Map as MapIcon, ShieldCheck, Tent } from "lucide-react";
+import { Bell, Home, Map as MapIcon, Phone, ShieldCheck } from "lucide-react";
 import type { CitizenView } from "../SideDashboard";
 import type { NavAction } from "./SiteNavigation";
 
@@ -13,7 +13,7 @@ const ITEMS: { view: CitizenView; icon: React.ElementType; en: string; bn: strin
   { view: "safety", icon: ShieldCheck, en: "My safety", bn: "আমার ঝুঁকি" },
   { view: "map", icon: MapIcon, en: "Map", bn: "মানচিত্র" },
   { view: "alerts", icon: Bell, en: "Alerts", bn: "সতর্কতা" },
-  { view: "shelters", icon: Tent, en: "Shelters", bn: "আশ্রয়" },
+  { view: "contacts", icon: Phone, en: "Contacts", bn: "যোগাযোগ" },
 ];
 
 export function BottomNav({ activeView, bn, onAction }: { activeView: CitizenView; bn: boolean; onAction: (a: NavAction) => void }) {

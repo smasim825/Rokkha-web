@@ -195,7 +195,7 @@ export function CheckSafety({ lang, onAction }: { lang: Language; onAction: (a: 
               <button type="button" onClick={() => onAction({ kind: "check" })} className="rounded-xl bg-rk-secondary px-3.5 py-2.5 text-rk-forest hover:bg-rk-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-rk-brand">{tr("Check an exact spot on the map", "মানচিত্রে নির্দিষ্ট স্থান দেখুন")}</button>
               <button type="button" onClick={() => onAction({ kind: "help" })} className="rounded-xl bg-rk-secondary px-3.5 py-2.5 text-rk-forest hover:bg-rk-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-rk-brand">{tr("Request help", "সাহায্য চান")}</button>
             </div>
-            <p className="mt-2 text-[12.5px] text-rk-muted">{tr("Shelter details are from OpenStreetMap volunteers and have not been verified. Rokkha does not know if a shelter is open or has space.", "আশ্রয়কেন্দ্রের তথ্য ওপেনস্ট্রিটম্যাপের স্বেচ্ছাসেবীদের দেওয়া, যাচাই করা হয়নি। কোনো আশ্রয়কেন্দ্র খোলা আছে কি না বা জায়গা আছে কি না তা রক্ষা জানে না।")}</p>
+            <p className="mt-2 text-[12.5px] text-rk-muted">{tr("Places here are from OpenStreetMap volunteers and have not been verified. Government shelter records are on the Shelters page. Rokkha does not know if a shelter is open or has space.", "আশ্রয়কেন্দ্রের তথ্য ওপেনস্ট্রিটম্যাপের স্বেচ্ছাসেবীদের দেওয়া, যাচাই করা হয়নি। কোনো আশ্রয়কেন্দ্র খোলা আছে কি না বা জায়গা আছে কি না তা রক্ষা জানে না।")}</p>
           </section>
 
           <details className="rounded-2xl border border-rk-line bg-white" data-testid="cs-evidence">

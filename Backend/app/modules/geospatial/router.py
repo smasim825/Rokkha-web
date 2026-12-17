@@ -2,6 +2,7 @@ from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Query, status
 
+from app.modules.geospatial import official_shelters
 from app.modules.geospatial.schemas import (
     GeoJSONPoint,
     LocationCreate,
@@ -294,6 +295,16 @@ def locate_boundary(
 # ==========================================
 # WATERWAY ENDPOINTS
 # ==========================================
+
+@router.get("/shelters/official")
+async def get_official_shelters(
+    lat: float | None = Query(None, ge=-90, le=90),
+    lng: float | None = Query(None, ge=-180, le=180),
+    limit: int = Query(8, ge=1, le=25),
+):
+    """DDM shelter records. With lat/lng: the nearest few, with published contacts. Without: all, for the map, no contacts."""
+    return await official_shelters.search(lat, lng, limit)
+
 
 @router.get(
     "/waterways",

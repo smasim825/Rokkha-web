@@ -14,6 +14,7 @@
 // and modelled hazard shares (src/data/district_flood_history.json), district list and model coverage are
 // static records. Other network use: map tiles and static files under /geo.
 
+import { getAllOfficialShelters, SHELTER_CATEGORY, type ShelterCategory } from "@/services/official";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type MapGeoJSONFeature } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -791,6 +792,9 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
   const [showUpazilas, setShowUpazilas] = useState(true);
   const [riverFocus, setRiverFocus] = useState<"brahmaputra" | "ganges" | "meghna" | null>(null);
   const [showRivers, setShowRivers] = useState(true);
+  const [showAllRivers, setShowAllRivers] = useState(false);
+  const [showOfficialShelters, setShowOfficialShelters] = useState(false);
+  const [officialShelterNote, setOfficialShelterNote] = useState<string | null>(null);
   const [showStations, setShowStations] = useState(false);
   const [ffwcMode, setFfwcMode] = useState(false);
   const [ffwcYear, setFfwcYear] = useState(FFWC_DEFAULT_YEAR);
@@ -1446,6 +1450,60 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
     });
     updateLabels();
   }, [ready, stationSeries, updateLabels]);
+
+  // Optional layers, fetched only when first switched on.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    if (!map.getSource("rivers-osm")) {
+      if (!showAllRivers) return;
+      map.addSource("rivers-osm", { type: "geojson", data: "/geo/rivers-national-osm.json" });
+      map.addLayer({ id: "rivers-osm", type: "line", source: "rivers-osm", paint: { "line-color": "#4E97C4", "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.5, 11, 1.6] } }, map.getLayer("river-minor") ? "river-minor" : undefined);
+    }
+    map.setLayoutProperty("rivers-osm", "visibility", showAllRivers ? "visible" : "none");
+  }, [ready, showAllRivers]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !showOfficialShelters) return;
+    let alive = true;
+    let popup: maplibregl.Popup | null = null;
+    const click = (e: maplibregl.MapLayerMouseEvent) => {
+      const p = e.features?.[0]?.properties;
+      if (!p) return;
+      const el = document.createElement("div");
+      el.style.cssText = "font-size:12.5px;color:#173D32";
+      const lines = [p.name || (bn ? "নাম নথিভুক্ত নেই" : "Name not recorded"), SHELTER_CATEGORY[p.category as ShelterCategory][bn ? "bn" : "en"], [p.upazila, p.district].filter(Boolean).join(", "), bn ? "ডিডিএমের রেকর্ড। এখন খোলা কি না জানা নেই।" : "DDM record. Not known if it is open now."];
+      lines.forEach((text, i) => {
+        const line = document.createElement(i === 0 ? "strong" : "div");
+        line.style.display = "block";
+        line.textContent = text;
+        el.appendChild(line);
+      });
+      popup?.remove();
+      popup = new maplibregl.Popup({ maxWidth: "240px" }).setLngLat(e.lngLat).setDOMContent(el).addTo(map);
+    };
+    getAllOfficialShelters()
+      .then((d) => {
+        if (!alive) return;
+        if (d.status !== "ok") throw new Error(d.status);
+        const data: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: d.shelters.map((s) => ({ type: "Feature", properties: { name: s.name ?? "", category: s.category, district: s.district ?? "", upazila: s.upazila ?? "" }, geometry: { type: "Point", coordinates: [s.lng, s.lat] } })) };
+        map.addSource("ddm-shelters", { type: "geojson", data });
+        map.addLayer({ id: "ddm-shelters", type: "circle", source: "ddm-shelters", paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 11, 6], "circle-color": ["match", ["get", "category"], "flood_shelter", "#15803D", "disaster_killa", "#92400E", "#0F766E"], "circle-stroke-color": "#fff", "circle-stroke-width": 1 } });
+        map.on("click", "ddm-shelters", click);
+        setOfficialShelterNote(bn ? `ডিডিএমের ${d.total.toLocaleString("bn-BD")}টি রেকর্ড। অনেক পিন আনুমানিক; কোনটি এখন খোলা, জানা নেই।` : `${d.total.toLocaleString("en-GB")} DDM records. Many pins are approximate; none says a shelter is open now.`);
+      })
+      .catch(() => alive && setOfficialShelterNote(bn ? "সরকারি তালিকাটি এখন আনা যায়নি।" : "The government list could not be loaded right now."));
+    return () => {
+      alive = false;
+      popup?.remove();
+      try {
+        map.off("click", "ddm-shelters", click);
+        if (map.getLayer("ddm-shelters")) map.removeLayer("ddm-shelters");
+        if (map.getSource("ddm-shelters")) map.removeSource("ddm-shelters");
+      } catch {}
+      setOfficialShelterNote(null);
+    };
+  }, [ready, showOfficialShelters, bn]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -3747,11 +3805,15 @@ const PanelBody = ({ only }: { only?: "status" | "layers" } = {}) => {
                   {check(tr("River-flow stations", "নদী-প্রবাহ স্টেশন"), showStations, (v) => { setShowStations(v); if (!v) setSelStation(null); })}
                   {check(tr("Place names", "জায়গার নাম"), showPlaces, setShowPlaces)}
                   {check(tr("Terrain", "ভূপ্রকৃতি"), showTerrain, setShowTerrain)}
-                  {off(tr("Water-level gauges", "পানির উচ্চতা গেজ"), tr("Not connected", "যুক্ত নেই"))}
+                  {check(tr("Government shelters (DDM)", "সরকারি আশ্রয়কেন্দ্র (ডিডিএম)"), showOfficialShelters, setShowOfficialShelters)}
+                  {showOfficialShelters && <p className="px-1 text-[11.5px] leading-snug text-rk-muted" role="status">{officialShelterNote ?? tr("Loading…", "আনা হচ্ছে…")}</p>}
+                  {off(tr("Water-level gauges", "পানির উচ্চতা গেজ"), tr("In Rain & rivers. No station positions for the map yet", "বৃষ্টি ও নদী পাতায় আছে। মানচিত্রের জন্য স্টেশনের অবস্থান নেই"))}
                 </fieldset>
                 <fieldset>
                   <legend className="w-full">{head(tr("Rivers", "নদী"))}</legend>
                   {check(tr("Show rivers", "নদী দেখান"), showRivers, setShowRivers)}
+                  {check(tr("All mapped rivers (OpenStreetMap)", "সব চিহ্নিত নদী (ওপেনস্ট্রিটম্যাপ)"), showAllRivers, setShowAllRivers)}
+                  {showAllRivers && <p className="px-1 text-[11.5px] leading-snug text-rk-muted">{tr("Simplified to about 100 m from © OpenStreetMap contributors (ODbL), Dec 2026. Not a survey map.", "© ওপেনস্ট্রিটম্যাপ অবদানকারীদের তথ্য (ODbL), ডিসে ২০২৬, প্রায় ১০০ মিটারে সরল করা। জরিপ মানচিত্র নয়।")}</p>}
                   {system(null, tr("All rivers", "সব নদী"))}
                   {system("brahmaputra", tr("Brahmaputra–Jamuna", "ব্রহ্মপুত্র–যমুনা"))}
                   {system("ganges", tr("Ganges–Padma", "গঙ্গা–পদ্মা"))}

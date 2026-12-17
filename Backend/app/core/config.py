@@ -77,7 +77,10 @@ class Settings(BaseSettings):
     # coordinates) to Groq AFTER it has been saved, to write a short summary for
     # moderators. It never decides anything. Turning it on shares emergency text with
     # a third party, so it needs an explicit decision.
-    SOS_AI_SUMMARY: bool = False
+    SOS_AI_SUMMARY: bool = True
+    # Official data read at runtime from public government pages. Set either to false to switch it off.
+    FFWC_PUBLIC_TABLES: bool = True
+    DDM_SHELTERS_ENABLED: bool = True
 
     # The Command centre's simulated people in need and moving demo teams.
     # A real moderator can also switch them off at run time (PUT /ops/demo-world).

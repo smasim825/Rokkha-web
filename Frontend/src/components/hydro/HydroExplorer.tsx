@@ -4,6 +4,7 @@
 // (forecast / modelled / historical reanalysis / observed), its source, when it was last updated, and what it cannot tell you.
 // A value that is missing is shown as missing, never as zero. Nothing here is a flood warning.
 
+import { FfwcLevels } from "@/components/hydro/FfwcLevels";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { Language } from "../../lib/translations";
 import { useScenario } from "@/state/scenario";
@@ -303,10 +304,11 @@ function GaugesTab({ site, bn }: { site: DistrictSite; bn: boolean }) {
         const here = located.filter((x) => x.location!.district === name);
         return (
           <div className="space-y-3">
-            <div className="rounded-xl border border-rk-warning-accent/50 bg-rk-warning-soft p-3 text-[13px] text-rk-forest">
-              {bn ? "এই পরিষেবায় এখনও কোনো গেজের সর্বশেষ পানিস্তর পাওয়া যায় না। নিচে এফএফডব্লিউসির বার্ষিক বন্যা-প্রতিবেদনে (২০১০–২০২৫) থাকা স্টেশনের তালিকা। কোনো অবস্থানই যাচাইকৃত নিখুঁত নয়।"
-                  : "Current water levels from BWDB/FFWC gauges are not available through the live service yet. This is the station list from FFWC's annual flood reports (2010–2025). No station location here is verified as exact."}
-            </div>
+            <FfwcLevels bn={bn} district={site.name} />
+            <p className="text-[12.5px] text-rk-muted">
+              {bn ? "নিচে এফএফডব্লিউসির বার্ষিক বন্যা-প্রতিবেদনে (২০১০–২০২৫) থাকা স্টেশনের তালিকা। কোনো অবস্থানই যাচাইকৃত নিখুঁত নয়।"
+                  : "Below is the station list from FFWC's annual flood reports (2010–2025). No station location here is verified as exact."}
+            </p>
             <div className="grid gap-2 sm:grid-cols-3">
               <Tile label={bn ? "তালিকাভুক্ত স্টেশন" : "Stations listed"} value={String(all.length)} />
               <Tile label={bn ? "আনুমানিক অবস্থানসহ" : "With an approximate location"} value={String(located.length)} sub={bn ? "শহর বা জেলা পর্যায়" : "town or district level"} />
@@ -446,7 +448,7 @@ const SOURCES: Src[] = [
   { id: "era5", row: "era5", en: "ERA5 rainfall history", bn: "ERA5 অতীতের বৃষ্টি", kind: "historical", gives: "A rebuilt daily record of past rain, from 2016.", givesBn: "২০১৬ থেকে অতীতের দৈনিক বৃষ্টির পুনর্গঠিত রেকর্ড।", cover: () => "District points; see the archive below for stored days", coverBn: () => "জেলার বিন্দু; সংরক্ষিত দিন নিচের আর্কাইভে", limit: "Lags by several days and is not a forecast. Some months are not stored.", limitBn: "কয়েক দিন পিছিয়ে থাকে, পূর্বাভাস নয়। কিছু মাসের তথ্য সংরক্ষিত নেই।" },
   { id: "glofas", row: "glofas", en: "GloFAS river flow", bn: "GloFAS নদীর প্রবাহ", kind: "modelled", gives: "Modelled daily river flow at nine river points, with a short outlook.", givesBn: "নয়টি নদী-বিন্দুতে মডেল-ভিত্তিক দৈনিক প্রবাহ ও স্বল্পমেয়াদি পূর্বাভাস।", cover: () => "Nine modelled river points, not the whole river network", coverBn: () => "নয়টি মডেল নদী-বিন্দু, পুরো নদী-ব্যবস্থা নয়", limit: "A computer estimate, not a physical gauge reading. No official danger level.", limitBn: "কম্পিউটারের অনুমান, মাপা গেজ-মান নয়। সরকারি বিপদসীমা নেই।" },
   { id: "sat", row: "sat", en: "Sentinel-1 satellite passes", bn: "Sentinel-1 স্যাটেলাইট পাস", kind: "observed", gives: "Whether radar saw flood water in each district.", givesBn: "রাডারে প্রতিটি জেলায় বন্যার পানি দেখা গেছে কি না।", cover: (r) => r.find((x) => x.id === "sat")?.note ?? "Coverage not reported", coverBn: (r) => r.find((x) => x.id === "sat")?.note ?? "কভারেজ জানানো হয়নি", limit: "A pass every few days; short floods can be missed. Not a prediction.", limitBn: "কয়েক দিন পরপর পাস; স্বল্পস্থায়ী বন্যা বাদ পড়তে পারে। পূর্বাভাস নয়।" },
-  { id: "ffwc", en: "BWDB / FFWC river gauges", bn: "BWDB / FFWC নদীর গেজ", kind: "observed", gives: "Physical water-level readings by Bangladesh's flood forecasting centre.", givesBn: "বাংলাদেশের বন্যা পূর্বাভাস কেন্দ্রের মাপা পানিস্তর।", cover: () => "Station list from annual reports only", coverBn: () => "শুধু বার্ষিক রিপোর্টের স্টেশন-তালিকা", limit: "Not connected to the live service: no current reading is shown. Station locations are approximate.", limitBn: "সরাসরি পরিষেবায় যুক্ত নয়: কোনো সর্বশেষ মান দেখানো হয় না। স্টেশনের অবস্থান আনুমানিক।" },
+  { id: "ffwc", en: "BWDB / FFWC river gauges", bn: "BWDB / FFWC নদীর গেজ", kind: "observed", gives: "Physical water-level readings by Bangladesh's flood forecasting centre.", givesBn: "বাংলাদেশের বন্যা পূর্বাভাস কেন্দ্রের মাপা পানিস্তর।", cover: () => "About 115 stations in FFWC's public daily table; many have no reading on a given day", coverBn: () => "এফএফডব্লিউসির প্রকাশ্য দৈনিক তালিকার প্রায় ১১৫ স্টেশন; অনেকগুলোর নির্দিষ্ট দিনে মান থাকে না", limit: "A daily table that can be days old, shown with its date. FFWC's real-time API needs registration. Station locations are approximate.", limitBn: "দৈনিক তালিকা, কয়েক দিনের পুরোনো হতে পারে; তারিখসহ দেখানো হয়। রিয়েল-টাইম এপিআই-এ নিবন্ধন লাগে। স্টেশনের অবস্থান আনুমানিক।" },
 ];
 
 function SourcesTab({ site, bn }: { site: DistrictSite; bn: boolean }) {
@@ -463,7 +465,7 @@ function SourcesTab({ site, bn }: { site: DistrictSite; bn: boolean }) {
         {SOURCES.map((x) => {
           const r = x.row ? rows?.find((y) => y.id === x.row) : undefined;
           const connected = x.row ? (rows ? !!r && !r.error : null) : false;
-          const state = !x.row ? tr("Not connected", "যুক্ত নয়") : !rows ? tr("Checking…", "যাচাই হচ্ছে…") : !r || r.error ? tr("Unavailable right now", "এই মুহূর্তে পাওয়া যাচ্ছে না") : !r.at ? tr("Connected, no data stored yet", "যুক্ত, এখনও তথ্য জমা নেই") : isStale(r) ? tr("Connected, outdated", "যুক্ত, পুরনো") : tr("Connected, up to date", "যুক্ত, হালনাগাদ");
+          const state = x.id === "ffwc" ? tr("Public daily table: see Rivers > gauges", "প্রকাশ্য দৈনিক তালিকা: নদী > গেজ দেখুন") : !x.row ? tr("Not connected", "যুক্ত নয়") : !rows ? tr("Checking…", "যাচাই হচ্ছে…") : !r || r.error ? tr("Unavailable right now", "এই মুহূর্তে পাওয়া যাচ্ছে না") : !r.at ? tr("Connected, no data stored yet", "যুক্ত, এখনও তথ্য জমা নেই") : isStale(r) ? tr("Connected, outdated", "যুক্ত, পুরনো") : tr("Connected, up to date", "যুক্ত, হালনাগাদ");
           const good = !!x.row && !!r && !r.error && !!r.at && !isStale(r);
           return (
             <li key={x.id} className="grid gap-x-6 gap-y-2 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">

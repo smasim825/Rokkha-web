@@ -5,6 +5,7 @@
 // Everything reads the shared scenario (state/scenario.tsx), so it matches Home, the flood map and the report.
 // A day without a forecast is a gap in every chart; it is never drawn as 0%.
 
+import { FfwcLevels } from "@/components/hydro/FfwcLevels";
 import React, { useEffect, useId, useMemo, useState } from "react";
 import { Crosshair, LocateFixed, Minus, Pause, Phone, Play, Plus, Search } from "lucide-react";
 import { useScenario } from "@/state/scenario";
@@ -486,6 +487,8 @@ export function AlertsWeek({ bn, onOpenReport, onNavigate }: Props) {
             </div>
             <p className="mt-1 text-[12px] text-rk-muted">{tr(`${long(days[0].date)} to ${long(days[days.length - 1].date)}. Dashed lines: Danger 38%, Get ready 18%.`, `${long(days[0].date)} থেকে ${long(days[days.length - 1].date)}। ভাঙা রেখা: বিপদ ৩৮%, প্রস্তুত থাকুন ১৮%।`)}</p>
             <p className="sr-only">{focusSeries.map((p, i) => `${long(days[i].date)}: ${p === null ? tr("no forecast", "পূর্বাভাস নেই") : pct(p)}`).join(", ")}</p>
+
+            <FfwcLevels bn={bn} district={focus.name} compact />
 
             <div className="mt-auto space-y-2 pt-4">
               <button type="button" className={`${btnDark} w-full !min-h-12`} onClick={() => shelters(focus.pcode)}>{tr("Show nearest shelter", "কাছের আশ্রয়কেন্দ্র দেখুন")}</button>
