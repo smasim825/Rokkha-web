@@ -1,18 +1,14 @@
 "use client";
 
-import { useScenario } from "@/state/scenario";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { BigAction } from "../rk/BigAction";
-import { EmptyState, ErrorState, Skeleton } from "../rk/States";
-import { DataFreshness } from "../rk/DataStatusPill";
 import { DataStatusStrip } from "../rk/LiveDataSources";
-import { scopeNote } from "@/lib/dataStatus";
 import { getStoredAlerts } from "@/services/alerts";
 import { dhakaToday } from "@/lib/dates";
 import { TodayGlance } from "./TodayGlance";
+import { TodayAlerts } from "./TodayAlerts";
 import {
-  ArrowRight,
   Bell,
   BrainCircuit,
   Home,
@@ -24,25 +20,16 @@ import {
   Waves,
 } from "lucide-react";
 import { Language, toBnNum } from "../../lib/translations";
-import type { DistrictPrediction } from "../../types/api";
 import type { NavAction } from "./SiteNavigation";
-
-export type ForecastState = "loading" | "ready" | "none" | "unavailable";
 
 interface HomePageProps {
   lang: Language;
-  targetDate: string;
-  forecastState: ForecastState;
-  predictions: DistrictPrediction[];
   isStaff: boolean;
   onAction: (action: NavAction) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   lang,
-  targetDate,
-  forecastState,
-  predictions,
   isStaff,
   onAction,
 }) => {
@@ -61,22 +48,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   ) => onAction({ kind: "view", view });
 
   const wrap = "max-w-[1320px] mx-auto px-4 md:px-6";
-  const dateLabel = new Date(`${targetDate}T00:00:00`).toLocaleDateString(
-    isBn ? "bn-BD" : "en-GB",
-    {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    },
-  );
-  const scenarioState = useScenario();
-  const isToday = !scenarioState.week || scenarioState.day === scenarioState.week.today;
-  const onAlert = predictions.filter((p) => p.alert_level === "alert");
-  const onWatch = predictions.filter((p) => p.alert_level === "watch");
-  // Districts the model gave no number for: counted apart, never folded into "low".
-  const notCovered = predictions.filter((p) => p.probability === null).length;
-  const dataThrough = predictions.find((p) => p.status === "predicted" && p.data_through)?.data_through ?? null;
-
   // Real stored warnings for today (never the simulated week): the badge on the Alerts tile.
   const [realToday, setRealToday] = useState<number | null>(null);
   useEffect(() => {
@@ -135,7 +106,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </p>
             {/* <p className="mt-4 text-[16.5px] sm:text-[18px] text-rk-ink leading-relaxed max-w-xl">
               {tr(
-                "Rokkha unites daily AI flood forecasting, satellite radar observations, and verified community rescue into one life-saving shield for Bangladesh.",
+                "Rokkha unites daily AI flood forecasting, satellite radar observations, and community rescue coordination into one life-saving shield for Bangladesh.",
                 "রক্ষা স্যাটেলাইট রাডার, বৃষ্টিপাত ও নদীর তথ্য একত্রিত করে বন্যার আগাম পূর্বাভাস দেয় — ঘরে পানি ওঠার আগেই বাংলাদেশের প্রতিটি জীবন ও সম্পদ রক্ষা করতে।"
               )}
             </p> */}
@@ -152,81 +123,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </BigAction>
             </div>
 
-            {/* Today's Forecast Status Badge */}
-            <div className="mt-7 rounded-2xl border border-rk-line bg-white/90 p-4 max-w-xl shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-rk-muted">
-                  {isToday
-                    ? tr("Across Bangladesh today", "আজ সারা বাংলাদেশে")
-                    : tr("Across Bangladesh on", "সারা বাংলাদেশে, তারিখ")}{" "}
-                  · {dateLabel}
-                </span>
-              </div>
-              {forecastState === "ready" && (
-                <DataFreshness bn={isBn} dataThrough={dataThrough} className="mt-1.5 text-[11px] text-rk-muted" />
-              )}
-
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px]">
-                {forecastState === "loading" && (
-                  <Skeleton className="h-5 w-64" label={tr("Loading the forecast…", "পূর্বাভাস লোড হচ্ছে…")} />
-                )}
-                {forecastState === "unavailable" && (
-                  <ErrorState title={tr("Forecast temporarily unavailable.", "পূর্বাভাস সাময়িকভাবে পাওয়া যাচ্ছে না।")}>
-                    {tr("This does not mean there is no risk. In danger call 999.", "এর মানে ঝুঁকি নেই, তা নয়। বিপদে ৯৯৯ নম্বরে ফোন করুন।")}
-                  </ErrorState>
-                )}
-                {forecastState === "none" && (
-                  <EmptyState title={tr("No forecast for this day yet.", "এই দিনের পূর্বাভাস এখনো নেই।")}>
-                    {tr("That does not mean there is no risk.", "এর মানে ঝুঁকি নেই, তা নয়।")}
-                  </EmptyState>
-                )}
-                {forecastState === "ready" && (
-                  <>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        className="h-3 w-3 rounded-[3px] bg-rk-risk-alert"
-                        aria-hidden="true"
-                      />
-                      <strong className="text-rk-forest">
-                        {num(onAlert.length)}
-                      </strong>{" "}
-                      <span className="text-rk-ink">
-                        {tr("districts in Danger", "জেলায় বিপদ")}
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        className="h-3 w-3 rounded-[3px] bg-rk-risk-watch"
-                        aria-hidden="true"
-                      />
-                      <strong className="text-rk-forest">
-                        {num(onWatch.length)}
-                      </strong>{" "}
-                      <span className="text-rk-ink">
-                        {tr("to Get ready", "জেলায় প্রস্তুত থাকুন")}
-                      </span>
-                    </span>
-                    {notCovered > 0 && (
-                      <span className="inline-flex items-center gap-1.5 text-rk-muted">
-                        <span className="h-3 w-3 rounded-[3px] border border-dashed border-rk-muted" aria-hidden="true" />
-                        <strong>{num(notCovered)}</strong> {tr("not covered by the model", "জেলা মডেলের আওতার বাইরে")}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => go("alerts")}
-                      className="ml-auto inline-flex items-center gap-1 text-[13px] font-bold text-rk-brand hover:underline"
-                    >
-                      {tr("View Alerts", "বিস্তারিত")}{" "}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </>
-                )}
-              </div>
-              {forecastState === "ready" && (
-                <p className="mt-2 text-[11px] leading-snug text-rk-muted">{scopeNote(isBn)}</p>
-              )}
-            </div>
+            <TodayAlerts bn={isBn} />
           </div>
           <div className="w-full max-w-[620px] lg:ml-auto lg:max-w-[360px]">
             <TodayGlance bn={isBn} />

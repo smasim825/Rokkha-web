@@ -380,7 +380,7 @@ export const IntelligencePage: React.FC<Props> = ({ lang, onAction }) => {
                     <div className="py-2">
                       <HBars
                         rows={groups.map(([g, v]) => ({
-                          label: g === "Geography" ? "Static Geography (elevation, 10/100yr hazard zones)" : g === "Recent satellite" ? "Recent Sentinel-1 Satellite (recency, flood %)" : g,
+                          label: g === "Geography" ? "Static geography (river distance, 10/100-year hazard zones)" : g === "Recent satellite" ? "Recent Sentinel-1 Satellite (recency, flood %)" : g,
                           value: v,
                           color: GROUP_COLOR[g],
                           strong: g === "Recent satellite",

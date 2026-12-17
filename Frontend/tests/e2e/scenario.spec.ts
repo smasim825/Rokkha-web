@@ -40,13 +40,6 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("Home shows the day's danger and get-ready counts", async ({ page }) => {
-  await page.goto(`/?day=${DAY}`);
-  const line = page.getByText("districts in Danger").locator("xpath=..");
-  await expect(line).toContainText(String(counts.danger), { timeout: 30_000 });
-  await expect(page.getByText("to Get ready").locator("xpath=..")).toContainText(String(counts.get_ready));
-});
-
 test("the flood map shows the same counts and keeps the day in the address", async ({ page }) => {
   await page.goto(`/map?day=${DAY}&layer=forecast`);
   const summary = page.locator('section[aria-labelledby="rk-day-summary"]');

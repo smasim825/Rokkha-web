@@ -66,11 +66,6 @@ test("home shows real rain and river cards and one tile per main task", async ({
   await expect(tiles).toHaveCount(6);
   await tiles.filter({ hasText: /^Alerts/ }).click();
   await expect(page).toHaveURL(/\/alerts/);
-  // The demonstration strip sits above the header, not under it.
-  await page.goto("/");
-  const bar = await page.getByTestId("mode-bar").boundingBox();
-  const logo = await page.locator("header").first().boundingBox();
-  expect(bar && logo && bar.y + bar.height <= logo.y + 1).toBeTruthy();
 });
 
 test("phones get a bottom bar on content pages, not on the full-screen map", async ({ page }) => {

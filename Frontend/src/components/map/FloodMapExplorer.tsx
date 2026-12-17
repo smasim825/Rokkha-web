@@ -14,6 +14,7 @@
 // and modelled hazard shares (src/data/district_flood_history.json), district list and model coverage are
 // static records. Other network use: map tiles and static files under /geo.
 
+import { MappedPlacesNear } from "@/components/map/MappedPlacesNear";
 import { getAllOfficialShelters, SHELTER_CATEGORY, type ShelterCategory } from "@/services/official";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type MapGeoJSONFeature } from "maplibre-gl";
@@ -1786,13 +1787,19 @@ const FloodMapView: React.FC<Props & { week: ScenarioWeek }> = ({ lang, week, on
           }
         : null;
       setPointResult({ loading: false, check, place, failed: false });
-      // Demo shelters and routes around the exact point (curated near a demo spot, seeded grid elsewhere).
-      const districtsFc = await loadDistricts().catch(() => null);
-      const set = buildShelterSet(pt, districtsFc, place?.district.pcode ?? null);
-      setShelterSet(set);
-      setSelShelter(set.bestId ?? set.shelters[0]?.id ?? null);
-      // Phones: fold the details sheet down so the route is visible first (the sheet still opens on tap).
-      if (set.shelters.length && window.innerWidth < 1024) setSheetOpen(false);
+      // Simulated shelters and routes exist only for the demo spots. A real point (GPS, tap, coordinates)
+      // must never be sent to an invented place: it gets the mapped places from the backend instead.
+      if (pt.source === "demo") {
+        const districtsFc = await loadDistricts().catch(() => null);
+        const set = buildShelterSet(pt, districtsFc, place?.district.pcode ?? null);
+        setShelterSet(set);
+        setSelShelter(set.bestId ?? set.shelters[0]?.id ?? null);
+        // Phones: fold the details sheet down so the route is visible first (the sheet still opens on tap).
+        if (set.shelters.length && window.innerWidth < 1024) setSheetOpen(false);
+      } else {
+        setShelterSet(null);
+        setSelShelter(null);
+      }
       if (pt.source === "gps") setGpsIssue(place ? null : "outside");
       // Keep the breadcrumb in step with where the point really is.
       const idx = live.current.index;
@@ -2551,14 +2558,18 @@ const WhyLevel = (pcode: string) => {
   const rf = rainForecast?.get(pcode);
   const mm = (v: number | null | undefined) => (v == null ? "—" : `${n(Math.round(v))} ${tr("mm", "মিমি")}`);
   const na = <span className="font-normal text-rk-muted">{tr("Not available", "পাওয়া যায়নি")}</span>;
-  const row = (kind: keyof typeof KIND_LABEL | "weather", label: string, value: React.ReactNode, note?: string | null) => (
+  const row = (kind: keyof typeof KIND_LABEL | "weather" | "simulated", label: string, value: React.ReactNode, note?: string | null) => (
     <li className="py-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <span className="text-[13px] text-rk-muted">{label}</span>
         <span className="text-[14px] font-semibold text-rk-forest">{value}</span>
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
-        {kind === "weather" ? (
+        {kind === "simulated" ? (
+          <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-rk-warning-soft px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-rk-warning">
+            {tr("Simulated", "সিমুলেটেড")}
+          </span>
+        ) : kind === "weather" ? (
           // A weather model's rain forecast (GFS), not the Rokkha flood model: its own tag.
           <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-rk-warning-soft px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-rk-warning">
             {tr("Weather forecast", "আবহাওয়ার পূর্বাভাস")}
@@ -2598,7 +2609,7 @@ const WhyLevel = (pcode: string) => {
             tr("Modelled flow at the nearest followed river site, not a gauge", "নিকটতম নদী-বিন্দুর মডেল প্রবাহ, গেজ নয়")
           )}
           {row(
-            "observed",
+            week.simulated ? "simulated" : "observed",
             tr("Latest satellite pass", "সর্বশেষ স্যাটেলাইট ছবি"),
             obs
               ? `${shareTxt} ${tr("flood water", "বন্যার পানি")} · ${shortDay(obs.date)}`
@@ -2964,8 +2975,8 @@ const RouteCard = () => {
           </p>
         </div>
       </div>
-      <p className={`mt-1.5 text-[11.5px] text-rk-muted leading-snug ${lev != null && lev >= 2 ? "" : "hidden sm:block"}`}>
-        <span className="hidden sm:inline">{tr("Follow the blue line from you to the shelter.", "আপনার অবস্থান থেকে নীল রেখা ধরে আশ্রয়কেন্দ্রে যান।")}</span>
+      <p className="mt-1.5 text-[11.5px] text-rk-muted leading-snug">
+        <strong className="text-rk-danger">{tr("Simulated demo: this shelter and route are not real.", "সিমুলেটেড ডেমো: এই আশ্রয়কেন্দ্র ও পথ আসল নয়।")}</strong>
         {lev != null && lev >= 2 && <strong className="ml-1" style={{ color: LEVELS[lev].ink }}>{tr("Roads may be flooded. Move early.", "রাস্তা প্লাবিত হতে পারে। আগেভাগে রওনা দিন।")}</strong>}
       </p>
     </div>
@@ -3001,7 +3012,7 @@ const ShelterSection = (districtCode: string | undefined) => {
   );
   const note = (
     <p className="mt-2 text-[11px] text-rk-muted leading-snug">
-      {tr("Routes are a guide: follow local officials and volunteers.", "পথ শুধু নির্দেশনা: স্থানীয় কর্মকর্তা ও স্বেচ্ছাসেবকদের কথা মানুন।")}{" "}
+      <strong>{tr("Simulated demo: these shelters, their status and the routes are not real.", "সিমুলেটেড ডেমো: এই আশ্রয়কেন্দ্র, তাদের অবস্থা ও পথ আসল নয়।")}</strong>{" "}
       <a href="tel:999" className="font-semibold text-rk-danger underline underline-offset-2">{tr("In an emergency call 999.", "জরুরি প্রয়োজনে ৯৯৯-এ ফোন করুন।")}</a>
     </p>
   );
@@ -3163,7 +3174,8 @@ const PointPanel = () => {
         </button>
       </div>
 
-      {!pointResult.loading && ShelterSection(districtCode)}
+      {!pointResult.loading &&
+        (point && point.source !== "demo" ? pointResult.place && <MappedPlacesNear lat={point.lat} lng={point.lng} bn={bn} /> : ShelterSection(districtCode))}
       {!pointResult.loading && !districtCode && (
         <div className="mt-3">
           {gpsIssueBox()}

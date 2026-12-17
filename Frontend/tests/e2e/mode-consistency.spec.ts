@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// M07.6 F-03: one information mode, said the same way on every page, and simulated levels never reach a
-// real-world safety answer. Runs against the REAL local API: the mode comes from /scenario, no fixtures.
+// Pages that show the simulated week label it themselves (there is no site-wide strip), and simulated levels
+// never reach a real-world safety answer. Runs against the REAL local API: the mode comes from /scenario, no fixtures.
 const API = process.env.E2E_API_URL || "http://localhost:8001/api/v1";
 
 test.use({ launchOptions: { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
@@ -18,39 +18,15 @@ async function open(page: Page, path: string, lang: "en" | "bn" = "en") {
   await page.goto(path);
 }
 
-const PAGES: { path: string; scope: string }[] = [
-  { path: "/", scope: "simulated" },
-  { path: "/map", scope: "split" },
-  { path: "/map?layer=forecast", scope: "simulated" },
-  { path: "/alerts", scope: "split" },
-  { path: "/safety", scope: "real" },
-  { path: "/rescue", scope: "rescue" },
-];
-
-test("every page shows the same mode and says what it shows, and a reload keeps it", async ({ page }) => {
-  const s = await scenario(page);
-  test.skip(!s.simulated, "The local server is in live mode: the strip is (correctly) hidden.");
-  for (const { path, scope } of PAGES) {
-    await open(page, path);
-    const bar = page.getByTestId("mode-bar");
-    await expect(bar, path).toBeVisible({ timeout: 30_000 });
-    await expect(bar).toHaveAttribute("data-mode", "simulated");
-    await expect(bar).toHaveAttribute("data-scope", scope);
-    await expect(bar).toContainText("Demonstration mode");
-    await page.reload();
-    await expect(page.getByTestId("mode-bar")).toHaveAttribute("data-mode", "simulated", { timeout: 30_000 });
-  }
-});
-
-test("Bangla says the same thing", async ({ page }) => {
+test("there is no demonstration strip under the header", async ({ page }) => {
   const s = await scenario(page);
   test.skip(!s.simulated, "live mode");
-  await open(page, "/safety", "bn");
-  const bar = page.getByTestId("mode-bar");
-  await expect(bar).toContainText("প্রদর্শন মোড", { timeout: 30_000 });
-  await expect(page.getByTestId("mode-bar-page")).toContainText("শুধু আসল তথ্য");
-  await open(page, "/map?layer=forecast", "bn");
-  await expect(page.getByTestId("mode-bar-page")).toContainText("আসল সতর্কতা নয়", { timeout: 30_000 });
+  for (const path of ["/", "/map", "/map?layer=forecast", "/alerts", "/safety", "/rescue"]) {
+    const loaded = page.waitForResponse((r) => r.url().includes("/scenario") && r.ok(), { timeout: 30_000 });
+    await open(page, path);
+    await loaded;
+    await expect(page.getByTestId("mode-bar"), path).toHaveCount(0);
+  }
 });
 
 test("Alerts opens on the labelled simulated week in demonstration mode, with real forecasts on their own tab", async ({ page }) => {

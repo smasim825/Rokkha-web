@@ -1777,7 +1777,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
             </label>
             {!missionView && (
               <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
-                <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" />{t2("Modelled flood areas", "মডেলের বন্যা-এলাকা")}</span>
+                <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" />{t2("Simulated flood areas", "সিমুলেটেড বন্যা-এলাকা")}</span>
                 <input type="checkbox" checked={showSafety} onChange={(e) => setShowSafety(e.target.checked)} className="h-3.5 w-3.5 accent-[#165B43]" />
               </label>
             )}

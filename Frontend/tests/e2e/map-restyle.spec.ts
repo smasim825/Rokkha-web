@@ -25,16 +25,13 @@ test("the map opens coloured from real data, and the simulated week is one click
   await expect(page.getByRole("button", { name: "Play" })).toHaveCount(0);
   await page.getByRole("button", { name: "See the simulated flood week" }).click();
   await expect(page).toHaveURL(/layer=forecast/);
-  await expect(page.getByTestId("mode-bar")).toContainText("a simulated week");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
 });
 
 test("desktop: headline, danger list, legend with counts, days with Play, bot, emergency numbers", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
-  await expect(page.getByTestId("mode-bar")).toContainText("Demonstration mode");
-  await expect(page.getByTestId("mode-bar")).toContainText("999");
-  await expect(page.getByTestId("mode-bar")).toContainText("1090");
+  await expect(page.getByTestId("mode-bar")).toHaveCount(0);
   await expect(page.getByText(/districts? (is|are) in danger|No district is in danger/).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: /Districts (today|on )/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
@@ -91,7 +88,6 @@ test("Bangla desktop: headline, bot and legend are translated", async ({ page })
   await open(page, "bn");
   await expect(page.getByRole("button", { name: "রক্ষা বটকে জিজ্ঞাসা করুন" })).toBeVisible();
   await expect(page.getByRole("button", { name: "চালান" }).first()).toBeVisible();
-  await expect(page.getByTestId("mode-bar-page")).toContainText("আসল সতর্কতা নয়");
 });
 
 test("phone: status card with checklist, shelter, help, map, bot and 999/1090", async ({ page }) => {

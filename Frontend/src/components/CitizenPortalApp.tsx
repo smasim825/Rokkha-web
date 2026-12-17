@@ -48,7 +48,7 @@ import type { CitizenView } from "@/components/SideDashboard";
 import { NavAction, SiteHeader } from "@/components/site/SiteNavigation";
 import { PageHeader } from "@/components/rk/PageHeader";
 import type { Need } from "@/services/rescue";
-import { HomePage, ForecastState } from "@/components/site/HomePage";
+import { HomePage } from "@/components/site/HomePage";
 import { ContactDirectory } from "@/components/site/ContactDirectory";
 import { useScenario } from "@/state/scenario";
 import { DataFreshness } from "./rk/DataStatusPill";
@@ -374,7 +374,7 @@ function MapArtwork({
   return (
     <div
       className={`map-art ${compact ? "map-art-compact" : ""} relative overflow-hidden flex items-center justify-center`}
-      aria-label="Illustrated flood risk map of Bangladesh with real-time river flow"
+      aria-label="Illustrated flood risk map of Bangladesh"
       role="img"
     >
       {/* Background Soft Radar Aura Circle (Matching Image 2) */}
@@ -931,14 +931,6 @@ export function CitizenPortalApp({
     if (window.innerWidth < 768) setIsSidebarCollapsed(true);
   }, []);
 
-  const homeForecastState: ForecastState =
-    !targetDate || isForecastLoading
-      ? "loading"
-      : scenario.failed
-        ? "unavailable"
-        : predictions.length === 0
-          ? "none"
-          : "ready";
 
   // What a navigation item does (components/site/SiteNavigation.tsx).
   const [sosPreset, setSosPreset] = useState<Need[] | undefined>(undefined);
@@ -1044,7 +1036,7 @@ export function CitizenPortalApp({
         >
           <main className="w-full max-w-full flex-1 flex flex-col justify-between overflow-x-hidden">
             {/* Home: the header floats over the hero, so the mode strip goes above that area, not under the header. */}
-            {activeView === "overview" && <ModeBar view={activeView} bn={lang === "bn"} />}
+            {activeView === "overview" && <ModeBar bn={lang === "bn"} />}
             <div className={`w-full ${activeView === "overview" ? "rk-home-shell" : ""}`}>
               {/* Says when any part of the page shows the saved sample instead of live data. */}
 
@@ -1057,15 +1049,12 @@ export function CitizenPortalApp({
                 onToggleLanguage={toggleLanguage}
                 onLogOut={handleLogOut}
               />
-              {activeView !== "login" && activeView !== "overview" && <ModeBar view={activeView} bn={lang === "bn"} />}
+              {activeView !== "login" && activeView !== "overview" && <ModeBar bn={lang === "bn"} />}
 
               {/* PAGE 1: PUBLIC HOMEPAGE (citizens first; no engineering facts) */}
               {activeView === "overview" && (
                 <HomePage
                   lang={lang}
-                  targetDate={targetDate}
-                  forecastState={homeForecastState}
-                  predictions={predictions}
                   isStaff={
                     accountUser?.role === "rescuer" ||
                     accountUser?.role === "admin"
