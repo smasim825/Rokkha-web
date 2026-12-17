@@ -43,7 +43,10 @@ async def me(user: dict = Depends(require_permission("admin.view"))):
 
 @router.get("/overview")
 async def get_overview(user: dict = Depends(require_permission("admin.view"))):
-    return await service.overview()
+    data = await service.overview()
+    if accounts.is_demo(user):  # the activity feed is the audit log, which names real people
+        data["recent_admin_activity"] = []
+    return data
 
 
 @router.get("/analytics")
@@ -82,7 +85,8 @@ async def get_audit(
     q: str | None = Query(default=None, max_length=100),
     before: datetime | None = None,
     limit: int = Query(default=50, ge=1, le=200),
-    user: dict = Depends(require_permission("audit.view")),
+    # The log names real people (actors, targets, reasons): never for the one-click demo admin.
+    user: dict = Depends(require_permission("audit.view", real_only=True)),
 ):
     events = await audit.list_events(action, actor_id, result, q, before, limit)
     return {"events": events, "actions": await audit.distinct_actions(),
@@ -143,7 +147,8 @@ class Reason(BaseModel):
 
 @router.get("/announcements")
 async def all_announcements(user: dict = Depends(require_permission("announcements.publish"))):
-    return {"announcements": await service.list_announcements(only_published=False, limit=100)}
+    # Authors and edit history name real admins: the demo admin gets what the public gets.
+    return {"announcements": await service.list_announcements(only_published=accounts.is_demo(user), limit=100)}
 
 
 @router.post("/announcements", status_code=201)

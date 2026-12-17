@@ -1,0 +1,1904 @@
+{
+ "districts": [
+  {
+   "pcode": "BD1004",
+   "name": "Barguna",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 157.0,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD1006",
+   "name": "Barishal",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 107.6,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD1009",
+   "name": "Bhola",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 87.7,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD1042",
+   "name": "Jhalokati",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 134.7,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD1078",
+   "name": "Patuakhali",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 126.5,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD1079",
+   "name": "Pirojpur",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 141.9,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD2003",
+   "name": "Bandarban",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 162.4,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD2012",
+   "name": "Brahmanbaria",
+   "current_link": {
+    "site_id": "meghna-bhairab",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 4.6,
+    "straight_distance_km": 20.4,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.8976,
+    "connecting_reach_id": 41027697,
+    "station_mean_flow_cms": 4684.219,
+    "connecting_reach_mean_flow_cms": 1.272
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "meghna-bhairab",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 4.6
+    }
+   ]
+  },
+  {
+   "pcode": "BD2013",
+   "name": "Chandpur",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 72.2,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": {
+    "site_id": "padma-goalundo",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 109.1,
+    "straight_distance_km": 121.0,
+    "subbasin_overlap_share": 0.0187
+   },
+   "alternatives_note": "advisory only: the model's river input and the delivered classification are unchanged",
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 109.1
+    }
+   ]
+  },
+  {
+   "pcode": "BD2015",
+   "name": "Chattogram",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 73.0,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD2019",
+   "name": "Cumilla",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 65.9,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.2416,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": {
+    "site_id": "meghna-bhairab",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 76.6,
+    "straight_distance_km": 68.7,
+    "subbasin_overlap_share": 0.1818
+   },
+   "alternatives_note": "advisory only: the model's river input and the delivered classification are unchanged",
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "meghna-bhairab",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 76.6
+    }
+   ]
+  },
+  {
+   "pcode": "BD2022",
+   "name": "Cox's Bazar",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 191.2,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD2030",
+   "name": "Feni",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "nearby_unverified",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 9.9,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.3872,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD2046",
+   "name": "Khagrachhari",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 64.5,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.0081,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD2051",
+   "name": "Lakshmipur",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 62.1,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD2075",
+   "name": "Noakhali",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "nearby_unverified",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 45.1,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.0594,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD2084",
+   "name": "Rangamati",
+   "current_link": {
+    "site_id": "feni-area-river",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": null,
+    "river_path_km": null,
+    "straight_distance_km": 83.0,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": null,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD3026",
+   "name": "Dhaka",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 39.3,
+    "straight_distance_km": 59.2,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.1533,
+    "connecting_reach_id": 41048671,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": 34847.648
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 39.3
+    }
+   ]
+  },
+  {
+   "pcode": "BD3029",
+   "name": "Faridpur",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 33.0,
+    "straight_distance_km": 35.5,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.8253,
+    "connecting_reach_id": 41046617,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": 34845.199
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 33.0
+    }
+   ]
+  },
+  {
+   "pcode": "BD3033",
+   "name": "Gazipur",
+   "current_link": {
+    "site_id": "meghna-bhairab",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 52.9,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 4684.219,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD3035",
+   "name": "Gopalganj",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 75.7,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.095,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD3048",
+   "name": "Kishoreganj",
+   "current_link": {
+    "site_id": "meghna-bhairab",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 8.9,
+    "straight_distance_km": 35.1,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.1221,
+    "connecting_reach_id": 41025514,
+    "station_mean_flow_cms": 4684.219,
+    "connecting_reach_mean_flow_cms": 22.353
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "meghna-bhairab",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 8.9
+    },
+    {
+     "site_id": "kushiyara-sherpur",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 62.1
+    }
+   ]
+  },
+  {
+   "pcode": "BD3054",
+   "name": "Madaripur",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 56.9,
+    "straight_distance_km": 70.7,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.1587,
+    "connecting_reach_id": 41052915,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": 34856.172
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 56.9
+    }
+   ]
+  },
+  {
+   "pcode": "BD3056",
+   "name": "Manikganj",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 20.0,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.3473,
+    "connecting_reach_id": 41037464,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": 34813.586
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "jamuna-sirajganj",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 80.8
+    }
+   ]
+  },
+  {
+   "pcode": "BD3059",
+   "name": "Munshiganj",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 55.1,
+    "straight_distance_km": 72.4,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.4726,
+    "connecting_reach_id": 41052274,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": 34855.641
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 55.1
+    },
+    {
+     "site_id": "meghna-bhairab",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 87.1
+    }
+   ]
+  },
+  {
+   "pcode": "BD3067",
+   "name": "Narayanganj",
+   "current_link": {
+    "site_id": "meghna-bhairab",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 59.0,
+    "straight_distance_km": 46.5,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.2384,
+    "connecting_reach_id": 41038122,
+    "station_mean_flow_cms": 4684.219,
+    "connecting_reach_mean_flow_cms": 4840.347
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "meghna-bhairab",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 59.0
+    }
+   ]
+  },
+  {
+   "pcode": "BD3068",
+   "name": "Narsingdi",
+   "current_link": {
+    "site_id": "meghna-bhairab",
+    "class": "verified_local",
+    "direction": null,
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 12.2,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.71,
+    "connecting_reach_id": 41028362,
+    "station_mean_flow_cms": 4684.219,
+    "connecting_reach_mean_flow_cms": 4684.219
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "meghna-bhairab",
+     "class": "verified_local",
+     "direction": null,
+     "river_path_km": 0.0
+    }
+   ]
+  },
+  {
+   "pcode": "BD3082",
+   "name": "Rajbari",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "verified_local",
+    "direction": null,
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 21.1,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.4122,
+    "connecting_reach_id": 41037464,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": 34813.586
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_local",
+     "direction": null,
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "ganges-hardinge-bridge",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 52.8
+    }
+   ]
+  },
+  {
+   "pcode": "BD3086",
+   "name": "Shariatpur",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 73.1,
+    "straight_distance_km": 89.8,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.2859,
+    "connecting_reach_id": 41055923,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": 34901.836
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 73.1
+    }
+   ]
+  },
+  {
+   "pcode": "BD3093",
+   "name": "Tangail",
+   "current_link": {
+    "site_id": "jamuna-sirajganj",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 28.6,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.1433,
+    "connecting_reach_id": 41006127,
+    "station_mean_flow_cms": 20656.086,
+    "connecting_reach_mean_flow_cms": 20656.086
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "jamuna-sirajganj",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 64.7
+    }
+   ]
+  },
+  {
+   "pcode": "BD4001",
+   "name": "Bagerhat",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 158.0,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4018",
+   "name": "Chuadanga",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 54.6,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4041",
+   "name": "Jashore",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 101.4,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4044",
+   "name": "Jhenaidah",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 66.2,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4047",
+   "name": "Khulna",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 163.6,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4050",
+   "name": "Kushtia",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "verified_local",
+    "direction": null,
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 13.3,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.3939,
+    "connecting_reach_id": 41024834,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": 13487.106
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "ganges-hardinge-bridge",
+     "class": "verified_local",
+     "direction": null,
+     "river_path_km": 0.0
+    }
+   ]
+  },
+  {
+   "pcode": "BD4055",
+   "name": "Magura",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "nearby_unverified",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 46.8,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4057",
+   "name": "Meherpur",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "nearby_unverified",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 42.4,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.0084,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4065",
+   "name": "Narail",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 73.8,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4087",
+   "name": "Satkhira",
+   "current_link": {
+    "site_id": "padma-goalundo",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 176.4,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 34813.586,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4539",
+   "name": "Jamalpur",
+   "current_link": {
+    "site_id": "jamuna-bahadurabad",
+    "class": "verified_local",
+    "direction": null,
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 13.1,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.2137,
+    "connecting_reach_id": 40968250,
+    "station_mean_flow_cms": 20657.033,
+    "connecting_reach_mean_flow_cms": 20657.033
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "jamuna-bahadurabad",
+     "class": "verified_local",
+     "direction": null,
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "jamuna-sirajganj",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 20.0
+    }
+   ]
+  },
+  {
+   "pcode": "BD4561",
+   "name": "Mymensingh",
+   "current_link": {
+    "site_id": "jamuna-sirajganj",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 77.5,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 20656.086,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4572",
+   "name": "Netrakona",
+   "current_link": {
+    "site_id": "surma-sunamganj",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 52.6,
+    "straight_distance_km": 62.4,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": 40983402,
+    "station_mean_flow_cms": 1039.431,
+    "connecting_reach_mean_flow_cms": 1672.781
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD4589",
+   "name": "Sherpur",
+   "current_link": {
+    "site_id": "jamuna-bahadurabad",
+    "class": "nearby_unverified",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 42.5,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 20657.033,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD5010",
+   "name": "Bogura",
+   "current_link": {
+    "site_id": "jamuna-bahadurabad",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 3.1,
+    "straight_distance_km": 43.4,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.0464,
+    "connecting_reach_id": 40969526,
+    "station_mean_flow_cms": 20657.033,
+    "connecting_reach_mean_flow_cms": 20605.555
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "jamuna-bahadurabad",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 3.1
+    },
+    {
+     "site_id": "jamuna-sirajganj",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 48.8
+    }
+   ]
+  },
+  {
+   "pcode": "BD5038",
+   "name": "Joypurhat",
+   "current_link": {
+    "site_id": "jamuna-bahadurabad",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 58.7,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 20657.033,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD5064",
+   "name": "Naogaon",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 199.5,
+    "straight_distance_km": 92.0,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": 40974765,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": 3.974
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "the water travels about 199.5 km along the river between the point and the district: review first",
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD5069",
+   "name": "Natore",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 6.8,
+    "straight_distance_km": 37.4,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.0518,
+    "connecting_reach_id": 41021868,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": 13499.989
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "ganges-hardinge-bridge",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 6.8
+    }
+   ]
+  },
+  {
+   "pcode": "BD5070",
+   "name": "Chapainababganj",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 109.1,
+    "straight_distance_km": 99.9,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.0087,
+    "connecting_reach_id": 41003008,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": 13217.141
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district",
+    "the water travels about 109.1 km along the river between the point and the district: review first"
+   ],
+   "connected_points": [
+    {
+     "site_id": "ganges-hardinge-bridge",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 109.1
+    }
+   ]
+  },
+  {
+   "pcode": "BD5076",
+   "name": "Pabna",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 13.9,
+    "straight_distance_km": 37.0,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.3256,
+    "connecting_reach_id": 41029237,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": 13478.531
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "ganges-hardinge-bridge",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 13.9
+    },
+    {
+     "site_id": "jamuna-sirajganj",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 47.4
+    }
+   ]
+  },
+  {
+   "pcode": "BD5081",
+   "name": "Rajshahi",
+   "current_link": {
+    "site_id": "ganges-hardinge-bridge",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 14.3,
+    "straight_distance_km": 54.1,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.1863,
+    "connecting_reach_id": 41019686,
+    "station_mean_flow_cms": 13487.106,
+    "connecting_reach_mean_flow_cms": 3.206
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "ganges-hardinge-bridge",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 14.3
+    }
+   ]
+  },
+  {
+   "pcode": "BD5088",
+   "name": "Sirajganj",
+   "current_link": {
+    "site_id": "jamuna-sirajganj",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 10.0,
+    "straight_distance_km": 20.0,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.3484,
+    "connecting_reach_id": 41010594,
+    "station_mean_flow_cms": 20656.086,
+    "connecting_reach_mean_flow_cms": 20675.18
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "jamuna-sirajganj",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 10.0
+    },
+    {
+     "site_id": "padma-goalundo",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 33.4
+    }
+   ]
+  },
+  {
+   "pcode": "BD5527",
+   "name": "Dinajpur",
+   "current_link": {
+    "site_id": "teesta-kaunia",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 75.9,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 445.222,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD5532",
+   "name": "Gaibandha",
+   "current_link": {
+    "site_id": "jamuna-bahadurabad",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 32.6,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.2472,
+    "connecting_reach_id": 40968250,
+    "station_mean_flow_cms": 20657.033,
+    "connecting_reach_mean_flow_cms": 20657.033
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "jamuna-bahadurabad",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "teesta-kaunia",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 12.5
+    }
+   ]
+  },
+  {
+   "pcode": "BD5549",
+   "name": "Kurigram",
+   "current_link": {
+    "site_id": "teesta-kaunia",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 19.1,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.1288,
+    "connecting_reach_id": 40929501,
+    "station_mean_flow_cms": 445.222,
+    "connecting_reach_mean_flow_cms": 445.222
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "teesta-kaunia",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "jamuna-bahadurabad",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 45.5
+    }
+   ]
+  },
+  {
+   "pcode": "BD5552",
+   "name": "Lalmonirhat",
+   "current_link": {
+    "site_id": "teesta-kaunia",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 12.0,
+    "straight_distance_km": 55.2,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.6292,
+    "connecting_reach_id": 40925675,
+    "station_mean_flow_cms": 445.222,
+    "connecting_reach_mean_flow_cms": 441.793
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "teesta-kaunia",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 12.0
+    }
+   ]
+  },
+  {
+   "pcode": "BD5573",
+   "name": "Nilphamari",
+   "current_link": {
+    "site_id": "teesta-kaunia",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 52.3,
+    "straight_distance_km": 64.4,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.3316,
+    "connecting_reach_id": 40917076,
+    "station_mean_flow_cms": 445.222,
+    "connecting_reach_mean_flow_cms": 408.853
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "teesta-kaunia",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 52.3
+    }
+   ]
+  },
+  {
+   "pcode": "BD5577",
+   "name": "Panchagarh",
+   "current_link": {
+    "site_id": "teesta-kaunia",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 110.7,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 445.222,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD5585",
+   "name": "Rangpur",
+   "current_link": {
+    "site_id": "teesta-kaunia",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 7.0,
+    "straight_distance_km": 23.8,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.2386,
+    "connecting_reach_id": 40926631,
+    "station_mean_flow_cms": 445.222,
+    "connecting_reach_mean_flow_cms": 444.07
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "teesta-kaunia",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 7.0
+    }
+   ]
+  },
+  {
+   "pcode": "BD5594",
+   "name": "Thakurgaon",
+   "current_link": {
+    "site_id": "teesta-kaunia",
+    "class": "not_local",
+    "direction": null,
+    "network_relation": "no_network_connection_found",
+    "river_path_km": null,
+    "straight_distance_km": 118.9,
+    "inside_district": false,
+    "subbasin_overlap_share": null,
+    "connecting_reach_id": null,
+    "station_mean_flow_cms": 445.222,
+    "connecting_reach_mean_flow_cms": null
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "no network or catchment evidence: no verified river for this district"
+   ],
+   "connected_points": []
+  },
+  {
+   "pcode": "BD6036",
+   "name": "Habiganj",
+   "current_link": {
+    "site_id": "kushiyara-sherpur",
+    "class": "verified_local",
+    "direction": null,
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 37.9,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.5284,
+    "connecting_reach_id": 40993319,
+    "station_mean_flow_cms": 1858.651,
+    "connecting_reach_mean_flow_cms": 1858.651
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "kushiyara-sherpur",
+     "class": "verified_local",
+     "direction": null,
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "meghna-bhairab",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 53.0
+    }
+   ]
+  },
+  {
+   "pcode": "BD6058",
+   "name": "Moulvibazar",
+   "current_link": {
+    "site_id": "kushiyara-sherpur",
+    "class": "verified_catchment",
+    "direction": "downstream",
+    "network_relation": "station_downstream_of_district_reach",
+    "river_path_km": 3.9,
+    "straight_distance_km": 30.3,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.2516,
+    "connecting_reach_id": 40994541,
+    "station_mean_flow_cms": 1858.651,
+    "connecting_reach_mean_flow_cms": 2.579
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "kushiyara-sherpur",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 3.9
+    }
+   ]
+  },
+  {
+   "pcode": "BD6090",
+   "name": "Sunamganj",
+   "current_link": {
+    "site_id": "surma-sunamganj",
+    "class": "verified_local",
+    "direction": null,
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 20.9,
+    "inside_district": true,
+    "subbasin_overlap_share": 0.4055,
+    "connecting_reach_id": 40968272,
+    "station_mean_flow_cms": 1039.431,
+    "connecting_reach_mean_flow_cms": 1039.431
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "surma-sunamganj",
+     "class": "verified_local",
+     "direction": null,
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "kushiyara-sherpur",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 3.5
+    }
+   ]
+  },
+  {
+   "pcode": "BD6091",
+   "name": "Sylhet",
+   "current_link": {
+    "site_id": "kushiyara-sherpur",
+    "class": "verified_catchment",
+    "direction": "upstream",
+    "network_relation": "station_upstream_of_district_reach",
+    "river_path_km": 0.0,
+    "straight_distance_km": 45.1,
+    "inside_district": false,
+    "subbasin_overlap_share": 0.0461,
+    "connecting_reach_id": 40993319,
+    "station_mean_flow_cms": 1858.651,
+    "connecting_reach_mean_flow_cms": 1858.651
+   },
+   "better_evidenced_alternative": null,
+   "alternatives_note": null,
+   "expert_review": [
+    "derived from HydroRIVERS/HydroBASINS only: needs a hydrologist before it is called a verified river for this district"
+   ],
+   "connected_points": [
+    {
+     "site_id": "kushiyara-sherpur",
+     "class": "verified_catchment",
+     "direction": "upstream",
+     "river_path_km": 0.0
+    },
+    {
+     "site_id": "surma-sunamganj",
+     "class": "verified_catchment",
+     "direction": "downstream",
+     "river_path_km": 45.0
+    }
+   ]
+  }
+ ],
+ "reproduces_delivered_classification": {
+  "districts": 64,
+  "mismatches": 0
+ },
+ "counts_current": {
+  "verified_local": 6,
+  "verified_catchment": 23,
+  "nearby_unverified": 5,
+  "not_local": 30,
+  "unavailable": 0
+ },
+ "districts_with_a_better_evidenced_alternative": 2,
+ "verified_catchment_river_path_km": {
+  "n": 23,
+  "min": 0.0,
+  "median": 10.0,
+  "max": 109.1,
+  "over_100_km": 1,
+  "upstream": 14,
+  "downstream": 9
+ },
+ "stations": [
+  {
+   "site_id": "surma-sunamganj",
+   "name": "Surma near Sunamganj",
+   "evidence_status": "CANDIDATE",
+   "reach_id": 40968272,
+   "mean_flow_cms": 1039.431,
+   "connected_districts": 2
+  },
+  {
+   "site_id": "kushiyara-sherpur",
+   "name": "Kushiyara near Sherpur (Moulvibazar)",
+   "evidence_status": "CANDIDATE",
+   "reach_id": 40993319,
+   "mean_flow_cms": 1858.651,
+   "connected_districts": 5
+  },
+  {
+   "site_id": "jamuna-bahadurabad",
+   "name": "Jamuna (Brahmaputra) near Bahadurabad (Jamalpur)",
+   "evidence_status": "CANDIDATE",
+   "reach_id": 40968250,
+   "mean_flow_cms": 20657.033,
+   "connected_districts": 4
+  },
+  {
+   "site_id": "jamuna-sirajganj",
+   "name": "Jamuna (Brahmaputra) near Sirajganj",
+   "evidence_status": "CANDIDATE",
+   "reach_id": 41006127,
+   "mean_flow_cms": 20656.086,
+   "connected_districts": 6
+  },
+  {
+   "site_id": "ganges-hardinge-bridge",
+   "name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "evidence_status": "CANDIDATE",
+   "reach_id": 41024834,
+   "mean_flow_cms": 13487.106,
+   "connected_districts": 6
+  },
+  {
+   "site_id": "padma-goalundo",
+   "name": "Padma near Goalundo (Rajbari)",
+   "evidence_status": "CANDIDATE",
+   "reach_id": 41037464,
+   "mean_flow_cms": 34813.586,
+   "connected_districts": 10
+  },
+  {
+   "site_id": "meghna-bhairab",
+   "name": "Meghna near Bhairab Bazar (Kishoreganj)",
+   "evidence_status": "CANDIDATE",
+   "reach_id": 41028362,
+   "mean_flow_cms": 4684.219,
+   "connected_districts": 7
+  },
+  {
+   "site_id": "teesta-kaunia",
+   "name": "Teesta near Kaunia (Rangpur)",
+   "evidence_status": "CANDIDATE",
+   "reach_id": 40929501,
+   "mean_flow_cms": 445.222,
+   "connected_districts": 5
+  },
+  {
+   "site_id": "feni-area-river",
+   "name": "Feni area river (name not verified) near Feni",
+   "evidence_status": "UNVERIFIED",
+   "reach_id": 41083933,
+   "mean_flow_cms": 156.553,
+   "connected_districts": 0
+  }
+ ],
+ "method": "For each (river point, district): HydroRIVERS NEXT_DOWN traversal from the point's candidate reach to a reach crossing the district (upstream) or from the district's reaches into the point's reach (downstream); river_path_km = difference of DIST_DN_KM; sub-basin overlap from HydroBASINS level 7. Classified by the same rules as the delivered file (app/modules/geospatial/river_links.py).",
+ "inputs": {
+  "station_links": "8e7d2ce442dbc57e",
+  "district_summary": "4b62b11c3df65242",
+  "reaches": "c67fa3479c568004",
+  "district_reach_links": "117f29e02bbbfe74",
+  "delivered_classification": "6270c6b16988f545"
+ },
+ "limits": [
+  "Dataset-derived only: no hydrologist has reviewed any relation. 'Connected' means HydroRIVERS NEXT_DOWN links them, not that the point's flow measures the district's flooding.",
+  "river_path_km is exact only up to the length of the two end reaches (typically a few km); the point sits somewhere along its reach.",
+  "HydroRIVERS keeps rivers of at least 1 m3/s mean flow in this build: canals, distributaries and tidal channels are missing, so 'no connection found' is not 'no connection'.",
+  "The nine points are GloFAS model cells, not gauges. Better-evidenced alternatives are suggestions for review; none is used by the model."
+ ]
+}

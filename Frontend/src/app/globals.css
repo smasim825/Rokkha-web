@@ -1276,3 +1276,43 @@ html[lang="bn"] .rk-map-label--division { letter-spacing: 0; text-transform: non
 .rk-map-label--station { font: 600 11.5px/1.1 var(--font-inter), sans-serif; color: #2C6573; }
 .rk-map-label--river { font: italic 500 11.5px/1.1 var(--font-inter), var(--font-noto-bengali), sans-serif; color: #2C6573; letter-spacing: 0.02em; }
 .rk-map-label--hq { font: 600 11px/1.1 var(--font-inter), var(--font-noto-bengali), sans-serif; color: #173D32; }
+
+/* Labels read as ordinary sentence-case text, not tracked capitals: easier to read in English and in Bangla
+   (Bangla has no capitals, so tracked uppercase styling only ever harmed the English side).
+   The home hero keeps its original badge. */
+.font-mono.uppercase:not(.rk-keep-caps) {
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.rk-home-hero .font-mono.uppercase {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Phones: room for the bottom navigation bar so it never covers the footer. */
+@media (max-width: 767px) {
+  html.rk-has-bottom-nav body {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---- Flood map district pins: coloured by level, name beneath; Danger larger with "!" ---- */
+.rk-pin { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.rk-pin__dot {
+  display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 9999px;
+  border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgb(23 61 50 / .45); background: #C9C5BA;
+  font: 800 13px/1 var(--font-inter), sans-serif; color: #FFFFFF;
+}
+.rk-pin[data-level="0"] .rk-pin__dot { background: #1E7A44; }
+.rk-pin[data-level="1"] .rk-pin__dot { background: #F5A623; }
+.rk-pin[data-level="2"] .rk-pin__dot { background: #DC2626; width: 26px; height: 26px; }
+.rk-pin[data-level="none"] .rk-pin__dot { background: #F0E6D2; border-color: #6F7F73; border-style: dashed; }
+.rk-pin__name {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 1px; white-space: nowrap; pointer-events: none;
+  font: 600 12.5px/1.2 var(--font-inter), var(--font-noto-bengali), sans-serif; color: #173D32;
+  text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
+}
+.rk-pin[data-level="2"] .rk-pin__name { font-weight: 800; }
+.rk-pin:hover { z-index: 5; }

@@ -21,10 +21,12 @@ export type CitizenView =
   | "alerts"
   | "satellite"
   | "hydro"
+  | "about"
   | "shelters"
   | "rescue"
   | "contacts"
   | "intelligence"
+  | "safety"
   | "login";
 
 interface SideDashboardProps {

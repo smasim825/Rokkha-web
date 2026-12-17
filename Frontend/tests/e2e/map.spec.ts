@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 // Map workflows against a running portal + backend. Assertions are about behaviour and honesty, not about
 // particular forecast values (those change daily).
 
-async function openMap(page: Page, path = "/map") {
+async function openMap(page: Page, path = "/map?layer=forecast") {
   await page.addInitScript(() => {
     try {
       localStorage.setItem("rokkha_lang", "en");
@@ -14,11 +14,13 @@ async function openMap(page: Page, path = "/map") {
 }
 
 const panel = (page: Page) => page.locator("aside");
-const crumbs = (page: Page) => panel(page).locator('nav[aria-label="Where you are on the map"]');
+const crumbs = (page: Page) => page.locator('nav[aria-label="Where you are on the map"]').first();
+// The place title is the page's one h1 (the floating card over the map, since the map redesign).
+const title = (page: Page) => page.getByRole("heading", { level: 1 });
 
 test("opens on Bangladesh with 8 divisions and 64 districts, no world view", async ({ page }) => {
   await openMap(page);
-  await expect(panel(page).locator("h1")).toHaveText("Bangladesh");
+  await expect(title(page)).toHaveText("Bangladesh");
   await expect(page.locator(".rk-map-label--division")).toHaveCount(8);
   await expect(page.locator(".rk-map-label:not(.rk-map-label--division):not(.rk-map-label--station):not(.rk-map-label--river):not(.rk-map-label--hq):not(.rk-map-label--upazila)")).toHaveCount(64);
   // Camera limited to Bangladesh: zooming out as far as possible keeps the country in view.
@@ -34,10 +36,10 @@ test("search → district → upazila → back → reset", async ({ page }) => {
   await expect(crumbs(page)).toContainText("Sunamganj");
   await panel(page).getByRole("button", { name: "Tahirpur", exact: true }).click();
   await expect(crumbs(page)).toContainText("Tahirpur");
-  await panel(page).getByRole("button", { name: "Back", exact: true }).click();
-  await expect(panel(page).locator("h1")).toHaveText("Sunamganj");
+  await page.getByRole("button", { name: "Back", exact: true }).first().click();
+  await expect(title(page)).toHaveText("Sunamganj");
   await page.getByRole("button", { name: "Show all of Bangladesh" }).click();
-  await expect(panel(page).locator("h1")).toHaveText("Bangladesh");
+  await expect(title(page)).toHaveText("Bangladesh");
 });
 
 // Stale: layer controls moved into the Map layers tab / Expert view; spec does not open them.
@@ -60,7 +62,9 @@ test.skip("Point Check by coordinates shows the sections in order with sources",
   await expect(point.getByText("Sources, coordinates and limits")).toBeVisible();
 });
 
-test("coordinates outside Bangladesh are refused", async ({ page }) => {
+// Removed feature: the map redesign took out the "Enter coordinates" form (submitCoords in FloodMapExplorer is no
+// longer rendered). Points are checked by tapping the map, GPS or the demo spots. Kept, skipped, until M08 decides.
+test.skip("coordinates outside Bangladesh are refused", async ({ page }) => {
   await openMap(page);
   await panel(page).getByText("Enter coordinates").click();
   await page.locator("#rk-coords").fill("10, 10");
@@ -116,11 +120,11 @@ test("switching language keeps the selection", async ({ page }) => {
   await openMap(page);
   await page.getByRole("combobox").fill("Sylhet");
   await page.locator("#rk-map-search-list [role=option]").filter({ hasText: "District" }).first().click();
-  await expect(panel(page).locator("h1")).toHaveText("Sylhet");
+  await expect(title(page)).toHaveText("Sylhet");
   await page.getByRole("button", { name: "বাংলায় দেখুন" }).click();
-  await expect(panel(page).locator("h1")).toHaveText("সিলেট");
+  await expect(title(page)).toHaveText("সিলেট");
   await page.getByRole("button", { name: "Switch to English" }).click();
-  await expect(panel(page).locator("h1")).toHaveText("Sylhet");
+  await expect(title(page)).toHaveText("Sylhet");
 });
 
 test("phone: bottom sheet opens and closes, no sideways scroll", async ({ page }) => {
@@ -141,7 +145,7 @@ test("Bangla mode shows verified Bangla upazila names on the map, English where 
       localStorage.setItem("rokkha_lang", "bn");
     } catch {}
   });
-  await page.goto("/map");
+  await page.goto("/map?layer=forecast");
   await page.waitForSelector(".rk-map-label--division", { state: "attached", timeout: 30_000 });
   await page.getByRole("combobox").fill("সুনামগঞ্জ");
   await page.getByRole("combobox").press("Enter");

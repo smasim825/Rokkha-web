@@ -1,0 +1,4254 @@
+{
+ "protocol_file": "data/ml/experiments/m04_protocol.json",
+ "protocol_sha256": "e0a4731cd54e3e8f49def30c590a49cba7b5bc5198124dcd02dd13cdc8d401c2",
+ "production_model_sha256": "dc6e76c9db88e0dd3febbd67b1b9d028d628c118b029e34392071047f0cb3f69",
+ "production_model_version": "xgb-2026-11-11-60d30b1a",
+ "candidate": {
+  "lead_days": 3,
+  "model_file": "data/ml/experiments/m04_candidate/model.json",
+  "sha256": "086a9d7396eea5910292ef29b3083a46e5a80b711ec0154a23e8f7c2707f4fcd",
+  "features": [
+   "rain_1d",
+   "rain_3d",
+   "rain_7d",
+   "rain_14d",
+   "rain_30d",
+   "river_log_discharge",
+   "river_change_3d",
+   "river_vs_30d_mean",
+   "river_distance_km",
+   "hazard_share_10yr",
+   "hazard_share_100yr",
+   "last_flooded_share",
+   "days_since_last_observation",
+   "max_flooded_share_14d",
+   "month",
+   "rain_days_4_7",
+   "rain_days_15_30",
+   "rain_week_share_of_month",
+   "rain_7d_anomaly",
+   "rain_30d_anomaly",
+   "river_doy_anomaly",
+   "river_change_1d",
+   "river_change_7d",
+   "permanent_water_share",
+   "river_km_per_100km2",
+   "major_river_km_per_100km2",
+   "largest_river_upland_log10",
+   "coastal_basin_share",
+   "largest_upstream_area_log10",
+   "river_link_rank"
+  ],
+  "option": "default"
+ },
+ "selection": {
+  "lead_days": 3,
+  "feature_sets_2020_2021": {
+   "L0 production inputs as of issue": {
+    "features": 15,
+    "pr_auc_2020_2021": 0.3558,
+    "depth": 6,
+    "min_child_weight": 20,
+    "rounds": 40
+   },
+   "L1 + M03 extras": {
+    "features": 30,
+    "pr_auc_2020_2021": 0.3833,
+    "depth": 6,
+    "min_child_weight": 5,
+    "rounds": 28
+   },
+   "L2 + daily and spatial rain": {
+    "features": 38,
+    "pr_auc_2020_2021": 0.3756,
+    "depth": 3,
+    "min_child_weight": 5,
+    "rounds": 27
+   }
+  },
+  "chosen_feature_set": "L1 + M03 extras",
+  "options_2020_2021": {
+   "default": 0.3833,
+   "sqrt class weight": 0.3773,
+   "rain monotone increasing": 0.3784
+  },
+  "chosen_option": "default",
+  "adopt_margin": 0.005,
+  "reference_2020_2021": {
+   "persistence_as_of_issue": 0.332
+  },
+  "rain_lineage_check_lead_3": {
+   "rows_compared": 23103,
+   "rain_7d_mismatches_over_0.15mm": 0
+  }
+ },
+ "eligible_rows": {
+  "validation_2022": 2506,
+  "test_2023_2024": 4666,
+  "check_2025": 2414
+ },
+ "dropped_rows_by_year": {
+  "2016": 50,
+  "2017": 59,
+  "2018": 5,
+  "2019": 83,
+  "2020": 42,
+  "2021": 83,
+  "2022": 37,
+  "2023": 53,
+  "2024": 64,
+  "2025": 71
+ },
+ "dropped_rows_note": "Rows whose inputs at the longest lead (7 days) lack complete rain; the same rows are dropped for every lead and model.",
+ "leads": {
+  "1": {
+   "periods": {
+    "validation_2022": {
+     "rows": 2506,
+     "floods": 112,
+     "new_since_issue": 32,
+     "visible_at_issue": 80,
+     "models": {
+      "L candidate": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.781,
+       "roc_auc": 0.98,
+       "brier": 0.0181,
+       "cutoff": 0.25705,
+       "at_cutoff": {
+        "floods_caught": 93,
+        "floods_missed": 19,
+        "false_alarms": 56,
+        "precision": 0.624,
+        "recall": 0.83,
+        "f1": 0.713,
+        "false_alarm_rate": 0.0234
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 32,
+         "caught": 13,
+         "recall": 0.406
+        },
+        "visible_at_issue": {
+         "floods": 80,
+         "caught": 80,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 68,
+         "recall": 0.919
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 25,
+         "recall": 0.658
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.753,
+       "roc_auc": 0.978,
+       "brier": 0.0172,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 89,
+        "floods_missed": 23,
+        "false_alarms": 56,
+        "precision": 0.614,
+        "recall": 0.795,
+        "f1": 0.693,
+        "false_alarm_rate": 0.0234
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 32,
+         "caught": 9,
+         "recall": 0.281
+        },
+        "visible_at_issue": {
+         "floods": 80,
+         "caught": 80,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 66,
+         "recall": 0.892
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 23,
+         "recall": 0.605
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.387,
+       "roc_auc": 0.866,
+       "brier": 0.0343,
+       "cutoff": 0.24882,
+       "at_cutoff": {
+        "floods_caught": 41,
+        "floods_missed": 71,
+        "false_alarms": 56,
+        "precision": 0.423,
+        "recall": 0.366,
+        "f1": 0.392,
+        "false_alarm_rate": 0.0234
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 32,
+         "caught": 6,
+         "recall": 0.188
+        },
+        "visible_at_issue": {
+         "floods": 80,
+         "caught": 35,
+         "recall": 0.438
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 35,
+         "recall": 0.473
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 6,
+         "recall": 0.158
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.748,
+       "roc_auc": 0.959,
+       "brier": 0.0298,
+       "cutoff": 0.07751,
+       "at_cutoff": {
+        "floods_caught": 86,
+        "floods_missed": 26,
+        "false_alarms": 56,
+        "precision": 0.606,
+        "recall": 0.768,
+        "f1": 0.677,
+        "false_alarm_rate": 0.0234
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 32,
+         "caught": 6,
+         "recall": 0.188
+        },
+        "visible_at_issue": {
+         "floods": 80,
+         "caught": 80,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 64,
+         "recall": 0.865
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 22,
+         "recall": 0.579
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.422,
+       "roc_auc": 0.875,
+       "brier": 0.0344,
+       "cutoff": 0.25926,
+       "at_cutoff": {
+        "floods_caught": 39,
+        "floods_missed": 73,
+        "false_alarms": 57,
+        "precision": 0.406,
+        "recall": 0.348,
+        "f1": 0.375,
+        "false_alarm_rate": 0.0238
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 32,
+         "caught": 5,
+         "recall": 0.156
+        },
+        "visible_at_issue": {
+         "floods": 80,
+         "caught": 34,
+         "recall": 0.425
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 33,
+         "recall": 0.446
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 6,
+         "recall": 0.158
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.503,
+       "roc_auc": 0.927,
+       "brier": 0.0294,
+       "cutoff": 0.32083,
+       "at_cutoff": {
+        "floods_caught": 55,
+        "floods_missed": 57,
+        "false_alarms": 56,
+        "precision": 0.495,
+        "recall": 0.491,
+        "f1": 0.493,
+        "false_alarm_rate": 0.0234
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 32,
+         "caught": 12,
+         "recall": 0.375
+        },
+        "visible_at_issue": {
+         "floods": 80,
+         "caught": 43,
+         "recall": 0.537
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 45,
+         "recall": 0.608
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 10,
+         "recall": 0.263
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.805,
+       "roc_auc": 0.984,
+       "brier": 0.0157,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 91,
+        "floods_missed": 21,
+        "false_alarms": 55,
+        "precision": 0.623,
+        "recall": 0.812,
+        "f1": 0.705,
+        "false_alarm_rate": 0.023
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 32,
+         "caught": 11,
+         "recall": 0.344
+        },
+        "visible_at_issue": {
+         "floods": 80,
+         "caught": 80,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 68,
+         "recall": 0.919
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 23,
+         "recall": 0.605
+        }
+       }
+      }
+     }
+    },
+    "test_2023_2024": {
+     "rows": 4666,
+     "floods": 109,
+     "new_since_issue": 58,
+     "visible_at_issue": 51,
+     "models": {
+      "L candidate": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.429,
+       "roc_auc": 0.918,
+       "brier": 0.0178,
+       "cutoff": 0.25705,
+       "at_cutoff": {
+        "floods_caught": 69,
+        "floods_missed": 40,
+        "false_alarms": 124,
+        "precision": 0.358,
+        "recall": 0.633,
+        "f1": 0.457,
+        "false_alarm_rate": 0.0272
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 58,
+         "caught": 18,
+         "recall": 0.31
+        },
+        "visible_at_issue": {
+         "floods": 51,
+         "caught": 51,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 38,
+         "recall": 0.623
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 31,
+         "recall": 0.646
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.427,
+       "roc_auc": 0.923,
+       "brier": 0.0167,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 68,
+        "floods_missed": 41,
+        "false_alarms": 140,
+        "precision": 0.327,
+        "recall": 0.624,
+        "f1": 0.429,
+        "false_alarm_rate": 0.0307
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 58,
+         "caught": 18,
+         "recall": 0.31
+        },
+        "visible_at_issue": {
+         "floods": 51,
+         "caught": 50,
+         "recall": 0.98
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 41,
+         "recall": 0.672
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 27,
+         "recall": 0.562
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.215,
+       "roc_auc": 0.886,
+       "brier": 0.0275,
+       "cutoff": 0.24882,
+       "at_cutoff": {
+        "floods_caught": 62,
+        "floods_missed": 47,
+        "false_alarms": 280,
+        "precision": 0.181,
+        "recall": 0.569,
+        "f1": 0.275,
+        "false_alarm_rate": 0.0614
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 58,
+         "caught": 33,
+         "recall": 0.569
+        },
+        "visible_at_issue": {
+         "floods": 51,
+         "caught": 29,
+         "recall": 0.569
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 36,
+         "recall": 0.59
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 26,
+         "recall": 0.542
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.42,
+       "roc_auc": 0.819,
+       "brier": 0.0191,
+       "cutoff": 0.07751,
+       "at_cutoff": {
+        "floods_caught": 57,
+        "floods_missed": 52,
+        "false_alarms": 113,
+        "precision": 0.335,
+        "recall": 0.523,
+        "f1": 0.409,
+        "false_alarm_rate": 0.0248
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 58,
+         "caught": 6,
+         "recall": 0.103
+        },
+        "visible_at_issue": {
+         "floods": 51,
+         "caught": 51,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 35,
+         "recall": 0.574
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 22,
+         "recall": 0.458
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.171,
+       "roc_auc": 0.843,
+       "brier": 0.0229,
+       "cutoff": 0.25926,
+       "at_cutoff": {
+        "floods_caught": 26,
+        "floods_missed": 83,
+        "false_alarms": 129,
+        "precision": 0.168,
+        "recall": 0.239,
+        "f1": 0.197,
+        "false_alarm_rate": 0.0283
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 58,
+         "caught": 10,
+         "recall": 0.172
+        },
+        "visible_at_issue": {
+         "floods": 51,
+         "caught": 16,
+         "recall": 0.314
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 22,
+         "recall": 0.361
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 4,
+         "recall": 0.083
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.25,
+       "roc_auc": 0.923,
+       "brier": 0.0282,
+       "cutoff": 0.32083,
+       "at_cutoff": {
+        "floods_caught": 66,
+        "floods_missed": 43,
+        "false_alarms": 230,
+        "precision": 0.223,
+        "recall": 0.606,
+        "f1": 0.326,
+        "false_alarm_rate": 0.0505
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 58,
+         "caught": 30,
+         "recall": 0.517
+        },
+        "visible_at_issue": {
+         "floods": 51,
+         "caught": 36,
+         "recall": 0.706
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 43,
+         "recall": 0.705
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 23,
+         "recall": 0.479
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.46,
+       "roc_auc": 0.935,
+       "brier": 0.0159,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 68,
+        "floods_missed": 41,
+        "false_alarms": 127,
+        "precision": 0.349,
+        "recall": 0.624,
+        "f1": 0.447,
+        "false_alarm_rate": 0.0279
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 58,
+         "caught": 18,
+         "recall": 0.31
+        },
+        "visible_at_issue": {
+         "floods": 51,
+         "caught": 50,
+         "recall": 0.98
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 39,
+         "recall": 0.639
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 29,
+         "recall": 0.604
+        }
+       }
+      }
+     }
+    },
+    "check_2025": {
+     "rows": 2414,
+     "floods": 83,
+     "new_since_issue": 38,
+     "visible_at_issue": 45,
+     "models": {
+      "L candidate": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.553,
+       "roc_auc": 0.935,
+       "brier": 0.0227,
+       "cutoff": 0.25705,
+       "at_cutoff": {
+        "floods_caught": 53,
+        "floods_missed": 30,
+        "false_alarms": 72,
+        "precision": 0.424,
+        "recall": 0.639,
+        "f1": 0.51,
+        "false_alarm_rate": 0.0309
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 38,
+         "caught": 12,
+         "recall": 0.316
+        },
+        "visible_at_issue": {
+         "floods": 45,
+         "caught": 41,
+         "recall": 0.911
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 26,
+         "recall": 0.743
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 27,
+         "recall": 0.562
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.539,
+       "roc_auc": 0.914,
+       "brier": 0.0206,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 53,
+        "floods_missed": 30,
+        "false_alarms": 74,
+        "precision": 0.417,
+        "recall": 0.639,
+        "f1": 0.505,
+        "false_alarm_rate": 0.0317
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 38,
+         "caught": 10,
+         "recall": 0.263
+        },
+        "visible_at_issue": {
+         "floods": 45,
+         "caught": 43,
+         "recall": 0.956
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 26,
+         "recall": 0.743
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 27,
+         "recall": 0.562
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.158,
+       "roc_auc": 0.828,
+       "brier": 0.0374,
+       "cutoff": 0.24882,
+       "at_cutoff": {
+        "floods_caught": 32,
+        "floods_missed": 51,
+        "false_alarms": 170,
+        "precision": 0.158,
+        "recall": 0.386,
+        "f1": 0.225,
+        "false_alarm_rate": 0.0729
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 38,
+         "caught": 11,
+         "recall": 0.289
+        },
+        "visible_at_issue": {
+         "floods": 45,
+         "caught": 21,
+         "recall": 0.467
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 18,
+         "recall": 0.514
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 14,
+         "recall": 0.292
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.499,
+       "roc_auc": 0.895,
+       "brier": 0.0282,
+       "cutoff": 0.07751,
+       "at_cutoff": {
+        "floods_caught": 52,
+        "floods_missed": 31,
+        "false_alarms": 66,
+        "precision": 0.441,
+        "recall": 0.627,
+        "f1": 0.517,
+        "false_alarm_rate": 0.0283
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 38,
+         "caught": 7,
+         "recall": 0.184
+        },
+        "visible_at_issue": {
+         "floods": 45,
+         "caught": 45,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 26,
+         "recall": 0.743
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 26,
+         "recall": 0.542
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.214,
+       "roc_auc": 0.784,
+       "brier": 0.031,
+       "cutoff": 0.25926,
+       "at_cutoff": {
+        "floods_caught": 20,
+        "floods_missed": 63,
+        "false_alarms": 55,
+        "precision": 0.267,
+        "recall": 0.241,
+        "f1": 0.253,
+        "false_alarm_rate": 0.0236
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 38,
+         "caught": 6,
+         "recall": 0.158
+        },
+        "visible_at_issue": {
+         "floods": 45,
+         "caught": 14,
+         "recall": 0.311
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 12,
+         "recall": 0.343
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 8,
+         "recall": 0.167
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.216,
+       "roc_auc": 0.819,
+       "brier": 0.0338,
+       "cutoff": 0.32083,
+       "at_cutoff": {
+        "floods_caught": 25,
+        "floods_missed": 58,
+        "false_alarms": 67,
+        "precision": 0.272,
+        "recall": 0.301,
+        "f1": 0.286,
+        "false_alarm_rate": 0.0287
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 38,
+         "caught": 6,
+         "recall": 0.158
+        },
+        "visible_at_issue": {
+         "floods": 45,
+         "caught": 19,
+         "recall": 0.422
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 18,
+         "recall": 0.514
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 7,
+         "recall": 0.146
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.569,
+       "roc_auc": 0.939,
+       "brier": 0.0206,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 54,
+        "floods_missed": 29,
+        "false_alarms": 68,
+        "precision": 0.443,
+        "recall": 0.651,
+        "f1": 0.527,
+        "false_alarm_rate": 0.0292
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 38,
+         "caught": 10,
+         "recall": 0.263
+        },
+        "visible_at_issue": {
+         "floods": 45,
+         "caught": 44,
+         "recall": 0.978
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 28,
+         "recall": 0.8
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 26,
+         "recall": 0.542
+        }
+       }
+      }
+     }
+    }
+   },
+   "matched_false_alarm_rate_2022": 0.0234,
+   "cutoffs": {
+    "L candidate": 0.25705,
+    "A production reused": 0.1818,
+    "C rain-only": 0.24882,
+    "D persistence": 0.07751,
+    "E climatology": 0.25926,
+    "L without satellite persistence (ablation)": 0.32083,
+    "A0 same-day reference (not a forecast)": 0.1818
+   },
+   "best_baseline_2022": "A production reused",
+   "bootstrap_L_minus_best_baseline": {
+    "validation_2022": {
+     "mean": 0.03,
+     "ci95": [
+      -0.001,
+      0.074
+     ],
+     "share_b_ahead": 0.97,
+     "resamples": 1000
+    },
+    "test_2023_2024": {
+     "mean": 0.008,
+     "ci95": [
+      -0.03,
+      0.06
+     ],
+     "share_b_ahead": 0.603,
+     "resamples": 1000
+    },
+    "check_2025": {
+     "mean": 0.015,
+     "ci95": [
+      -0.025,
+      0.056
+     ],
+     "share_b_ahead": 0.754,
+     "resamples": 1000
+    }
+   },
+   "calibration": {
+    "L candidate": {
+     "method": "platt",
+     "cv_brier_2022": {
+      "raw": 0.02093,
+      "isotonic": 0.01834,
+      "platt": 0.01825
+     }
+    },
+    "C rain-only": "platt",
+    "ablation": "platt"
+   },
+   "candidate_settings": {
+    "max_depth": 4,
+    "min_child_weight": 1,
+    "rounds": 57
+   },
+   "fit_seconds": 3.5,
+   "leave_one_division_out_2022": {
+    "Barishal": {
+     "floods": 11,
+     "rows": 208,
+     "L candidate": 0.226,
+     "D persistence": 0.24,
+     "E climatology": 0.053
+    },
+    "Chattogram": {
+     "floods": 11,
+     "rows": 300,
+     "L candidate": 0.833,
+     "D persistence": 0.854,
+     "E climatology": 0.037
+    },
+    "Dhaka": {
+     "floods": 16,
+     "rows": 487,
+     "L candidate": 0.739,
+     "D persistence": 0.715,
+     "E climatology": 0.033
+    },
+    "Khulna": {
+     "floods": 0,
+     "note": "fewer than 5 floods: not scored"
+    },
+    "Mymensingh": {
+     "floods": 9,
+     "rows": 156,
+     "L candidate": 0.898,
+     "D persistence": 0.902,
+     "E climatology": 0.058
+    },
+    "Rajshahi": {
+     "floods": 8,
+     "rows": 395,
+     "L candidate": 0.459,
+     "D persistence": 0.434,
+     "E climatology": 0.02
+    },
+    "Rangpur": {
+     "floods": 2,
+     "note": "fewer than 5 floods: not scored"
+    },
+    "Sylhet": {
+     "floods": 55,
+     "rows": 207,
+     "L candidate": 0.897,
+     "D persistence": 0.912,
+     "E climatology": 0.266
+    },
+    "_mean": {
+     "L candidate": 0.675,
+     "D persistence": 0.676,
+     "E climatology": 0.078
+    }
+   },
+   "criteria": {
+    "1_skill": {
+     "pass": false,
+     "best_baseline": "A production reused",
+     "pr_auc_L": 0.781,
+     "pr_auc_best_baseline": 0.753,
+     "difference": 0.028,
+     "bootstrap": {
+      "mean": 0.03,
+      "ci95": [
+       -0.001,
+       0.074
+      ],
+      "share_b_ahead": 0.97,
+      "resamples": 1000
+     }
+    },
+    "2_probability_quality": {
+     "pass": true,
+     "brier_L": 0.0181,
+     "brier_best_baseline": 0.0172
+    },
+    "3_operating_cost": {
+     "pass": false,
+     "false_alarm_rate_2022": 0.0234,
+     "recall_L": 0.83,
+     "recall_A": 0.795
+    },
+    "4_spatial": {
+     "pass": false,
+     "L candidate": 0.675,
+     "D persistence": 0.676,
+     "E climatology": 0.078
+    }
+   },
+   "meets_all_criteria": false,
+   "h2_new_since_issue": {
+    "new_since_issue_floods_2022": 32,
+    "recall_L": 0.406,
+    "recall_A": 0.281,
+    "holds": true
+   }
+  },
+  "3": {
+   "periods": {
+    "validation_2022": {
+     "rows": 2506,
+     "floods": 112,
+     "new_since_issue": 46,
+     "visible_at_issue": 66,
+     "models": {
+      "L candidate": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.651,
+       "roc_auc": 0.957,
+       "brier": 0.0247,
+       "cutoff": 0.29427,
+       "at_cutoff": {
+        "floods_caught": 72,
+        "floods_missed": 40,
+        "false_alarms": 62,
+        "precision": 0.537,
+        "recall": 0.643,
+        "f1": 0.585,
+        "false_alarm_rate": 0.0259
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 46,
+         "caught": 17,
+         "recall": 0.37
+        },
+        "visible_at_issue": {
+         "floods": 66,
+         "caught": 55,
+         "recall": 0.833
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 56,
+         "recall": 0.757
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 16,
+         "recall": 0.421
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.584,
+       "roc_auc": 0.94,
+       "brier": 0.0247,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 76,
+        "floods_missed": 36,
+        "false_alarms": 62,
+        "precision": 0.551,
+        "recall": 0.679,
+        "f1": 0.608,
+        "false_alarm_rate": 0.0259
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 46,
+         "caught": 10,
+         "recall": 0.217
+        },
+        "visible_at_issue": {
+         "floods": 66,
+         "caught": 66,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 56,
+         "recall": 0.757
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 20,
+         "recall": 0.526
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.335,
+       "roc_auc": 0.853,
+       "brier": 0.0362,
+       "cutoff": 0.24182,
+       "at_cutoff": {
+        "floods_caught": 36,
+        "floods_missed": 76,
+        "false_alarms": 63,
+        "precision": 0.364,
+        "recall": 0.321,
+        "f1": 0.341,
+        "false_alarm_rate": 0.0263
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 46,
+         "caught": 6,
+         "recall": 0.13
+        },
+        "visible_at_issue": {
+         "floods": 66,
+         "caught": 30,
+         "recall": 0.455
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 32,
+         "recall": 0.432
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 4,
+         "recall": 0.105
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.618,
+       "roc_auc": 0.92,
+       "brier": 0.0322,
+       "cutoff": 0.07752,
+       "at_cutoff": {
+        "floods_caught": 73,
+        "floods_missed": 39,
+        "false_alarms": 62,
+        "precision": 0.541,
+        "recall": 0.652,
+        "f1": 0.591,
+        "false_alarm_rate": 0.0259
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 46,
+         "caught": 7,
+         "recall": 0.152
+        },
+        "visible_at_issue": {
+         "floods": 66,
+         "caught": 66,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 54,
+         "recall": 0.73
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 19,
+         "recall": 0.5
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.422,
+       "roc_auc": 0.875,
+       "brier": 0.0344,
+       "cutoff": 0.2439,
+       "at_cutoff": {
+        "floods_caught": 40,
+        "floods_missed": 72,
+        "false_alarms": 63,
+        "precision": 0.388,
+        "recall": 0.357,
+        "f1": 0.372,
+        "false_alarm_rate": 0.0263
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 46,
+         "caught": 10,
+         "recall": 0.217
+        },
+        "visible_at_issue": {
+         "floods": 66,
+         "caught": 30,
+         "recall": 0.455
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 33,
+         "recall": 0.446
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 7,
+         "recall": 0.184
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.46,
+       "roc_auc": 0.91,
+       "brier": 0.0308,
+       "cutoff": 0.3053,
+       "at_cutoff": {
+        "floods_caught": 51,
+        "floods_missed": 61,
+        "false_alarms": 62,
+        "precision": 0.451,
+        "recall": 0.455,
+        "f1": 0.453,
+        "false_alarm_rate": 0.0259
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 46,
+         "caught": 18,
+         "recall": 0.391
+        },
+        "visible_at_issue": {
+         "floods": 66,
+         "caught": 33,
+         "recall": 0.5
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 42,
+         "recall": 0.568
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 9,
+         "recall": 0.237
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.805,
+       "roc_auc": 0.984,
+       "brier": 0.0157,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 91,
+        "floods_missed": 21,
+        "false_alarms": 55,
+        "precision": 0.623,
+        "recall": 0.812,
+        "f1": 0.705,
+        "false_alarm_rate": 0.023
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 46,
+         "caught": 25,
+         "recall": 0.543
+        },
+        "visible_at_issue": {
+         "floods": 66,
+         "caught": 66,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 68,
+         "recall": 0.919
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 23,
+         "recall": 0.605
+        }
+       }
+      }
+     }
+    },
+    "test_2023_2024": {
+     "rows": 4666,
+     "floods": 109,
+     "new_since_issue": 71,
+     "visible_at_issue": 38,
+     "models": {
+      "L candidate": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.278,
+       "roc_auc": 0.911,
+       "brier": 0.0209,
+       "cutoff": 0.29427,
+       "at_cutoff": {
+        "floods_caught": 44,
+        "floods_missed": 65,
+        "false_alarms": 109,
+        "precision": 0.288,
+        "recall": 0.404,
+        "f1": 0.336,
+        "false_alarm_rate": 0.0239
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 71,
+         "caught": 13,
+         "recall": 0.183
+        },
+        "visible_at_issue": {
+         "floods": 38,
+         "caught": 31,
+         "recall": 0.816
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 26,
+         "recall": 0.426
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 18,
+         "recall": 0.375
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.342,
+       "roc_auc": 0.872,
+       "brier": 0.0184,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 50,
+        "floods_missed": 59,
+        "false_alarms": 136,
+        "precision": 0.269,
+        "recall": 0.459,
+        "f1": 0.339,
+        "false_alarm_rate": 0.0298
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 71,
+         "caught": 13,
+         "recall": 0.183
+        },
+        "visible_at_issue": {
+         "floods": 38,
+         "caught": 37,
+         "recall": 0.974
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 28,
+         "recall": 0.459
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 22,
+         "recall": 0.458
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.185,
+       "roc_auc": 0.818,
+       "brier": 0.0253,
+       "cutoff": 0.24182,
+       "at_cutoff": {
+        "floods_caught": 48,
+        "floods_missed": 61,
+        "false_alarms": 234,
+        "precision": 0.17,
+        "recall": 0.44,
+        "f1": 0.246,
+        "false_alarm_rate": 0.0513
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 71,
+         "caught": 25,
+         "recall": 0.352
+        },
+        "visible_at_issue": {
+         "floods": 38,
+         "caught": 23,
+         "recall": 0.605
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 27,
+         "recall": 0.443
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 21,
+         "recall": 0.438
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.315,
+       "roc_auc": 0.775,
+       "brier": 0.0202,
+       "cutoff": 0.07752,
+       "at_cutoff": {
+        "floods_caught": 46,
+        "floods_missed": 63,
+        "false_alarms": 99,
+        "precision": 0.317,
+        "recall": 0.422,
+        "f1": 0.362,
+        "false_alarm_rate": 0.0217
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 71,
+         "caught": 8,
+         "recall": 0.113
+        },
+        "visible_at_issue": {
+         "floods": 38,
+         "caught": 38,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 26,
+         "recall": 0.426
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 20,
+         "recall": 0.417
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.171,
+       "roc_auc": 0.843,
+       "brier": 0.0229,
+       "cutoff": 0.2439,
+       "at_cutoff": {
+        "floods_caught": 27,
+        "floods_missed": 82,
+        "false_alarms": 142,
+        "precision": 0.16,
+        "recall": 0.248,
+        "f1": 0.194,
+        "false_alarm_rate": 0.0312
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 71,
+         "caught": 16,
+         "recall": 0.225
+        },
+        "visible_at_issue": {
+         "floods": 38,
+         "caught": 11,
+         "recall": 0.289
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 23,
+         "recall": 0.377
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 4,
+         "recall": 0.083
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.235,
+       "roc_auc": 0.896,
+       "brier": 0.0245,
+       "cutoff": 0.3053,
+       "at_cutoff": {
+        "floods_caught": 54,
+        "floods_missed": 55,
+        "false_alarms": 169,
+        "precision": 0.242,
+        "recall": 0.495,
+        "f1": 0.325,
+        "false_alarm_rate": 0.0371
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 71,
+         "caught": 26,
+         "recall": 0.366
+        },
+        "visible_at_issue": {
+         "floods": 38,
+         "caught": 28,
+         "recall": 0.737
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 31,
+         "recall": 0.508
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 23,
+         "recall": 0.479
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.46,
+       "roc_auc": 0.935,
+       "brier": 0.0159,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 68,
+        "floods_missed": 41,
+        "false_alarms": 127,
+        "precision": 0.349,
+        "recall": 0.624,
+        "f1": 0.447,
+        "false_alarm_rate": 0.0279
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 71,
+         "caught": 31,
+         "recall": 0.437
+        },
+        "visible_at_issue": {
+         "floods": 38,
+         "caught": 37,
+         "recall": 0.974
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 39,
+         "recall": 0.639
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 29,
+         "recall": 0.604
+        }
+       }
+      }
+     }
+    },
+    "check_2025": {
+     "rows": 2414,
+     "floods": 83,
+     "new_since_issue": 51,
+     "visible_at_issue": 32,
+     "models": {
+      "L candidate": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.299,
+       "roc_auc": 0.875,
+       "brier": 0.0291,
+       "cutoff": 0.29427,
+       "at_cutoff": {
+        "floods_caught": 31,
+        "floods_missed": 52,
+        "false_alarms": 59,
+        "precision": 0.344,
+        "recall": 0.373,
+        "f1": 0.358,
+        "false_alarm_rate": 0.0253
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 51,
+         "caught": 13,
+         "recall": 0.255
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 18,
+         "recall": 0.562
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 18,
+         "recall": 0.514
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 13,
+         "recall": 0.271
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.437,
+       "roc_auc": 0.864,
+       "brier": 0.0244,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 41,
+        "floods_missed": 42,
+        "false_alarms": 92,
+        "precision": 0.308,
+        "recall": 0.494,
+        "f1": 0.38,
+        "false_alarm_rate": 0.0395
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 51,
+         "caught": 11,
+         "recall": 0.216
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 30,
+         "recall": 0.938
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 22,
+         "recall": 0.629
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 19,
+         "recall": 0.396
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.13,
+       "roc_auc": 0.804,
+       "brier": 0.0359,
+       "cutoff": 0.24182,
+       "at_cutoff": {
+        "floods_caught": 17,
+        "floods_missed": 66,
+        "false_alarms": 122,
+        "precision": 0.122,
+        "recall": 0.205,
+        "f1": 0.153,
+        "false_alarm_rate": 0.0523
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 51,
+         "caught": 6,
+         "recall": 0.118
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 11,
+         "recall": 0.344
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 10,
+         "recall": 0.286
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 7,
+         "recall": 0.146
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.325,
+       "roc_auc": 0.847,
+       "brier": 0.0297,
+       "cutoff": 0.07752,
+       "at_cutoff": {
+        "floods_caught": 40,
+        "floods_missed": 43,
+        "false_alarms": 69,
+        "precision": 0.367,
+        "recall": 0.482,
+        "f1": 0.417,
+        "false_alarm_rate": 0.0296
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 51,
+         "caught": 8,
+         "recall": 0.157
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 32,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 20,
+         "recall": 0.571
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 20,
+         "recall": 0.417
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.214,
+       "roc_auc": 0.784,
+       "brier": 0.031,
+       "cutoff": 0.2439,
+       "at_cutoff": {
+        "floods_caught": 22,
+        "floods_missed": 61,
+        "false_alarms": 60,
+        "precision": 0.268,
+        "recall": 0.265,
+        "f1": 0.267,
+        "false_alarm_rate": 0.0257
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 51,
+         "caught": 13,
+         "recall": 0.255
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 9,
+         "recall": 0.281
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 13,
+         "recall": 0.371
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 9,
+         "recall": 0.188
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.207,
+       "roc_auc": 0.796,
+       "brier": 0.0329,
+       "cutoff": 0.3053,
+       "at_cutoff": {
+        "floods_caught": 20,
+        "floods_missed": 63,
+        "false_alarms": 71,
+        "precision": 0.22,
+        "recall": 0.241,
+        "f1": 0.23,
+        "false_alarm_rate": 0.0305
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 51,
+         "caught": 10,
+         "recall": 0.196
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 10,
+         "recall": 0.312
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 16,
+         "recall": 0.457
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 4,
+         "recall": 0.083
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.569,
+       "roc_auc": 0.939,
+       "brier": 0.0206,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 54,
+        "floods_missed": 29,
+        "false_alarms": 68,
+        "precision": 0.443,
+        "recall": 0.651,
+        "f1": 0.527,
+        "false_alarm_rate": 0.0292
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 51,
+         "caught": 22,
+         "recall": 0.431
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 32,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 28,
+         "recall": 0.8
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 26,
+         "recall": 0.542
+        }
+       }
+      }
+     }
+    }
+   },
+   "matched_false_alarm_rate_2022": 0.0259,
+   "cutoffs": {
+    "L candidate": 0.29427,
+    "A production reused": 0.1818,
+    "C rain-only": 0.24182,
+    "D persistence": 0.07752,
+    "E climatology": 0.2439,
+    "L without satellite persistence (ablation)": 0.3053,
+    "A0 same-day reference (not a forecast)": 0.1818
+   },
+   "best_baseline_2022": "D persistence",
+   "bootstrap_L_minus_best_baseline": {
+    "validation_2022": {
+     "mean": 0.037,
+     "ci95": [
+      -0.059,
+      0.145
+     ],
+     "share_b_ahead": 0.756,
+     "resamples": 1000
+    },
+    "test_2023_2024": {
+     "mean": -0.032,
+     "ci95": [
+      -0.098,
+      0.053
+     ],
+     "share_b_ahead": 0.195,
+     "resamples": 1000
+    },
+    "check_2025": {
+     "mean": -0.036,
+     "ci95": [
+      -0.16,
+      0.069
+     ],
+     "share_b_ahead": 0.286,
+     "resamples": 1000
+    }
+   },
+   "calibration": {
+    "L candidate": {
+     "method": "platt",
+     "cv_brier_2022": {
+      "raw": 0.02681,
+      "isotonic": 0.02559,
+      "platt": 0.0249
+     }
+    },
+    "C rain-only": "platt",
+    "ablation": "platt"
+   },
+   "candidate_settings": {
+    "max_depth": 6,
+    "min_child_weight": 1,
+    "rounds": 269
+   },
+   "fit_seconds": 4.78,
+   "leave_one_division_out_2022": {
+    "Barishal": {
+     "floods": 11,
+     "rows": 208,
+     "L candidate": 0.101,
+     "D persistence": 0.092,
+     "E climatology": 0.053
+    },
+    "Chattogram": {
+     "floods": 11,
+     "rows": 300,
+     "L candidate": 0.659,
+     "D persistence": 0.738,
+     "E climatology": 0.037
+    },
+    "Dhaka": {
+     "floods": 16,
+     "rows": 487,
+     "L candidate": 0.728,
+     "D persistence": 0.574,
+     "E climatology": 0.033
+    },
+    "Khulna": {
+     "floods": 0,
+     "note": "fewer than 5 floods: not scored"
+    },
+    "Mymensingh": {
+     "floods": 9,
+     "rows": 156,
+     "L candidate": 0.706,
+     "D persistence": 0.562,
+     "E climatology": 0.058
+    },
+    "Rajshahi": {
+     "floods": 8,
+     "rows": 395,
+     "L candidate": 0.257,
+     "D persistence": 0.11,
+     "E climatology": 0.02
+    },
+    "Rangpur": {
+     "floods": 2,
+     "note": "fewer than 5 floods: not scored"
+    },
+    "Sylhet": {
+     "floods": 55,
+     "rows": 207,
+     "L candidate": 0.847,
+     "D persistence": 0.852,
+     "E climatology": 0.266
+    },
+    "_mean": {
+     "L candidate": 0.55,
+     "D persistence": 0.488,
+     "E climatology": 0.078
+    }
+   },
+   "criteria": {
+    "1_skill": {
+     "pass": false,
+     "best_baseline": "D persistence",
+     "pr_auc_L": 0.651,
+     "pr_auc_best_baseline": 0.618,
+     "difference": 0.033,
+     "bootstrap": {
+      "mean": 0.037,
+      "ci95": [
+       -0.059,
+       0.145
+      ],
+      "share_b_ahead": 0.756,
+      "resamples": 1000
+     }
+    },
+    "2_probability_quality": {
+     "pass": true,
+     "brier_L": 0.0247,
+     "brier_best_baseline": 0.0322
+    },
+    "3_operating_cost": {
+     "pass": false,
+     "false_alarm_rate_2022": 0.0259,
+     "recall_L": 0.643,
+     "recall_A": 0.679
+    },
+    "4_spatial": {
+     "pass": true,
+     "L candidate": 0.55,
+     "D persistence": 0.488,
+     "E climatology": 0.078
+    }
+   },
+   "meets_all_criteria": false,
+   "h2_new_since_issue": {
+    "new_since_issue_floods_2022": 46,
+    "recall_L": 0.37,
+    "recall_A": 0.217,
+    "holds": true
+   }
+  },
+  "5": {
+   "periods": {
+    "validation_2022": {
+     "rows": 2506,
+     "floods": 112,
+     "new_since_issue": 49,
+     "visible_at_issue": 63,
+     "models": {
+      "L candidate": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.634,
+       "roc_auc": 0.947,
+       "brier": 0.0251,
+       "cutoff": 0.28398,
+       "at_cutoff": {
+        "floods_caught": 77,
+        "floods_missed": 35,
+        "false_alarms": 66,
+        "precision": 0.538,
+        "recall": 0.688,
+        "f1": 0.604,
+        "false_alarm_rate": 0.0276
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 19,
+         "recall": 0.388
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 58,
+         "recall": 0.921
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 60,
+         "recall": 0.811
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 17,
+         "recall": 0.447
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.567,
+       "roc_auc": 0.925,
+       "brier": 0.0255,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 73,
+        "floods_missed": 39,
+        "false_alarms": 66,
+        "precision": 0.525,
+        "recall": 0.652,
+        "f1": 0.582,
+        "false_alarm_rate": 0.0276
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 10,
+         "recall": 0.204
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 63,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 53,
+         "recall": 0.716
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 20,
+         "recall": 0.526
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.31,
+       "roc_auc": 0.848,
+       "brier": 0.0367,
+       "cutoff": 0.21246,
+       "at_cutoff": {
+        "floods_caught": 36,
+        "floods_missed": 76,
+        "false_alarms": 66,
+        "precision": 0.353,
+        "recall": 0.321,
+        "f1": 0.336,
+        "false_alarm_rate": 0.0276
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 7,
+         "recall": 0.143
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 29,
+         "recall": 0.46
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 31,
+         "recall": 0.419
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 5,
+         "recall": 0.132
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.597,
+       "roc_auc": 0.916,
+       "brier": 0.0327,
+       "cutoff": 0.07752,
+       "at_cutoff": {
+        "floods_caught": 69,
+        "floods_missed": 43,
+        "false_alarms": 66,
+        "precision": 0.511,
+        "recall": 0.616,
+        "f1": 0.559,
+        "false_alarm_rate": 0.0276
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 6,
+         "recall": 0.122
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 63,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 50,
+         "recall": 0.676
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 19,
+         "recall": 0.5
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.422,
+       "roc_auc": 0.875,
+       "brier": 0.0344,
+       "cutoff": 0.23077,
+       "at_cutoff": {
+        "floods_caught": 42,
+        "floods_missed": 70,
+        "false_alarms": 67,
+        "precision": 0.385,
+        "recall": 0.375,
+        "f1": 0.38,
+        "false_alarm_rate": 0.028
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 14,
+         "recall": 0.286
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 28,
+         "recall": 0.444
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 34,
+         "recall": 0.459
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 8,
+         "recall": 0.211
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.472,
+       "roc_auc": 0.917,
+       "brier": 0.0312,
+       "cutoff": 0.28012,
+       "at_cutoff": {
+        "floods_caught": 56,
+        "floods_missed": 56,
+        "false_alarms": 66,
+        "precision": 0.459,
+        "recall": 0.5,
+        "f1": 0.479,
+        "false_alarm_rate": 0.0276
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 20,
+         "recall": 0.408
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 36,
+         "recall": 0.571
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 49,
+         "recall": 0.662
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 7,
+         "recall": 0.184
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.805,
+       "roc_auc": 0.984,
+       "brier": 0.0157,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 91,
+        "floods_missed": 21,
+        "false_alarms": 55,
+        "precision": 0.623,
+        "recall": 0.812,
+        "f1": 0.705,
+        "false_alarm_rate": 0.023
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 28,
+         "recall": 0.571
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 63,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 68,
+         "recall": 0.919
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 23,
+         "recall": 0.605
+        }
+       }
+      }
+     }
+    },
+    "test_2023_2024": {
+     "rows": 4666,
+     "floods": 109,
+     "new_since_issue": 74,
+     "visible_at_issue": 35,
+     "models": {
+      "L candidate": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.314,
+       "roc_auc": 0.888,
+       "brier": 0.0193,
+       "cutoff": 0.28398,
+       "at_cutoff": {
+        "floods_caught": 47,
+        "floods_missed": 62,
+        "false_alarms": 84,
+        "precision": 0.359,
+        "recall": 0.431,
+        "f1": 0.392,
+        "false_alarm_rate": 0.0184
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 74,
+         "caught": 13,
+         "recall": 0.176
+        },
+        "visible_at_issue": {
+         "floods": 35,
+         "caught": 34,
+         "recall": 0.971
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 27,
+         "recall": 0.443
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 20,
+         "recall": 0.417
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.334,
+       "roc_auc": 0.832,
+       "brier": 0.0185,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 49,
+        "floods_missed": 60,
+        "false_alarms": 127,
+        "precision": 0.278,
+        "recall": 0.45,
+        "f1": 0.344,
+        "false_alarm_rate": 0.0279
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 74,
+         "caught": 14,
+         "recall": 0.189
+        },
+        "visible_at_issue": {
+         "floods": 35,
+         "caught": 35,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 26,
+         "recall": 0.426
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 23,
+         "recall": 0.479
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.214,
+       "roc_auc": 0.8,
+       "brier": 0.0244,
+       "cutoff": 0.21246,
+       "at_cutoff": {
+        "floods_caught": 46,
+        "floods_missed": 63,
+        "false_alarms": 231,
+        "precision": 0.166,
+        "recall": 0.422,
+        "f1": 0.238,
+        "false_alarm_rate": 0.0507
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 74,
+         "caught": 25,
+         "recall": 0.338
+        },
+        "visible_at_issue": {
+         "floods": 35,
+         "caught": 21,
+         "recall": 0.6
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 27,
+         "recall": 0.443
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 19,
+         "recall": 0.396
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.274,
+       "roc_auc": 0.77,
+       "brier": 0.0205,
+       "cutoff": 0.07752,
+       "at_cutoff": {
+        "floods_caught": 43,
+        "floods_missed": 66,
+        "false_alarms": 106,
+        "precision": 0.289,
+        "recall": 0.394,
+        "f1": 0.333,
+        "false_alarm_rate": 0.0233
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 74,
+         "caught": 8,
+         "recall": 0.108
+        },
+        "visible_at_issue": {
+         "floods": 35,
+         "caught": 35,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 24,
+         "recall": 0.393
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 19,
+         "recall": 0.396
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.171,
+       "roc_auc": 0.843,
+       "brier": 0.0229,
+       "cutoff": 0.23077,
+       "at_cutoff": {
+        "floods_caught": 28,
+        "floods_missed": 81,
+        "false_alarms": 151,
+        "precision": 0.156,
+        "recall": 0.257,
+        "f1": 0.194,
+        "false_alarm_rate": 0.0331
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 74,
+         "caught": 17,
+         "recall": 0.23
+        },
+        "visible_at_issue": {
+         "floods": 35,
+         "caught": 11,
+         "recall": 0.314
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 23,
+         "recall": 0.377
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 5,
+         "recall": 0.104
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.24,
+       "roc_auc": 0.894,
+       "brier": 0.024,
+       "cutoff": 0.28012,
+       "at_cutoff": {
+        "floods_caught": 46,
+        "floods_missed": 63,
+        "false_alarms": 179,
+        "precision": 0.204,
+        "recall": 0.422,
+        "f1": 0.275,
+        "false_alarm_rate": 0.0393
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 74,
+         "caught": 25,
+         "recall": 0.338
+        },
+        "visible_at_issue": {
+         "floods": 35,
+         "caught": 21,
+         "recall": 0.6
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 26,
+         "recall": 0.426
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 20,
+         "recall": 0.417
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.46,
+       "roc_auc": 0.935,
+       "brier": 0.0159,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 68,
+        "floods_missed": 41,
+        "false_alarms": 127,
+        "precision": 0.349,
+        "recall": 0.624,
+        "f1": 0.447,
+        "false_alarm_rate": 0.0279
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 74,
+         "caught": 34,
+         "recall": 0.459
+        },
+        "visible_at_issue": {
+         "floods": 35,
+         "caught": 34,
+         "recall": 0.971
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 39,
+         "recall": 0.639
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 29,
+         "recall": 0.604
+        }
+       }
+      }
+     }
+    },
+    "check_2025": {
+     "rows": 2414,
+     "floods": 83,
+     "new_since_issue": 55,
+     "visible_at_issue": 28,
+     "models": {
+      "L candidate": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.357,
+       "roc_auc": 0.875,
+       "brier": 0.0275,
+       "cutoff": 0.28398,
+       "at_cutoff": {
+        "floods_caught": 27,
+        "floods_missed": 56,
+        "false_alarms": 51,
+        "precision": 0.346,
+        "recall": 0.325,
+        "f1": 0.335,
+        "false_alarm_rate": 0.0219
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 55,
+         "caught": 10,
+         "recall": 0.182
+        },
+        "visible_at_issue": {
+         "floods": 28,
+         "caught": 17,
+         "recall": 0.607
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 16,
+         "recall": 0.457
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 11,
+         "recall": 0.229
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.357,
+       "roc_auc": 0.842,
+       "brier": 0.0268,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 34,
+        "floods_missed": 49,
+        "false_alarms": 88,
+        "precision": 0.279,
+        "recall": 0.41,
+        "f1": 0.332,
+        "false_alarm_rate": 0.0378
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 55,
+         "caught": 8,
+         "recall": 0.145
+        },
+        "visible_at_issue": {
+         "floods": 28,
+         "caught": 26,
+         "recall": 0.929
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 18,
+         "recall": 0.514
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 16,
+         "recall": 0.333
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.101,
+       "roc_auc": 0.791,
+       "brier": 0.0364,
+       "cutoff": 0.21246,
+       "at_cutoff": {
+        "floods_caught": 23,
+        "floods_missed": 60,
+        "false_alarms": 189,
+        "precision": 0.108,
+        "recall": 0.277,
+        "f1": 0.156,
+        "false_alarm_rate": 0.0811
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 55,
+         "caught": 10,
+         "recall": 0.182
+        },
+        "visible_at_issue": {
+         "floods": 28,
+         "caught": 13,
+         "recall": 0.464
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 14,
+         "recall": 0.4
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 9,
+         "recall": 0.188
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.329,
+       "roc_auc": 0.837,
+       "brier": 0.0297,
+       "cutoff": 0.07752,
+       "at_cutoff": {
+        "floods_caught": 37,
+        "floods_missed": 46,
+        "false_alarms": 68,
+        "precision": 0.352,
+        "recall": 0.446,
+        "f1": 0.394,
+        "false_alarm_rate": 0.0292
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 55,
+         "caught": 9,
+         "recall": 0.164
+        },
+        "visible_at_issue": {
+         "floods": 28,
+         "caught": 28,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 17,
+         "recall": 0.486
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 20,
+         "recall": 0.417
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.214,
+       "roc_auc": 0.784,
+       "brier": 0.031,
+       "cutoff": 0.23077,
+       "at_cutoff": {
+        "floods_caught": 24,
+        "floods_missed": 59,
+        "false_alarms": 62,
+        "precision": 0.279,
+        "recall": 0.289,
+        "f1": 0.284,
+        "false_alarm_rate": 0.0266
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 55,
+         "caught": 18,
+         "recall": 0.327
+        },
+        "visible_at_issue": {
+         "floods": 28,
+         "caught": 6,
+         "recall": 0.214
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 14,
+         "recall": 0.4
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 10,
+         "recall": 0.208
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.213,
+       "roc_auc": 0.807,
+       "brier": 0.0314,
+       "cutoff": 0.28012,
+       "at_cutoff": {
+        "floods_caught": 21,
+        "floods_missed": 62,
+        "false_alarms": 62,
+        "precision": 0.253,
+        "recall": 0.253,
+        "f1": 0.253,
+        "false_alarm_rate": 0.0266
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 55,
+         "caught": 11,
+         "recall": 0.2
+        },
+        "visible_at_issue": {
+         "floods": 28,
+         "caught": 10,
+         "recall": 0.357
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 15,
+         "recall": 0.429
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 6,
+         "recall": 0.125
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.569,
+       "roc_auc": 0.939,
+       "brier": 0.0206,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 54,
+        "floods_missed": 29,
+        "false_alarms": 68,
+        "precision": 0.443,
+        "recall": 0.651,
+        "f1": 0.527,
+        "false_alarm_rate": 0.0292
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 55,
+         "caught": 26,
+         "recall": 0.473
+        },
+        "visible_at_issue": {
+         "floods": 28,
+         "caught": 28,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 28,
+         "recall": 0.8
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 26,
+         "recall": 0.542
+        }
+       }
+      }
+     }
+    }
+   },
+   "matched_false_alarm_rate_2022": 0.0276,
+   "cutoffs": {
+    "L candidate": 0.28398,
+    "A production reused": 0.1818,
+    "C rain-only": 0.21246,
+    "D persistence": 0.07752,
+    "E climatology": 0.23077,
+    "L without satellite persistence (ablation)": 0.28012,
+    "A0 same-day reference (not a forecast)": 0.1818
+   },
+   "best_baseline_2022": "D persistence",
+   "bootstrap_L_minus_best_baseline": {
+    "validation_2022": {
+     "mean": 0.039,
+     "ci95": [
+      -0.048,
+      0.142
+     ],
+     "share_b_ahead": 0.789,
+     "resamples": 1000
+    },
+    "test_2023_2024": {
+     "mean": 0.049,
+     "ci95": [
+      -0.039,
+      0.169
+     ],
+     "share_b_ahead": 0.824,
+     "resamples": 1000
+    },
+    "check_2025": {
+     "mean": 0.018,
+     "ci95": [
+      -0.093,
+      0.112
+     ],
+     "share_b_ahead": 0.666,
+     "resamples": 1000
+    }
+   },
+   "calibration": {
+    "L candidate": {
+     "method": "platt",
+     "cv_brier_2022": {
+      "raw": 0.02705,
+      "isotonic": 0.0258,
+      "platt": 0.02546
+     }
+    },
+    "C rain-only": "platt",
+    "ablation": "platt"
+   },
+   "candidate_settings": {
+    "max_depth": 2,
+    "min_child_weight": 20,
+    "rounds": 276
+   },
+   "fit_seconds": 6.52,
+   "leave_one_division_out_2022": {
+    "Barishal": {
+     "floods": 11,
+     "rows": 208,
+     "L candidate": 0.068,
+     "D persistence": 0.092,
+     "E climatology": 0.053
+    },
+    "Chattogram": {
+     "floods": 11,
+     "rows": 300,
+     "L candidate": 0.413,
+     "D persistence": 0.606,
+     "E climatology": 0.037
+    },
+    "Dhaka": {
+     "floods": 16,
+     "rows": 487,
+     "L candidate": 0.536,
+     "D persistence": 0.538,
+     "E climatology": 0.033
+    },
+    "Khulna": {
+     "floods": 0,
+     "note": "fewer than 5 floods: not scored"
+    },
+    "Mymensingh": {
+     "floods": 9,
+     "rows": 156,
+     "L candidate": 0.725,
+     "D persistence": 0.562,
+     "E climatology": 0.058
+    },
+    "Rajshahi": {
+     "floods": 8,
+     "rows": 395,
+     "L candidate": 0.299,
+     "D persistence": 0.095,
+     "E climatology": 0.02
+    },
+    "Rangpur": {
+     "floods": 2,
+     "note": "fewer than 5 floods: not scored"
+    },
+    "Sylhet": {
+     "floods": 55,
+     "rows": 207,
+     "L candidate": 0.753,
+     "D persistence": 0.849,
+     "E climatology": 0.266
+    },
+    "_mean": {
+     "L candidate": 0.466,
+     "D persistence": 0.457,
+     "E climatology": 0.078
+    }
+   },
+   "criteria": {
+    "1_skill": {
+     "pass": false,
+     "best_baseline": "D persistence",
+     "pr_auc_L": 0.634,
+     "pr_auc_best_baseline": 0.597,
+     "difference": 0.037,
+     "bootstrap": {
+      "mean": 0.039,
+      "ci95": [
+       -0.048,
+       0.142
+      ],
+      "share_b_ahead": 0.789,
+      "resamples": 1000
+     }
+    },
+    "2_probability_quality": {
+     "pass": true,
+     "brier_L": 0.0251,
+     "brier_best_baseline": 0.0327
+    },
+    "3_operating_cost": {
+     "pass": false,
+     "false_alarm_rate_2022": 0.0276,
+     "recall_L": 0.688,
+     "recall_A": 0.652
+    },
+    "4_spatial": {
+     "pass": true,
+     "L candidate": 0.466,
+     "D persistence": 0.457,
+     "E climatology": 0.078
+    }
+   },
+   "meets_all_criteria": false,
+   "h2_new_since_issue": {
+    "new_since_issue_floods_2022": 49,
+    "recall_L": 0.388,
+    "recall_A": 0.204,
+    "holds": true
+   }
+  },
+  "7": {
+   "periods": {
+    "validation_2022": {
+     "rows": 2506,
+     "floods": 112,
+     "new_since_issue": 49,
+     "visible_at_issue": 63,
+     "models": {
+      "L candidate": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.62,
+       "roc_auc": 0.936,
+       "brier": 0.0264,
+       "cutoff": 0.28244,
+       "at_cutoff": {
+        "floods_caught": 68,
+        "floods_missed": 44,
+        "false_alarms": 63,
+        "precision": 0.519,
+        "recall": 0.607,
+        "f1": 0.56,
+        "false_alarm_rate": 0.0263
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 12,
+         "recall": 0.245
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 56,
+         "recall": 0.889
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 52,
+         "recall": 0.703
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 16,
+         "recall": 0.421
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.574,
+       "roc_auc": 0.906,
+       "brier": 0.0255,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 70,
+        "floods_missed": 42,
+        "false_alarms": 63,
+        "precision": 0.526,
+        "recall": 0.625,
+        "f1": 0.571,
+        "false_alarm_rate": 0.0263
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 7,
+         "recall": 0.143
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 63,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 52,
+         "recall": 0.703
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 18,
+         "recall": 0.474
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.286,
+       "roc_auc": 0.837,
+       "brier": 0.0355,
+       "cutoff": 0.18881,
+       "at_cutoff": {
+        "floods_caught": 55,
+        "floods_missed": 57,
+        "false_alarms": 157,
+        "precision": 0.259,
+        "recall": 0.491,
+        "f1": 0.34,
+        "false_alarm_rate": 0.0656
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 11,
+         "recall": 0.224
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 44,
+         "recall": 0.698
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 43,
+         "recall": 0.581
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 12,
+         "recall": 0.316
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.604,
+       "roc_auc": 0.91,
+       "brier": 0.0325,
+       "cutoff": 0.07883,
+       "at_cutoff": {
+        "floods_caught": 68,
+        "floods_missed": 44,
+        "false_alarms": 63,
+        "precision": 0.519,
+        "recall": 0.607,
+        "f1": 0.56,
+        "false_alarm_rate": 0.0263
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 5,
+         "recall": 0.102
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 63,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 50,
+         "recall": 0.676
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 18,
+         "recall": 0.474
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.422,
+       "roc_auc": 0.875,
+       "brier": 0.0344,
+       "cutoff": 0.23111,
+       "at_cutoff": {
+        "floods_caught": 40,
+        "floods_missed": 72,
+        "false_alarms": 63,
+        "precision": 0.388,
+        "recall": 0.357,
+        "f1": 0.372,
+        "false_alarm_rate": 0.0263
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 12,
+         "recall": 0.245
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 28,
+         "recall": 0.444
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 33,
+         "recall": 0.446
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 7,
+         "recall": 0.184
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.459,
+       "roc_auc": 0.911,
+       "brier": 0.0302,
+       "cutoff": 0.24272,
+       "at_cutoff": {
+        "floods_caught": 50,
+        "floods_missed": 62,
+        "false_alarms": 74,
+        "precision": 0.403,
+        "recall": 0.446,
+        "f1": 0.424,
+        "false_alarm_rate": 0.0309
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 15,
+         "recall": 0.306
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 35,
+         "recall": 0.556
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 42,
+         "recall": 0.568
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 8,
+         "recall": 0.211
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 2506,
+       "floods": 112,
+       "flood_rate": 0.0447,
+       "pr_auc": 0.805,
+       "roc_auc": 0.984,
+       "brier": 0.0157,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 91,
+        "floods_missed": 21,
+        "false_alarms": 55,
+        "precision": 0.623,
+        "recall": 0.812,
+        "f1": 0.705,
+        "false_alarm_rate": 0.023
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 49,
+         "caught": 28,
+         "recall": 0.571
+        },
+        "visible_at_issue": {
+         "floods": 63,
+         "caught": 63,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 74,
+         "caught": 68,
+         "recall": 0.919
+        },
+        "borderline_flood": {
+         "floods": 38,
+         "caught": 23,
+         "recall": 0.605
+        }
+       }
+      }
+     }
+    },
+    "test_2023_2024": {
+     "rows": 4666,
+     "floods": 109,
+     "new_since_issue": 77,
+     "visible_at_issue": 32,
+     "models": {
+      "L candidate": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.302,
+       "roc_auc": 0.889,
+       "brier": 0.0202,
+       "cutoff": 0.28244,
+       "at_cutoff": {
+        "floods_caught": 43,
+        "floods_missed": 66,
+        "false_alarms": 96,
+        "precision": 0.309,
+        "recall": 0.394,
+        "f1": 0.347,
+        "false_alarm_rate": 0.0211
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 77,
+         "caught": 13,
+         "recall": 0.169
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 30,
+         "recall": 0.938
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 27,
+         "recall": 0.443
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 16,
+         "recall": 0.333
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.274,
+       "roc_auc": 0.849,
+       "brier": 0.0202,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 46,
+        "floods_missed": 63,
+        "false_alarms": 136,
+        "precision": 0.253,
+        "recall": 0.422,
+        "f1": 0.316,
+        "false_alarm_rate": 0.0298
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 77,
+         "caught": 14,
+         "recall": 0.182
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 32,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 24,
+         "recall": 0.393
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 22,
+         "recall": 0.458
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.153,
+       "roc_auc": 0.799,
+       "brier": 0.0242,
+       "cutoff": 0.18881,
+       "at_cutoff": {
+        "floods_caught": 59,
+        "floods_missed": 50,
+        "false_alarms": 623,
+        "precision": 0.087,
+        "recall": 0.541,
+        "f1": 0.149,
+        "false_alarm_rate": 0.1367
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 77,
+         "caught": 31,
+         "recall": 0.403
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 28,
+         "recall": 0.875
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 34,
+         "recall": 0.557
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 25,
+         "recall": 0.521
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.257,
+       "roc_auc": 0.753,
+       "brier": 0.0207,
+       "cutoff": 0.07883,
+       "at_cutoff": {
+        "floods_caught": 40,
+        "floods_missed": 69,
+        "false_alarms": 110,
+        "precision": 0.267,
+        "recall": 0.367,
+        "f1": 0.309,
+        "false_alarm_rate": 0.0241
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 77,
+         "caught": 8,
+         "recall": 0.104
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 32,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 22,
+         "recall": 0.361
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 18,
+         "recall": 0.375
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.171,
+       "roc_auc": 0.843,
+       "brier": 0.0229,
+       "cutoff": 0.23111,
+       "at_cutoff": {
+        "floods_caught": 27,
+        "floods_missed": 82,
+        "false_alarms": 142,
+        "precision": 0.16,
+        "recall": 0.248,
+        "f1": 0.194,
+        "false_alarm_rate": 0.0312
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 77,
+         "caught": 16,
+         "recall": 0.208
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 11,
+         "recall": 0.344
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 23,
+         "recall": 0.377
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 4,
+         "recall": 0.083
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.214,
+       "roc_auc": 0.887,
+       "brier": 0.024,
+       "cutoff": 0.24272,
+       "at_cutoff": {
+        "floods_caught": 49,
+        "floods_missed": 60,
+        "false_alarms": 190,
+        "precision": 0.205,
+        "recall": 0.45,
+        "f1": 0.282,
+        "false_alarm_rate": 0.0417
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 77,
+         "caught": 30,
+         "recall": 0.39
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 19,
+         "recall": 0.594
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 28,
+         "recall": 0.459
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 21,
+         "recall": 0.438
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 4666,
+       "floods": 109,
+       "flood_rate": 0.0234,
+       "pr_auc": 0.46,
+       "roc_auc": 0.935,
+       "brier": 0.0159,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 68,
+        "floods_missed": 41,
+        "false_alarms": 127,
+        "precision": 0.349,
+        "recall": 0.624,
+        "f1": 0.447,
+        "false_alarm_rate": 0.0279
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 77,
+         "caught": 36,
+         "recall": 0.468
+        },
+        "visible_at_issue": {
+         "floods": 32,
+         "caught": 32,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 61,
+         "caught": 39,
+         "recall": 0.639
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 29,
+         "recall": 0.604
+        }
+       }
+      }
+     }
+    },
+    "check_2025": {
+     "rows": 2414,
+     "floods": 83,
+     "new_since_issue": 56,
+     "visible_at_issue": 27,
+     "models": {
+      "L candidate": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.362,
+       "roc_auc": 0.862,
+       "brier": 0.0279,
+       "cutoff": 0.28244,
+       "at_cutoff": {
+        "floods_caught": 29,
+        "floods_missed": 54,
+        "false_alarms": 52,
+        "precision": 0.358,
+        "recall": 0.349,
+        "f1": 0.354,
+        "false_alarm_rate": 0.0223
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 56,
+         "caught": 9,
+         "recall": 0.161
+        },
+        "visible_at_issue": {
+         "floods": 27,
+         "caught": 20,
+         "recall": 0.741
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 16,
+         "recall": 0.457
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 13,
+         "recall": 0.271
+        }
+       }
+      },
+      "A production reused": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.307,
+       "roc_auc": 0.8,
+       "brier": 0.0279,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 31,
+        "floods_missed": 52,
+        "false_alarms": 81,
+        "precision": 0.277,
+        "recall": 0.373,
+        "f1": 0.318,
+        "false_alarm_rate": 0.0347
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 56,
+         "caught": 5,
+         "recall": 0.089
+        },
+        "visible_at_issue": {
+         "floods": 27,
+         "caught": 26,
+         "recall": 0.963
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 15,
+         "recall": 0.429
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 16,
+         "recall": 0.333
+        }
+       }
+      },
+      "C rain-only": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.089,
+       "roc_auc": 0.79,
+       "brier": 0.0363,
+       "cutoff": 0.18881,
+       "at_cutoff": {
+        "floods_caught": 39,
+        "floods_missed": 44,
+        "false_alarms": 337,
+        "precision": 0.104,
+        "recall": 0.47,
+        "f1": 0.17,
+        "false_alarm_rate": 0.1446
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 56,
+         "caught": 20,
+         "recall": 0.357
+        },
+        "visible_at_issue": {
+         "floods": 27,
+         "caught": 19,
+         "recall": 0.704
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 15,
+         "recall": 0.429
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 24,
+         "recall": 0.5
+        }
+       }
+      },
+      "D persistence": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.288,
+       "roc_auc": 0.806,
+       "brier": 0.0301,
+       "cutoff": 0.07883,
+       "at_cutoff": {
+        "floods_caught": 36,
+        "floods_missed": 47,
+        "false_alarms": 73,
+        "precision": 0.33,
+        "recall": 0.434,
+        "f1": 0.375,
+        "false_alarm_rate": 0.0313
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 56,
+         "caught": 9,
+         "recall": 0.161
+        },
+        "visible_at_issue": {
+         "floods": 27,
+         "caught": 27,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 16,
+         "recall": 0.457
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 20,
+         "recall": 0.417
+        }
+       }
+      },
+      "E climatology": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.214,
+       "roc_auc": 0.784,
+       "brier": 0.031,
+       "cutoff": 0.23111,
+       "at_cutoff": {
+        "floods_caught": 22,
+        "floods_missed": 61,
+        "false_alarms": 60,
+        "precision": 0.268,
+        "recall": 0.265,
+        "f1": 0.267,
+        "false_alarm_rate": 0.0257
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 56,
+         "caught": 16,
+         "recall": 0.286
+        },
+        "visible_at_issue": {
+         "floods": 27,
+         "caught": 6,
+         "recall": 0.222
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 13,
+         "recall": 0.371
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 9,
+         "recall": 0.188
+        }
+       }
+      },
+      "L without satellite persistence (ablation)": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.156,
+       "roc_auc": 0.784,
+       "brier": 0.0321,
+       "cutoff": 0.24272,
+       "at_cutoff": {
+        "floods_caught": 17,
+        "floods_missed": 66,
+        "false_alarms": 54,
+        "precision": 0.239,
+        "recall": 0.205,
+        "f1": 0.221,
+        "false_alarm_rate": 0.0232
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 56,
+         "caught": 10,
+         "recall": 0.179
+        },
+        "visible_at_issue": {
+         "floods": 27,
+         "caught": 7,
+         "recall": 0.259
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 12,
+         "recall": 0.343
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 5,
+         "recall": 0.104
+        }
+       }
+      },
+      "A0 same-day reference (not a forecast)": {
+       "rows": 2414,
+       "floods": 83,
+       "flood_rate": 0.0344,
+       "pr_auc": 0.569,
+       "roc_auc": 0.939,
+       "brier": 0.0206,
+       "cutoff": 0.1818,
+       "at_cutoff": {
+        "floods_caught": 54,
+        "floods_missed": 29,
+        "false_alarms": 68,
+        "precision": 0.443,
+        "recall": 0.651,
+        "f1": 0.527,
+        "false_alarm_rate": 0.0292
+       },
+       "subsets": {
+        "new_since_issue": {
+         "floods": 56,
+         "caught": 27,
+         "recall": 0.482
+        },
+        "visible_at_issue": {
+         "floods": 27,
+         "caught": 27,
+         "recall": 1.0
+        },
+        "clear_flood": {
+         "floods": 35,
+         "caught": 28,
+         "recall": 0.8
+        },
+        "borderline_flood": {
+         "floods": 48,
+         "caught": 26,
+         "recall": 0.542
+        }
+       }
+      }
+     }
+    }
+   },
+   "matched_false_alarm_rate_2022": 0.0263,
+   "cutoffs": {
+    "L candidate": 0.28244,
+    "A production reused": 0.1818,
+    "C rain-only": 0.18881,
+    "D persistence": 0.07883,
+    "E climatology": 0.23111,
+    "L without satellite persistence (ablation)": 0.24272,
+    "A0 same-day reference (not a forecast)": 0.1818
+   },
+   "best_baseline_2022": "D persistence",
+   "bootstrap_L_minus_best_baseline": {
+    "validation_2022": {
+     "mean": 0.018,
+     "ci95": [
+      -0.075,
+      0.118
+     ],
+     "share_b_ahead": 0.628,
+     "resamples": 1000
+    },
+    "test_2023_2024": {
+     "mean": 0.05,
+     "ci95": [
+      -0.049,
+      0.162
+     ],
+     "share_b_ahead": 0.816,
+     "resamples": 1000
+    },
+    "check_2025": {
+     "mean": 0.061,
+     "ci95": [
+      -0.046,
+      0.153
+     ],
+     "share_b_ahead": 0.882,
+     "resamples": 1000
+    }
+   },
+   "calibration": {
+    "L candidate": {
+     "method": "platt",
+     "cv_brier_2022": {
+      "raw": 0.02848,
+      "isotonic": 0.02737,
+      "platt": 0.0268
+     }
+    },
+    "C rain-only": "isotonic",
+    "ablation": "isotonic"
+   },
+   "candidate_settings": {
+    "max_depth": 3,
+    "min_child_weight": 20,
+    "rounds": 121
+   },
+   "fit_seconds": 4.39,
+   "leave_one_division_out_2022": {
+    "Barishal": {
+     "floods": 11,
+     "rows": 208,
+     "L candidate": 0.08,
+     "D persistence": 0.092,
+     "E climatology": 0.053
+    },
+    "Chattogram": {
+     "floods": 11,
+     "rows": 300,
+     "L candidate": 0.348,
+     "D persistence": 0.586,
+     "E climatology": 0.037
+    },
+    "Dhaka": {
+     "floods": 16,
+     "rows": 487,
+     "L candidate": 0.412,
+     "D persistence": 0.527,
+     "E climatology": 0.033
+    },
+    "Khulna": {
+     "floods": 0,
+     "note": "fewer than 5 floods: not scored"
+    },
+    "Mymensingh": {
+     "floods": 9,
+     "rows": 156,
+     "L candidate": 0.689,
+     "D persistence": 0.562,
+     "E climatology": 0.058
+    },
+    "Rajshahi": {
+     "floods": 8,
+     "rows": 395,
+     "L candidate": 0.065,
+     "D persistence": 0.061,
+     "E climatology": 0.02
+    },
+    "Rangpur": {
+     "floods": 2,
+     "note": "fewer than 5 floods: not scored"
+    },
+    "Sylhet": {
+     "floods": 55,
+     "rows": 207,
+     "L candidate": 0.764,
+     "D persistence": 0.872,
+     "E climatology": 0.266
+    },
+    "_mean": {
+     "L candidate": 0.393,
+     "D persistence": 0.45,
+     "E climatology": 0.078
+    }
+   },
+   "criteria": {
+    "1_skill": {
+     "pass": false,
+     "best_baseline": "D persistence",
+     "pr_auc_L": 0.62,
+     "pr_auc_best_baseline": 0.604,
+     "difference": 0.016,
+     "bootstrap": {
+      "mean": 0.018,
+      "ci95": [
+       -0.075,
+       0.118
+      ],
+      "share_b_ahead": 0.628,
+      "resamples": 1000
+     }
+    },
+    "2_probability_quality": {
+     "pass": true,
+     "brier_L": 0.0264,
+     "brier_best_baseline": 0.0325
+    },
+    "3_operating_cost": {
+     "pass": false,
+     "false_alarm_rate_2022": 0.0263,
+     "recall_L": 0.607,
+     "recall_A": 0.625
+    },
+    "4_spatial": {
+     "pass": false,
+     "L candidate": 0.393,
+     "D persistence": 0.45,
+     "E climatology": 0.078
+    }
+   },
+   "meets_all_criteria": false,
+   "h2_new_since_issue": {
+    "new_since_issue_floods_2022": 49,
+    "recall_L": 0.245,
+    "recall_A": 0.143,
+    "holds": true
+   }
+  }
+ },
+ "seed_reproducibility_lead_3": {
+  "by_seed": {
+   "7": {
+    "validation_2022": 0.651,
+    "test_2023_2024": 0.278,
+    "check_2025": 0.299
+   },
+   "11": {
+    "validation_2022": 0.631,
+    "test_2023_2024": 0.276,
+    "check_2025": 0.301
+   },
+   "23": {
+    "validation_2022": 0.644,
+    "test_2023_2024": 0.262,
+    "check_2025": 0.316
+   },
+   "42": {
+    "validation_2022": 0.625,
+    "test_2023_2024": 0.28,
+    "check_2025": 0.31
+   },
+   "99": {
+    "validation_2022": 0.644,
+    "test_2023_2024": 0.266,
+    "check_2025": 0.277
+   }
+  },
+  "validation_2022_mean_sd": [
+   0.639,
+   0.01
+  ],
+  "test_2023_2024_mean_sd": [
+   0.272,
+   0.007
+  ],
+  "check_2025_mean_sd": [
+   0.301,
+   0.013
+  ]
+ },
+ "qualifies_for_shadow_run_proposal": false,
+ "compute": {
+  "xgboost": "3.4.1",
+  "cuda_in_build": false,
+  "total_seconds": 149.5,
+  "peak_memory_mb": 410.7
+ },
+ "decision": "The lead-3 candidate does not meet the predeclared 2022 criteria. Production is unchanged."
+}

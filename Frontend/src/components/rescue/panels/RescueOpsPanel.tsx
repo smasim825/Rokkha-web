@@ -11,6 +11,7 @@
 // app appear without a refresh. Route safety is always "unverified": Rokkha
 // has no live road-closure feed, so a route is never called safe.
 
+import RequestAnswers from "../RequestAnswers";
 import { priorityWhy, waitText } from "@/lib/priorityWhy";
 import { realScope } from "@/lib/opsCounts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -206,6 +207,7 @@ function GroupHeader({ p, area, bn, tr, onClose }: { p: OpsPerson; area: string 
             {p.vulnerable.length > 0 && ` · ${p.vulnerable.map((v) => word(VULNERABLE_TEXT, v, bn)).join(", ")}`}
           </p>
           {p.note && <p className="mt-0.5 text-xs italic text-rk-muted">“{p.note}”</p>}
+          <div className="mt-1.5 empty:hidden"><RequestAnswers request={p} bn={bn} /></div>
           {(waitText(p.waiting_min, bn) || priorityWhy(p.priority_why, bn).length > 0) && (
             <div className="mt-1.5 rounded-lg bg-rk-page px-2 py-1.5 text-xs text-rk-ink" data-testid="priority-why">
               <p className="font-bold text-rk-forest">{tr("Why this priority", "কেন এই অগ্রাধিকার")}: {bn ? pr.bn : pr.en}</p>

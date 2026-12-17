@@ -1,0 +1,33 @@
+{
+  "milestone": "M03 - forecasting without satellite persistence",
+  "declared_at_utc": "2026-12-15T23:50:00Z",
+  "declared_before_any_m03_training": true,
+  "production_model": {"model_version": "xgb-2026-11-11-60d30b1a", "sha256_prefix": "dc6e76c9db88e0dd", "thresholds": {"watch": 0.1818, "alert": 0.375}, "changed_by_m03": false},
+  "selection_history_disclosure": [
+    "Before M03, experiments.json already reported a no-satellite XGBoost ('E'): PR-AUC 0.515 (2022), 0.249 (2023-24), 0.245 (2025), against production 0.805 / 0.46 / 0.569. These criteria are written knowing that a plain no-satellite model trails production by about 0.29 PR-AUC on 2022.",
+    "2023-24 and 2025 results of production, persistence, river-link variants and the missed-flood analysis have been seen. They are reported, never used to choose anything in M03.",
+    "The production model's hyperparameters, early stopping and isotonic calibration were all chosen on 2022, so its 2022 scores are optimistic. The final candidate is fitted with the same recipe so the 2022 comparison is symmetric."
+  ],
+  "splits": {"fit": "2016-2021", "inner_selection_of_features_and_hyperparameters": "fit 2016-2019, judge on 2020-2021 (145 floods); 2022 is not looked at while choosing", "final_fit": "2016-2021 with the production recipe (grid of depth x min_child_weight, early stopping on 2022)", "calibration": "isotonic on 2022 only", "test": "2023-2024 (reported only)", "check": "2025 (reported only)"},
+  "excluded_features": ["last_flooded_share", "days_since_last_observation", "max_flooded_share_14d"],
+  "feature_rule": "No input may carry flood state observed by satellite or any other flood observation dated within the time range of the labels (2016 onward). Static hazard maps (JRC modelled) and permanent water (JRC, not flood) are allowed and named. UNOSAT event history (data/flood) is NOT used because its events overlap the label years.",
+  "comparison_rows": "Identical rows: every labelled pass row in the table for the period; all models score every row (XGBoost handles missing inputs). Row counts are reported.",
+  "baselines": ["A production model as delivered", "B candidate (no satellite persistence)", "C rain-only XGBoost (rain windows + month)", "D persistence (last labelled flooded share, 0 when none)", "E climatology (district x month flood rate from 2016-2021)"],
+  "primary_metric": "PR-AUC on 2022, calibrated probabilities, identical rows",
+  "promotion_criteria_all_required": {
+    "1_skill": "PR-AUC(B) - PR-AUC(A) >= +0.02 on 2022 AND the 95% district-block bootstrap interval of the difference (1000 resamples, seed 11) lies above 0",
+    "2_probability_quality": "Brier(B) <= Brier(A) + 0.002 on 2022",
+    "3_operating_cost": "At each model's own Watch cut-off chosen on 2022 by the production rule (highest cut-off catching >= 80% of 2022 floods), false alarms(B) <= 1.10 x false alarms(A) on 2022",
+    "4_spatial": "Leave-one-division-out on 2022 (fit 2016-2021 without the division, score that division in 2022, divisions with >= 5 floods in 2022): mean PR-AUC(B) >= mean PR-AUC(A recipe) - 0.02"
+  },
+  "secondary_research_question_not_a_promotion_criterion": "H2: on 2022 onset floods, B's recall at its own 2022 Watch cut-off is at least 0.10 higher than A's. If true, B is a candidate COMPLEMENTARY onset signal for a separate, later milestone, never a silent replacement.",
+  "label_subsets_declared_before_results": {
+    "clear_flood": "label 1 and flooded_share >= 0.15 (observed_share >= 0.40 holds for every labelled pass, since labels need >= 0.50)",
+    "borderline_flood": "label 1 and 0.10 <= flooded_share < 0.15",
+    "near_miss_non_flood": "label 0 and 0.05 <= flooded_share < 0.10",
+    "onset_flood": "label 1, and the district's previous LABELLED pass (observed_share >= 0.50) in the 30 days before was not flooded",
+    "continuing_flood": "label 1, and the previous labelled pass in the 30 days before was flooded",
+    "first_seen_flood": "label 1 with no labelled pass in the 30 days before (onset cannot be decided)"
+  },
+  "decision_if_no_candidate_qualifies": "Keep production unchanged and report."
+}

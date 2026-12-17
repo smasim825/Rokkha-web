@@ -54,9 +54,13 @@ export function RescueConsole({ user, lang, onEntered }: Props) {
   const waiting = user?.role === "rescuer" && (user.status === "pending" || !user.team);
   const allowed = !waiting && (user?.role === "rescuer" || user?.role === "admin");
 
+  // The page's one h1, whatever state the console is in (the visible panel titles below are h2).
+  const pageTitle = <h1 className="sr-only">{tr("Rescue panel", "উদ্ধার প্যানেল")}</h1>;
+
   if (!allowed) {
     return (
       <div className="mx-auto max-w-lg space-y-4 py-6">
+        {pageTitle}
         {waiting ? (
           <p role="status" className="rounded-xl bg-[#fff1d6] px-4 py-3 text-sm font-semibold text-[#8a5a00]">
             {tr(
@@ -90,8 +94,9 @@ export function RescueConsole({ user, lang, onEntered }: Props) {
   return (
     <OpsStateProvider mode={opsMode} localPreview={localPreview}>
       <div>
+        {pageTitle}
         {shown === "command" ? (
-          <div className="h-[calc(100dvh-125px)] min-h-[640px] lg:h-[calc(100dvh-110px)] lg:min-h-[680px]">
+          <div className="h-[calc(100dvh-125px)] min-h-[640px] lg:h-[calc(100dvh-150px)] lg:min-h-[720px]">
             <CommandCentre bn={bn} />
           </div>
         ) : shown === "live" ? (

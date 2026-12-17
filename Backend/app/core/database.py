@@ -102,6 +102,12 @@ class Database:
             partialFilterExpression={"reference": {"$type": "string"}},
         )
         await sos.create_index([("team.id", ASCENDING)], name="team_id")
+        # One active request per primary team (M07.6 F-08): set while a team holds a request, removed when it
+        # is released, completed or cancelled. Partial, so the many requests without it never collide.
+        await sos.create_index(
+            [("active_team_id", ASCENDING)], name="active_team_unique", unique=True,
+            partialFilterExpression={"active_team_id": {"$type": "string"}},
+        )
         # The newest change: part of the shared change version (GET /sos, /ops/state).
         await sos.create_index([("updated_at", DESCENDING)], name="updated_at")
         await cls.db["rescue_teams"].create_index(

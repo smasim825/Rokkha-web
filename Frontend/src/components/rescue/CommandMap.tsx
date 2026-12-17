@@ -28,6 +28,7 @@ import { BANGLADESH_BBOX, loadDistricts, loadDivisions, loadIndex, loadUpazilas,
 import { POLL_MS, useOpsState, type OpsMode } from "./useOpsState";
 import { useHazards } from "./useHazards";
 import { CommandMapLegend } from "./CommandMapLegend";
+import { placeText } from "./panels/ccShared";
 import {
   AREA_FILL_PAINT, AREA_LINE_PAINT, DASH_STEPS, EMPTY_FC, SATELLITE_SOURCE, STATE_COLOR, STATE_TEXT, TEAM_FALLBACK_COLOR,
   areaFeatures, areaTip, clusterBubble, districtOf, ensureStyles, geometryBounds, initials, loadVectorBaseStyle,
@@ -50,6 +51,11 @@ export interface CommandMapHandle {
   focusDistrict(pcode: string | null): void;
 }
 
+export interface PlanOverlay {
+  point: { lng: number; lat: number };
+  teams: { name: string; color: string; label: string; position: { lng: number; lat: number }; route: [number, number][] | null; alternative: [number, number][] | null }[];
+}
+
 interface Props {
   mode: OpsMode;
   selected: Selection | null;
@@ -67,6 +73,8 @@ interface Props {
   demoOnly?: boolean;
   /** A route being considered (the send card): drawn with its safe / risky / blocked stretches. */
   preview?: [number, number][] | null;
+  /** A rescue plan being compared (not yet dispatched): its teams and proposed routes. */
+  plan?: PlanOverlay | null;
   /** The district or team to light up (set by the map's own hover and by the side lists). */
   hot?: Hover | null;
   /** Told when the mouse moves onto or off a district or team on the map. */
@@ -166,7 +174,7 @@ const FOCUS_PADDING = { top: 120, bottom: 130, left: 70, right: 80 };
 const pad = (clean: boolean | undefined, overlay: { top: number; bottom: number; left: number; right: number }) => (clean ? CLEAN_PAD : overlay);
 
 export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMap(
-  { mode, selected, onSelect, onPickPoint, bn, onFocusChange, externalFocusBar, controlsTop = 12, demoOnly = false, preview, hot, onHover, teamIds, clean, missionView = false },
+  { mode, selected, onSelect, onPickPoint, bn, onFocusChange, externalFocusBar, controlsTop = 12, demoOnly = false, preview, plan, hot, onHover, teamIds, clean, missionView = false },
   ref
 ) {
   const { state } = useOpsState();
@@ -500,6 +508,12 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         map.addSource("preview", { type: "geojson", data: EMPTY_FC });
         map.addLayer({ id: "preview-casing", type: "line", source: "preview", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 10, "line-opacity": 0.95 } });
         map.addLayer({ id: "preview-line", type: "line", source: "preview", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": 5.5 } });
+        // A proposed plan: road routes dashed in the team's colour, other roads grey, a thin dotted line where there is no road route.
+        map.addSource("plan", { type: "geojson", data: EMPTY_FC });
+        map.addLayer({ id: "plan-alt", type: "line", source: "plan", filter: ["==", ["get", "kind"], "alt"], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#6F7F73", "line-width": 3.5, "line-opacity": 0.6 } });
+        map.addLayer({ id: "plan-casing", type: "line", source: "plan", filter: ["==", ["get", "kind"], "road"], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 9, "line-opacity": 0.9 } });
+        map.addLayer({ id: "plan-road", type: "line", source: "plan", filter: ["==", ["get", "kind"], "road"], layout: { "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": 5, "line-dasharray": [1.6, 1] } });
+        map.addLayer({ id: "plan-straight", type: "line", source: "plan", filter: ["==", ["get", "kind"], "straight"], layout: { "line-cap": "round" }, paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-dasharray": [0.2, 2.2] } });
         map.addSource("routes", { type: "geojson", data: EMPTY_FC });
         map.addLayer({ id: "route-casing", type: "line", source: "routes", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": ["case", ["get", "sel"], 9, 6], "line-opacity": 0.85 } });
         map.addLayer({ id: "route-dash", type: "line", source: "routes", layout: { "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": ["case", ["get", "sel"], 5, 3.2], "line-dasharray": DASH_STEPS[0] } });
@@ -634,7 +648,8 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
         if (waiting > 0) {
           const w = document.createElement("div");
           w.style.cssText = "margin-top:2px;color:#b91c1c;font-weight:700";
-          w.textContent = b ? `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় সাহায্য দরকার` : `${waiting} ${waiting === 1 ? "person" : "people"} waiting · ${red} area${red === 1 ? "" : "s"} need help`;
+          w.textContent = (b ? `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় সাহায্য দরকার` : `${waiting} ${waiting === 1 ? "person" : "people"} waiting · ${red} area${red === 1 ? "" : "s"} need help`)
+            + (live.current.demoOnly ? (b ? " (সিমুলেটেড ডেমো)" : " (simulated demo)") : "");
           box.append(w);
         }
         const hint = document.createElement("div");
@@ -1068,7 +1083,9 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
     box.append(row1, row2, row3);
 
     const extraParts: string[] = [];
-    if (p.place) extraParts.push(p.place);
+    // "place" is an object (village, area, landmark...) for a real request: written out, never printed as an object.
+    const placeLine = placeText(p);
+    if (placeLine) extraParts.push(placeLine);
     if (p.vulnerable.length) {
       extraParts.push(p.vulnerable.map((v) => (VULNERABLE_TEXT[v] ? (bn ? VULNERABLE_TEXT[v].bn : VULNERABLE_TEXT[v].en) : v)).join(", "));
     }
@@ -1112,7 +1129,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
       routeLabelMarkers.current.forEach((m) => m.remove());
       routeLabelMarkers.current = [];
     };
-    if (!ready || !map || mode === "public" || selected?.kind !== "person" || preview) return clear();
+    if (!ready || !map || mode === "public" || selected?.kind !== "person" || preview || plan) return clear();
     const p = people.find((x) => x.id === selected.id);
     if (!p) return clear();
     setRouteUnavailable(false);
@@ -1220,7 +1237,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
       clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, mode, selected?.kind, selected?.id, targetShelterId, !!preview, zonesKey, bn, missionView, sheltersVersion]);
+  }, [ready, mode, selected?.kind, selected?.id, targetShelterId, !!preview, !!plan, zonesKey, bn, missionView, sheltersVersion]);
 
   // ---------- draw the 3 OSRM route layers (Red / Blue / Grey dashed) + floating route labels ----------
   useEffect(() => {
@@ -1509,6 +1526,38 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
     map.fitBounds(b, { padding: pad(clean, { top: 120, bottom: 220, left: 420, right: 90 }), maxZoom: 13.5, duration: 900 });
   }, [ready, preview, zones, clean]);
 
+  // ---------- a proposed rescue plan ----------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const src = map.getSource("plan") as maplibregl.GeoJSONSource | undefined;
+    if (!plan) return void src?.setData(EMPTY_FC);
+    const features: GeoJSON.Feature[] = [];
+    const markers: maplibregl.Marker[] = [];
+    const b = new maplibregl.LngLatBounds();
+    const end: [number, number] = [plan.point.lng, plan.point.lat];
+    b.extend(end);
+    const line = (kind: string, color: string, coordinates: [number, number][]) => {
+      features.push({ type: "Feature", properties: { kind, color }, geometry: { type: "LineString", coordinates } });
+      coordinates.forEach((c) => b.extend(c));
+    };
+    for (const t of plan.teams) {
+      const color = t.color || "#247A5B";
+      if (t.alternative) line("alt", color, t.alternative);
+      if (t.route) line("road", color, t.route);
+      else line("straight", color, [[t.position.lng, t.position.lat], end]);
+      const el = document.createElement("div");
+      el.dataset.testid = "plan-marker";
+      el.style.cssText = "pointer-events:none;max-width:210px;border-radius:999px;background:#fff;padding:4px 10px;font-size:11.5px;font-weight:700;color:#173B2D;box-shadow:0 1px 4px rgba(0,0,0,.18);border:2px dashed";
+      el.style.borderColor = color;
+      el.textContent = t.label;
+      markers.push(new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -20] }).setLngLat([t.position.lng, t.position.lat]).addTo(map));
+    }
+    src?.setData({ type: "FeatureCollection", features });
+    if (plan.teams.length) map.fitBounds(b, { padding: pad(clean, { top: 140, bottom: 220, left: 420, right: 120 }), maxZoom: 12.5, duration: 900 });
+    return () => markers.forEach((m) => m.remove());
+  }, [ready, plan, clean]);
+
   // ---------- fly and fit ----------
   const fitAll = useCallback(() => {
     const map = mapRef.current;
@@ -1728,7 +1777,7 @@ export const CommandMap = forwardRef<CommandMapHandle, Props>(function CommandMa
             </label>
             {!missionView && (
               <label className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50">
-                <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" />{t2("Modelled flood areas", "মডেলের বন্যা-এলাকা")}</span>
+                <span className="inline-flex items-center gap-1"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" />{t2("Simulated flood areas", "সিমুলেটেড বন্যা-এলাকা")}</span>
                 <input type="checkbox" checked={showSafety} onChange={(e) => setShowSafety(e.target.checked)} className="h-3.5 w-3.5 accent-[#165B43]" />
               </label>
             )}
@@ -1856,7 +1905,7 @@ function MapButton({ label, onClick, children, pressed, divider, missionView, ac
 }
 
 /** Where the map is: "Bangladesh" with a hint, or "Bangladesh › Sylhet › Sunamganj" with the counts and a way back. */
-export function FocusBar({ focus, bn, waiting, red, onExit }: { focus: MapFocus | null; bn: boolean; waiting: number; red: number; onExit: () => void }) {
+export function FocusBar({ focus, bn, waiting, red, onExit, demo = false }: { focus: MapFocus | null; bn: boolean; waiting: number; red: number; onExit: () => void; demo?: boolean }) {
   const t2 = (en: string, bnText: string) => (bn ? bnText : en);
   if (!focus) {
     return (
@@ -1877,6 +1926,7 @@ export function FocusBar({ focus, bn, waiting, red, onExit }: { focus: MapFocus 
       {waiting > 0 && (
         <span className="ml-1 hidden rounded-full px-2 py-0.5 text-[11px] font-bold sm:inline" style={{ background: STATE_COLOR.red }}>
           {t2(`${waiting} ${waiting === 1 ? "person" : "people"} waiting · ${red} ${red === 1 ? "area needs" : "areas need"} help`, `${toBnNum(String(waiting))} জন অপেক্ষায় · ${toBnNum(String(red))}টি এলাকায় ${STATE_TEXT.red.bn}`)}
+          {demo && t2(" (simulated demo)", " (সিমুলেটেড ডেমো)")}
         </span>
       )}
       <button type="button" onClick={onExit} className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 font-bold hover:bg-white/25" aria-label={t2("Back to all of Bangladesh", "পুরো বাংলাদেশে ফিরুন")}>

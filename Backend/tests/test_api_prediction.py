@@ -437,3 +437,48 @@ def test_alert_message_never_claims_certainty():
     prediction["probability"] = 0.6
     assert "unusual flooding in the district at 60%." in _message("alert", prediction, 0)
     assert "not an official warning" in _message("alert", prediction, 0)
+
+
+# ==========================================
+# ALERT LIFECYCLE ON STORED PREDICTIONS (what the Alerts page reads)
+# ==========================================
+
+def test_alert_carries_lifecycle_day_facts_and_provenance(client, wet_and_dry):
+
+    predict(client)
+    body = alerts(client).json()
+
+    alert = body["alerts"][0]
+    assert alert["official"] is False and alert["source"].startswith("Rokkha flood model")
+    # 2022-06-18 is in the tested season but long over, so it is not a current alert.
+    assert alert["lifecycle"]["status"] == "expired" and alert["lifecycle"]["publishable"] is False
+    assert alert["lifecycle"]["reasons"] == ["expired"]
+    assert body["publishable_count"] == 0 and body["validated_months"] == [4, 5, 6, 7, 8, 9, 10, 11]
+    assert body["day"]["in_tested_season"] is True and body["day"]["expired"] is True
+    assert body["issued_at"] and body["data_through"] == "2022-06-17"
+
+
+def test_no_alerts_is_different_from_no_predictions(client, wet_and_dry):
+
+    assert alerts(client).status_code == 404                       # nothing stored: "no forecast", never "no risk"
+    history = client.get(f"{ALERTS}/history", params={"target_date": "2022-06-18"}).json()
+    assert history["predictions_stored"] is False and history["events"] == []
+
+    predict(client)
+    quiet = alerts(client, min_level="alert")
+    assert quiet.status_code == 200
+    assert client.get(ALERTS, params={"target_date": "not-a-date"}).status_code == 422
+
+
+def test_reissuing_the_same_day_adds_no_history_and_reading_never_does(client, wet_and_dry):
+
+    predict(client)
+    first = client.get(f"{ALERTS}/history", params={"target_date": "2022-06-18"}).json()
+    assert first["predictions_stored"] is True
+    assert [e["change"] for e in first["events"]] == ["created"]
+
+    predict(client)
+    for _ in range(3):
+        alerts(client)
+        again = client.get(f"{ALERTS}/history", params={"target_date": "2022-06-18"}).json()
+    assert again["count"] == 1 and again["events"] == first["events"]

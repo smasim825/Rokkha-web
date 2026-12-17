@@ -20,7 +20,7 @@ const loadSatelliteSample = async (): Promise<any> => (await import("../data/sat
 const loadHydroSample = async (): Promise<any> => (await import("../data/hydro_sample.json")).default;
 import { markLive, markSample } from "./dataSource";
 
-import { API_BASE } from "./common/client";
+import { API_BASE, timedFetch } from "./common/client";
 
 const SUPPORTED_PCODES = new Set<string>((modelMeta as any).supported_pcodes || []);
 
@@ -29,7 +29,7 @@ const SUPPORTED_PCODES = new Set<string>((modelMeta as any).supported_pcodes || 
  */
 export async function checkBackendHealth(): Promise<boolean> {
   try {
-    const res = await fetch(`${API_BASE}/health`, { method: "GET" });
+    const res = await timedFetch(`${API_BASE}/health`, { method: "GET" });
     if (!res.ok) return false;
     const data = await res.json();
     return data?.status === "healthy";
@@ -43,7 +43,7 @@ export async function checkBackendHealth(): Promise<boolean> {
  */
 export async function getModelStatus(): Promise<ModelStatus | null> {
   try {
-    const res = await fetch(`${API_BASE}/predictions/model`);
+    const res = await timedFetch(`${API_BASE}/predictions/model`);
     if (res.ok) {
       markLive("model");
       return await res.json();
@@ -79,7 +79,7 @@ function samplePredictions(targetDate: string): DistrictPrediction[] {
 
 export async function getPredictions(targetDate: string): Promise<DistrictPrediction[]> {
   try {
-    const res = await fetch(`${API_BASE}/predictions?target_date=${targetDate}`);
+    const res = await timedFetch(`${API_BASE}/predictions?target_date=${targetDate}`);
     if (res.ok) {
       const data = await res.json();
       markLive("predictions");
@@ -97,6 +97,17 @@ export async function getPredictions(targetDate: string): Promise<DistrictPredic
   return samplePredictions(targetDate);
 }
 
+/** Stored predictions for a day from the server only: null when it cannot be reached (never the saved sample). */
+export async function getRealPredictions(targetDate: string): Promise<DistrictPrediction[] | null> {
+  try {
+    const res = await timedFetch(`${API_BASE}/predictions?target_date=${targetDate}`);
+    if (res.ok) return (await res.json()).predictions || [];
+    return res.status < 500 ? [] : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Get Alerts for a target_date. Empty when no district reached the level,
  * and also when there is no forecast for that day (check getPredictions).
@@ -106,7 +117,7 @@ export async function getAlerts(
   minLevel: string = "watch"
 ): Promise<AlertItem[]> {
   try {
-    const res = await fetch(`${API_BASE}/alerts?target_date=${targetDate}&min_level=${minLevel}`);
+    const res = await timedFetch(`${API_BASE}/alerts?target_date=${targetDate}&min_level=${minLevel}`);
     if (res.ok) {
       const data = await res.json();
       markLive("alerts");
@@ -135,7 +146,7 @@ export async function checkPointFlood(
   lat: number
 ): Promise<PointFloodCheck | null> {
   try {
-    const res = await fetch(`${API_BASE}/geospatial/flood/check`, {
+    const res = await timedFetch(`${API_BASE}/geospatial/flood/check`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -209,7 +220,7 @@ export async function getSatelliteObservations(
     if (endDate) params.append("end_date", endDate);
     if (params.toString()) url += `?${params.toString()}`;
 
-    const res = await fetch(url);
+    const res = await timedFetch(url);
     if (res.ok) {
       const data = await res.json();
       markLive("satellite");
@@ -245,7 +256,7 @@ export async function getLatestSatelliteObservations(
 ): Promise<DistrictLatestObservation[]> {
   const MAX_AGE_DAYS = 30;
   try {
-    const res = await fetch(
+    const res = await timedFetch(
       `${API_BASE}/geospatial/flood/satellite-observations/latest?date=${date}&max_age_days=${MAX_AGE_DAYS}`
     );
     if (res.ok) {
@@ -290,7 +301,7 @@ export async function getLatestSatelliteObservations(
  */
 export async function getRegisteredAssets(districtPcode: string): Promise<RegisteredAsset[]> {
   try {
-    const res = await fetch(`${API_BASE}/assets?district_pcode=${districtPcode}`);
+    const res = await timedFetch(`${API_BASE}/assets?district_pcode=${districtPcode}`);
     if (res.ok) {
       const data = await res.json();
       return data.assets || [];
@@ -304,7 +315,7 @@ export async function getRegisteredAssets(districtPcode: string): Promise<Regist
 /** The river stations (GloFAS points) the backend follows. */
 export async function getRiverSites(): Promise<RiverSite[]> {
   try {
-    const res = await fetch(`${API_BASE}/ingestion/sites?kind=river`);
+    const res = await timedFetch(`${API_BASE}/ingestion/sites?kind=river`);
     if (res.ok) {
       const data = await res.json();
       return data.sites || [];
@@ -320,7 +331,7 @@ export async function getRiverSites(): Promise<RiverSite[]> {
  */
 export async function getFloodDistricts() {
   try {
-    const res = await fetch(`${API_BASE}/geospatial/flood/districts`);
+    const res = await timedFetch(`${API_BASE}/geospatial/flood/districts`);
     if (res.ok) {
       const data = await res.json();
       if (data.districts) {
@@ -340,7 +351,7 @@ export async function getFloodDistricts() {
  */
 export async function getFloodEvents() {
   try {
-    const res = await fetch(`${API_BASE}/geospatial/flood/events`);
+    const res = await timedFetch(`${API_BASE}/geospatial/flood/events`);
     if (res.ok) {
       const data = await res.json();
       if (data.events) {
@@ -377,7 +388,7 @@ export async function findNearestAssets(
   try {
     let url = `${API_BASE}/assets/near?lng=${lng}&lat=${lat}&max_distance_m=${maxDistanceM}`;
     if (assetType) url += `&asset_type=${assetType}`;
-    const res = await fetch(url);
+    const res = await timedFetch(url);
     if (res.ok) {
       const data = await res.json();
       markLive("shelters");
@@ -407,7 +418,7 @@ export async function getSiteRain(siteId: string, startDate?: string, endDate?: 
     let url = `${API_BASE}/ingestion/rain?site_id=${siteId}`;
     if (startDate) url += `&start_date=${startDate}`;
     if (endDate) url += `&end_date=${endDate}`;
-    const res = await fetch(url);
+    const res = await timedFetch(url);
     if (res.ok) {
       markLive("hydro");
       return await res.json();
@@ -433,7 +444,7 @@ export async function getSiteRiver(siteId: string, startDate?: string, endDate?:
     let url = `${API_BASE}/ingestion/river?site_id=${siteId}`;
     if (startDate) url += `&start_date=${startDate}`;
     if (endDate) url += `&end_date=${endDate}`;
-    const res = await fetch(url);
+    const res = await timedFetch(url);
     if (res.ok) {
       markLive("hydro");
       return await res.json();
@@ -456,7 +467,7 @@ export async function getSiteRiver(siteId: string, startDate?: string, endDate?:
  */
 export async function getRainForecast(siteId: string) {
   try {
-    const res = await fetch(`${API_BASE}/ingestion/rain-forecast?site_id=${siteId}`);
+    const res = await timedFetch(`${API_BASE}/ingestion/rain-forecast?site_id=${siteId}`);
     if (res.ok) return await res.json();
   } catch {
     // fallback
@@ -472,7 +483,7 @@ export async function getRecentRain(siteId: string, startDate?: string, endDate?
     let url = `${API_BASE}/ingestion/rain-recent?site_id=${siteId}`;
     if (startDate) url += `&start_date=${startDate}`;
     if (endDate) url += `&end_date=${endDate}`;
-    const res = await fetch(url);
+    const res = await timedFetch(url);
     if (res.ok) return await res.json();
   } catch {
     // fallback
@@ -487,7 +498,7 @@ export async function getIngestionSites(kind?: "district" | "river") {
   try {
     let url = `${API_BASE}/ingestion/sites`;
     if (kind) url += `?kind=${kind}`;
-    const res = await fetch(url);
+    const res = await timedFetch(url);
     if (res.ok) return await res.json();
   } catch {
     // fallback
@@ -509,7 +520,7 @@ export async function getAssetsExposure(
     if (assetType) params.append("asset_type", assetType);
     if (criticality) params.append("criticality", criticality);
     const qs = params.toString() ? `?${params.toString()}` : "";
-    const res = await fetch(`${API_BASE}/assets/exposure${qs}`);
+    const res = await timedFetch(`${API_BASE}/assets/exposure${qs}`);
     if (res.ok) return await res.json();
   } catch {
     // fallback
@@ -522,7 +533,7 @@ export async function getAssetsExposure(
  */
 export async function getAssetDetail(id: string) {
   try {
-    const res = await fetch(`${API_BASE}/assets/${id}`);
+    const res = await timedFetch(`${API_BASE}/assets/${id}`);
     if (res.ok) return await res.json();
   } catch {
     // fallback
@@ -535,7 +546,7 @@ export async function getAssetDetail(id: string) {
  */
 export async function getAssetExposure(id: string) {
   try {
-    const res = await fetch(`${API_BASE}/assets/${id}/exposure`);
+    const res = await timedFetch(`${API_BASE}/assets/${id}/exposure`);
     if (res.ok) return await res.json();
   } catch {
     // fallback
@@ -548,7 +559,7 @@ export async function getAssetExposure(id: string) {
  */
 export async function getDistrictDetail(pcode: string) {
   try {
-    const res = await fetch(`${API_BASE}/geospatial/flood/districts/${pcode}`);
+    const res = await timedFetch(`${API_BASE}/geospatial/flood/districts/${pcode}`);
     if (res.ok) return await res.json();
   } catch {
     // backend not reachable: saved sample below
@@ -569,7 +580,7 @@ export async function getNearestWaterways(
   waterwayTypes: string[] = ["river", "canal"]
 ) {
   try {
-    const res = await fetch(`${API_BASE}/geospatial/waterways/nearest`, {
+    const res = await timedFetch(`${API_BASE}/geospatial/waterways/nearest`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -591,7 +602,7 @@ export async function getNearestWaterways(
  */
 export async function getRainForecastSummary(hours = 72): Promise<any | null> {
   try {
-    const res = await fetch(`${API_BASE}/ingestion/rain-forecast/summary?hours=${hours}`);
+    const res = await timedFetch(`${API_BASE}/ingestion/rain-forecast/summary?hours=${hours}`);
     if (res.ok) return await res.json();
   } catch {
     // backend not reachable

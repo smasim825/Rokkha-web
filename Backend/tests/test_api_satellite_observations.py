@@ -81,7 +81,13 @@ def test_rows_are_valid_shares_in_date_order():
 
         for day, observed, flooded, advisory in district["rows"]:
 
-            assert 4 <= date.fromisoformat(day).month <= 11
+            # Every row belongs to a month the file says it fetched.
+            assert day[:7] in data["months"], day
+            # The model's years (trained 2016-2022, tested 2023-24, checked 2025) hold monsoon months only.
+            # Since the daily update (scripts/daily_update.py, --months 1-12) live passes arrive year-round,
+            # so later years may hold any month (M07.6 F-18: the season check was older than that change).
+            if date.fromisoformat(day).year <= 2025:
+                assert 4 <= date.fromisoformat(day).month <= 11, day
             assert data["method"]["min_stored_observed_share"] <= observed <= 1
             assert 0 <= flooded <= 1
             assert advisory is None or 0 <= advisory <= 1

@@ -2,10 +2,12 @@ import { test, expect, type Browser, type Page, type APIRequestContext } from "@
 import { showEmailLogin } from "./helpers";
 import { randomUUID } from "crypto";
 
-// The shared rescue board, end to end, with two real rescuer accounts in two different teams.
+// Real rescue work, end to end, with two real rescuer accounts in two different teams.
+// Teams work from the Mission map (orders come from a moderator); accepting and moving a help
+// request on is the shared /sos API the moderator's panel and the teams both use.
 // Needs the LOCAL test accounts (Backend/scripts/seed_local_test_accounts.py, values in .env.e2e.local)
 // and a backend on the LOCAL test database. Each run creates two help requests (the backend allows
-// 10 new requests per connection per hour, so about five runs an hour).
+// 10 new requests per connection per hour, so about five runs an hour). Every request is closed at the end.
 
 const API = process.env.E2E_API_URL || "http://localhost:8001/api/v1";
 const A = { email: process.env.E2E_RESCUER_EMAIL, password: process.env.E2E_RESCUER_PASSWORD, team: "Local Test Team A" };
@@ -40,7 +42,21 @@ async function token(request: APIRequestContext, who: { email?: string; password
   return (await res.json()).token as string;
 }
 
-async function rescuerPage(browser: Browser, who: { email?: string; password?: string }): Promise<Page> {
+const auth = (t: string) => ({ headers: { Authorization: `Bearer ${t}` } });
+
+async function close(request: APIRequestContext, admin: string, id: string) {
+  await request.post(`${API}/sos/${id}/close`, { ...auth(admin), data: { reason: "other", note: "E2E test request" } });
+}
+
+// Leftovers from an interrupted run would block a team (one active request per team): close them first.
+test.beforeAll(async ({ request }) => {
+  const admin = await token(request, ADMIN);
+  const board = await (await request.get(`${API}/sos`, auth(admin))).json();
+  for (const r of board.requests ?? [])
+    if (String(r.note ?? "").startsWith("E2E:") && !["completed", "closed", "cancelled"].includes(r.status)) await close(request, admin, r.id);
+});
+
+async function rescuerPage(browser: Browser, who: { email?: string; password?: string; team: string }): Promise<Page> {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   await page.addInitScript(() => {
@@ -48,116 +64,108 @@ async function rescuerPage(browser: Browser, who: { email?: string; password?: s
       localStorage.setItem("rokkha_lang", "en");
     } catch {}
   });
-  page.on("dialog", (d) => d.accept()); // release asks for confirmation
   await page.goto("/login");
   await showEmailLogin(page);
   await page.getByLabel("Email").fill(who.email!);
   await page.getByLabel("Password", { exact: true }).fill(who.password!);
   await page.getByRole("button", { name: "Log in", exact: true }).last().click();
   await expect(page).toHaveURL(/\/rescue$/);
-  await expect(page.getByRole("heading", { name: "Rescue board", exact: true })).toBeVisible();
+  // The Mission map with this team's own card; a real account gets no demo note.
+  const mine = page.getByRole("region", { name: "My team" });
+  await expect(mine).toBeVisible({ timeout: 45_000 });
+  await expect(mine.getByRole("heading", { name: who.team })).toBeVisible();
+  await expect(page.getByTestId("demo-rescuer-note")).toHaveCount(0);
   return page;
 }
 
-const card = (page: Page, reference: string) => page.locator("article").filter({ hasText: reference });
-
-test("two teams press Accept together: exactly one gets it, the other is told and both boards agree", async ({ browser, request }) => {
+test("two teams accept at once: exactly one gets it, then the full lifecycle, one step at a time", async ({ browser, request }) => {
   const sent = await sendRequest(request, "E2E: two teams accept at once");
-  const [a, b] = await Promise.all([rescuerPage(browser, A), rescuerPage(browser, B)]);
-  for (const p of [a, b]) {
-    await p.getByRole("button", { name: "Refresh" }).click();
-    await expect(card(p, sent.reference).getByRole("button", { name: "Accept this request" })).toBeVisible();
+  const admin = await token(request, ADMIN);
+  try {
+    const [a, b] = await Promise.all([rescuerPage(browser, A), rescuerPage(browser, B)]);
+    const [ta, tb] = await Promise.all([token(request, A), token(request, B)]);
+
+    const seenBy = async (t: string) => (await (await request.get(`${API}/sos`, auth(t))).json()).requests.find((r: any) => r.id === sent.id);
+    // Both real teams see the request; contact details stay hidden until a team is responsible for it.
+    for (const t of [ta, tb]) {
+      const seen = await seenBy(t);
+      expect(seen.status).toBe("available");
+      expect(seen.contact_phone).toBeNull();
+      expect(seen.contact_hidden).toBe(true);
+    }
+
+    const [ra, rb] = await Promise.all([
+      request.post(`${API}/sos/${sent.id}/accept`, auth(ta)),
+      request.post(`${API}/sos/${sent.id}/accept`, auth(tb)),
+    ]);
+    // The backend decides: one 200, one 409, one primary team, recorded once.
+    expect([ra.status(), rb.status()].sort()).toEqual([200, 409]);
+    const board = await (await request.get(`${API}/sos`, auth(admin))).json();
+    const stored = board.requests.find((r: any) => r.id === sent.id);
+    expect(stored.status).toBe("accepted");
+    expect([A.team, B.team]).toContain(stored.team.name);
+    expect(stored.history.filter((s: any) => s.event === "accepted")).toHaveLength(1);
+
+    const [winner, loser] = stored.team.name === A.team ? [ta, tb] : [tb, ta];
+    // Only the responsible team now sees the sender's phone number.
+    expect((await seenBy(winner)).contact_phone).toBeTruthy();
+    expect((await seenBy(loser)).contact_phone).toBeNull();
+    // Only the winning team can move it on.
+    expect((await request.post(`${API}/sos/${sent.id}/progress`, { ...auth(loser), data: { status: "en_route" } })).ok()).toBeFalsy();
+
+    // Accepting did NOT mark the team en route: that is a separate, explicit step.
+    for (const status of ["en_route", "arrived", "in_progress", "completed"]) {
+      const step = await request.post(`${API}/sos/${sent.id}/progress`, { ...auth(winner), data: status === "completed" ? { status, outcome: { people_helped: 3 } } : { status } });
+      expect(step.status(), await step.text()).toBe(200);
+      expect((await step.json()).status).toBe(status);
+    }
+
+    const done = await (await request.get(`${API}/sos?status=completed`, auth(admin))).json();
+    const final = done.requests.find((r: any) => r.id === sent.id);
+    expect(final.status).toBe("completed");
+    expect(final.history.map((s: any) => s.event)).toEqual(expect.arrayContaining(["accepted", "en_route", "arrived", "in_progress", "completed"]));
+    // Every step after acceptance names the team that did it.
+    for (const step of final.history.filter((s: any) => s.event !== "received")) expect(step.team?.name).toBe(stored.team.name);
+
+    // The person who asked sees the real status with their own key.
+    const status = await (await request.get(`${API}/sos/status/${sent.client_id}`)).json();
+    expect(status.status).toBe("completed");
+
+    await a.context().close();
+    await b.context().close();
+  } finally {
+    await close(request, admin, sent.id); // no-op once completed
   }
-
-  await Promise.all([
-    card(a, sent.reference).getByRole("button", { name: "Accept this request" }).click(),
-    card(b, sent.reference).getByRole("button", { name: "Accept this request" }).click(),
-  ]);
-
-  // The backend decides: one primary team, recorded once.
-  const admin = await token(request, ADMIN);
-  const board = await (await request.get(`${API}/sos`, { headers: { Authorization: `Bearer ${admin}` } })).json();
-  const stored = board.requests.find((r: any) => r.id === sent.id);
-  expect(stored.status).toBe("accepted");
-  expect([A.team, B.team]).toContain(stored.team.name);
-  expect(stored.history.filter((s: any) => s.event === "accepted")).toHaveLength(1);
-
-  const [winner, loser] = stored.team.name === A.team ? [a, b] : [b, a];
-  await expect(winner.getByRole("status").filter({ hasText: `accepted ${sent.reference}` })).toBeVisible();
-  await expect(loser.getByRole("alert").filter({ hasText: "The board has been refreshed." })).toBeVisible();
-  // Both boards show the same authoritative state; only the winner can move it on.
-  for (const p of [winner, loser]) await expect(card(p, sent.reference)).toContainText("Accepted");
-  await expect(card(loser, sent.reference).getByRole("button", { name: "Accept this request" })).toHaveCount(0);
-  await expect(card(loser, sent.reference).getByRole("button", { name: "We are on our way" })).toHaveCount(0);
-
-  // Accepting did NOT mark the team en route: that is a separate, explicit step.
-  const w = card(winner, sent.reference);
-  await expect(w).toContainText("Accepted");
-  await expect(w).not.toContainText("Team en route");
-
-  // The full lifecycle, one explicit step at a time.
-  await w.getByRole("button", { name: "We are on our way" }).click();
-  await expect(w).toContainText("Team en route");
-  await w.getByRole("button", { name: "We have arrived" }).click();
-  await expect(w).toContainText("Team arrived");
-  await w.getByRole("button", { name: "Help in progress" }).click();
-  await expect(w).toContainText("Help in progress");
-  await w.getByRole("button", { name: "Help completed" }).click();
-
-  const done = await (await request.get(`${API}/sos?status=completed`, { headers: { Authorization: `Bearer ${admin}` } })).json();
-  const final = done.requests.find((r: any) => r.id === sent.id);
-  expect(final.status).toBe("completed");
-  expect(final.history.map((s: any) => s.event)).toEqual(expect.arrayContaining(["accepted", "en_route", "arrived", "in_progress", "completed"]));
-  // Every step after acceptance names the team that did it.
-  for (const step of final.history.filter((s: any) => s.event !== "received")) expect(step.team?.name).toBe(stored.team.name);
-
-  // The person who asked sees the real status with their own key.
-  const status = await (await request.get(`${API}/sos/status/${sent.client_id}`)).json();
-  expect(status.status).toBe("completed");
-
-  await a.context().close();
-  await b.context().close();
 });
 
-test("a team releases a request with a reason; it returns to the shared board and another team takes it", async ({ browser, request }) => {
+test("a team releases a request with a reason; it returns to the shared board and another team takes it", async ({ request }) => {
   const sent = await sendRequest(request, "E2E: release and reassignment");
-  const a = await rescuerPage(browser, A);
-  await a.getByRole("button", { name: "Refresh" }).click();
-  const ca = card(a, sent.reference);
-  await ca.getByRole("button", { name: "Accept this request" }).click();
-  await expect(ca).toContainText("Accepted");
-  await ca.getByRole("button", { name: "Release: Could not reach the place" }).click();
-  await expect(a.getByRole("status").filter({ hasText: `${sent.reference} is back on the board` })).toBeVisible();
-  await expect(ca).toContainText("Waiting for a team");
-
-  const b = await rescuerPage(browser, B);
-  await b.getByRole("button", { name: "Refresh" }).click();
-  const cb = card(b, sent.reference);
-  await expect(cb).toContainText("Waiting for a team");
-  await cb.getByRole("button", { name: "Accept this request" }).click();
-  await expect(cb).toContainText("Accepted");
-
   const admin = await token(request, ADMIN);
-  const board = await (await request.get(`${API}/sos`, { headers: { Authorization: `Bearer ${admin}` } })).json();
-  const stored = board.requests.find((r: any) => r.id === sent.id);
-  expect(stored.team.name).toBe(B.team);
-  expect(stored.releases.at(-1).reason).toBe("unable_to_reach");
-  expect(stored.releases.at(-1).team.name).toBe(A.team);
+  try {
+    const [ta, tb] = await Promise.all([token(request, A), token(request, B)]);
+    expect((await request.post(`${API}/sos/${sent.id}/accept`, auth(ta))).status()).toBe(200);
+    const released = await request.post(`${API}/sos/${sent.id}/release`, { ...auth(ta), data: { reason: "unable_to_reach" } });
+    expect(released.status(), await released.text()).toBe(200);
+    expect((await released.json()).status).toBe("available");
 
-  // Clean up the local test data: an admin closes it so it does not stay on the local board.
-  const closed = await request.post(`${API}/sos/${sent.id}/close`, { headers: { Authorization: `Bearer ${admin}` }, data: { reason: "other", note: "E2E test request" } });
-  expect(closed.ok()).toBeTruthy();
-  await a.context().close();
-  await b.context().close();
+    expect((await request.post(`${API}/sos/${sent.id}/accept`, auth(tb))).status()).toBe(200);
+    const board = await (await request.get(`${API}/sos`, auth(admin))).json();
+    const stored = board.requests.find((r: any) => r.id === sent.id);
+    expect(stored.team.name).toBe(B.team);
+    expect(stored.releases.at(-1).reason).toBe("unable_to_reach");
+    expect(stored.releases.at(-1).team.name).toBe(A.team);
+  } finally {
+    await close(request, admin, sent.id);
+  }
 });
 
-test("only rescuers and admins reach the board; a rescuer cannot use admin routes", async ({ page, request }) => {
-  // Not logged in: the page says who it is for, and the API refuses.
+test("the rescue page is public but real requests are not; a rescuer cannot use admin routes", async ({ page, request }) => {
+  // Not logged in: the page stays open and offers the one-click preview; the request API refuses.
   await page.goto("/rescue");
-  await expect(page.getByText("This page is for rescue teams.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rescue teams and moderators only" })).toBeVisible();
   expect((await request.get(`${API}/sos`)).status()).toBe(401);
   // A rescuer is not an admin.
   const rescuer = await token(request, A);
-  expect((await request.get(`${API}/admin/users`, { headers: { Authorization: `Bearer ${rescuer}` } })).status()).toBe(403);
-  expect((await request.get(`${API}/admin/teams`, { headers: { Authorization: `Bearer ${rescuer}` } })).status()).toBe(403);
+  expect((await request.get(`${API}/admin/users`, auth(rescuer))).status()).toBe(403);
+  expect((await request.get(`${API}/admin/teams`, auth(rescuer))).status()).toBe(403);
 });

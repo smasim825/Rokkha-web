@@ -209,49 +209,60 @@ export const DistrictMap: React.FC<{
 // ======================================================================================
 
 export type DataKind = "evaluation" | "observation" | "model-output";
-const KIND_TEXT: Record<DataKind, string> = { evaluation: "Evaluation result", observation: "Observation", "model-output": "Model output" };
+const KIND_TEXT: Record<DataKind, { en: string; bn: string }> = {
+  evaluation: { en: "Evaluation result", bn: "মূল্যায়নের ফল" },
+  observation: { en: "Observation", bn: "পর্যবেক্ষণ" },
+  "model-output": { en: "Model output", bn: "মডেলের ফল" },
+};
+/** Text that exists in both languages. A plain string is used as is (numbers, source file names). */
+export type Txt = string | { en: string; bn: string };
 
 /** Every chart answers: what, units, period, source, kind, how to read, what to conclude, limitations. */
 export const ChartFrame: React.FC<{
   id: string;
   title: string;
   kind: DataKind;
-  measures: string;
-  units: string;
-  period: string;
+  measures: Txt;
+  units: Txt;
+  period: Txt;
   source: string;
-  howToRead?: string;
-  takeaway: string;
-  limits?: string;
+  howToRead?: Txt;
+  takeaway: Txt;
+  limits?: Txt;
   controls?: React.ReactNode;
   dark?: boolean;
+  bn?: boolean;
   children: React.ReactNode;
-}> = ({ id, title, kind, measures, units, period, source, howToRead, takeaway, limits, controls, dark, children }) => (
+}> = ({ id, title, kind, measures, units, period, source, howToRead, takeaway, limits, controls, dark, bn = false, children }) => {
+  const tr = (en: string, b: string) => (bn ? b : en);
+  const T = (x: Txt | undefined) => (x === undefined ? undefined : typeof x === "string" ? x : bn ? x.bn : x.en);
+  return (
   <figure aria-labelledby={`${id}-t`} className={`m-0 rounded-2xl border p-5 ${dark ? "border-white/15 bg-white/5 text-white" : "border-rk-line bg-rk-surface"}`}>
     <div className="flex flex-wrap items-start justify-between gap-2">
       <h3 id={`${id}-t`} className={`text-lg font-extrabold ${dark ? "text-white" : "text-rk-forest"}`}>{title}</h3>
-      <span className={`rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider ${kind === "evaluation" ? "bg-rk-warning-soft text-rk-warning" : kind === "observation" ? "bg-rk-info-soft text-rk-info" : "bg-rk-brand-soft text-rk-brand-strong"}`}>{KIND_TEXT[kind]}</span>
+      <span className={`rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider ${kind === "evaluation" ? "bg-rk-warning-soft text-rk-warning" : kind === "observation" ? "bg-rk-info-soft text-rk-info" : "bg-rk-brand-soft text-rk-brand-strong"}`}>{bn ? KIND_TEXT[kind].bn : KIND_TEXT[kind].en}</span>
     </div>
     <dl className={`mt-2 grid gap-x-4 gap-y-0.5 text-[12px] sm:grid-cols-2 ${dark ? "text-white/75" : "text-rk-muted"}`}>
-      <div><dt className="inline font-semibold">Measures: </dt><dd className="inline">{measures}</dd></div>
-      <div><dt className="inline font-semibold">Units: </dt><dd className="inline">{units}</dd></div>
-      <div><dt className="inline font-semibold">Period: </dt><dd className="inline">{period}</dd></div>
-      <div><dt className="inline font-semibold">Source: </dt><dd className="inline">{source}</dd></div>
+      <div><dt className="inline font-semibold">{tr("Measures: ", "কী মাপা হয়েছে: ")}</dt><dd className="inline">{T(measures)}</dd></div>
+      <div><dt className="inline font-semibold">{tr("Units: ", "একক: ")}</dt><dd className="inline">{T(units)}</dd></div>
+      <div><dt className="inline font-semibold">{tr("Period: ", "সময়কাল: ")}</dt><dd className="inline">{T(period)}</dd></div>
+      <div><dt className="inline font-semibold">{tr("Source: ", "সূত্র: ")}</dt><dd className="inline">{source}</dd></div>
     </dl>
     {controls && <div className="mt-3">{controls}</div>}
     <div className="mt-3">{children}</div>
-    <p className={`mt-3 border-l-2 pl-3 text-[13.5px] ${dark ? "border-rk-warning-accent text-white/90" : "border-rk-brand text-rk-ink"}`}><strong>What to take from it: </strong>{takeaway}</p>
+    <p className={`mt-3 border-l-2 pl-3 text-[13.5px] ${dark ? "border-rk-warning-accent text-white/90" : "border-rk-brand text-rk-ink"}`}><strong>{tr("What to take from it: ", "কী বুঝবেন: ")}</strong>{T(takeaway)}</p>
     {(howToRead || limits) && (
       <details className="mt-2">
-        <summary className={`cursor-pointer text-[13px] font-semibold ${dark ? "text-rk-mist" : "text-rk-brand-strong"}`}>How to read this chart and its limits</summary>
+        <summary className={`cursor-pointer text-[13px] font-semibold ${dark ? "text-rk-mist" : "text-rk-brand-strong"}`}>{tr("How to read this chart and its limits", "কীভাবে পড়বেন ও সীমাবদ্ধতা")}</summary>
         <div className={`mt-1.5 space-y-1 text-[13px] ${dark ? "text-white/80" : "text-rk-ink"}`}>
-          {howToRead && <p>{howToRead}</p>}
-          {limits && <p><strong>Limits: </strong>{limits}</p>}
+          {howToRead && <p>{T(howToRead)}</p>}
+          {limits && <p><strong>{tr("Limits: ", "সীমাবদ্ধতা: ")}</strong>{T(limits)}</p>}
         </div>
       </details>
     )}
   </figure>
-);
+  );
+};
 
 export interface Series {
   id: string;

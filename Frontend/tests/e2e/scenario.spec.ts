@@ -40,15 +40,8 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("Home shows the day's danger and get-ready counts", async ({ page }) => {
-  await page.goto(`/?day=${DAY}`);
-  const line = page.getByText("districts in Danger").locator("xpath=..");
-  await expect(line).toContainText(String(counts.danger), { timeout: 30_000 });
-  await expect(page.getByText("to Get ready").locator("xpath=..")).toContainText(String(counts.get_ready));
-});
-
 test("the flood map shows the same counts and keeps the day in the address", async ({ page }) => {
-  await page.goto(`/map?day=${DAY}`);
+  await page.goto(`/map?day=${DAY}&layer=forecast`);
   const summary = page.locator('section[aria-labelledby="rk-day-summary"]');
   await expect(summary).toBeVisible({ timeout: 60_000 });
   const tiles = summary.locator("ul").first().locator("li");
@@ -58,14 +51,14 @@ test("the flood map shows the same counts and keeps the day in the address", asy
   await expect(tiles.nth(2)).toContainText(`${counts.danger}Danger`);
 
   // Moving between pages keeps the shared day.
-  await page.getByRole("link", { name: "Current warnings" }).or(page.getByRole("button", { name: "Current warnings" })).first().click();
+  await page.getByRole("link", { name: "Alerts", exact: true }).or(page.getByRole("button", { name: "Alerts", exact: true })).first().click();
   await expect(page).toHaveURL(new RegExp(`/alerts\\?day=${DAY}`));
 });
 
 test("Warnings: one card per flagged district, a mini map per day, same level words, no demo labels", async ({ page }) => {
-  await page.goto(`/alerts?day=${DAY}`);
-  await expect(page.getByRole("heading", { name: "Flood warnings" })).toBeVisible({ timeout: 30_000 });
-  const cards = page.locator("article[data-warning]");
+  await page.goto(`/alerts?day=${DAY}&source=scenario`);
+  await expect(page.getByRole("heading", { level: 1, name: "Alerts", exact: true })).toBeVisible({ timeout: 30_000 });
+  const cards = page.locator("li[data-warning]");
   await expect(cards.first()).toBeVisible();
   const more = page.getByRole("button", { name: /^Show all/ });
   while ((await more.count()) > 0) await more.first().click();

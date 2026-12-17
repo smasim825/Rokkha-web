@@ -311,6 +311,7 @@ What the hosted copy is set to do (all in `render.yaml`):
 | --- | --- | --- |
 | `PUBLIC_READ_ONLY` | `true` | Anyone on the internet can reach this server. In this mode ingestion runs, new predictions, weather records and saved locations are refused with **403**, and changing assets needs an admin login. Reading, the point checks, user accounts and rescue requests work normally |
 | `GROQ_API_KEY` / `GROQ_MODEL` | empty / `llama-3.1-8b-instant` | Optional. Lets `POST /assistant/explain` reword facts the page already holds (e.g. the flood-report chat) in plain English or Bangla. The model only sees the facts sent; any answer with a number not in them is dropped. Empty key = off, pages keep their own answers. Never a source of forecasts or places |
+| `SOS_AI_SUMMARY` | `true` (default) | `true`: after a help request is saved, a short summary of the sender's own answers is written with Groq (needs `GROQ_API_KEY`) and stored beside the request for moderators. Name, phone and coordinates are never sent. On since 17 Dec 2026 by the project owner's decision; `false` is a kill switch and means nothing leaves the server. It shares redacted emergency text with a third party (Groq), and needs `GROQ_API_KEY` set on the server |
 | `DEMO_TEAMS_SELF_DISPATCH` | `false` (default) | `true`: demo teams go to demo people on their own (the old behaviour). `false`: only moderator assignments move them |
 | `OPS_ROAD_ROUTING` / `OPS_ROUTER_URL` | `true` / OSRM public server | Road distances for rescue recommendations; off (tests) or unreachable: straight line × 1.3, marked estimated |
 | `DEMO_WORLD_ENABLED` | `true` (default) | The Command centre's simulated people in need and 8 demo teams with rosters (same for every viewer, nothing stored per tick). Demo teams move when a moderator assigns them (see `DEMO_TEAMS_SELF_DISPATCH`) and answer assignments on their own. `false` switches them off; a real moderator can also toggle them with `PUT /ops/demo-world` |
@@ -403,6 +404,8 @@ All module paths start with `/api/v1`. Full request and response shapes: `/docs`
 | GET | `/ingestion/sites?kind=district\|river` | Measuring sites (+ excluded river candidates and why) |
 | POST | `/ingestion/runs` | Start a run (202; continues in the background) |
 | GET | `/ingestion/runs`, `/ingestion/runs/{run_id}` | Run log: status, pieces, values written, calls spent, message |
+| GET | `/ingestion/coverage` | What the archive holds, per dataset: first and last stored day, days stored, sites, and the **missing periods** (runs of days with nothing stored, never filled in). Satellite: pass days, months with no pass, skipped scenes. The forecast entry says only the latest forecast is kept. Counts and dates only; cached 10 minutes |
+| GET | `/ingestion/freshness` | How current and complete each input is, **per source** (ERA5, GFS recent, GloFAS, GFS forecast, Sentinel-1 passes, JRC hazard): `status` fresh/stale/missing/static judged against that source's own expected delay, latest observation, `last_successful_ingestion`, `last_error`, 30-day (7 for GFS recent) coverage with `missing_periods`, validation counts, `suitable_for_forecasting` with a reason, and a `readiness` block (can a forecast for today be built, which inputs are reduced). Nothing stored = `missing`, never zero |
 | GET | `/ingestion/usage` | Open-Meteo calls spent this hour / today vs the budget |
 | GET | `/ingestion/rain?site_id=&start_date=&end_date=` | Daily rain (ERA5) |
 | GET | `/ingestion/rain-recent?site_id=&start_date=&end_date=` | Daily rain of the last days (GFS), kept apart from ERA5 |
@@ -421,6 +424,208 @@ Run kinds: `rain_history` and `river_history` (need `start_date`, `end_date`), `
 | POST | `/predictions` | Predict all districts for `{"target_date": "YYYY-MM-DD"}` from stored data and store the result |
 | GET | `/predictions?target_date=` | The stored predictions for a day |
 | GET | `/alerts?target_date=&min_level=watch\|alert` | Districts over the alert thresholds, with the registered assets in each |
+| GET | `/alerts/history?target_date=` | Audit trail of how that day's alert levels changed between issues: `created`, `escalated`, `de_escalated`, `resolved`, each with the old and new level and the time. Stored in the `alert_events` collection by `POST /predictions`; re-issuing identical results adds nothing |
+| GET | `/alerts/latest` | `{latest_stored_day, latest_day_with_alerts}`: the newest day with any stored forecast, and the newest day with at least one Get ready or Danger level (`null` when none). Read-only; used by the Current warnings page so an empty day can point to the latest real warnings (M08) |
+| GET | `/predictions/model/review` | The second-look evaluation of the serving model: reproduced numbers, per-year Watch/Alert recall and precision, edge over the "same as last satellite pass" baseline with a district-cluster bootstrap interval, month sensitivity, leave-one-division-out, and every candidate model compared. `applies_to_current_model` is false when the saved review was made on a different model file (compared by sha256). 404 when no review is stored |
+
+**Alert lifecycle.** Each alert from `/alerts` now carries `source` (`rokkha_model`), `official: false` (never an FFWC or
+government warning) and a `lifecycle` block: `status` (`active`, `withheld` or `expired`), `publishable`, `reasons`
+(`outside_tested_season`, `expired`, `no_prediction`), `caveats` (`recent_rain_from_gfs_analysis`) and the
+`valid_from` / `valid_until` window (the Dhaka calendar day of the target date). The model was only tested on
+**April to November**, so outside those months alerts are returned but marked `withheld`, not hidden. The list response adds
+`publishable_count` and `validated_months`. The decision logic is in `app/modules/alerts/policy.py`; thresholds are
+unchanged (Watch 0.1818, Alert 0.375).
+
+**Validation before storage (`app/modules/ingestion/validation.py`, processing version `ingest-2`).** Every fetched value is checked
+before it is written. Rejected (kept in `ingestion_quarantine`, never in the data collections): non-numeric, non-finite, negative. Flagged (stored, with
+`validation.status = "flagged"`): rain above 800 mm/day or 200 mm/hour, river discharge above 10x the site's own reference mean; these are review flags
+chosen far above ordinary values, not physical limits. A missing value is stored as `missing: true`, never as zero. A whole site response is
+refused (`StructuralFault`, quarantined) when its grid cell is more than 0.5 degrees from the site (swapped or shifted order), its clock is not UTC, its
+series are missing, mismatched in length, contain a bad or duplicate date, a date outside the asked range, or an observation dated in the future. A piece
+where more than half the sites fault stores nothing and fails the run with the reason. Accepted values carry `data_class`
+(`reanalysis_rain`, `weather_model_analysis`, `forecast_rain`, `modelled_river_discharge`), `ingestion_kind`, `processing_version` and `validation`. Run documents
+gain `validation: {accepted, flagged, rejected, sites_rejected}`. Recovery: upserts are idempotent by `_id`; a history piece reaching into the last 14 days is asked again for
+days the source had no value for yet (ERA5/GloFAS fill late); older missing days are not re-asked.
+
+**District evidence.** `GET /evidence/districts` lists the 64 districts (`forecast_supported`); `GET /evidence/districts/{pcode}?target_date=` returns one district's
+`forecast` (the stored prediction: `prediction_id` = `pcode|date`, `level`, `probability`, `model_version`, `issued_at`, `data_through`, `input_quality`), `alert`
+(`status` active/withheld/expired/none/unavailable, `lifecycle` from the same `alerts.policy.evaluate` as `/alerts`, the district's `history`), `evidence[]`
+(rain, river, satellite, hazard, rain_forecast; each with `source`, `kind`, `status`, `observed_at`, `relevance`, `freshness`, `facts`, `limitations`, `technical`),
+`missing[]` and `data_trust` (per-source freshness and `readiness`, which describes the data stored *today*). A day with no stored forecast answers 200 with
+`forecast.status = "unavailable"`: never low risk. Hazard is `static`, never a current observation; river is `modelled` and `regional` unless the link is `verified_local`; a stored rain forecast
+is shown only for days it covers. Read-only; unknown district 404.
+
+**Input quality on predictions.** New prediction documents carry `input_quality` (`rain.last_day`, `rain.days_filled_from_gfs`, `river.last_day/days_behind`,
+`satellite.last_pass_day/days_since_last_pass`, `notes[]`). `data_through` is only the last day asked for; this block says how old each input really was. Features, model and thresholds are unchanged.
+`GET /predictions/model/review` gains `missed_floods` (from `scripts/forecasting/missed_flood_analysis.py`): at the Watch line, 2023-24 caught 68 of 109 floods (41 missed, 127 false alarms), 2025
+caught 54 of 83; misses sorted by rule into data quality / alert policy / model limit / feature limit, threshold counterfactuals and persistence/rain baselines.
+`scripts/forecasting/input_quality_audit.py` writes `data/ml/input_quality_audit.json` (pipeline trace and per-feature reliability).
+
+**Alerts on stored predictions (what the Alerts page reads).** `GET /alerts?target_date=` now also returns `issued_at`,
+`data_through` and a `day` block (`in_tested_season`, `expired`, `reasons`, `valid_from`, `valid_until`) so "no alerts" can
+be told apart from "nothing can be said": 404 means no forecast is stored for that day (missing information, never "no risk").
+`GET /alerts/history?target_date=` adds `predictions_stored` and `issued_at`, and orders events by time then district.
+Events are written only when predictions are issued (`POST /predictions`); reading never adds one.
+
+**River-link credibility.** A district's river input in the model is the nearest of nine GloFAS model cells, chosen by
+distance (`data/ml/district_static.json`). `GET /geospatial/river-links` and `GET /geospatial/river-links/{pcode}` say how far
+each link can be trusted: `verified_local` (cell inside the district and its matched HydroRIVERS reach crosses it),
+`verified_catchment` (river-network connection plus a shared level-7 sub-basin, with `direction` upstream/downstream),
+`nearby_unverified` (within 50 km, not shown to be connected), `not_local` (over 50 km, not connected), `unavailable`. Result for the 64
+districts: 6 / 23 / 5 / 30 / 0. "Verified" means dataset-derived checks agree, not an official gauge. The rules are in
+`app/modules/geospatial/river_links.py`; `scripts/geospatial/build_river_link_credibility.py` rebuilds
+`data/ml/river_link_credibility.json` (classes and numbers only, no river geometry) from the git-ignored HydroSHEDS files.
+`/predictions/model/review` gains `river_inputs` (link counts and the isolated experiment
+`scripts/forecasting/river_link_experiment.py`: hiding river inputs where the link is not local lowered the main score,
+test 0.46 to 0.41, so nothing is promoted and the delivered model is unchanged).
+
+**Milestone 03: forecasting without satellite persistence (experimental, not promoted).** The delivered model
+predicts satellite-observable flooding on the target day and leans on three satellite-history inputs
+(`last_flooded_share`, `days_since_last_observation`, `max_flooded_share_14d`). `scripts/forecasting/m03_no_persistence.py`
+builds an isolated candidate without them (rain accumulations, anomalies and trends; GloFAS modelled discharge and trends;
+static geography from HydroRIVERS/HydroBASINS/JRC; month) and compares, on identical rows, A production, B candidate,
+C rain-only, D "same as last pass" and E monthly climatology. Feature builder and lineage table: `scripts/forecasting/m03_features.py`.
+Removing persistence does not turn this into an early-warning model: the target is unchanged (same-day satellite flooding).
+
+- Protocol and promotion criteria were written **before** training: `data/ml/experiments/m03_protocol.json` (sha256 `0af8018f…`).
+  Features and options are chosen on 2016-19 → 2020-21; the final recipe fits 2016-21, picks rounds and calibrates on 2022;
+  2023-24 and 2025 are reported only. Earlier exposure of 2023-25 results (experiments.json) is disclosed in the protocol.
+- Daily and upstream rain (tier 2) needs the full 64-district ERA5 series; it is read from the **local** `rain_daily`
+  collection (2016-2025, Mar-Nov, filled through the validated `rain_history` ingestion). It competed in the inner selection and lost (0.191 vs 0.201).
+- Result: B does not qualify (2022 PR-AUC 0.49 vs 0.81, district-bootstrap 95% CI of the difference −0.43 to −0.20; Brier 0.029 vs 0.016;
+  341 vs 55 false alarms at Watch; leave-one-division-out mean 0.35 vs 0.71). Production is unchanged (sha256 `dc6e76c9db88e0dd…`, Watch 0.1818, Alert 0.375).
+- `scripts/forecasting/m03_matched_alarm_check.py` (post-hoc, cannot promote) holds B to production's 2022 false-alarm rate:
+  onset floods caught 12 vs 11 (2022), 39 vs 18 (2023-24, at twice the false alarms), 9 vs 10 (2025). Rain and modelled river flow alone are not yet a reliable early signal.
+- Outputs: `data/ml/experiments/m03_no_persistence.json`, `m03_matched_alarm_check.json`, and the candidate booster in
+  `data/ml/experiments/m03_candidate/` (NOT a production artifact). Tests: `tests/test_m03_no_persistence.py`.
+- `GET /predictions/model/review` gains `experimental_candidate` (status `experimental`, shas, A-E per period, subsets, LODO,
+  calibration, seeds, criteria, `qualifies`, `matched_false_alarm_check`, `decision`); `null` when the file is absent.
+- XGBoost here is a CPU build (`USE_CUDA` off); the GPU path would need a different build, so only the CPU benchmark is recorded (`compute`).
+
+**Milestone 04: lead-time research (experimental, not promoted).** Same label (satellite-observable flooding on day T),
+but the information is taken from issue day T−k (k = 1, 3, 5, 7): `build_features(T−k)`, exactly what production would have
+known then (all 23,650 table rows reproduce at k = 0 from local sources, 0 differences). Protocol written first:
+`data/ml/experiments/m04_protocol.json` (sha256 `e0a4731c…`); criteria judged at k = 3 on 2022; 2023-24 and 2025 reported only.
+`scripts/forecasting/m04_lead_time.py` compares, on identical rows and at the same 2022 false-alarm rate, a lead-time XGBoost
+(production inputs as of T−k, earlier satellite passes allowed, plus the M03 extras), production's own result reused, persistence,
+climatology and rain-only.
+
+- Result: not qualified. At 3 days the model scores 0.65 vs persistence 0.62 on 2022 (95% CI of the difference −0.06 to +0.15), and
+  0.28 vs 0.32 / production-reused 0.34 on 2023-24. Floods not yet visible at issue: 17 vs 10 of 46 (2022) but 13 vs 13 of 71 (2023-24).
+  Days ahead, most skill still comes from earlier satellite passes; forecast rain was not part of this study.
+- Outputs: `data/ml/experiments/m04_lead_time.json` and `m04_candidate/` (not a production artifact). Tests: `tests/test_m04_lead_time.py`
+  (no information from the issue day or later can reach a lead-k row).
+- `GET /predictions/model/review` gains `lead_time_research` (per lead and period: PR-AUC, Brier, caught, false alarms,
+  new floods caught for the candidate, production reused, persistence, climatology and the same-day reference; criteria; `decision`).
+
+**Milestone 05 (research, local only): archived rainfall forecasts.** M04 used rain that had already fallen. M05 asks whether the
+forecast a weather centre had published *before* the issue day adds skill. Archive semantics, checked against the official
+docs and by probing: Open-Meteo's *Previous Runs API* (`precipitation_previous_dayN` = "predicted N x 24 h before valid time")
+holds ECMWF forecasts only from Feb 2024 (GFS from Jan 2024); 2022-2023 are empty. The *Historical Forecast API* only stitches the
+first hours of each run (no lead time), so it is never used; the *Single Runs API* adds nothing (ECMWF from Mar 2024, others
+Apr 2026). The archive does not return run initialisation times: they are stored as `null`, with the nominal lead and the latest
+possible run time labelled as derived. So the experiment is a **proxy, not an operational backtest**, and **exploratory**: fit on
+one year, test on the other (then swapped); the original 2016-21 / 2022 / 2023-24 / 2025 split cannot exist for forecast features.
+
+- Data: `scripts/forecasting/m05_archive.py` fetched ECMWF IFS 0.25 degree, offsets 2-7 days, hourly, 64 district centroids,
+  Apr-Nov 2024 and 2025, into the isolated LOCAL collections `rain_forecast_archive` (188,928 documents, 355 MB, all valid, missing kept
+  as null) and `rain_forecast_archive_pieces`, about 2,350 weighted API calls, resumable and idempotent, refusing any non-local database.
+  No existing collection was touched. Lead 7 is untestable (it would need `previous_day8`).
+- Alignment: for target day T and lead k (issue 00:00 UTC on T-k) day T uses offset k+1 and day T-1 offset k+2, so every run is earlier
+  than the issue time; offset k would reach 23 h past it and is rejected by `check_alignment` (`LeakageError`).
+- Protocol written before any label was joined: `data/ml/experiments/m05_protocol.json` (sha256 `9b4ca8b2...`). Candidate B1 = logit of the
+  M04 lead model + three forecast features (log total, log two-day total, log peak hour), fixed logistic (no search), against B0 (same
+  without forecast), M04 L, production reused, persistence, climatology, forecast-only, and a labelled "perfect rain" ceiling (not a forecast).
+- Result (outcome C, no meaningful additional skill): at 3 days, tested on 2025, PR-AUC 0.301 vs 0.299 (+0.002, 95% interval -0.042 to
+  +0.055); recall at matched false alarms 0.47 vs 0.47; floods not yet visible 14 vs 13 of 51. Swap (test 2024) +0.026, interval spans 0.
+  Criteria 1 (skill) and 3 (operating cost) fail. Even perfect same-day rain reaches only 0.364. Forecast daily rain correlates with ERA5
+  0.71 (2 days) to 0.52 (7 days). A small gain cannot be excluded, and cannot be shown.
+- Outputs: `data/ml/experiments/m05_forecast_rain.json` (no model artifact is saved). Tests: `tests/test_m05_forecast_rain.py` (look-ahead
+  attempts rejected, missing never zero, provenance, idempotency, local-only). `GET /predictions/model/review` gains `forecast_rain_research`.
+
+**Milestone 06 (geospatial, local only): catchment, rain sampling and terrain evidence.** Nothing here changes the production model,
+its thresholds (Watch 0.1818, Alert 0.375), a river classification, or any model input. It makes the spatial evidence inspectable.
+- *Catchment* (`scripts/geospatial/catchment_relations.py` -> `data/ml/catchment_relations.json`, ids/classes/numbers only, no river geometry): for all
+  9 river points x 64 districts, the network relation (upstream/downstream/none), river-path km (HydroRIVERS `DIST_DN_KM`), sub-basin overlap share. It
+  reproduces the delivered classes exactly (6 / 23 / 5 / 30 / 0) or exits. `app/modules/geospatial/catchment.py` adds `evidence_strength` (a declared
+  rule, a review aid): strong/moderate/weak/none. 28 of 30 `not_local` districts connect to none of the nine points; two (Chandpur, Cumilla) have an
+  advisory better-connected point, not used by the forecast. All 29 linked districts remain flagged for hydrologist review.
+- *Rain sampling* (`scripts/geospatial/rain_cells.py`: `weights|probe|evaluate`): each district's rain is ONE ERA5 0.25 degree cell. That cell covers a
+  median 26.6% of the district (61 of 64 under half). The probe fetched the 167 extra cells for Jun-Sep 2024 into isolated local collections
+  (`rain_cell_probe_daily/_pieces`, 0 problems, cell identity validated). Against the area-weighted district mean: median daily correlation 0.986, daily MAE
+  1.70 mm, but the one cell reached >=50 mm on only 91.6% of the district-mean heavy days (284/310). Verdict: a decent proxy, not a district measurement;
+  ERA5 cannot show variation inside a cell and no finer source is available, so no production rain input was changed. `rain_sampling.area_weighted_mean`
+  returns None if any cell is missing (never a partial mean).
+- *Terrain* (`scripts/geospatial/terrain.py`: `fetch` 27 Copernicus GLO-90 tiles (about 150 MB, AWS Open Data, git-ignored in `data/terrain/raw/`), `analyze`):
+  per district elevation, terrain position, river distance, observed flooding and modelled hazard on the 90 m flood grid -> `data/ml/district_terrain.json`.
+  The 10-year hazard share reproduces `district_static.json` (max difference 0.001). Before 2024 the share flooded falls from 58% (<2 m) to 14% (>=20 m).
+  Held-out test on the three 2024 events, leave-one-division-out, ROC-AUC: flood zones only 0.485; + flooding seen before 2024 0.677; + height 0.744;
+  + river distance 0.740 (no gain); terrain only 0.547. So height adds a measurable amount beyond the existing static features, river distance does not.
+  This is isolated research on observed cells only (a cell never observed is unknown, not dry; spatial autocorrelation inside a division is not removed).
+  It is not wired into any model, and a model change would need its own protocol and approval.
+- *API*: `GET /geospatial/spatial-evidence` and `/{pcode}`; `/river-links` gains `river_path_km`, `subbasin_overlap_share`, `evidence_strength`,
+  `has_better_evidenced_alternative` (additive). Physical gauges stay unavailable: FFWC stations have names but no coordinates, and none is guessed.
+- *Frontend*: Intelligence > Geography (64-district explorer with filter, search and sort), `SpatialFacts` in every alert's evidence panel, a link-strength
+  chip in the rescue district panel.
+- Tests: `tests/test_m06_spatial.py` (58), `tests/unit/spatialText.spec.ts`, `tests/e2e/geography.spec.ts`.
+
+**Milestone 07 (alerts, rescue, shelters, Check Safety).** An audit first, then only what the evidence justified.
+- *Alerts*: the lifecycle (`active|withheld|expired`, audit trail in `/alerts/history`) was already sound; stored alerts had no duplicates and were in order.
+  One real gap fixed: ordering used only the chance, so equal chances had no stable order. `alerts_for` now sorts by level, then chance, then name
+  (`tests/test_alert_lifecycle.py`). No threshold, model or lifecycle rule changed. Each alert card now says what is expected, why it matters, what to do
+  (only while the alert is active), that it is a forecast and not an observation, and when it last changed (from the history already served).
+- *Rescue*: audited, not changed. Every board transition is one atomic conditional update (`repository.change_request`), progress steps cannot be skipped
+  or reversed, only the primary team may progress a request, and assignments are protected by unique indexes (one active assignment per team and per group).
+  **Finding, not changed (needs an operator decision):** the board's direct `POST /sos/{id}/accept` does not stop a team that is already responding from
+  accepting a second request (probe: both returned 200). The assignment path forbids this. Blocking it could stop a team helping two neighbouring families,
+  so it is left as is and listed for a decision.
+- *Shelters*: the data is an unverified OpenStreetMap snapshot (no capacity, status or contact). The page already said so; it now also says Rokkha does not
+  know whether a place is open, occupied or has space. No shelter subsystem was built: `docs/SHELTER_VERIFICATION_MODEL.md` lists the data needed first.
+- *Check Safety*: new page `/safety` (nav "Check your safety", previously a link to the map). It reads the same `GET /evidence/districts/{pcode}` the Alerts page
+  reads and adds no calculation of its own (`lib/safetyResult.ts`, pure and unit-tested). Results: danger, get ready, observed flooding, forecast not current,
+  no significant risk detected, uncertain, cannot say. "No significant risk detected" is never "safe", and is only said with a forecast on a current in-season day
+  and complete recent data; otherwise the result is "uncertain" or "cannot say". A satellite pass that saw flood water is shown even when the forecast is low.
+  The position is matched to a district in the browser and is not sent anywhere.
+- Tests: `tests/e2e/check-safety.spec.ts`, `tests/unit/safetyResult.spec.ts`.
+
+**Milestone 07.6 (remediation of the M07.5 audit).** Fixes, each with regression tests; nothing about the model changed.
+
+- **Demo accounts never act on a real request (F-01).** Every request in `/sos` is a real person's; the simulated
+  people live in the demo world. `POST /sos/{id}/accept`, `/progress`, `/release`, `/support-request` and `/support`
+  now refuse any one-click demo account with **403** (`require_real_rescuer`, audited as `permission_denied`), before
+  the request is even looked up, so the answer never says whether a request exists. A demo account still opens the
+  board and the Command centre without an email: real requests appear without name, phone, note, AI summary or
+  message (`rescue.service.for_viewer`, also for a request the demo team already held), as anonymous pins in
+  `/ops/state`, and the assistant only describes the demo world to it. Real rescuers keep every permission.
+  Tests: `tests/test_demo_real_sos_boundary.py`. The hosted server ran the old code: check whether its demo team
+  still holds a real request and release it as a real admin.
+- **One active request per team (F-08).** A team is the primary team on at most one request in `accepted`,
+  `en_route`, `arrived` or `in_progress`, on both paths that give a team a request (the board's accept and a
+  moderator's order). A second accept answers **409** ("…is already responding to another request. Finish or
+  release it first."). Atomic: each active request carries an internal `active_team_id` (never in any answer)
+  under the partial unique index `active_team_unique`; release, completion, cancellation and an admin's close
+  remove it. A read also catches requests taken before the rule. A moderator re-ordering a team now releases the
+  old request before claiming the new one. Supporting another team's request does not count. Tests:
+  `tests/test_team_one_active_request.py` (including 6 simultaneous accepts: exactly one succeeds).
+- **Secure default for `PUBLIC_READ_ONLY` (F-12).** Explicit `true`/`false` (also `1`/`0`, `yes`/`no`, `on`/`off`)
+  is honoured. Missing or empty: **off** only when every MongoDB host is `localhost`/`127.0.0.1`/`::1` and the
+  `RENDER` variable is absent (a developer's machine, the test suite); otherwise **on**. Any other value: **on**.
+  The deciding rule is printed at startup (`PUBLIC_READ_ONLY=… (…)`) and returned as `public_read_only_source` in
+  the admin overview. Tests: `tests/test_read_only_defaults.py`.
+- **Satellite observation test (F-18).** `test_rows_are_valid_shares_in_date_order` failed because the daily update
+  fetches passes for all twelve months since it began (`scripts/daily_update.py`, `--months 1-12`), while the test
+  still required April–November for every row. The data was right; the check was older than that change. It now
+  requires the season only for the model's years (to 2025) and checks every row's month against the file's own
+  `months` list. No data or behaviour changed.
+
+**Configuration errors no longer echo values.** `Settings` sets `hide_input_in_errors=True`: a missing or invalid setting
+names the field but never prints other values such as API keys (`tests/test_config_secrets.py`).
+
+**Experiments (isolated, read-only).** `scripts/forecasting/reproduce_baseline.py` and `scripts/forecasting/experiments.py`
+rebuild the baseline and compare candidates without touching the delivered model or any database; they write
+`data/ml/baseline_reproduction.json` and `data/ml/experiments/experiments.json`, stamped with the model and training-table
+hashes. `scripts/geospatial/audit.py` checks geometry validity, bounding box, area, overlaps, parent codes and the
+district-to-river links and writes `data/ml/geospatial_audit.json` (guarded by `tests/test_geospatial_audit.py`).
 
 Each prediction lists the inputs it used (`features`) and `recent_rain_days`: how many of the 30 rain days came
 from the GFS recent-days source because ERA5 had not delivered them yet (0 for past dates, about 5 for today).
@@ -515,7 +720,7 @@ is built this way: [docs/decisions/ADR-001-shared-rescue-board.md](docs/decision
 
 | Method | Endpoint | Who | Purpose |
 | --- | --- | --- | --- |
-| POST | `/sos` | anyone | Send a request: `client_id`, `needs`, `people`, `serious_injury`, `vulnerable`, a GPS `location` **or** a typed `place`, optional `note`, `contact_name`, `contact_phone`. 201 with a receipt and a `reference` (`RK-XXXXXX`); the same `client_id` again gives 200 and stores nothing new |
+| POST | `/sos` | anyone | Send a request: `client_id`, `needs`, `people`, `serious_injury`, `vulnerable`, a GPS `location` **or** a typed `place`, optional `quick_answers`, `note`, `contact_name`, `contact_phone`. `quick_answers` holds up to five answers, each `yes`, `no` or `unsure` (`water_entering`, `water_rising`, `trapped`, `injured`, `needs_evacuation_help`); a question left out stays unanswered and is never guessed. Stored exactly as given, apart from the AI summary, notes, priority and assignment, and **not an input to priority** (the triage rules are unchanged). Rescuers and moderators see `quick_answers` and `ai_summary` (`status` `ready` or `unavailable`, `text`, `model`, `ai_generated`) on `GET /sos` and in `/ops/state`; the sender's status never includes them. 201 with a receipt and a `reference` (`RK-XXXXXX`); the same `client_id` again gives 200 and stores nothing new |
 | GET | `/sos/status/{client_id}` | the sender | Status, history (with team names) and the team's message |
 | POST | `/sos/status/{client_id}/cancel` | the sender | "I no longer need help" |
 | GET | `/sos/mine` | logged-in user | Requests sent while logged in |
@@ -599,6 +804,26 @@ the district report and the rescue panel all read it, so they always agree for a
 - **Demo notes match their flags**: a demo person's note ("Family on the roof, need a boat.") sets the needs and
   "water rising" that decide the priority, so the words and the priority badge agree.
 - Answers over 2 KB are gzip-compressed (the week is ~190 KB of JSON, ~11 KB sent).
+
+### Operations intelligence (rescue plans for moderators)
+
+Read-only decision support for one help request. `app/modules/operations/intelligence.py`. It never assigns or sends a team; dispatch stays on `POST /ops/assignments` and `POST /ops/teams/{id}/order`.
+
+- `GET /api/v1/ops/intelligence?group_id=` returns the situation assessment (each fact marked `reported`, `verified`, `estimated` or `unknown`), every team with availability and travel, and up to three plans (A, B, C, best score first) with routes, pros, cons, risks and contingencies. Fewer plans, or none with a `no_plan` reason, when there are not enough feasible teams.
+- `POST /api/v1/ops/intelligence/ask` with `{group_id, question, lang: "en"|"bn"}` asks Groq about those calculated results. Phone numbers and emails are removed from the question, the context carries no contact details, and an answer with numbers that are not in the context or with a road-safety claim is discarded. Returns `{source: "ai"|"unavailable", text, reason}`; without `GROQ_API_KEY` it answers `not_configured` and everything else keeps working.
+- Both endpoints are moderator-only. A demo moderator gets 403 for a real request.
+- Roads come from OSRM (with alternatives) for the six nearest free teams when `OPS_ROAD_ROUTING` is on. If OSRM has no answer the distance is marked estimated and no route geometry is returned. No boat routes are computed and no road is called safe. ETAs use the existing 15 km/h flood planning speed; the dry-road time is reported separately.
+- Suitability score (0-100) is a fixed weighted sum, not a chance of success: capability 30, response time 25, care for vulnerable people 10, capacity 10, route confidence 10, backup 10, ease of coordination 5, multiplied by a reach factor when the first team would arrive after the waiting limit for the priority. Weights are in `WEIGHTS`.
+- Tests: `tests/test_ops_intelligence.py`.
+
+### Official government data (FFWC river levels, DDM shelters)
+
+Both are read at runtime from public pages and cached in memory. Nothing is committed to the repository or stored in the database, and neither feeds the flood model.
+
+- `GET /api/v1/hydro/ffwc/levels` (`app/modules/hydro/ffwc_live.py`): station water levels, FFWC danger levels and, when FFWC publishes them, its five-day station forecasts, from the public tables on `old.ffwc.gov.bd`. Cached 30 minutes; a failed refresh serves the last good copy with `served_from_cache: true`. `0.00` and `-` are missing values. `status` is `stale` when the table is more than a day old. Switch off with `FFWC_PUBLIC_TABLES=false`.
+- `GET /api/v1/geospatial/shelters/official[?lat=&lng=&limit=]` (`app/modules/geospatial/official_shelters.py`): shelter records from DDM AWARE. With coordinates: the nearest records with DDM's published contact. Without: all records for the map, no contacts. Cached 24 hours. Records that say "under construction" are flagged. DDM's facility/accessibility flags are 0 on every record and are not exposed. DDM states no reuse licence; switch off with `DDM_SHELTERS_ENABLED=false`.
+- The real-time FFWC API (`api.ffwc.gov.bd`) is **not** used: it needs registration (api.support@bwdb.gov.bd), and its documentation is only issued after registering. Station coordinates depend on it.
+- National river lines for the flood map are a static frontend file (`Frontend/public/geo/rivers-national-osm.json`, OpenStreetMap, ODbL), rebuilt with `scripts/build_national_rivers.py`.
 
 ### Rescue Command centre (moderator mode, shared live map)
 
@@ -1080,8 +1305,9 @@ When contributing:
 - Never commit `.env` or secrets.
 - Update this README when behaviour changes.
 
-On a developer's machine every endpoint is open. On the public server `PUBLIC_READ_ONLY=true` switches the
-data-changing endpoints off or makes them admin-only (see "Hosting on Render"). There is no general rate
+On a developer's machine (local database, no `RENDER` variable) every endpoint is open. Anywhere else, and on the
+public server (`PUBLIC_READ_ONLY=true`), the data-changing endpoints are off or admin-only (see "Hosting on Render"
+and Milestone 07.6: a missing or unreadable setting no longer opens them). There is no general rate
 limiting yet.
 
 **Climate Shield (Rokkha) — building toward reliable flood-risk intelligence for Bangladesh.**

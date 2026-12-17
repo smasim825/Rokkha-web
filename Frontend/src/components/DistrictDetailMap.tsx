@@ -3,7 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import districtBoundariesData from "../data/bangladesh_districts.json";
+// The same simplified boundaries the Flood Map fetches (/geo/districts.json, 288 KB, cached once for both),
+// instead of a 967 KB copy bundled into this chunk (M07.6 F-11).
+import { loadDistricts } from "./map/geoData";
 import { toBnNum } from "../lib/translations";
 
 // Names come from OpenStreetMap and the admin panel: escape them before they go into popup HTML.
@@ -76,9 +78,10 @@ export const DistrictDetailMap: React.FC<DistrictDetailMapProps> = ({
     }
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
-    map.on("load", () => {
-      // Find and draw the district boundary
-      const features = (districtBoundariesData as any)?.features || [];
+    map.on("load", async () => {
+      // Find and draw the district boundary (no boundary: the map still centres on the district below)
+      const features = ((await loadDistricts().catch(() => null)) as any)?.features || [];
+      if ((map as any)._removed) return; // closed while the boundaries loaded
       const districtFeature = features.find(
         (f: any) =>
           f.properties?.pcode === pcode ||

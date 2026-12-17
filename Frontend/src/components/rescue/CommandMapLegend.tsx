@@ -125,7 +125,7 @@ export function CommandMapLegend({ mode, bn, hasRoutes = false, routeCount = 0, 
           <Row key={k} mark={<span className="h-1.5 w-5 rounded-full" style={{ background: SAFETY_COLOR[k] }} />}>{tr(SAFETY_TEXT[k], bn).split(":")[0]}</Row>
         ))}
         <Row mark={<span className="h-3.5 w-3.5 rounded-full border border-dashed" style={{ background: `${SAFETY_COLOR.blocked}40`, borderColor: SAFETY_COLOR.blocked }} />}>
-          {bn ? "মডেলের বন্যা-এলাকা (লাল উচ্চ, হলুদ মাঝারি)। পর্যবেক্ষণ নয়" : "Modelled flood area (red high, amber medium). Not observed"}
+          {bn ? "সিমুলেটেড বন্যা-এলাকা (লাল উচ্চ, হলুদ মাঝারি)। আসল নয়" : "Simulated flood area (red high, amber medium). Not real"}
         </Row>
         {mode !== "public" && (
           <Row mark={<span className="h-0 w-5 border-t-2 border-dotted border-slate-800" />}>{bn ? "নিকটতম দলের দূরত্ব" : "Distance to the nearest team"}</Row>

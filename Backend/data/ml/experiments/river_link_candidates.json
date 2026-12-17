@@ -1,0 +1,247 @@
+{
+ "model_version": "xgb-2026-11-11-60d30b1a",
+ "model_file_sha256": "dc6e76c9db88e0dd3febbd67b1b9d028d628c118b029e34392071047f0cb3f69",
+ "river_link_assessment_sha256": "6270c6b16988f545",
+ "protocol": "fit 2016-2021; choose and calibrate on 2022 only; report 2023-2024 and 2025",
+ "river_features": [
+  "river_log_discharge",
+  "river_change_3d",
+  "river_vs_30d_mean",
+  "river_distance_km"
+ ],
+ "candidates": {
+  "A. production recipe, retrained": {
+   "note": "reference",
+   "rows_with_hidden_river_inputs": null,
+   "validation_2022": {
+    "rows": 2543,
+    "floods": 112,
+    "flood_rate": 0.044,
+    "pr_auc": 0.805,
+    "roc_auc": 0.984,
+    "brier": 0.0155
+   },
+   "test_2023_2024": {
+    "rows": 4783,
+    "floods": 109,
+    "pr_auc": 0.46,
+    "roc_auc": 0.936,
+    "brier": 0.0156,
+    "at_watch": {
+     "floods_caught": 68,
+     "floods_missed": 41,
+     "false_alarms": 127,
+     "precision": 0.349,
+     "recall": 0.624,
+     "f1": 0.447
+    },
+    "at_alert": {
+     "floods_caught": 46,
+     "floods_missed": 63,
+     "false_alarms": 31,
+     "precision": 0.597,
+     "recall": 0.422,
+     "f1": 0.495
+    }
+   },
+   "check_2025": {
+    "rows": 2485,
+    "floods": 83,
+    "pr_auc": 0.569,
+    "roc_auc": 0.941,
+    "brier": 0.02,
+    "at_watch": {
+     "floods_caught": 54,
+     "floods_missed": 29,
+     "false_alarms": 68,
+     "precision": 0.443,
+     "recall": 0.651,
+     "f1": 0.527
+    },
+    "at_alert": {
+     "floods_caught": 38,
+     "floods_missed": 45,
+     "false_alarms": 13,
+     "precision": 0.745,
+     "recall": 0.458,
+     "f1": 0.567
+    }
+   }
+  },
+  "I. hide river inputs where link is not_local": {
+   "note": "links classified not_local",
+   "rows_with_hidden_river_inputs": 7981,
+   "validation_2022": {
+    "rows": 2543,
+    "floods": 112,
+    "flood_rate": 0.044,
+    "pr_auc": 0.795,
+    "roc_auc": 0.984,
+    "brier": 0.0158
+   },
+   "test_2023_2024": {
+    "rows": 4783,
+    "floods": 109,
+    "pr_auc": 0.407,
+    "roc_auc": 0.929,
+    "brier": 0.017,
+    "at_watch": {
+     "floods_caught": 66,
+     "floods_missed": 43,
+     "false_alarms": 128,
+     "precision": 0.34,
+     "recall": 0.606,
+     "f1": 0.436
+    },
+    "at_alert": {
+     "floods_caught": 53,
+     "floods_missed": 56,
+     "false_alarms": 55,
+     "precision": 0.491,
+     "recall": 0.486,
+     "f1": 0.488
+    }
+   },
+   "check_2025": {
+    "rows": 2485,
+    "floods": 83,
+    "pr_auc": 0.544,
+    "roc_auc": 0.94,
+    "brier": 0.0202,
+    "at_watch": {
+     "floods_caught": 55,
+     "floods_missed": 28,
+     "false_alarms": 72,
+     "precision": 0.433,
+     "recall": 0.663,
+     "f1": 0.524
+    },
+    "at_alert": {
+     "floods_caught": 40,
+     "floods_missed": 43,
+     "false_alarms": 29,
+     "precision": 0.58,
+     "recall": 0.482,
+     "f1": 0.526
+    }
+   }
+  },
+  "J. hide unless verified_local/verified_catchment": {
+   "note": "links classified not_local, nearby_unverified or unavailable",
+   "rows_with_hidden_river_inputs": 9891,
+   "validation_2022": {
+    "rows": 2543,
+    "floods": 112,
+    "flood_rate": 0.044,
+    "pr_auc": 0.796,
+    "roc_auc": 0.984,
+    "brier": 0.0162
+   },
+   "test_2023_2024": {
+    "rows": 4783,
+    "floods": 109,
+    "pr_auc": 0.441,
+    "roc_auc": 0.935,
+    "brier": 0.0167,
+    "at_watch": {
+     "floods_caught": 66,
+     "floods_missed": 43,
+     "false_alarms": 123,
+     "precision": 0.349,
+     "recall": 0.606,
+     "f1": 0.443
+    },
+    "at_alert": {
+     "floods_caught": 56,
+     "floods_missed": 53,
+     "false_alarms": 61,
+     "precision": 0.479,
+     "recall": 0.514,
+     "f1": 0.496
+    }
+   },
+   "check_2025": {
+    "rows": 2485,
+    "floods": 83,
+    "pr_auc": 0.533,
+    "roc_auc": 0.944,
+    "brier": 0.0207,
+    "at_watch": {
+     "floods_caught": 56,
+     "floods_missed": 27,
+     "false_alarms": 65,
+     "precision": 0.463,
+     "recall": 0.675,
+     "f1": 0.549
+    },
+    "at_alert": {
+     "floods_caught": 42,
+     "floods_missed": 41,
+     "false_alarms": 31,
+     "precision": 0.575,
+     "recall": 0.506,
+     "f1": 0.538
+    }
+   }
+  },
+  "D. no river inputs at all": {
+   "note": "reference",
+   "rows_with_hidden_river_inputs": null,
+   "validation_2022": {
+    "rows": 2543,
+    "floods": 112,
+    "flood_rate": 0.044,
+    "pr_auc": 0.804,
+    "roc_auc": 0.985,
+    "brier": 0.0156
+   },
+   "test_2023_2024": {
+    "rows": 4783,
+    "floods": 109,
+    "pr_auc": 0.384,
+    "roc_auc": 0.94,
+    "brier": 0.0174,
+    "at_watch": {
+     "floods_caught": 69,
+     "floods_missed": 40,
+     "false_alarms": 152,
+     "precision": 0.312,
+     "recall": 0.633,
+     "f1": 0.418
+    },
+    "at_alert": {
+     "floods_caught": 52,
+     "floods_missed": 57,
+     "false_alarms": 50,
+     "precision": 0.51,
+     "recall": 0.477,
+     "f1": 0.493
+    }
+   },
+   "check_2025": {
+    "rows": 2485,
+    "floods": 83,
+    "pr_auc": 0.537,
+    "roc_auc": 0.938,
+    "brier": 0.0203,
+    "at_watch": {
+     "floods_caught": 57,
+     "floods_missed": 26,
+     "false_alarms": 78,
+     "precision": 0.422,
+     "recall": 0.687,
+     "f1": 0.523
+    },
+    "at_alert": {
+     "floods_caught": 42,
+     "floods_missed": 41,
+     "false_alarms": 23,
+     "precision": 0.646,
+     "recall": 0.506,
+     "f1": 0.568
+    }
+   }
+  }
+ },
+ "decision": "No promotion. Nothing beat the retrained production recipe on the 2022 validation year."
+}

@@ -37,7 +37,8 @@ def permissions_of(user: dict) -> list[str]:
 
 
 def require_permission(permission: str, real_only: bool = False):
-    # real_only: for routes that change data. The one-click demo moderator is refused there.
+    # real_only: for routes that change data or return real people's account data.
+    # The one-click demo moderator is refused there.
     async def check(user: dict = Depends(current_user)) -> dict:
         if not has_permission(user, permission):
             # A logged-in account trying an administrative action is a security-relevant event.

@@ -49,10 +49,10 @@ test("shelters say where distances are measured from, and switch to the visitor'
   });
   const page = await ctx.newPage();
   await open(page, "/shelters");
-  const origin = page.getByRole("status").filter({ hasText: /Distances are from/ });
-  await expect(origin).toContainText("not from where you are");
+  const origin = page.getByRole("status").filter({ hasText: /Distances measured from/ });
+  await expect(origin).toContainText("not your current position");
   await origin.getByRole("button", { name: "Use my location" }).click();
-  await expect(origin).toContainText("Distances are from your current location", { timeout: 30_000 });
+  await expect(origin).toContainText("Distances measured from your current location", { timeout: 30_000 });
   await expect(origin).toContainText(/Sunamganj/); // a place name, not numbers
   await expect(page.locator("main")).not.toContainText(/\d+\.\d+\s*°\s*[NE]/);
   await ctx.close();

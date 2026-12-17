@@ -8,6 +8,7 @@
 
 import { AccountUser, AuthError, Role, call } from "./auth";
 import { RegisteredAsset } from "../types/api";
+import { describeAnswers, type QuickAnswer, type QuickId } from "../lib/sosQuick";
 
 const QUEUE_KEY = "rokkha_sos_queue";
 
@@ -37,6 +38,8 @@ export interface SosDraft {
   people: number;
   serious_injury: boolean | null;
   vulnerable: Vulnerable[];
+  // The five quick questions, only those answered; null when none. Older saved drafts have none.
+  quick_answers?: Partial<Record<QuickId, QuickAnswer>> | null;
   // Only a point the phone or the account really gave; null when the place was described.
   location: { lng: number; lat: number } | null;
   // null only for requests saved by an older version of this page.
@@ -98,6 +101,10 @@ export interface SosRequest extends Omit<SosReceipt, "team" | "history"> {
   people: number;
   serious_injury: boolean | null;
   vulnerable: Vulnerable[];
+  // Exactly as the sender answered; only answered questions. Null on older records.
+  quick_answers?: Partial<Record<QuickId, QuickAnswer>> | null;
+  // Written by an AI after the request was saved. Never used for priority or assignment.
+  ai_summary?: { status: "ready" | "unavailable"; text: string | null; model: string | null; generated_at: string | null; ai_generated: boolean } | null;
   note: string | null;
   // True when contact details exist but are only shown to the team that accepts.
   contact_hidden: boolean;
@@ -216,6 +223,7 @@ async function sendOne(item: StoredSos): Promise<StoredSos> {
         people: d.people,
         serious_injury: d.serious_injury,
         vulnerable: d.vulnerable,
+        quick_answers: d.quick_answers ?? null,
         location: d.location ? { type: "Point", coordinates: [d.location.lng, d.location.lat] } : null,
         location_source: d.location_source,
         accuracy_m: d.location ? d.accuracy_m : null,
@@ -289,6 +297,7 @@ export function smsText(item: StoredSos): string {
   return [
     `SOS: ${d.people} ${d.people === 1 ? "person needs" : "people need"} ${d.needs.map((n) => NEED_WORDS[n]).join(", ")}.`,
     d.serious_injury ? "Someone is seriously ill or injured." : "",
+    describeAnswers(d.quick_answers, false),
     d.place_label ? `Place: ${d.place_label}.` : "",
     ...point,
     d.note,

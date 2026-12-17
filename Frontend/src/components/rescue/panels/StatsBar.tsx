@@ -38,9 +38,14 @@ export function StatsBar({ counts, offline, bn, pending, onOpenPending, unread, 
   return (
     <div className="pointer-events-auto flex items-center gap-1.5">
       <section
-        aria-label={tr("Live numbers", "লাইভ সংখ্যা")}
+        aria-label={demoOnly ? tr("Simulated demo numbers", "সিমুলেটেড ডেমো সংখ্যা") : tr("Live numbers", "লাইভ সংখ্যা")}
         className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 rounded-2xl border border-rk-line bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-sm"
       >
+        {demoOnly && (
+          <span data-testid="demo-counts-label" className="inline-flex items-center whitespace-nowrap rounded-full bg-rk-warning-soft px-2 py-0.5 text-[11px] font-bold text-rk-warning">
+            {tr("Simulated demo data", "সিমুলেটেড ডেমো তথ্য")}
+          </span>
+        )}
         {items.map((it) => {
           const v = counts?.[it.key];
           const { main, demoExtra } = countView(v, demoOnly);

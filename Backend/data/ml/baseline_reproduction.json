@@ -1,0 +1,274 @@
+{
+  "model_version": "xgb-2026-11-11-60d30b1a",
+  "model_file_sha256": "dc6e76c9db88e0dd3febbd67b1b9d028d628c118b029e34392071047f0cb3f69",
+  "training_table_sha256": "60d30b1aaad15b3ce824fe7d8a780fc8683d2d6a3ec82e0fad59b2c9ca7f44ff",
+  "training_table_matches_meta": true,
+  "test_period": "2023-2024",
+  "all_headline_numbers_reproduced": true,
+  "checks": {
+    "rows": {
+      "recomputed": 4783,
+      "published": 4783,
+      "match": true
+    },
+    "floods": {
+      "recomputed": 109,
+      "published": 109,
+      "match": true
+    },
+    "pr_auc": {
+      "recomputed": 0.46,
+      "published": 0.46,
+      "match": true
+    },
+    "roc_auc": {
+      "recomputed": 0.936,
+      "published": 0.936,
+      "match": true
+    },
+    "brier": {
+      "recomputed": 0.0156,
+      "published": 0.0156,
+      "match": true
+    },
+    "at_watch.floods_caught": {
+      "recomputed": 68,
+      "published": 68,
+      "match": true
+    },
+    "at_watch.floods_missed": {
+      "recomputed": 41,
+      "published": 41,
+      "match": true
+    },
+    "at_watch.false_alarms": {
+      "recomputed": 127,
+      "published": 127,
+      "match": true
+    },
+    "at_watch.precision": {
+      "recomputed": 0.349,
+      "published": 0.349,
+      "match": true
+    },
+    "at_watch.recall": {
+      "recomputed": 0.624,
+      "published": 0.624,
+      "match": true
+    },
+    "at_alert.floods_caught": {
+      "recomputed": 46,
+      "published": 46,
+      "match": true
+    },
+    "at_alert.floods_missed": {
+      "recomputed": 63,
+      "published": 63,
+      "match": true
+    },
+    "at_alert.false_alarms": {
+      "recomputed": 31,
+      "published": 31,
+      "match": true
+    },
+    "at_alert.precision": {
+      "recomputed": 0.597,
+      "published": 0.597,
+      "match": true
+    },
+    "at_alert.recall": {
+      "recomputed": 0.422,
+      "published": 0.422,
+      "match": true
+    }
+  },
+  "pr_auc_95_interval_optimistic": [
+    0.367,
+    0.554
+  ],
+  "flood_rate": 0.0228,
+  "note": "PR-AUC is not accuracy: a model with no skill scores about the flood rate. Floods are rare (about 2% of days).",
+  "by_division": {
+    "Barishal": {
+      "rows": 375,
+      "floods": 16,
+      "flood_rate": 0.0427,
+      "pr_auc": 0.146,
+      "roc_auc": 0.858,
+      "brier": 0.0422,
+      "at_watch": {
+        "floods_caught": 6,
+        "floods_missed": 10,
+        "false_alarms": 31,
+        "precision": 0.162,
+        "recall": 0.375,
+        "f1": 0.226
+      }
+    },
+    "Chattogram": {
+      "rows": 552,
+      "floods": 14,
+      "flood_rate": 0.0254,
+      "pr_auc": 0.404,
+      "roc_auc": 0.944,
+      "brier": 0.0193,
+      "at_watch": {
+        "floods_caught": 10,
+        "floods_missed": 4,
+        "false_alarms": 16,
+        "precision": 0.385,
+        "recall": 0.714,
+        "f1": 0.5
+      }
+    },
+    "Dhaka": {
+      "rows": 886,
+      "floods": 12,
+      "flood_rate": 0.0135,
+      "pr_auc": 0.488,
+      "roc_auc": 0.889,
+      "brier": 0.0096,
+      "at_watch": {
+        "floods_caught": 8,
+        "floods_missed": 4,
+        "false_alarms": 11,
+        "precision": 0.421,
+        "recall": 0.667,
+        "f1": 0.516
+      }
+    },
+    "Khulna": {
+      "rows": 738,
+      "floods": 2,
+      "flood_rate": 0.0027,
+      "pr_auc": null,
+      "roc_auc": null,
+      "brier": null,
+      "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 2,
+        "false_alarms": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+      }
+    },
+    "Mymensingh": {
+      "rows": 283,
+      "floods": 8,
+      "flood_rate": 0.0283,
+      "pr_auc": 0.416,
+      "roc_auc": 0.951,
+      "brier": 0.0218,
+      "at_watch": {
+        "floods_caught": 5,
+        "floods_missed": 3,
+        "false_alarms": 11,
+        "precision": 0.312,
+        "recall": 0.625,
+        "f1": 0.417
+      }
+    },
+    "Rajshahi": {
+      "rows": 786,
+      "floods": 6,
+      "flood_rate": 0.0076,
+      "pr_auc": 0.044,
+      "roc_auc": 0.833,
+      "brier": 0.0089,
+      "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 5,
+        "false_alarms": 8,
+        "precision": 0.111,
+        "recall": 0.167,
+        "f1": 0.133
+      }
+    },
+    "Rangpur": {
+      "rows": 749,
+      "floods": 1,
+      "flood_rate": 0.0013,
+      "pr_auc": null,
+      "roc_auc": null,
+      "brier": null,
+      "at_watch": {
+        "floods_caught": 0,
+        "floods_missed": 1,
+        "false_alarms": 12,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": null
+      }
+    },
+    "Sylhet": {
+      "rows": 414,
+      "floods": 50,
+      "flood_rate": 0.1208,
+      "pr_auc": 0.722,
+      "roc_auc": 0.939,
+      "brier": 0.0515,
+      "at_watch": {
+        "floods_caught": 38,
+        "floods_missed": 12,
+        "false_alarms": 33,
+        "precision": 0.535,
+        "recall": 0.76,
+        "f1": 0.628
+      }
+    }
+  },
+  "by_season": {
+    "Dec-Feb (dry)": {
+      "rows": 0
+    },
+    "Mar-May (pre-monsoon)": {
+      "rows": 1155,
+      "floods": 9,
+      "flood_rate": 0.0078,
+      "pr_auc": 0.246,
+      "roc_auc": 0.982,
+      "brier": 0.0083,
+      "at_watch": {
+        "floods_caught": 3,
+        "floods_missed": 6,
+        "false_alarms": 10,
+        "precision": 0.231,
+        "recall": 0.333,
+        "f1": 0.273
+      }
+    },
+    "Jun-Sep (monsoon)": {
+      "rows": 2382,
+      "floods": 93,
+      "flood_rate": 0.039,
+      "pr_auc": 0.528,
+      "roc_auc": 0.915,
+      "brier": 0.0244,
+      "at_watch": {
+        "floods_caught": 64,
+        "floods_missed": 29,
+        "false_alarms": 109,
+        "precision": 0.37,
+        "recall": 0.688,
+        "f1": 0.481
+      }
+    },
+    "Oct-Nov (post-monsoon)": {
+      "rows": 1246,
+      "floods": 7,
+      "flood_rate": 0.0056,
+      "pr_auc": 0.142,
+      "roc_auc": 0.896,
+      "brier": 0.0055,
+      "at_watch": {
+        "floods_caught": 1,
+        "floods_missed": 6,
+        "false_alarms": 8,
+        "precision": 0.111,
+        "recall": 0.143,
+        "f1": 0.125
+      }
+    }
+  }
+}

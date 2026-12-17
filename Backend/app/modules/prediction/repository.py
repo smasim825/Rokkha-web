@@ -18,6 +18,8 @@ STATIC_FILE = DATA_DIR / "ml" / "district_static.json"
 #   flood_model.json        the XGBoost model
 #   flood_model.meta.json   what it predicts, its inputs, test results, thresholds
 MODEL_DIR = DATA_DIR / "models"
+ML_DIR = DATA_DIR / "ml"
+MODEL_FILE = MODEL_DIR / "flood_model.json"
 
 PREDICTIONS = "flood_predictions"
 
@@ -108,6 +110,21 @@ async def save_predictions(documents: list[dict]) -> None:
         ReplaceOne({"_id": document["_id"]}, document, upsert=True)
         for document in documents
     ])
+
+
+async def latest_days() -> dict:
+
+    # The newest day with any stored prediction, and the newest day on which a stored prediction reached
+    # Watch or Alert. Dates only: what happened on that day is read through the usual endpoints.
+    collection = get_db()[PREDICTIONS]
+    newest = await collection.find_one({}, {"_id": 0, "target_date": 1}, sort=[("target_date", -1)])
+    flagged = await collection.find_one(
+        {"alert_level": {"$in": ["watch", "alert"]}}, {"_id": 0, "target_date": 1}, sort=[("target_date", -1)]
+    )
+    return {
+        "latest_stored_day": (newest or {}).get("target_date"),
+        "latest_day_with_alerts": (flagged or {}).get("target_date"),
+    }
 
 
 async def find_predictions(target_date: str) -> list[dict]:

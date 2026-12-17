@@ -87,7 +87,12 @@ test("rescue board loads for a rescuer", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Log in", exact: true }).last().click();
   await expect(page).toHaveURL(/\/rescue$/);
-  await expect(page.getByRole("heading", { name: "Rescue board", exact: true })).toBeVisible();
+  // The board became the team's mission map: one h1 for the page, the live picture loads, the team chat is
+  // one click away, and the "teams and moderators only" gate is not shown to a rescuer.
+  await expect(page.getByRole("heading", { level: 1, name: "Rescue panel" })).toBeAttached();
+  await expect(page.getByText("Loading the live picture…")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.getByRole("button", { name: /Chat/ }).first()).toBeVisible();
+  await expect(page.getByText("Rescue teams and moderators only")).toHaveCount(0);
 });
 
 // Stale: page copy and headings changed in an earlier redesign; spec not yet rewritten.

@@ -1,5 +1,5 @@
 // Words for rescue requests, shared by the citizen form (SosCenter) and the
-// teams' board (RescuePanel). English first, Bangla second.
+// teams' board (the rescue workspace). English first, Bangla second.
 
 import { Need, ReleaseReason, SosStatus, Vulnerable } from "../services/rescue";
 import type { Priority } from "../services/operations";

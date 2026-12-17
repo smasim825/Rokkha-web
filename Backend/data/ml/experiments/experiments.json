@@ -1,0 +1,840 @@
+{
+  "model_version": "xgb-2026-11-11-60d30b1a",
+  "model_file_sha256": "dc6e76c9db88e0dd3febbd67b1b9d028d628c118b029e34392071047f0cb3f69",
+  "training_table_sha256": "60d30b1aaad15b3ce824fe7d8a780fc8683d2d6a3ec82e0fad59b2c9ca7f44ff",
+  "protocol": "fit 2016-2021; choose and calibrate on 2022 only; report 2023-2024 and 2025",
+  "candidates": {
+    "persistence (baseline)": {
+      "note": "flood if the latest satellite pass saw flood water",
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.748,
+        "roc_auc": 0.96,
+        "brier": 0.0294
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.42,
+        "roc_auc": 0.823,
+        "brier": 0.0186,
+        "at_watch": {
+          "floods_caught": 63,
+          "floods_missed": 46,
+          "false_alarms": 176,
+          "precision": 0.264,
+          "recall": 0.578,
+          "f1": 0.362
+        },
+        "at_alert": {
+          "floods_caught": 50,
+          "floods_missed": 59,
+          "false_alarms": 52,
+          "precision": 0.49,
+          "recall": 0.459,
+          "f1": 0.474
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.499,
+        "roc_auc": 0.898,
+        "brier": 0.0273,
+        "at_watch": {
+          "floods_caught": 56,
+          "floods_missed": 27,
+          "false_alarms": 113,
+          "precision": 0.331,
+          "recall": 0.675,
+          "f1": 0.444
+        },
+        "at_alert": {
+          "floods_caught": 39,
+          "floods_missed": 44,
+          "false_alarms": 32,
+          "precision": 0.549,
+          "recall": 0.47,
+          "f1": 0.506
+        }
+      }
+    },
+    "A. XGBoost, production settings (retrained)": {
+      "note": "reproduces the delivered recipe from scratch",
+      "thresholds_chosen_on_2022": {
+        "watch": 0.1818,
+        "alert": 0.375,
+        "chosen_on": "validation year 2022 (calibrated probabilities)",
+        "alert_rule": "the cut-off with the best F1 (balance of caught floods and false alarms)",
+        "watch_rule": "the highest cut-off that still catches at least 80% of observed floods, never above the alert cut-off"
+      },
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.805,
+        "roc_auc": 0.984,
+        "brier": 0.0155
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.46,
+        "roc_auc": 0.936,
+        "brier": 0.0156,
+        "at_watch": {
+          "floods_caught": 68,
+          "floods_missed": 41,
+          "false_alarms": 127,
+          "precision": 0.349,
+          "recall": 0.624,
+          "f1": 0.447
+        },
+        "at_alert": {
+          "floods_caught": 46,
+          "floods_missed": 63,
+          "false_alarms": 31,
+          "precision": 0.597,
+          "recall": 0.422,
+          "f1": 0.495
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.569,
+        "roc_auc": 0.941,
+        "brier": 0.02,
+        "at_watch": {
+          "floods_caught": 54,
+          "floods_missed": 29,
+          "false_alarms": 68,
+          "precision": 0.443,
+          "recall": 0.651,
+          "f1": 0.527
+        },
+        "at_alert": {
+          "floods_caught": 38,
+          "floods_missed": 45,
+          "false_alarms": 13,
+          "precision": 0.745,
+          "recall": 0.458,
+          "f1": 0.567
+        }
+      }
+    },
+    "B. XGBoost without the month feature": {
+      "note": "tests how much the model leans on the calendar (relevant to the Dec-Feb gap)",
+      "thresholds_chosen_on_2022": {
+        "watch": 0.2727,
+        "alert": 0.3077,
+        "chosen_on": "validation year 2022 (calibrated probabilities)",
+        "alert_rule": "the cut-off with the best F1 (balance of caught floods and false alarms)",
+        "watch_rule": "the highest cut-off that still catches at least 80% of observed floods, never above the alert cut-off"
+      },
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.772,
+        "roc_auc": 0.981,
+        "brier": 0.0168
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.39,
+        "roc_auc": 0.933,
+        "brier": 0.0177,
+        "at_watch": {
+          "floods_caught": 66,
+          "floods_missed": 43,
+          "false_alarms": 131,
+          "precision": 0.335,
+          "recall": 0.606,
+          "f1": 0.431
+        },
+        "at_alert": {
+          "floods_caught": 57,
+          "floods_missed": 52,
+          "false_alarms": 97,
+          "precision": 0.37,
+          "recall": 0.523,
+          "f1": 0.433
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.485,
+        "roc_auc": 0.94,
+        "brier": 0.0221,
+        "at_watch": {
+          "floods_caught": 52,
+          "floods_missed": 31,
+          "false_alarms": 73,
+          "precision": 0.416,
+          "recall": 0.627,
+          "f1": 0.5
+        },
+        "at_alert": {
+          "floods_caught": 52,
+          "floods_missed": 31,
+          "false_alarms": 50,
+          "precision": 0.51,
+          "recall": 0.627,
+          "f1": 0.562
+        }
+      }
+    },
+    "C. XGBoost without static geography": {
+      "note": "drops hazard-zone shares and river distance",
+      "thresholds_chosen_on_2022": {
+        "watch": 0.0714,
+        "alert": 0.1837,
+        "chosen_on": "validation year 2022 (calibrated probabilities)",
+        "alert_rule": "the cut-off with the best F1 (balance of caught floods and false alarms)",
+        "watch_rule": "the highest cut-off that still catches at least 80% of observed floods, never above the alert cut-off"
+      },
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.795,
+        "roc_auc": 0.982,
+        "brier": 0.016
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.384,
+        "roc_auc": 0.942,
+        "brier": 0.0176,
+        "at_watch": {
+          "floods_caught": 89,
+          "floods_missed": 20,
+          "false_alarms": 425,
+          "precision": 0.173,
+          "recall": 0.817,
+          "f1": 0.286
+        },
+        "at_alert": {
+          "floods_caught": 56,
+          "floods_missed": 53,
+          "false_alarms": 74,
+          "precision": 0.431,
+          "recall": 0.514,
+          "f1": 0.469
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.53,
+        "roc_auc": 0.937,
+        "brier": 0.0217,
+        "at_watch": {
+          "floods_caught": 70,
+          "floods_missed": 13,
+          "false_alarms": 256,
+          "precision": 0.215,
+          "recall": 0.843,
+          "f1": 0.342
+        },
+        "at_alert": {
+          "floods_caught": 47,
+          "floods_missed": 36,
+          "false_alarms": 50,
+          "precision": 0.485,
+          "recall": 0.566,
+          "f1": 0.522
+        }
+      }
+    },
+    "D. XGBoost without river flow": {
+      "note": "drops modelled GloFAS inputs",
+      "thresholds_chosen_on_2022": {
+        "watch": 0.1096,
+        "alert": 0.4,
+        "chosen_on": "validation year 2022 (calibrated probabilities)",
+        "alert_rule": "the cut-off with the best F1 (balance of caught floods and false alarms)",
+        "watch_rule": "the highest cut-off that still catches at least 80% of observed floods, never above the alert cut-off"
+      },
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.804,
+        "roc_auc": 0.985,
+        "brier": 0.0156
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.384,
+        "roc_auc": 0.94,
+        "brier": 0.0174,
+        "at_watch": {
+          "floods_caught": 69,
+          "floods_missed": 40,
+          "false_alarms": 152,
+          "precision": 0.312,
+          "recall": 0.633,
+          "f1": 0.418
+        },
+        "at_alert": {
+          "floods_caught": 52,
+          "floods_missed": 57,
+          "false_alarms": 50,
+          "precision": 0.51,
+          "recall": 0.477,
+          "f1": 0.493
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.537,
+        "roc_auc": 0.938,
+        "brier": 0.0203,
+        "at_watch": {
+          "floods_caught": 57,
+          "floods_missed": 26,
+          "false_alarms": 78,
+          "precision": 0.422,
+          "recall": 0.687,
+          "f1": 0.523
+        },
+        "at_alert": {
+          "floods_caught": 42,
+          "floods_missed": 41,
+          "false_alarms": 23,
+          "precision": 0.646,
+          "recall": 0.506,
+          "f1": 0.568
+        }
+      }
+    },
+    "E. XGBoost without recent satellite": {
+      "note": "rain, river and geography only: what a model could do with no recent pass",
+      "thresholds_chosen_on_2022": {
+        "watch": 0.0391,
+        "alert": 0.1468,
+        "chosen_on": "validation year 2022 (calibrated probabilities)",
+        "alert_rule": "the cut-off with the best F1 (balance of caught floods and false alarms)",
+        "watch_rule": "the highest cut-off that still catches at least 80% of observed floods, never above the alert cut-off"
+      },
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.515,
+        "roc_auc": 0.934,
+        "brier": 0.0271
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.249,
+        "roc_auc": 0.927,
+        "brier": 0.0254,
+        "at_watch": {
+          "floods_caught": 101,
+          "floods_missed": 8,
+          "false_alarms": 1415,
+          "precision": 0.067,
+          "recall": 0.927,
+          "f1": 0.124
+        },
+        "at_alert": {
+          "floods_caught": 68,
+          "floods_missed": 41,
+          "false_alarms": 265,
+          "precision": 0.204,
+          "recall": 0.624,
+          "f1": 0.308
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.245,
+        "roc_auc": 0.83,
+        "brier": 0.0321,
+        "at_watch": {
+          "floods_caught": 64,
+          "floods_missed": 19,
+          "false_alarms": 696,
+          "precision": 0.084,
+          "recall": 0.771,
+          "f1": 0.152
+        },
+        "at_alert": {
+          "floods_caught": 34,
+          "floods_missed": 49,
+          "false_alarms": 117,
+          "precision": 0.225,
+          "recall": 0.41,
+          "f1": 0.291
+        }
+      }
+    },
+    "F. XGBoost, imbalance weighting": {
+      "note": "sqrt class weight",
+      "thresholds_chosen_on_2022": {
+        "watch": 0.2727,
+        "alert": 0.55,
+        "chosen_on": "validation year 2022 (calibrated probabilities)",
+        "alert_rule": "the cut-off with the best F1 (balance of caught floods and false alarms)",
+        "watch_rule": "the highest cut-off that still catches at least 80% of observed floods, never above the alert cut-off"
+      },
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.793,
+        "roc_auc": 0.984,
+        "brier": 0.0163
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.428,
+        "roc_auc": 0.936,
+        "brier": 0.017,
+        "at_watch": {
+          "floods_caught": 66,
+          "floods_missed": 43,
+          "false_alarms": 107,
+          "precision": 0.382,
+          "recall": 0.606,
+          "f1": 0.468
+        },
+        "at_alert": {
+          "floods_caught": 48,
+          "floods_missed": 61,
+          "false_alarms": 48,
+          "precision": 0.5,
+          "recall": 0.44,
+          "f1": 0.468
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.54,
+        "roc_auc": 0.943,
+        "brier": 0.0209,
+        "at_watch": {
+          "floods_caught": 51,
+          "floods_missed": 32,
+          "false_alarms": 60,
+          "precision": 0.459,
+          "recall": 0.614,
+          "f1": 0.526
+        },
+        "at_alert": {
+          "floods_caught": 41,
+          "floods_missed": 42,
+          "false_alarms": 26,
+          "precision": 0.612,
+          "recall": 0.494,
+          "f1": 0.547
+        }
+      }
+    },
+    "G. HistGradientBoosting": {
+      "note": "a different tree implementation, same inputs",
+      "thresholds_chosen_on_2022": {
+        "watch": 0.2857,
+        "alert": 0.3636,
+        "chosen_on": "validation year 2022 (calibrated probabilities)",
+        "alert_rule": "the cut-off with the best F1 (balance of caught floods and false alarms)",
+        "watch_rule": "the highest cut-off that still catches at least 80% of observed floods, never above the alert cut-off"
+      },
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.759,
+        "roc_auc": 0.984,
+        "brier": 0.0173
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.456,
+        "roc_auc": 0.938,
+        "brier": 0.0161,
+        "at_watch": {
+          "floods_caught": 66,
+          "floods_missed": 43,
+          "false_alarms": 105,
+          "precision": 0.386,
+          "recall": 0.606,
+          "f1": 0.471
+        },
+        "at_alert": {
+          "floods_caught": 56,
+          "floods_missed": 53,
+          "false_alarms": 70,
+          "precision": 0.444,
+          "recall": 0.514,
+          "f1": 0.477
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.543,
+        "roc_auc": 0.941,
+        "brier": 0.0206,
+        "at_watch": {
+          "floods_caught": 51,
+          "floods_missed": 32,
+          "false_alarms": 62,
+          "precision": 0.451,
+          "recall": 0.614,
+          "f1": 0.52
+        },
+        "at_alert": {
+          "floods_caught": 44,
+          "floods_missed": 39,
+          "false_alarms": 38,
+          "precision": 0.537,
+          "recall": 0.53,
+          "f1": 0.533
+        }
+      }
+    },
+    "H. Logistic regression": {
+      "note": "a simple linear model, same inputs",
+      "thresholds_chosen_on_2022": {
+        "watch": 0.1818,
+        "alert": 0.3429,
+        "chosen_on": "validation year 2022 (calibrated probabilities)",
+        "alert_rule": "the cut-off with the best F1 (balance of caught floods and false alarms)",
+        "watch_rule": "the highest cut-off that still catches at least 80% of observed floods, never above the alert cut-off"
+      },
+      "validation_2022": {
+        "rows": 2543,
+        "floods": 112,
+        "flood_rate": 0.044,
+        "pr_auc": 0.772,
+        "roc_auc": 0.98,
+        "brier": 0.0172
+      },
+      "test_2023_2024": {
+        "rows": 4783,
+        "floods": 109,
+        "pr_auc": 0.453,
+        "roc_auc": 0.947,
+        "brier": 0.0171,
+        "at_watch": {
+          "floods_caught": 90,
+          "floods_missed": 19,
+          "false_alarms": 312,
+          "precision": 0.224,
+          "recall": 0.826,
+          "f1": 0.352
+        },
+        "at_alert": {
+          "floods_caught": 56,
+          "floods_missed": 53,
+          "false_alarms": 69,
+          "precision": 0.448,
+          "recall": 0.514,
+          "f1": 0.479
+        }
+      },
+      "check_2025": {
+        "rows": 2485,
+        "floods": 83,
+        "pr_auc": 0.497,
+        "roc_auc": 0.94,
+        "brier": 0.0217,
+        "at_watch": {
+          "floods_caught": 65,
+          "floods_missed": 18,
+          "false_alarms": 181,
+          "precision": 0.264,
+          "recall": 0.783,
+          "f1": 0.395
+        },
+        "at_alert": {
+          "floods_caught": 39,
+          "floods_missed": 44,
+          "false_alarms": 31,
+          "precision": 0.557,
+          "recall": 0.47,
+          "f1": 0.51
+        }
+      }
+    }
+  },
+  "delivered_model_error_analysis_test": {
+    "floods": 109,
+    "missed_at_watch": 41,
+    "missed_floods_with_a_pass_in_last_14_days": 41,
+    "missed_floods_with_no_recent_pass": 0,
+    "all_floods_with_no_recent_pass": 0,
+    "recall_when_a_recent_pass_exists": 0.624,
+    "recall_when_no_recent_pass": 0.0,
+    "missed_by_division": {
+      "Sylhet": 12,
+      "Barishal": 10,
+      "Rajshahi": 5,
+      "Chattogram": 4,
+      "Dhaka": 4,
+      "Mymensingh": 3,
+      "Khulna": 2,
+      "Rangpur": 1
+    },
+    "missed_by_district": {
+      "BD6091": 5,
+      "BD2012": 3,
+      "BD5064": 3,
+      "BD1079": 3,
+      "BD6036": 3,
+      "BD6058": 3,
+      "BD3048": 3,
+      "BD1042": 2
+    },
+    "false_alarms_by_division": {
+      "Sylhet": 33,
+      "Barishal": 31,
+      "Chattogram": 16,
+      "Rangpur": 12,
+      "Mymensingh": 11,
+      "Dhaka": 11,
+      "Rajshahi": 8,
+      "Khulna": 5
+    },
+    "false_alarms_by_district": {
+      "BD6090": 12,
+      "BD1042": 9,
+      "BD6091": 8,
+      "BD1004": 7,
+      "BD6036": 7,
+      "BD6058": 6,
+      "BD3048": 6,
+      "BD4572": 6
+    }
+  },
+  "threshold_audit": {
+    "watch_rule": "highest cut-off still catching >= 80% of validation floods",
+    "watch_threshold": 0.1818,
+    "alert_threshold": 0.375,
+    "validation_2022": {
+      "watch": {
+        "floods_caught": 91,
+        "floods_missed": 21,
+        "false_alarms": 55,
+        "precision": 0.623,
+        "recall": 0.812,
+        "f1": 0.705
+      },
+      "alert": {
+        "floods_caught": 79,
+        "floods_missed": 33,
+        "false_alarms": 18,
+        "precision": 0.814,
+        "recall": 0.705,
+        "f1": 0.756
+      }
+    },
+    "test_2023_2024": {
+      "watch": {
+        "floods_caught": 68,
+        "floods_missed": 41,
+        "false_alarms": 127,
+        "precision": 0.349,
+        "recall": 0.624,
+        "f1": 0.447
+      },
+      "alert": {
+        "floods_caught": 46,
+        "floods_missed": 63,
+        "false_alarms": 31,
+        "precision": 0.597,
+        "recall": 0.422,
+        "f1": 0.495
+      }
+    },
+    "check_2025": {
+      "watch": {
+        "floods_caught": 54,
+        "floods_missed": 29,
+        "false_alarms": 68,
+        "precision": 0.443,
+        "recall": 0.651,
+        "f1": 0.527
+      },
+      "alert": {
+        "floods_caught": 38,
+        "floods_missed": 45,
+        "false_alarms": 13,
+        "precision": 0.745,
+        "recall": 0.458,
+        "f1": 0.567
+      }
+    },
+    "sweep_test_2023_2024": [
+      {
+        "cutoff": 0.1,
+        "floods_caught": 88,
+        "floods_missed": 21,
+        "false_alarms": 424,
+        "precision": 0.172,
+        "recall": 0.807,
+        "f1": 0.283
+      },
+      {
+        "cutoff": 0.1818,
+        "floods_caught": 68,
+        "floods_missed": 41,
+        "false_alarms": 127,
+        "precision": 0.349,
+        "recall": 0.624,
+        "f1": 0.447
+      },
+      {
+        "cutoff": 0.25,
+        "floods_caught": 50,
+        "floods_missed": 59,
+        "false_alarms": 37,
+        "precision": 0.575,
+        "recall": 0.459,
+        "f1": 0.51
+      },
+      {
+        "cutoff": 0.3,
+        "floods_caught": 50,
+        "floods_missed": 59,
+        "false_alarms": 37,
+        "precision": 0.575,
+        "recall": 0.459,
+        "f1": 0.51
+      },
+      {
+        "cutoff": 0.375,
+        "floods_caught": 46,
+        "floods_missed": 63,
+        "false_alarms": 31,
+        "precision": 0.597,
+        "recall": 0.422,
+        "f1": 0.495
+      },
+      {
+        "cutoff": 0.5,
+        "floods_caught": 46,
+        "floods_missed": 63,
+        "false_alarms": 22,
+        "precision": 0.676,
+        "recall": 0.422,
+        "f1": 0.52
+      }
+    ]
+  },
+  "month_sensitivity_test_rows": {
+    "real_months_mean_probability": 0.0298,
+    "days_flagged_at_watch_real": 195,
+    "if_month_were": {
+      "12": {
+        "mean_probability": 0.0243,
+        "change_vs_real_month": -0.0054,
+        "days_flagged_at_watch": 177
+      },
+      "1": {
+        "mean_probability": 0.0509,
+        "change_vs_real_month": 0.0211,
+        "days_flagged_at_watch": 319
+      },
+      "2": {
+        "mean_probability": 0.0509,
+        "change_vs_real_month": 0.0211,
+        "days_flagged_at_watch": 319
+      },
+      "7": {
+        "mean_probability": 0.031,
+        "change_vs_real_month": 0.0013,
+        "days_flagged_at_watch": 208
+      }
+    },
+    "reading": "Same rain, river and satellite values, only the month label changed. A large change means the calendar, not the weather, is driving the output."
+  },
+  "model_minus_persistence_pr_auc_district_bootstrap": {
+    "test_2023_2024": {
+      "mean_difference": 0.04,
+      "ci95": [
+        -0.031,
+        0.128
+      ],
+      "share_of_resamples_model_ahead": 0.828
+    },
+    "check_2025": {
+      "mean_difference": 0.059,
+      "ci95": [
+        -0.035,
+        0.135
+      ],
+      "share_of_resamples_model_ahead": 0.887
+    }
+  },
+  "leave_one_division_out": {
+    "Barishal": {
+      "floods_in_test": 16,
+      "rows": 375,
+      "pr_auc_division_never_seen": 0.138,
+      "pr_auc_delivered_model": 0.146,
+      "pr_auc_persistence": 0.084
+    },
+    "Chattogram": {
+      "floods_in_test": 14,
+      "rows": 552,
+      "pr_auc_division_never_seen": 0.421,
+      "pr_auc_delivered_model": 0.404,
+      "pr_auc_persistence": 0.358
+    },
+    "Dhaka": {
+      "floods_in_test": 12,
+      "rows": 886,
+      "pr_auc_division_never_seen": 0.478,
+      "pr_auc_delivered_model": 0.488,
+      "pr_auc_persistence": 0.426
+    },
+    "Khulna": {
+      "floods_in_test": 2,
+      "pr_auc": null,
+      "note": "too few floods to score"
+    },
+    "Mymensingh": {
+      "floods_in_test": 8,
+      "rows": 283,
+      "pr_auc_division_never_seen": 0.481,
+      "pr_auc_delivered_model": 0.416,
+      "pr_auc_persistence": 0.438
+    },
+    "Rajshahi": {
+      "floods_in_test": 6,
+      "rows": 786,
+      "pr_auc_division_never_seen": 0.082,
+      "pr_auc_delivered_model": 0.044,
+      "pr_auc_persistence": 0.107
+    },
+    "Rangpur": {
+      "floods_in_test": 1,
+      "pr_auc": null,
+      "note": "too few floods to score"
+    },
+    "Sylhet": {
+      "floods_in_test": 50,
+      "rows": 414,
+      "pr_auc_division_never_seen": 0.75,
+      "pr_auc_delivered_model": 0.722,
+      "pr_auc_persistence": 0.734
+    }
+  }
+}

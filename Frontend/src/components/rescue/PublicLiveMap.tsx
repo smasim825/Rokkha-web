@@ -70,7 +70,7 @@ export function PublicLiveMap({ bn, mode = "public", fullscreen = false, onExit 
         </button>
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
           {liveTime && (
-            <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border border-[#cbead7] bg-[#eff8f1] font-semibold text-[#173d32] ${fullscreen ? "px-4 py-2 text-[16px] sm:px-5 sm:text-[18px]" : "px-2.5 py-0.5 text-[11px]"}`}>
+            <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border border-[#cbead7] bg-[#eff8f1] font-semibold text-[#173D32] ${fullscreen ? "px-4 py-2 text-[16px] sm:px-5 sm:text-[18px]" : "px-2.5 py-0.5 text-[11px]"}`}>
               <span className={`shrink-0 rounded-full bg-[#2e9e5b] ${fullscreen ? "h-3.5 w-3.5" : "h-1.5 w-1.5"}`} aria-hidden="true" />
               {offline ? tr("Reconnecting", "পুনঃসংযোগ হচ্ছে") : tr("Live", "লাইভ")} · {liveTime}
             </span>
@@ -81,7 +81,7 @@ export function PublicLiveMap({ bn, mode = "public", fullscreen = false, onExit 
             onClick={() => void refreshMap()}
             aria-label={tr("Refresh live map", "লাইভ মানচিত্র রিফ্রেশ")}
             title={tr("Refresh live map", "লাইভ মানচিত্র রিফ্রেশ")}
-            className={`inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-white text-[#173d32] hover:bg-[#f1f5f0] ${fullscreen ? "h-[50px] w-[50px]" : "h-8 w-8 rounded-lg border-rk-line text-rk-muted"}`}
+            className={`inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-white text-[#173D32] hover:bg-[#f1f5f0] ${fullscreen ? "h-[50px] w-[50px]" : "h-8 w-8 rounded-lg border-rk-line text-rk-muted"}`}
           >
             <RefreshCw className={`${refreshing ? "animate-spin" : ""} ${fullscreen ? "h-7 w-7" : "h-3.5 w-3.5"}`} aria-hidden="true" />
           </button>

@@ -1,0 +1,2573 @@
+{
+ "districts": [
+  {
+   "pcode": "BD1004",
+   "name": "Barguna",
+   "division": "Barishal",
+   "cells_90m": 193461,
+   "elevation_m": {
+    "mean": 3.2,
+    "p10": 0.0,
+    "median": 2.2,
+    "p90": 7.6,
+    "relief_p90_minus_p10": 7.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.401,
+    "5": 0.784,
+    "10": 0.972
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.75,
+    "share_2m_or_more_below": 0.205
+   },
+   "river_distance_km": {
+    "median_any_reach": 3.3,
+    "median_main_reach": 88.1,
+    "share_within_2km_of_any_reach": 0.294,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 167444,
+    "share_of_observed_land_ever_flooded": 0.313,
+    "share_of_district_ever_observed": 0.875
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.041,
+    "100yr_any_depth": 0.577
+   },
+   "permanent_water_share": 0.011
+  },
+  {
+   "pcode": "BD1006",
+   "name": "Barishal",
+   "division": "Barishal",
+   "cells_90m": 323335,
+   "elevation_m": {
+    "mean": 3.9,
+    "p10": 0.0,
+    "median": 2.9,
+    "p90": 9.1,
+    "relief_p90_minus_p10": 9.1
+   },
+   "share_at_or_below_m": {
+    "2": 0.3,
+    "5": 0.694,
+    "10": 0.935
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.68,
+    "share_2m_or_more_below": 0.255
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.1,
+    "median_main_reach": 50.5,
+    "share_within_2km_of_any_reach": 0.468,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 268703,
+    "share_of_observed_land_ever_flooded": 0.296,
+    "share_of_district_ever_observed": 0.892
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.44,
+    "100yr_any_depth": 0.76
+   },
+   "permanent_water_share": 0.069
+  },
+  {
+   "pcode": "BD1009",
+   "name": "Bhola",
+   "division": "Barishal",
+   "cells_90m": 438107,
+   "elevation_m": {
+    "mean": 2.2,
+    "p10": 0.0,
+    "median": 1.3,
+    "p90": 7.1,
+    "relief_p90_minus_p10": 7.1
+   },
+   "share_at_or_below_m": {
+    "2": 0.661,
+    "5": 0.842,
+    "10": 0.964
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.37,
+    "share_2m_or_more_below": 0.138
+   },
+   "river_distance_km": {
+    "median_any_reach": 4.1,
+    "median_main_reach": 77.0,
+    "share_within_2km_of_any_reach": 0.255,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 231573,
+    "share_of_observed_land_ever_flooded": 0.306,
+    "share_of_district_ever_observed": 0.55
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.339,
+    "100yr_any_depth": 0.399
+   },
+   "permanent_water_share": 0.039
+  },
+  {
+   "pcode": "BD1042",
+   "name": "Jhalokati",
+   "division": "Barishal",
+   "cells_90m": 93003,
+   "elevation_m": {
+    "mean": 4.6,
+    "p10": 1.8,
+    "median": 3.5,
+    "p90": 9.4,
+    "relief_p90_minus_p10": 7.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.227,
+    "5": 0.624,
+    "10": 0.93
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -1.08,
+    "share_2m_or_more_below": 0.365
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.8,
+    "median_main_reach": 65.7,
+    "share_within_2km_of_any_reach": 0.559,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 91524,
+    "share_of_observed_land_ever_flooded": 0.276,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.269,
+    "100yr_any_depth": 0.94
+   },
+   "permanent_water_share": 0.016
+  },
+  {
+   "pcode": "BD1078",
+   "name": "Patuakhali",
+   "division": "Barishal",
+   "cells_90m": 393921,
+   "elevation_m": {
+    "mean": 2.7,
+    "p10": 0.0,
+    "median": 2.0,
+    "p90": 6.5,
+    "relief_p90_minus_p10": 6.5
+   },
+   "share_at_or_below_m": {
+    "2": 0.496,
+    "5": 0.839,
+    "10": 0.975
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.64,
+    "share_2m_or_more_below": 0.134
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.8,
+    "median_main_reach": 105.1,
+    "share_within_2km_of_any_reach": 0.363,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 321227,
+    "share_of_observed_land_ever_flooded": 0.406,
+    "share_of_district_ever_observed": 0.828
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.23,
+    "100yr_any_depth": 0.478
+   },
+   "permanent_water_share": 0.015
+  },
+  {
+   "pcode": "BD1079",
+   "name": "Pirojpur",
+   "division": "Barishal",
+   "cells_90m": 160816,
+   "elevation_m": {
+    "mean": 4.4,
+    "p10": 1.5,
+    "median": 3.2,
+    "p90": 9.7,
+    "relief_p90_minus_p10": 8.2
+   },
+   "share_at_or_below_m": {
+    "2": 0.317,
+    "5": 0.632,
+    "10": 0.915
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -1.01,
+    "share_2m_or_more_below": 0.357
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.1,
+    "median_main_reach": 52.4,
+    "share_within_2km_of_any_reach": 0.485,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 157517,
+    "share_of_observed_land_ever_flooded": 0.293,
+    "share_of_district_ever_observed": 0.998
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.081,
+    "100yr_any_depth": 0.687
+   },
+   "permanent_water_share": 0.018
+  },
+  {
+   "pcode": "BD2003",
+   "name": "Bandarban",
+   "division": "Chattogram",
+   "cells_90m": 577390,
+   "elevation_m": {
+    "mean": 192.8,
+    "p10": 39.3,
+    "median": 133.4,
+    "p90": 449.5,
+    "relief_p90_minus_p10": 410.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.001,
+    "10": 0.002
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -5.02,
+    "share_2m_or_more_below": 0.529
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.3,
+    "median_main_reach": 19.1,
+    "share_within_2km_of_any_reach": 0.715,
+    "share_within_5km_of_a_main_reach": 0.105
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 575670,
+    "share_of_observed_land_ever_flooded": 0.005,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.011,
+    "100yr_any_depth": 0.015
+   },
+   "permanent_water_share": 0.003
+  },
+  {
+   "pcode": "BD2012",
+   "name": "Brahmanbaria",
+   "division": "Chattogram",
+   "cells_90m": 246225,
+   "elevation_m": {
+    "mean": 5.2,
+    "p10": 2.2,
+    "median": 4.7,
+    "p90": 8.8,
+    "relief_p90_minus_p10": 6.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.082,
+    "5": 0.584,
+    "10": 0.936
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.32,
+    "share_2m_or_more_below": 0.14
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.4,
+    "median_main_reach": 7.3,
+    "share_within_2km_of_any_reach": 0.677,
+    "share_within_5km_of_a_main_reach": 0.353
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 239854,
+    "share_of_observed_land_ever_flooded": 0.683,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.436,
+    "100yr_any_depth": 0.733
+   },
+   "permanent_water_share": 0.026
+  },
+  {
+   "pcode": "BD2013",
+   "name": "Chandpur",
+   "division": "Chattogram",
+   "cells_90m": 218529,
+   "elevation_m": {
+    "mean": 4.9,
+    "p10": 0.0,
+    "median": 4.1,
+    "p90": 9.7,
+    "relief_p90_minus_p10": 9.7
+   },
+   "share_at_or_below_m": {
+    "2": 0.172,
+    "5": 0.597,
+    "10": 0.916
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.69,
+    "share_2m_or_more_below": 0.219
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 14.5,
+    "share_within_2km_of_any_reach": 0.609,
+    "share_within_5km_of_a_main_reach": 0.196
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 182730,
+    "share_of_observed_land_ever_flooded": 0.277,
+    "share_of_district_ever_observed": 0.875
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.5,
+    "100yr_any_depth": 0.76
+   },
+   "permanent_water_share": 0.044
+  },
+  {
+   "pcode": "BD2015",
+   "name": "Chattogram",
+   "division": "Chattogram",
+   "cells_90m": 616299,
+   "elevation_m": {
+    "mean": 19.7,
+    "p10": 0.5,
+    "median": 9.7,
+    "p90": 50.0,
+    "relief_p90_minus_p10": 49.5
+   },
+   "share_at_or_below_m": {
+    "2": 0.113,
+    "5": 0.321,
+    "10": 0.509
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.99,
+    "share_2m_or_more_below": 0.404
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.4,
+    "median_main_reach": 11.8,
+    "share_within_2km_of_any_reach": 0.643,
+    "share_within_5km_of_a_main_reach": 0.238
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 591760,
+    "share_of_observed_land_ever_flooded": 0.228,
+    "share_of_district_ever_observed": 0.982
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.103,
+    "100yr_any_depth": 0.181
+   },
+   "permanent_water_share": 0.022
+  },
+  {
+   "pcode": "BD2019",
+   "name": "Cumilla",
+   "division": "Chattogram",
+   "cells_90m": 394120,
+   "elevation_m": {
+    "mean": 6.8,
+    "p10": 3.7,
+    "median": 6.0,
+    "p90": 11.0,
+    "relief_p90_minus_p10": 7.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.02,
+    "5": 0.342,
+    "10": 0.848
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.65,
+    "share_2m_or_more_below": 0.16
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.5,
+    "median_main_reach": 10.7,
+    "share_within_2km_of_any_reach": 0.644,
+    "share_within_5km_of_a_main_reach": 0.25
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 385393,
+    "share_of_observed_land_ever_flooded": 0.329,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.44,
+    "100yr_any_depth": 0.629
+   },
+   "permanent_water_share": 0.022
+  },
+  {
+   "pcode": "BD2022",
+   "name": "Cox's Bazar",
+   "division": "Chattogram",
+   "cells_90m": 291916,
+   "elevation_m": {
+    "mean": 14.4,
+    "p10": 0.5,
+    "median": 7.1,
+    "p90": 35.7,
+    "relief_p90_minus_p10": 35.2
+   },
+   "share_at_or_below_m": {
+    "2": 0.293,
+    "5": 0.454,
+    "10": 0.558
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -1.09,
+    "share_2m_or_more_below": 0.417
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 18.3,
+    "share_within_2km_of_any_reach": 0.588,
+    "share_within_5km_of_a_main_reach": 0.169
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 271951,
+    "share_of_observed_land_ever_flooded": 0.306,
+    "share_of_district_ever_observed": 0.993
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.13,
+    "100yr_any_depth": 0.167
+   },
+   "permanent_water_share": 0.062
+  },
+  {
+   "pcode": "BD2030",
+   "name": "Feni",
+   "division": "Chattogram",
+   "cells_90m": 117874,
+   "elevation_m": {
+    "mean": 8.0,
+    "p10": 4.5,
+    "median": 7.3,
+    "p90": 12.6,
+    "relief_p90_minus_p10": 8.1
+   },
+   "share_at_or_below_m": {
+    "2": 0.03,
+    "5": 0.233,
+    "10": 0.732
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.33,
+    "share_2m_or_more_below": 0.266
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.2,
+    "median_main_reach": 5.3,
+    "share_within_2km_of_any_reach": 0.703,
+    "share_within_5km_of_a_main_reach": 0.478
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 115020,
+    "share_of_observed_land_ever_flooded": 0.362,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.142,
+    "100yr_any_depth": 0.245
+   },
+   "permanent_water_share": 0.023
+  },
+  {
+   "pcode": "BD2046",
+   "name": "Khagrachhari",
+   "division": "Chattogram",
+   "cells_90m": 378034,
+   "elevation_m": {
+    "mean": 98.3,
+    "p10": 43.1,
+    "median": 80.4,
+    "p90": 175.5,
+    "relief_p90_minus_p10": 132.5
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -2.89,
+    "share_2m_or_more_below": 0.521
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.4,
+    "median_main_reach": 34.6,
+    "share_within_2km_of_any_reach": 0.665,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 372092,
+    "share_of_observed_land_ever_flooded": 0.01,
+    "share_of_district_ever_observed": 0.988
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.023,
+    "100yr_any_depth": 0.029
+   },
+   "permanent_water_share": 0.003
+  },
+  {
+   "pcode": "BD2051",
+   "name": "Lakshmipur",
+   "division": "Chattogram",
+   "cells_90m": 190483,
+   "elevation_m": {
+    "mean": 5.0,
+    "p10": 0.0,
+    "median": 3.8,
+    "p90": 11.3,
+    "relief_p90_minus_p10": 11.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.232,
+    "5": 0.595,
+    "10": 0.841
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.25,
+    "share_2m_or_more_below": 0.191
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 40.3,
+    "share_within_2km_of_any_reach": 0.589,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 145275,
+    "share_of_observed_land_ever_flooded": 0.27,
+    "share_of_district_ever_observed": 0.81
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.381,
+    "100yr_any_depth": 0.601
+   },
+   "permanent_water_share": 0.058
+  },
+  {
+   "pcode": "BD2075",
+   "name": "Noakhali",
+   "division": "Chattogram",
+   "cells_90m": 409441,
+   "elevation_m": {
+    "mean": 4.5,
+    "p10": 0.0,
+    "median": 4.3,
+    "p90": 9.1,
+    "relief_p90_minus_p10": 9.1
+   },
+   "share_at_or_below_m": {
+    "2": 0.232,
+    "5": 0.63,
+    "10": 0.933
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.25,
+    "share_2m_or_more_below": 0.129
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.0,
+    "median_main_reach": 29.1,
+    "share_within_2km_of_any_reach": 0.489,
+    "share_within_5km_of_a_main_reach": 0.038
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 334653,
+    "share_of_observed_land_ever_flooded": 0.241,
+    "share_of_district_ever_observed": 0.84
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.191,
+    "100yr_any_depth": 0.34
+   },
+   "permanent_water_share": 0.027
+  },
+  {
+   "pcode": "BD2084",
+   "name": "Rangamati",
+   "division": "Chattogram",
+   "cells_90m": 714943,
+   "elevation_m": {
+    "mean": 136.5,
+    "p10": 30.7,
+    "median": 94.0,
+    "p90": 295.9,
+    "relief_p90_minus_p10": 265.2
+   },
+   "share_at_or_below_m": {
+    "2": 0.001,
+    "5": 0.001,
+    "10": 0.001
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -6.79,
+    "share_2m_or_more_below": 0.584
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.3,
+    "median_main_reach": 14.5,
+    "share_within_2km_of_any_reach": 0.706,
+    "share_within_5km_of_a_main_reach": 0.209
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 675845,
+    "share_of_observed_land_ever_flooded": 0.032,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.099,
+    "100yr_any_depth": 0.114
+   },
+   "permanent_water_share": 0.054
+  },
+  {
+   "pcode": "BD3026",
+   "name": "Dhaka",
+   "division": "Dhaka",
+   "cells_90m": 187439,
+   "elevation_m": {
+    "mean": 7.1,
+    "p10": 3.0,
+    "median": 6.3,
+    "p90": 12.6,
+    "relief_p90_minus_p10": 9.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.061,
+    "5": 0.345,
+    "10": 0.78
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.58,
+    "share_2m_or_more_below": 0.216
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.8,
+    "median_main_reach": 7.3,
+    "share_within_2km_of_any_reach": 0.55,
+    "share_within_5km_of_a_main_reach": 0.355
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 179077,
+    "share_of_observed_land_ever_flooded": 0.32,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.543,
+    "100yr_any_depth": 0.796
+   },
+   "permanent_water_share": 0.045
+  },
+  {
+   "pcode": "BD3029",
+   "name": "Faridpur",
+   "division": "Dhaka",
+   "cells_90m": 259227,
+   "elevation_m": {
+    "mean": 6.7,
+    "p10": 3.0,
+    "median": 6.2,
+    "p90": 11.6,
+    "relief_p90_minus_p10": 8.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.073,
+    "5": 0.329,
+    "10": 0.829
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.84,
+    "share_2m_or_more_below": 0.246
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.5,
+    "median_main_reach": 22.0,
+    "share_within_2km_of_any_reach": 0.617,
+    "share_within_5km_of_a_main_reach": 0.085
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 252474,
+    "share_of_observed_land_ever_flooded": 0.357,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.56,
+    "100yr_any_depth": 0.859
+   },
+   "permanent_water_share": 0.026
+  },
+  {
+   "pcode": "BD3033",
+   "name": "Gazipur",
+   "division": "Dhaka",
+   "cells_90m": 232055,
+   "elevation_m": {
+    "mean": 11.3,
+    "p10": 4.4,
+    "median": 11.3,
+    "p90": 18.3,
+    "relief_p90_minus_p10": 13.9
+   },
+   "share_at_or_below_m": {
+    "2": 0.013,
+    "5": 0.144,
+    "10": 0.412
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": 0.06,
+    "share_2m_or_more_below": 0.288
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.5,
+    "median_main_reach": 5.6,
+    "share_within_2km_of_any_reach": 0.636,
+    "share_within_5km_of_a_main_reach": 0.444
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 224876,
+    "share_of_observed_land_ever_flooded": 0.239,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.136,
+    "100yr_any_depth": 0.282
+   },
+   "permanent_water_share": 0.031
+  },
+  {
+   "pcode": "BD3035",
+   "name": "Gopalganj",
+   "division": "Dhaka",
+   "cells_90m": 188628,
+   "elevation_m": {
+    "mean": 3.4,
+    "p10": 1.5,
+    "median": 2.4,
+    "p90": 7.1,
+    "relief_p90_minus_p10": 5.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.391,
+    "5": 0.814,
+    "10": 0.962
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.51,
+    "share_2m_or_more_below": 0.081
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 27.1,
+    "share_within_2km_of_any_reach": 0.606,
+    "share_within_5km_of_a_main_reach": 0.009
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 183377,
+    "share_of_observed_land_ever_flooded": 0.282,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.528,
+    "100yr_any_depth": 0.971
+   },
+   "permanent_water_share": 0.028
+  },
+  {
+   "pcode": "BD3048",
+   "name": "Kishoreganj",
+   "division": "Dhaka",
+   "cells_90m": 328350,
+   "elevation_m": {
+    "mean": 5.7,
+    "p10": 2.7,
+    "median": 4.7,
+    "p90": 10.9,
+    "relief_p90_minus_p10": 8.2
+   },
+   "share_at_or_below_m": {
+    "2": 0.055,
+    "5": 0.539,
+    "10": 0.866
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.11,
+    "share_2m_or_more_below": 0.136
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.5,
+    "median_main_reach": 4.4,
+    "share_within_2km_of_any_reach": 0.631,
+    "share_within_5km_of_a_main_reach": 0.548
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 317035,
+    "share_of_observed_land_ever_flooded": 0.745,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.502,
+    "100yr_any_depth": 0.58
+   },
+   "permanent_water_share": 0.034
+  },
+  {
+   "pcode": "BD3054",
+   "name": "Madaripur",
+   "division": "Dhaka",
+   "cells_90m": 146530,
+   "elevation_m": {
+    "mean": 4.8,
+    "p10": 1.9,
+    "median": 4.1,
+    "p90": 9.0,
+    "relief_p90_minus_p10": 7.1
+   },
+   "share_at_or_below_m": {
+    "2": 0.116,
+    "5": 0.636,
+    "10": 0.937
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.71,
+    "share_2m_or_more_below": 0.157
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 28.8,
+    "share_within_2km_of_any_reach": 0.597,
+    "share_within_5km_of_a_main_reach": 0.062
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 143913,
+    "share_of_observed_land_ever_flooded": 0.335,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.739,
+    "100yr_any_depth": 0.882
+   },
+   "permanent_water_share": 0.018
+  },
+  {
+   "pcode": "BD3056",
+   "name": "Manikganj",
+   "division": "Dhaka",
+   "cells_90m": 177830,
+   "elevation_m": {
+    "mean": 7.6,
+    "p10": 2.5,
+    "median": 7.3,
+    "p90": 12.1,
+    "relief_p90_minus_p10": 9.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.079,
+    "5": 0.17,
+    "10": 0.805
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.76,
+    "share_2m_or_more_below": 0.212
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.7,
+    "median_main_reach": 11.7,
+    "share_within_2km_of_any_reach": 0.577,
+    "share_within_5km_of_a_main_reach": 0.222
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 156468,
+    "share_of_observed_land_ever_flooded": 0.634,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.64,
+    "100yr_any_depth": 0.94
+   },
+   "permanent_water_share": 0.12
+  },
+  {
+   "pcode": "BD3059",
+   "name": "Munshiganj",
+   "division": "Dhaka",
+   "cells_90m": 118867,
+   "elevation_m": {
+    "mean": 4.3,
+    "p10": 1.5,
+    "median": 3.8,
+    "p90": 7.9,
+    "relief_p90_minus_p10": 6.4
+   },
+   "share_at_or_below_m": {
+    "2": 0.133,
+    "5": 0.715,
+    "10": 0.972
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.4,
+    "share_2m_or_more_below": 0.124
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.7,
+    "median_main_reach": 6.1,
+    "share_within_2km_of_any_reach": 0.573,
+    "share_within_5km_of_a_main_reach": 0.408
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 115049,
+    "share_of_observed_land_ever_flooded": 0.369,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.797,
+    "100yr_any_depth": 0.831
+   },
+   "permanent_water_share": 0.032
+  },
+  {
+   "pcode": "BD3067",
+   "name": "Narayanganj",
+   "division": "Dhaka",
+   "cells_90m": 90066,
+   "elevation_m": {
+    "mean": 5.0,
+    "p10": 0.5,
+    "median": 4.4,
+    "p90": 8.7,
+    "relief_p90_minus_p10": 8.2
+   },
+   "share_at_or_below_m": {
+    "2": 0.109,
+    "5": 0.582,
+    "10": 0.953
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.45,
+    "share_2m_or_more_below": 0.166
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.4,
+    "median_main_reach": 2.6,
+    "share_within_2km_of_any_reach": 0.677,
+    "share_within_5km_of_a_main_reach": 0.793
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 86260,
+    "share_of_observed_land_ever_flooded": 0.323,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.7,
+    "100yr_any_depth": 0.875
+   },
+   "permanent_water_share": 0.042
+  },
+  {
+   "pcode": "BD3068",
+   "name": "Narsingdi",
+   "division": "Dhaka",
+   "cells_90m": 148559,
+   "elevation_m": {
+    "mean": 7.0,
+    "p10": 0.0,
+    "median": 6.6,
+    "p90": 12.8,
+    "relief_p90_minus_p10": 12.8
+   },
+   "share_at_or_below_m": {
+    "2": 0.134,
+    "5": 0.334,
+    "10": 0.758
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.44,
+    "share_2m_or_more_below": 0.312
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.5,
+    "median_main_reach": 4.7,
+    "share_within_2km_of_any_reach": 0.631,
+    "share_within_5km_of_a_main_reach": 0.525
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 143954,
+    "share_of_observed_land_ever_flooded": 0.401,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.237,
+    "100yr_any_depth": 0.402
+   },
+   "permanent_water_share": 0.031
+  },
+  {
+   "pcode": "BD3082",
+   "name": "Rajbari",
+   "division": "Dhaka",
+   "cells_90m": 144029,
+   "elevation_m": {
+    "mean": 9.3,
+    "p10": 4.5,
+    "median": 9.2,
+    "p90": 14.1,
+    "relief_p90_minus_p10": 9.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.046,
+    "5": 0.114,
+    "10": 0.601
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.76,
+    "share_2m_or_more_below": 0.255
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.8,
+    "median_main_reach": 10.2,
+    "share_within_2km_of_any_reach": 0.551,
+    "share_within_5km_of_a_main_reach": 0.268
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 132790,
+    "share_of_observed_land_ever_flooded": 0.305,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.548,
+    "100yr_any_depth": 0.95
+   },
+   "permanent_water_share": 0.078
+  },
+  {
+   "pcode": "BD3086",
+   "name": "Shariatpur",
+   "division": "Dhaka",
+   "cells_90m": 152810,
+   "elevation_m": {
+    "mean": 4.4,
+    "p10": 0.5,
+    "median": 3.8,
+    "p90": 9.0,
+    "relief_p90_minus_p10": 8.5
+   },
+   "share_at_or_below_m": {
+    "2": 0.168,
+    "5": 0.685,
+    "10": 0.934
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.7,
+    "share_2m_or_more_below": 0.189
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.5,
+    "median_main_reach": 11.9,
+    "share_within_2km_of_any_reach": 0.629,
+    "share_within_5km_of_a_main_reach": 0.242
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 138038,
+    "share_of_observed_land_ever_flooded": 0.277,
+    "share_of_district_ever_observed": 0.963
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.659,
+    "100yr_any_depth": 0.821
+   },
+   "permanent_water_share": 0.062
+  },
+  {
+   "pcode": "BD3093",
+   "name": "Tangail",
+   "division": "Dhaka",
+   "cells_90m": 432077,
+   "elevation_m": {
+    "mean": 13.7,
+    "p10": 7.5,
+    "median": 12.5,
+    "p90": 21.8,
+    "relief_p90_minus_p10": 14.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.024,
+    "10": 0.288
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.54,
+    "share_2m_or_more_below": 0.216
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 16.2,
+    "share_within_2km_of_any_reach": 0.601,
+    "share_within_5km_of_a_main_reach": 0.12
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 419716,
+    "share_of_observed_land_ever_flooded": 0.492,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.257,
+    "100yr_any_depth": 0.687
+   },
+   "permanent_water_share": 0.029
+  },
+  {
+   "pcode": "BD4001",
+   "name": "Bagerhat",
+   "division": "Khulna",
+   "cells_90m": 514017,
+   "elevation_m": {
+    "mean": 4.8,
+    "p10": 0.0,
+    "median": 4.1,
+    "p90": 10.3,
+    "relief_p90_minus_p10": 10.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.33,
+    "5": 0.556,
+    "10": 0.887
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.13,
+    "share_2m_or_more_below": 0.178
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.7,
+    "median_main_reach": 45.5,
+    "share_within_2km_of_any_reach": 0.381,
+    "share_within_5km_of_a_main_reach": 0.002
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 400185,
+    "share_of_observed_land_ever_flooded": 0.199,
+    "share_of_district_ever_observed": 0.877
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.119,
+    "100yr_any_depth": 0.337
+   },
+   "permanent_water_share": 0.112
+  },
+  {
+   "pcode": "BD4018",
+   "name": "Chuadanga",
+   "division": "Khulna",
+   "cells_90m": 148516,
+   "elevation_m": {
+    "mean": 12.5,
+    "p10": 9.5,
+    "median": 12.1,
+    "p90": 16.0,
+    "relief_p90_minus_p10": 6.5
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.001,
+    "10": 0.149
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.52,
+    "share_2m_or_more_below": 0.135
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.1,
+    "median_main_reach": 39.8,
+    "share_within_2km_of_any_reach": 0.482,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 146831,
+    "share_of_observed_land_ever_flooded": 0.09,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.276,
+    "100yr_any_depth": 0.534
+   },
+   "permanent_water_share": 0.011
+  },
+  {
+   "pcode": "BD4041",
+   "name": "Jashore",
+   "division": "Khulna",
+   "cells_90m": 326899,
+   "elevation_m": {
+    "mean": 7.1,
+    "p10": 2.5,
+    "median": 6.7,
+    "p90": 12.4,
+    "relief_p90_minus_p10": 9.9
+   },
+   "share_at_or_below_m": {
+    "2": 0.078,
+    "5": 0.304,
+    "10": 0.769
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -1.01,
+    "share_2m_or_more_below": 0.289
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.1,
+    "median_main_reach": 31.2,
+    "share_within_2km_of_any_reach": 0.485,
+    "share_within_5km_of_a_main_reach": 0.017
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 318830,
+    "share_of_observed_land_ever_flooded": 0.277,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.214,
+    "100yr_any_depth": 0.303
+   },
+   "permanent_water_share": 0.024
+  },
+  {
+   "pcode": "BD4044",
+   "name": "Jhenaidah",
+   "division": "Khulna",
+   "cells_90m": 250183,
+   "elevation_m": {
+    "mean": 9.7,
+    "p10": 6.2,
+    "median": 9.4,
+    "p90": 14.0,
+    "relief_p90_minus_p10": 7.7
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.03,
+    "10": 0.591
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.71,
+    "share_2m_or_more_below": 0.179
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.9,
+    "median_main_reach": 42.8,
+    "share_within_2km_of_any_reach": 0.532,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 247730,
+    "share_of_observed_land_ever_flooded": 0.205,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.176,
+    "100yr_any_depth": 0.524
+   },
+   "permanent_water_share": 0.009
+  },
+  {
+   "pcode": "BD4047",
+   "name": "Khulna",
+   "division": "Khulna",
+   "cells_90m": 562715,
+   "elevation_m": {
+    "mean": 3.5,
+    "p10": 0.0,
+    "median": 2.0,
+    "p90": 8.2,
+    "relief_p90_minus_p10": 8.2
+   },
+   "share_at_or_below_m": {
+    "2": 0.499,
+    "5": 0.664,
+    "10": 0.95
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.14,
+    "share_2m_or_more_below": 0.146
+   },
+   "river_distance_km": {
+    "median_any_reach": 3.9,
+    "median_main_reach": 23.3,
+    "share_within_2km_of_any_reach": 0.292,
+    "share_within_5km_of_a_main_reach": 0.127
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 404254,
+    "share_of_observed_land_ever_flooded": 0.263,
+    "share_of_district_ever_observed": 0.829
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.239,
+    "100yr_any_depth": 0.314
+   },
+   "permanent_water_share": 0.134
+  },
+  {
+   "pcode": "BD4050",
+   "name": "Kushtia",
+   "division": "Khulna",
+   "cells_90m": 209339,
+   "elevation_m": {
+    "mean": 13.5,
+    "p10": 9.9,
+    "median": 13.5,
+    "p90": 17.7,
+    "relief_p90_minus_p10": 7.8
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.041,
+    "10": 0.128
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.51,
+    "share_2m_or_more_below": 0.153
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.2,
+    "median_main_reach": 9.5,
+    "share_within_2km_of_any_reach": 0.461,
+    "share_within_5km_of_a_main_reach": 0.278
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 200120,
+    "share_of_observed_land_ever_flooded": 0.337,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.367,
+    "100yr_any_depth": 0.882
+   },
+   "permanent_water_share": 0.043
+  },
+  {
+   "pcode": "BD4055",
+   "name": "Magura",
+   "division": "Khulna",
+   "cells_90m": 132645,
+   "elevation_m": {
+    "mean": 7.3,
+    "p10": 3.5,
+    "median": 6.8,
+    "p90": 12.1,
+    "relief_p90_minus_p10": 8.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.016,
+    "5": 0.269,
+    "10": 0.788
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.83,
+    "share_2m_or_more_below": 0.223
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.9,
+    "median_main_reach": 36.3,
+    "share_within_2km_of_any_reach": 0.53,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 130603,
+    "share_of_observed_land_ever_flooded": 0.28,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.514,
+    "100yr_any_depth": 0.873
+   },
+   "permanent_water_share": 0.015
+  },
+  {
+   "pcode": "BD4057",
+   "name": "Meherpur",
+   "division": "Khulna",
+   "cells_90m": 91604,
+   "elevation_m": {
+    "mean": 14.5,
+    "p10": 11.7,
+    "median": 14.1,
+    "p90": 18.1,
+    "relief_p90_minus_p10": 6.4
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.014
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.54,
+    "share_2m_or_more_below": 0.129
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.4,
+    "median_main_reach": 32.8,
+    "share_within_2km_of_any_reach": 0.418,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 90212,
+    "share_of_observed_land_ever_flooded": 0.06,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.249,
+    "100yr_any_depth": 0.743
+   },
+   "permanent_water_share": 0.014
+  },
+  {
+   "pcode": "BD4065",
+   "name": "Narail",
+   "division": "Khulna",
+   "cells_90m": 124896,
+   "elevation_m": {
+    "mean": 4.6,
+    "p10": 1.5,
+    "median": 3.4,
+    "p90": 9.9,
+    "relief_p90_minus_p10": 8.4
+   },
+   "share_at_or_below_m": {
+    "2": 0.224,
+    "5": 0.656,
+    "10": 0.905
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -1.07,
+    "share_2m_or_more_below": 0.233
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 11.4,
+    "share_within_2km_of_any_reach": 0.594,
+    "share_within_5km_of_a_main_reach": 0.226
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 120082,
+    "share_of_observed_land_ever_flooded": 0.228,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.548,
+    "100yr_any_depth": 0.807
+   },
+   "permanent_water_share": 0.039
+  },
+  {
+   "pcode": "BD4087",
+   "name": "Satkhira",
+   "division": "Khulna",
+   "cells_90m": 500321,
+   "elevation_m": {
+    "mean": 3.0,
+    "p10": 0.0,
+    "median": 2.4,
+    "p90": 6.3,
+    "relief_p90_minus_p10": 6.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.47,
+    "5": 0.785,
+    "10": 0.979
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.29,
+    "share_2m_or_more_below": 0.157
+   },
+   "river_distance_km": {
+    "median_any_reach": 3.6,
+    "median_main_reach": 34.6,
+    "share_within_2km_of_any_reach": 0.311,
+    "share_within_5km_of_a_main_reach": 0.068
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 337446,
+    "share_of_observed_land_ever_flooded": 0.332,
+    "share_of_district_ever_observed": 0.833
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.23,
+    "100yr_any_depth": 0.27
+   },
+   "permanent_water_share": 0.19
+  },
+  {
+   "pcode": "BD4539",
+   "name": "Jamalpur",
+   "division": "Mymensingh",
+   "cells_90m": 264094,
+   "elevation_m": {
+    "mean": 17.6,
+    "p10": 13.4,
+    "median": 17.2,
+    "p90": 21.6,
+    "relief_p90_minus_p10": 8.1
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.011
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.42,
+    "share_2m_or_more_below": 0.158
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.7,
+    "median_main_reach": 14.2,
+    "share_within_2km_of_any_reach": 0.586,
+    "share_within_5km_of_a_main_reach": 0.133
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 250739,
+    "share_of_observed_land_ever_flooded": 0.666,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.56,
+    "100yr_any_depth": 0.903
+   },
+   "permanent_water_share": 0.051
+  },
+  {
+   "pcode": "BD4561",
+   "name": "Mymensingh",
+   "division": "Mymensingh",
+   "cells_90m": 556547,
+   "elevation_m": {
+    "mean": 12.5,
+    "p10": 8.1,
+    "median": 12.1,
+    "p90": 17.2,
+    "relief_p90_minus_p10": 9.2
+   },
+   "share_at_or_below_m": {
+    "2": 0.001,
+    "5": 0.012,
+    "10": 0.24
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.46,
+    "share_2m_or_more_below": 0.182
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.3,
+    "median_main_reach": 24.6,
+    "share_within_2km_of_any_reach": 0.7,
+    "share_within_5km_of_a_main_reach": 0.047
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 539267,
+    "share_of_observed_land_ever_flooded": 0.494,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.141,
+    "100yr_any_depth": 0.231
+   },
+   "permanent_water_share": 0.031
+  },
+  {
+   "pcode": "BD4572",
+   "name": "Netrakona",
+   "division": "Mymensingh",
+   "cells_90m": 360217,
+   "elevation_m": {
+    "mean": 8.0,
+    "p10": 3.5,
+    "median": 7.6,
+    "p90": 12.6,
+    "relief_p90_minus_p10": 9.0
+   },
+   "share_at_or_below_m": {
+    "2": 0.011,
+    "5": 0.2,
+    "10": 0.75
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.49,
+    "share_2m_or_more_below": 0.084
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.2,
+    "median_main_reach": 6.5,
+    "share_within_2km_of_any_reach": 0.761,
+    "share_within_5km_of_a_main_reach": 0.401
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 354325,
+    "share_of_observed_land_ever_flooded": 0.769,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.545,
+    "100yr_any_depth": 0.641
+   },
+   "permanent_water_share": 0.016
+  },
+  {
+   "pcode": "BD4589",
+   "name": "Sherpur",
+   "division": "Mymensingh",
+   "cells_90m": 171124,
+   "elevation_m": {
+    "mean": 20.0,
+    "p10": 14.2,
+    "median": 17.8,
+    "p90": 25.8,
+    "relief_p90_minus_p10": 11.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.003
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.73,
+    "share_2m_or_more_below": 0.155
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.3,
+    "median_main_reach": 35.6,
+    "share_within_2km_of_any_reach": 0.712,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 169564,
+    "share_of_observed_land_ever_flooded": 0.572,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.103,
+    "100yr_any_depth": 0.531
+   },
+   "permanent_water_share": 0.009
+  },
+  {
+   "pcode": "BD5010",
+   "name": "Bogura",
+   "division": "Rajshahi",
+   "cells_90m": 376819,
+   "elevation_m": {
+    "mean": 16.3,
+    "p10": 12.9,
+    "median": 16.2,
+    "p90": 20.5,
+    "relief_p90_minus_p10": 7.5
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.042
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.64,
+    "share_2m_or_more_below": 0.107
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 18.4,
+    "share_within_2km_of_any_reach": 0.6,
+    "share_within_5km_of_a_main_reach": 0.171
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 357929,
+    "share_of_observed_land_ever_flooded": 0.659,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.421,
+    "100yr_any_depth": 0.59
+   },
+   "permanent_water_share": 0.05
+  },
+  {
+   "pcode": "BD5038",
+   "name": "Joypurhat",
+   "division": "Rajshahi",
+   "cells_90m": 124416,
+   "elevation_m": {
+    "mean": 20.8,
+    "p10": 17.2,
+    "median": 20.7,
+    "p90": 24.3,
+    "relief_p90_minus_p10": 7.1
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.54,
+    "share_2m_or_more_below": 0.045
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.7,
+    "median_main_reach": 22.8,
+    "share_within_2km_of_any_reach": 0.587,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 123711,
+    "share_of_observed_land_ever_flooded": 0.691,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.22,
+    "100yr_any_depth": 0.308
+   },
+   "permanent_water_share": 0.006
+  },
+  {
+   "pcode": "BD5064",
+   "name": "Naogaon",
+   "division": "Rajshahi",
+   "cells_90m": 442471,
+   "elevation_m": {
+    "mean": 20.1,
+    "p10": 12.4,
+    "median": 18.8,
+    "p90": 30.7,
+    "relief_p90_minus_p10": 18.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.002
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.45,
+    "share_2m_or_more_below": 0.137
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.7,
+    "median_main_reach": 9.7,
+    "share_within_2km_of_any_reach": 0.567,
+    "share_within_5km_of_a_main_reach": 0.286
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 436913,
+    "share_of_observed_land_ever_flooded": 0.506,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.436,
+    "100yr_any_depth": 0.54
+   },
+   "permanent_water_share": 0.012
+  },
+  {
+   "pcode": "BD5069",
+   "name": "Natore",
+   "division": "Rajshahi",
+   "cells_90m": 244024,
+   "elevation_m": {
+    "mean": 13.2,
+    "p10": 9.8,
+    "median": 12.9,
+    "p90": 17.3,
+    "relief_p90_minus_p10": 7.5
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.129
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.56,
+    "share_2m_or_more_below": 0.109
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.4,
+    "median_main_reach": 10.3,
+    "share_within_2km_of_any_reach": 0.653,
+    "share_within_5km_of_a_main_reach": 0.231
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 237223,
+    "share_of_observed_land_ever_flooded": 0.541,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.416,
+    "100yr_any_depth": 0.884
+   },
+   "permanent_water_share": 0.028
+  },
+  {
+   "pcode": "BD5070",
+   "name": "Chapainababganj",
+   "division": "Rajshahi",
+   "cells_90m": 217023,
+   "elevation_m": {
+    "mean": 25.2,
+    "p10": 16.5,
+    "median": 23.5,
+    "p90": 36.3,
+    "relief_p90_minus_p10": 19.8
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.42,
+    "share_2m_or_more_below": 0.324
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.7,
+    "median_main_reach": 4.5,
+    "share_within_2km_of_any_reach": 0.566,
+    "share_within_5km_of_a_main_reach": 0.533
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 208515,
+    "share_of_observed_land_ever_flooded": 0.297,
+    "share_of_district_ever_observed": 0.998
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.468,
+    "100yr_any_depth": 0.667
+   },
+   "permanent_water_share": 0.037
+  },
+  {
+   "pcode": "BD5076",
+   "name": "Pabna",
+   "division": "Rajshahi",
+   "cells_90m": 305735,
+   "elevation_m": {
+    "mean": 10.5,
+    "p10": 7.0,
+    "median": 10.2,
+    "p90": 15.0,
+    "relief_p90_minus_p10": 8.0
+   },
+   "share_at_or_below_m": {
+    "2": 0.004,
+    "5": 0.058,
+    "10": 0.477
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.38,
+    "share_2m_or_more_below": 0.143
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.7,
+    "median_main_reach": 6.3,
+    "share_within_2km_of_any_reach": 0.585,
+    "share_within_5km_of_a_main_reach": 0.416
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 289482,
+    "share_of_observed_land_ever_flooded": 0.569,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.589,
+    "100yr_any_depth": 0.94
+   },
+   "permanent_water_share": 0.053
+  },
+  {
+   "pcode": "BD5081",
+   "name": "Rajshahi",
+   "division": "Rajshahi",
+   "cells_90m": 310718,
+   "elevation_m": {
+    "mean": 19.0,
+    "p10": 13.0,
+    "median": 17.3,
+    "p90": 29.3,
+    "relief_p90_minus_p10": 16.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.008
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.34,
+    "share_2m_or_more_below": 0.236
+   },
+   "river_distance_km": {
+    "median_any_reach": 2.1,
+    "median_main_reach": 11.0,
+    "share_within_2km_of_any_reach": 0.486,
+    "share_within_5km_of_a_main_reach": 0.239
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 294650,
+    "share_of_observed_land_ever_flooded": 0.359,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.495,
+    "100yr_any_depth": 0.714
+   },
+   "permanent_water_share": 0.051
+  },
+  {
+   "pcode": "BD5088",
+   "name": "Sirajganj",
+   "division": "Rajshahi",
+   "cells_90m": 321935,
+   "elevation_m": {
+    "mean": 11.1,
+    "p10": 6.5,
+    "median": 11.1,
+    "p90": 15.2,
+    "relief_p90_minus_p10": 8.7
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.076,
+    "10": 0.347
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.42,
+    "share_2m_or_more_below": 0.163
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.4,
+    "median_main_reach": 8.7,
+    "share_within_2km_of_any_reach": 0.662,
+    "share_within_5km_of_a_main_reach": 0.299
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 284503,
+    "share_of_observed_land_ever_flooded": 0.723,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.833,
+    "100yr_any_depth": 0.983
+   },
+   "permanent_water_share": 0.116
+  },
+  {
+   "pcode": "BD5527",
+   "name": "Dinajpur",
+   "division": "Rangpur",
+   "cells_90m": 447814,
+   "elevation_m": {
+    "mean": 35.8,
+    "p10": 26.1,
+    "median": 35.0,
+    "p90": 46.5,
+    "relief_p90_minus_p10": 20.3
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.45,
+    "share_2m_or_more_below": 0.073
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.5,
+    "median_main_reach": 16.4,
+    "share_within_2km_of_any_reach": 0.632,
+    "share_within_5km_of_a_main_reach": 0.113
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 443915,
+    "share_of_observed_land_ever_flooded": 0.242,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.168,
+    "100yr_any_depth": 0.256
+   },
+   "permanent_water_share": 0.008
+  },
+  {
+   "pcode": "BD5532",
+   "name": "Gaibandha",
+   "division": "Rangpur",
+   "cells_90m": 277642,
+   "elevation_m": {
+    "mean": 21.2,
+    "p10": 16.5,
+    "median": 21.4,
+    "p90": 25.7,
+    "relief_p90_minus_p10": 9.1
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.37,
+    "share_2m_or_more_below": 0.144
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 6.0,
+    "share_within_2km_of_any_reach": 0.583,
+    "share_within_5km_of_a_main_reach": 0.424
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 256331,
+    "share_of_observed_land_ever_flooded": 0.6,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.666,
+    "100yr_any_depth": 0.858
+   },
+   "permanent_water_share": 0.077
+  },
+  {
+   "pcode": "BD5549",
+   "name": "Kurigram",
+   "division": "Rangpur",
+   "cells_90m": 293926,
+   "elevation_m": {
+    "mean": 26.4,
+    "p10": 20.2,
+    "median": 26.6,
+    "p90": 32.5,
+    "relief_p90_minus_p10": 12.4
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.27,
+    "share_2m_or_more_below": 0.195
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.5,
+    "median_main_reach": 3.3,
+    "share_within_2km_of_any_reach": 0.627,
+    "share_within_5km_of_a_main_reach": 0.688
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 257627,
+    "share_of_observed_land_ever_flooded": 0.564,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.654,
+    "100yr_any_depth": 0.851
+   },
+   "permanent_water_share": 0.123
+  },
+  {
+   "pcode": "BD5552",
+   "name": "Lalmonirhat",
+   "division": "Rangpur",
+   "cells_90m": 160495,
+   "elevation_m": {
+    "mean": 43.4,
+    "p10": 31.2,
+    "median": 40.4,
+    "p90": 60.9,
+    "relief_p90_minus_p10": 29.7
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.3,
+    "share_2m_or_more_below": 0.127
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.7,
+    "median_main_reach": 6.1,
+    "share_within_2km_of_any_reach": 0.589,
+    "share_within_5km_of_a_main_reach": 0.412
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 158003,
+    "share_of_observed_land_ever_flooded": 0.332,
+    "share_of_district_ever_observed": 0.998
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.425,
+    "100yr_any_depth": 0.651
+   },
+   "permanent_water_share": 0.013
+  },
+  {
+   "pcode": "BD5573",
+   "name": "Nilphamari",
+   "division": "Rangpur",
+   "cells_90m": 207293,
+   "elevation_m": {
+    "mean": 49.2,
+    "p10": 40.5,
+    "median": 48.6,
+    "p90": 58.9,
+    "relief_p90_minus_p10": 18.4
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.42,
+    "share_2m_or_more_below": 0.096
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.8,
+    "median_main_reach": 14.6,
+    "share_within_2km_of_any_reach": 0.556,
+    "share_within_5km_of_a_main_reach": 0.139
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 206182,
+    "share_of_observed_land_ever_flooded": 0.261,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.233,
+    "100yr_any_depth": 0.334
+   },
+   "permanent_water_share": 0.005
+  },
+  {
+   "pcode": "BD5577",
+   "name": "Panchagarh",
+   "division": "Rangpur",
+   "cells_90m": 182709,
+   "elevation_m": {
+    "mean": 69.8,
+    "p10": 56.2,
+    "median": 68.4,
+    "p90": 86.7,
+    "relief_p90_minus_p10": 30.5
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.26,
+    "share_2m_or_more_below": 0.088
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.2,
+    "median_main_reach": 26.4,
+    "share_within_2km_of_any_reach": 0.752,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 175853,
+    "share_of_observed_land_ever_flooded": 0.201,
+    "share_of_district_ever_observed": 0.973
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.097,
+    "100yr_any_depth": 0.149
+   },
+   "permanent_water_share": 0.011
+  },
+  {
+   "pcode": "BD5585",
+   "name": "Rangpur",
+   "division": "Rangpur",
+   "cells_90m": 305900,
+   "elevation_m": {
+    "mean": 31.4,
+    "p10": 25.4,
+    "median": 31.1,
+    "p90": 37.6,
+    "relief_p90_minus_p10": 12.2
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.56,
+    "share_2m_or_more_below": 0.1
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.6,
+    "median_main_reach": 18.7,
+    "share_within_2km_of_any_reach": 0.602,
+    "share_within_5km_of_a_main_reach": 0.133
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 303520,
+    "share_of_observed_land_ever_flooded": 0.223,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.29,
+    "100yr_any_depth": 0.458
+   },
+   "permanent_water_share": 0.008
+  },
+  {
+   "pcode": "BD5594",
+   "name": "Thakurgaon",
+   "division": "Rangpur",
+   "cells_90m": 234408,
+   "elevation_m": {
+    "mean": 50.5,
+    "p10": 40.6,
+    "median": 50.5,
+    "p90": 60.4,
+    "relief_p90_minus_p10": 19.8
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.34,
+    "share_2m_or_more_below": 0.084
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.4,
+    "median_main_reach": 36.7,
+    "share_within_2km_of_any_reach": 0.656,
+    "share_within_5km_of_a_main_reach": 0.0
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 233174,
+    "share_of_observed_land_ever_flooded": 0.133,
+    "share_of_district_ever_observed": 0.999
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.031,
+    "100yr_any_depth": 0.041
+   },
+   "permanent_water_share": 0.004
+  },
+  {
+   "pcode": "BD6036",
+   "name": "Habiganj",
+   "division": "Sylhet",
+   "cells_90m": 334522,
+   "elevation_m": {
+    "mean": 12.2,
+    "p10": 3.8,
+    "median": 6.1,
+    "p90": 30.7,
+    "relief_p90_minus_p10": 26.9
+   },
+   "share_at_or_below_m": {
+    "2": 0.008,
+    "5": 0.306,
+    "10": 0.677
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.37,
+    "share_2m_or_more_below": 0.153
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.4,
+    "median_main_reach": 16.9,
+    "share_within_2km_of_any_reach": 0.68,
+    "share_within_5km_of_a_main_reach": 0.148
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 328970,
+    "share_of_observed_land_ever_flooded": 0.619,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.449,
+    "100yr_any_depth": 0.548
+   },
+   "permanent_water_share": 0.016
+  },
+  {
+   "pcode": "BD6058",
+   "name": "Moulvibazar",
+   "division": "Sylhet",
+   "cells_90m": 342902,
+   "elevation_m": {
+    "mean": 25.3,
+    "p10": 6.3,
+    "median": 16.9,
+    "p90": 55.9,
+    "relief_p90_minus_p10": 49.6
+   },
+   "share_at_or_below_m": {
+    "2": 0.0,
+    "5": 0.037,
+    "10": 0.279
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -1.04,
+    "share_2m_or_more_below": 0.37
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.1,
+    "median_main_reach": 10.2,
+    "share_within_2km_of_any_reach": 0.753,
+    "share_within_5km_of_a_main_reach": 0.237
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 333703,
+    "share_of_observed_land_ever_flooded": 0.343,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.288,
+    "100yr_any_depth": 0.361
+   },
+   "permanent_water_share": 0.027
+  },
+  {
+   "pcode": "BD6090",
+   "name": "Sunamganj",
+   "division": "Sylhet",
+   "cells_90m": 472012,
+   "elevation_m": {
+    "mean": 5.7,
+    "p10": 2.8,
+    "median": 5.1,
+    "p90": 9.7,
+    "relief_p90_minus_p10": 6.9
+   },
+   "share_at_or_below_m": {
+    "2": 0.041,
+    "5": 0.484,
+    "10": 0.909
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.32,
+    "share_2m_or_more_below": 0.058
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.0,
+    "median_main_reach": 5.9,
+    "share_within_2km_of_any_reach": 0.828,
+    "share_within_5km_of_a_main_reach": 0.431
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 455262,
+    "share_of_observed_land_ever_flooded": 0.863,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.663,
+    "100yr_any_depth": 0.775
+   },
+   "permanent_water_share": 0.035
+  },
+  {
+   "pcode": "BD6091",
+   "name": "Sylhet",
+   "division": "Sylhet",
+   "cells_90m": 440476,
+   "elevation_m": {
+    "mean": 12.2,
+    "p10": 7.0,
+    "median": 10.5,
+    "p90": 18.4,
+    "relief_p90_minus_p10": 11.4
+   },
+   "share_at_or_below_m": {
+    "2": 0.001,
+    "5": 0.013,
+    "10": 0.444
+   },
+   "relative_to_5km_surroundings_m": {
+    "median": -0.7,
+    "share_2m_or_more_below": 0.207
+   },
+   "river_distance_km": {
+    "median_any_reach": 1.1,
+    "median_main_reach": 3.8,
+    "share_within_2km_of_any_reach": 0.811,
+    "share_within_5km_of_a_main_reach": 0.613
+   },
+   "observed_flooding_in_10_satellite_events": {
+    "observed_land_cells": 424696,
+    "share_of_observed_land_ever_flooded": 0.657,
+    "share_of_district_ever_observed": 1.0
+   },
+   "modelled_hazard_share": {
+    "10yr_any_depth": 0.516,
+    "100yr_any_depth": 0.657
+   },
+   "permanent_water_share": 0.036
+  }
+ ],
+ "usable_districts": 64,
+ "grid": {
+  "cells": [
+   7277,
+   5630
+  ],
+  "cell_deg": 0.0008333,
+  "cell_m_approx": 90,
+  "native_pixel_deg": 0.0008333,
+  "tiles": 27,
+  "river_reaches_rasterised": {
+   "any": 20249,
+   "main": 2851
+  }
+ },
+ "slope_check": {
+  "cells_compared": 18602082,
+  "median_height_step_m": 0.57,
+  "share_of_steps_0_or_1_m": 0.606,
+  "p95_height_step_m": 9.5,
+  "data_is_whole_metres": false,
+  "decision": "slope step sizes exceed rounding; slope may be examined"
+ },
+ "cross_check_hazard_vs_district_static": {
+  "max_abs_diff_10yr_share": 0.001,
+  "median_abs_diff_10yr_share": 0.0
+ },
+ "evidence_before_2024": {
+  "cells": 15963718,
+  "event_window": "7 events 2016-2022 (UNOSAT), flooded at least once",
+  "by_elevation_m": [
+   {
+    "bin": "<2",
+    "cells": 1104218,
+    "share_flooded": 0.58
+   },
+   {
+    "bin": "2-5",
+    "cells": 2619671,
+    "share_flooded": 0.474
+   },
+   {
+    "bin": "5-10",
+    "cells": 3689769,
+    "share_flooded": 0.391
+   },
+   {
+    "bin": "10-20",
+    "cells": 4376559,
+    "share_flooded": 0.366
+   },
+   {
+    "bin": ">=20",
+    "cells": 4173501,
+    "share_flooded": 0.142
+   }
+  ],
+  "by_distance_to_main_reach_km": [
+   {
+    "bin": "<2",
+    "cells": 1336266,
+    "share_flooded": 0.574
+   },
+   {
+    "bin": "2-5",
+    "cells": 1882788,
+    "share_flooded": 0.483
+   },
+   {
+    "bin": "5-10",
+    "cells": 2641591,
+    "share_flooded": 0.419
+   },
+   {
+    "bin": "10-20",
+    "cells": 3946743,
+    "share_flooded": 0.348
+   },
+   {
+    "bin": ">=20",
+    "cells": 6156330,
+    "share_flooded": 0.221
+   }
+  ]
+ },
+ "evidence_held_out_2024": {
+  "cells_in_scope": 17048712,
+  "cells_used": 400000,
+  "flooded_in_2024_events": 76076,
+  "held_out_events": [
+   "2024-05-cyclone-remal",
+   "2024-06-monsoon",
+   "2024-08-eastern"
+  ],
+  "single_feature_roc_auc": {
+   "prior_flooding_before_2024": 0.744,
+   "hazard_10yr_class": 0.601,
+   "hazard_100yr_class": 0.599,
+   "elevation_m": 0.667,
+   "river_distance_main_km": 0.557,
+   "relative_to_5km_surroundings_m": 0.663
+  },
+  "leave_one_division_out": {
+   "hazard_only": {
+    "roc_auc": 0.485,
+    "cells_scored": 400000
+   },
+   "hazard_and_prior_flooding": {
+    "roc_auc": 0.677,
+    "cells_scored": 400000
+   },
+   "plus_elevation": {
+    "roc_auc": 0.744,
+    "cells_scored": 400000
+   },
+   "plus_elevation_and_river_distance": {
+    "roc_auc": 0.74,
+    "cells_scored": 400000
+   },
+   "terrain_only": {
+    "roc_auc": 0.547,
+    "cells_scored": 400000
+   }
+  }
+ },
+ "sources": {
+  "elevation": "Copernicus DEM GLO-90 (3 arc-second, ~90 m), AWS Open Data; whole metres; surface model; vertical error several metres. Contains modified Copernicus DEM data (DOI 10.5270/ESA-c5d3d65).",
+  "river_distance": "HydroRIVERS v1.0 reaches (>= 1 m3/s; main = ORD_FLOW <= 4), planar km at 23.7 degrees N; derived numbers only",
+  "observed_flooding": "UNOSAT satellite flood extents in data/flood/flood_grid.npz (10 events; CC BY-SA), 90 m",
+  "hazard": "JRC GloFAS flood hazard maps v2.1.2 (modelled depth classes), data/flood/flood_grid.npz"
+ },
+ "limits": [
+  "The DEM is a surface model with a vertical error of several metres, the same size as the floodplain's relief: classes near 0-5 m are fuzzy.",
+  "Observed flooding comes from 10 satellite analyses of known events: it shows where water WAS seen in them, not how often or how deep. A cell never observed is unknown, not dry.",
+  "Static susceptibility only: none of this is a current flood, a forecast, or the probability of flooding today.",
+  "Distance to river uses HydroRIVERS (>= 1 m3/s): canals, small channels and tidal creeks are absent."
+ ]
+}

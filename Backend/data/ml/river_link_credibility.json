@@ -1,0 +1,1176 @@
+{
+ "districts": [
+  {
+   "pcode": "BD1004",
+   "name": "Barguna",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "157 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 157.0,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD1006",
+   "name": "Barishal",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "107.7 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 107.7,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD1009",
+   "name": "Bhola",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "87.6 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 87.6,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD1042",
+   "name": "Jhalokati",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "134.9 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 134.9,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD1078",
+   "name": "Patuakhali",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "126.4 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 126.4,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD1079",
+   "name": "Pirojpur",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "141.3 km away"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 141.3,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD2003",
+   "name": "Bandarban",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "162.1 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 162.1,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD2012",
+   "name": "Brahmanbaria",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "meghna-bhairab",
+   "site_name": "Meghna near Bhairab Bazar (Kishoreganj)",
+   "distance_km": 20.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD2013",
+   "name": "Chandpur",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "72.2 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 72.2,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD2015",
+   "name": "Chattogram",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "72.9 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 72.9,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD2019",
+   "name": "Cumilla",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "65.7 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 65.7,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD2022",
+   "name": "Cox's Bazar",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "190.6 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 190.6,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD2030",
+   "name": "Feni",
+   "class": "nearby_unverified",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "the point is inside the district, which alone does not show it is a relevant river",
+    "9.9 km away: close, but not shown to be connected"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 9.9,
+   "inside_district": true,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD2046",
+   "name": "Khagrachhari",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "64.5 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 64.5,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD2051",
+   "name": "Lakshmipur",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "62.2 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 62.2,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD2075",
+   "name": "Noakhali",
+   "class": "nearby_unverified",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "45 km away: close, but not shown to be connected"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 45.0,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD2084",
+   "name": "Rangamati",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the point could not be matched to one river reach with confidence",
+    "83.1 km away"
+   ],
+   "site_id": "feni-area-river",
+   "site_name": "Feni area river (name not verified) near Feni",
+   "distance_km": 83.1,
+   "inside_district": false,
+   "match_status": "UNVERIFIED",
+   "network_relation": "UNVERIFIED",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD3026",
+   "name": "Dhaka",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 59.3,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3029",
+   "name": "Faridpur",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 35.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3033",
+   "name": "Gazipur",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "53 km away"
+   ],
+   "site_id": "meghna-bhairab",
+   "site_name": "Meghna near Bhairab Bazar (Kishoreganj)",
+   "distance_km": 53.0,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD3035",
+   "name": "Gopalganj",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "75.4 km away"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 75.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3048",
+   "name": "Kishoreganj",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "meghna-bhairab",
+   "site_name": "Meghna near Bhairab Bazar (Kishoreganj)",
+   "distance_km": 35.0,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3054",
+   "name": "Madaripur",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 70.5,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3056",
+   "name": "Manikganj",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 20.0,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3059",
+   "name": "Munshiganj",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 72.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3067",
+   "name": "Narayanganj",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "meghna-bhairab",
+   "site_name": "Meghna near Bhairab Bazar (Kishoreganj)",
+   "distance_km": 46.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3068",
+   "name": "Narsingdi",
+   "class": "verified_local",
+   "direction": null,
+   "reasons": [
+    "the model cell is inside the district",
+    "the river reach it matches crosses the district"
+   ],
+   "site_id": "meghna-bhairab",
+   "site_name": "Meghna near Bhairab Bazar (Kishoreganj)",
+   "distance_km": 12.2,
+   "inside_district": true,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3082",
+   "name": "Rajbari",
+   "class": "verified_local",
+   "direction": null,
+   "reasons": [
+    "the model cell is inside the district",
+    "the river reach it matches crosses the district"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 21.1,
+   "inside_district": true,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3086",
+   "name": "Shariatpur",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 89.7,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD3093",
+   "name": "Tangail",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "jamuna-sirajganj",
+   "site_name": "Jamuna (Brahmaputra) near Sirajganj",
+   "distance_km": 28.7,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD4001",
+   "name": "Bagerhat",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "157.4 km away"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 157.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4018",
+   "name": "Chuadanga",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "54.4 km away"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 54.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4041",
+   "name": "Jashore",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "101.2 km away"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 101.2,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4044",
+   "name": "Jhenaidah",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "66 km away"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 66.0,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4047",
+   "name": "Khulna",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "163 km away"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 163.0,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4050",
+   "name": "Kushtia",
+   "class": "verified_local",
+   "direction": null,
+   "reasons": [
+    "the model cell is inside the district",
+    "the river reach it matches crosses the district"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 13.2,
+   "inside_district": true,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD4055",
+   "name": "Magura",
+   "class": "nearby_unverified",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "46.7 km away: close, but not shown to be connected"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 46.7,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4057",
+   "name": "Meherpur",
+   "class": "nearby_unverified",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "42.3 km away: close, but not shown to be connected"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 42.3,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD4065",
+   "name": "Narail",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "73.5 km away"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 73.5,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4087",
+   "name": "Satkhira",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "175.8 km away"
+   ],
+   "site_id": "padma-goalundo",
+   "site_name": "Padma near Goalundo (Rajbari)",
+   "distance_km": 175.8,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4539",
+   "name": "Jamalpur",
+   "class": "verified_local",
+   "direction": null,
+   "reasons": [
+    "the model cell is inside the district",
+    "the river reach it matches crosses the district"
+   ],
+   "site_id": "jamuna-bahadurabad",
+   "site_name": "Jamuna (Brahmaputra) near Bahadurabad (Jamalpur)",
+   "distance_km": 13.1,
+   "inside_district": true,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD4561",
+   "name": "Mymensingh",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "77.5 km away"
+   ],
+   "site_id": "jamuna-sirajganj",
+   "site_name": "Jamuna (Brahmaputra) near Sirajganj",
+   "distance_km": 77.5,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4572",
+   "name": "Netrakona",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the river network connects them, but their sub-basins do not overlap",
+    "62.4 km away"
+   ],
+   "site_id": "surma-sunamganj",
+   "site_name": "Surma near Sunamganj",
+   "distance_km": 62.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD4589",
+   "name": "Sherpur",
+   "class": "nearby_unverified",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "42.6 km away: close, but not shown to be connected"
+   ],
+   "site_id": "jamuna-bahadurabad",
+   "site_name": "Jamuna (Brahmaputra) near Bahadurabad (Jamalpur)",
+   "distance_km": 42.6,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD5010",
+   "name": "Bogura",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "jamuna-bahadurabad",
+   "site_name": "Jamuna (Brahmaputra) near Bahadurabad (Jamalpur)",
+   "distance_km": 43.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5038",
+   "name": "Joypurhat",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "58.8 km away"
+   ],
+   "site_id": "jamuna-bahadurabad",
+   "site_name": "Jamuna (Brahmaputra) near Bahadurabad (Jamalpur)",
+   "distance_km": 58.8,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD5064",
+   "name": "Naogaon",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "the river network connects them, but their sub-basins do not overlap",
+    "91.7 km away"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 91.7,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD5069",
+   "name": "Natore",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 37.3,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5070",
+   "name": "Chapainababganj",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 99.8,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5076",
+   "name": "Pabna",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 37.0,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5081",
+   "name": "Rajshahi",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "ganges-hardinge-bridge",
+   "site_name": "Ganges (Padma) near Hardinge Bridge (Pabna/Kushtia)",
+   "distance_km": 54.0,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5088",
+   "name": "Sirajganj",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "jamuna-sirajganj",
+   "site_name": "Jamuna (Brahmaputra) near Sirajganj",
+   "distance_km": 20.0,
+   "inside_district": true,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5527",
+   "name": "Dinajpur",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "76 km away"
+   ],
+   "site_id": "teesta-kaunia",
+   "site_name": "Teesta near Kaunia (Rangpur)",
+   "distance_km": 76.0,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD5532",
+   "name": "Gaibandha",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "jamuna-bahadurabad",
+   "site_name": "Jamuna (Brahmaputra) near Bahadurabad (Jamalpur)",
+   "distance_km": 32.5,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5549",
+   "name": "Kurigram",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "teesta-kaunia",
+   "site_name": "Teesta near Kaunia (Rangpur)",
+   "distance_km": 19.1,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5552",
+   "name": "Lalmonirhat",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "teesta-kaunia",
+   "site_name": "Teesta near Kaunia (Rangpur)",
+   "distance_km": 55.1,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5573",
+   "name": "Nilphamari",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "teesta-kaunia",
+   "site_name": "Teesta near Kaunia (Rangpur)",
+   "distance_km": 64.4,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5577",
+   "name": "Panchagarh",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "110.7 km away"
+   ],
+   "site_id": "teesta-kaunia",
+   "site_name": "Teesta near Kaunia (Rangpur)",
+   "distance_km": 110.7,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD5585",
+   "name": "Rangpur",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "teesta-kaunia",
+   "site_name": "Teesta near Kaunia (Rangpur)",
+   "distance_km": 23.8,
+   "inside_district": true,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD5594",
+   "name": "Thakurgaon",
+   "class": "not_local",
+   "direction": null,
+   "reasons": [
+    "no connection between the point and the district was found in the river network",
+    "119.1 km away"
+   ],
+   "site_id": "teesta-kaunia",
+   "site_name": "Teesta near Kaunia (Rangpur)",
+   "distance_km": 119.1,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "no_network_connection_found",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": false
+  },
+  {
+   "pcode": "BD6036",
+   "name": "Habiganj",
+   "class": "verified_local",
+   "direction": null,
+   "reasons": [
+    "the model cell is inside the district",
+    "the river reach it matches crosses the district"
+   ],
+   "site_id": "kushiyara-sherpur",
+   "site_name": "Kushiyara near Sherpur (Moulvibazar)",
+   "distance_km": 37.8,
+   "inside_district": true,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD6058",
+   "name": "Moulvibazar",
+   "class": "verified_catchment",
+   "direction": "downstream",
+   "reasons": [
+    "the river network connects the point and the district (water from the district flows on past the point)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "kushiyara-sherpur",
+   "site_name": "Kushiyara near Sherpur (Moulvibazar)",
+   "distance_km": 30.3,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_downstream_of_district_reach",
+   "reach_in_district": false,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD6090",
+   "name": "Sunamganj",
+   "class": "verified_local",
+   "direction": null,
+   "reasons": [
+    "the model cell is inside the district",
+    "the river reach it matches crosses the district"
+   ],
+   "site_id": "surma-sunamganj",
+   "site_name": "Surma near Sunamganj",
+   "distance_km": 20.8,
+   "inside_district": true,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  },
+  {
+   "pcode": "BD6091",
+   "name": "Sylhet",
+   "class": "verified_catchment",
+   "direction": "upstream",
+   "reasons": [
+    "the river network connects the point and the district (water at the point flows on towards the district)",
+    "the point's sub-basin overlaps the district"
+   ],
+   "site_id": "kushiyara-sherpur",
+   "site_name": "Kushiyara near Sherpur (Moulvibazar)",
+   "distance_km": 45.1,
+   "inside_district": false,
+   "match_status": "CANDIDATE",
+   "network_relation": "station_upstream_of_district_reach",
+   "reach_in_district": true,
+   "subbasin_overlaps_district": true
+  }
+ ],
+ "counts": {
+  "verified_local": 6,
+  "verified_catchment": 23,
+  "nearby_unverified": 5,
+  "not_local": 30,
+  "unavailable": 0
+ },
+ "within_50km": 26,
+ "method": "Offline facts (point-in-polygon, geodesic distance, HydroRIVERS reach and NEXT_DOWN network relation, HydroBASINS level-7 overlap) classified by app/modules/geospatial/river_links.py. See that module for the exact rules.",
+ "inputs": {
+  "station_links": "8e7d2ce442dbc57e",
+  "district_summary": "4b62b11c3df65242",
+  "district_static": "c3eb28bbe85a6dbf"
+ },
+ "limits": [
+  "The nine river points are GloFAS model grid cells, not gauges; no BWDB/FFWC identifier exists here.",
+  "'Verified' means dataset-derived checks agree, not an official or hydrologist-reviewed link.",
+  "HydroRIVERS is a ~500 m global product: small rivers, canals and tidal channels are missing."
+ ]
+}

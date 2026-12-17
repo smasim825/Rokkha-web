@@ -252,16 +252,19 @@ def test_missing_source_values_are_stored_as_missing(client):
 # REAL RECORDED RESPONSES (genuine Open-Meteo format)
 # ==========================================
 
-def replay(filename):
+def replay(filename, reverse=False):
 
     body = json.loads((FIXTURES / filename).read_text())
-    sources.set_transport(httpx.MockTransport(lambda request: httpx.Response(200, json=body)))
+    # The recording lists Sunamganj first; the run asks in sites-file order (Dhaka first). Open-Meteo answers in the order
+    # asked, so a faithful replay lists the locations in the order of the request.
+    answer = list(reversed(body)) if reverse else body
+    sources.set_transport(httpx.MockTransport(lambda request: httpx.Response(200, json=answer)))
     return body
 
 
 def test_real_era5_response_is_converted(client):
 
-    body = replay("era5_two_sites.json")
+    body = replay("era5_two_sites.json", reverse=True)
     try:
         run(client, kind="rain_history", start_date="2022-06-16", end_date="2022-06-18",
             site_ids=[SUNAMGANJ, DHAKA])

@@ -6,7 +6,7 @@
  * (written by scripts/build_snapshot.py) is used and marked as such.
  */
 
-import { API_BASE } from "./common/client";
+import { API_BASE, timedFetch } from "./common/client";
 import type { AlertItem, DistrictPrediction } from "../types/api";
 import type { RainForecastRow, SatelliteLatest } from "../components/map/mapLayers";
 import type { FloodLevel } from "../lib/levels";
@@ -90,7 +90,7 @@ function toToday(copy: Saved): Saved {
 const saved = () => (savedCopy ??= import("../data/scenario_snapshot.json").then((m) => toToday(m.default as unknown as Saved)));
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`);
+  const res = await timedFetch(`${API_BASE}${path}`);
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return res.json() as Promise<T>;
 }

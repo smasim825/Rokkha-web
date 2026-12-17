@@ -79,7 +79,7 @@ def test_the_refusal_is_audited_and_reads_stay_open(client):
     setup_world(client)
     demo_admin = headers(demo(client, "admin"))
 
-    assert client.get(f"{ADMIN}/users", headers=demo_admin).status_code == 200
+    assert client.get(f"{ADMIN}/users", headers=demo_admin).status_code == 403
     assert client.get(f"{ADMIN}/overview", headers=demo_admin).status_code == 200
     assert client.get(f"{ADMIN}/teams", headers=demo_admin).status_code == 200
     client.post(f"{ADMIN}/teams", json={"name": "Boat 9", "organization": "Jaago"}, headers=demo_admin)

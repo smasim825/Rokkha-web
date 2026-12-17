@@ -55,6 +55,10 @@ class DistrictPrediction(BaseModel):
     # 0 for past dates; about 5 for today.
     recent_rain_days: int | None = None
 
+    # How current each input really was (rain, river flow, satellite pass), with notes such as "river_flow_missing".
+    # Additive; null on predictions made before it existed. `data_through` below is the last day ASKED FOR, not the age of every input.
+    input_quality: dict | None = None
+
     # Last day of data used.
     data_through: dt.date
 

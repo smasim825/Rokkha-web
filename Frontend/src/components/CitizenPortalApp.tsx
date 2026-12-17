@@ -48,10 +48,12 @@ import type { CitizenView } from "@/components/SideDashboard";
 import { NavAction, SiteHeader } from "@/components/site/SiteNavigation";
 import { PageHeader } from "@/components/rk/PageHeader";
 import type { Need } from "@/services/rescue";
-import { HomePage, ForecastState } from "@/components/site/HomePage";
+import { HomePage } from "@/components/site/HomePage";
 import { ContactDirectory } from "@/components/site/ContactDirectory";
 import { useScenario } from "@/state/scenario";
 import { DataFreshness } from "./rk/DataStatusPill";
+import { ModeBar } from "./rk/ModeBar";
+import { BottomNav } from "./site/BottomNav";
 import { STATUS, chanceSentence, chanceText, dataStatusOf, scopeNote } from "../lib/dataStatus";
 import { WarningsPage } from "@/components/warnings/WarningsPage";
 import { AnnouncementsList } from "@/components/AnnouncementsList";
@@ -89,6 +91,7 @@ import {
 } from "@/services/api";
 import { AssetNearResult } from "@/types/api";
 import { MyLocationReport } from "@/components/MyLocationReport";
+import { CheckSafety } from "@/components/safety/CheckSafety";
 import { SosCenter } from "@/components/SosCenter";
 import {
   AccountUser,
@@ -102,6 +105,18 @@ import {
   accuracyText,
   readPreciseLocation,
 } from "@/services/location";
+
+// Rain, rivers and satellite data explorer: loaded only on /hydro.
+const HydroExplorer = dynamic(
+  () => import("@/components/hydro/HydroExplorer").then((mod) => mod.HydroExplorer),
+  { ssr: false, loading: () => <LoadingScreen /> },
+);
+
+// About page: loaded only on /about.
+const AboutPage = dynamic(
+  () => import("@/components/about/AboutPage").then((mod) => mod.AboutPage),
+  { ssr: false, loading: () => <LoadingScreen /> },
+);
 
 // Rokkha Intelligence page (charts and long text): loaded only on /intelligence.
 const IntelligencePage = dynamic(
@@ -149,6 +164,7 @@ const FloodMapExplorer = dynamic(
 
 // The shelters page draws a MapLibre map (about 0.8 MB of script). Load it only when that page is opened, so the
 // home, warnings, contacts and login pages open without it.
+const OfficialShelters = dynamic(() => import("@/components/OfficialShelters").then((mod) => mod.OfficialShelters), { ssr: false });
 const NearestShelters = dynamic(
   () => import("@/components/NearestShelters").then((mod) => mod.NearestShelters),
   {
@@ -358,7 +374,7 @@ function MapArtwork({
   return (
     <div
       className={`map-art ${compact ? "map-art-compact" : ""} relative overflow-hidden flex items-center justify-center`}
-      aria-label="Illustrated flood risk map of Bangladesh with real-time river flow"
+      aria-label="Illustrated flood risk map of Bangladesh"
       role="img"
     >
       {/* Background Soft Radar Aura Circle (Matching Image 2) */}
@@ -433,6 +449,8 @@ const PAGE_METADATA: Record<
       subtitle:
         "Compare all 64 districts by historical flood frequency (2016–2024) and inspect daily Sentinel-1 radar flood coverage.",
     },
+    about: { eyebrow: "ABOUT", title: "About Rokkha", subtitle: "Who built Rokkha, what works and what does not yet." },
+    safety: { eyebrow: "CHECK YOUR SAFETY", title: "Check your safety", subtitle: "What the forecast and satellite information say for your district, and what you can do." },
     hydro: {
       eyebrow: "ERA5 RAINFALL & GLOFAS DISCHARGE",
       title: "Rain and river flow",
@@ -482,6 +500,8 @@ const PAGE_METADATA: Record<
       subtitle:
         "ঐতিহাসিক বন্যার পুনরাবৃত্তির ভিত্তিতে ৬৪ জেলার তুলনা এবং সেন্টিনেল-১ রাডার স্যাটেলাইট কভারেজ পর্যবেক্ষণ।",
     },
+    about: { eyebrow: "সম্পর্কে", title: "রক্ষা সম্পর্কে", subtitle: "কারা রক্ষা বানিয়েছে, কী কাজ করে আর কী এখনও করে না।" },
+    safety: { eyebrow: "আপনার এলাকার ঝুঁকি", title: "আপনার এলাকার ঝুঁকি দেখুন", subtitle: "আপনার জেলার জন্য পূর্বাভাস ও স্যাটেলাইট তথ্য কী বলছে এবং আপনি কী করতে পারেন।" },
     hydro: {
       eyebrow: "ইআরএ৫ বৃষ্টিপাত ও গ্লোফাস ডিসচার্জ",
       title: "বৃষ্টিপাত ও নদীর পরিমাপক",
@@ -911,14 +931,6 @@ export function CitizenPortalApp({
     if (window.innerWidth < 768) setIsSidebarCollapsed(true);
   }, []);
 
-  const homeForecastState: ForecastState =
-    !targetDate || isForecastLoading
-      ? "loading"
-      : scenario.failed
-        ? "unavailable"
-        : predictions.length === 0
-          ? "none"
-          : "ready";
 
   // What a navigation item does (components/site/SiteNavigation.tsx).
   const [sosPreset, setSosPreset] = useState<Need[] | undefined>(undefined);
@@ -983,10 +995,12 @@ export function CitizenPortalApp({
         path === "alerts" ||
         path === "satellite" ||
         path === "hydro" ||
+        path === "about" ||
         path === "shelters" ||
         path === "rescue" ||
         path === "contacts" ||
         path === "intelligence" ||
+        path === "safety" ||
         path === "login"
       ) {
         setActiveView(path);
@@ -1021,6 +1035,8 @@ export function CitizenPortalApp({
           className={`flex-1 w-full max-w-full bg-rk-page min-w-0 flex flex-col justify-between overflow-x-hidden ${""}`}
         >
           <main className="w-full max-w-full flex-1 flex flex-col justify-between overflow-x-hidden">
+            {/* Home: the header floats over the hero, so the mode strip goes above that area, not under the header. */}
+            {activeView === "overview" && <ModeBar bn={lang === "bn"} />}
             <div className={`w-full ${activeView === "overview" ? "rk-home-shell" : ""}`}>
               {/* Says when any part of the page shows the saved sample instead of live data. */}
 
@@ -1033,14 +1049,12 @@ export function CitizenPortalApp({
                 onToggleLanguage={toggleLanguage}
                 onLogOut={handleLogOut}
               />
+              {activeView !== "login" && activeView !== "overview" && <ModeBar bn={lang === "bn"} />}
 
               {/* PAGE 1: PUBLIC HOMEPAGE (citizens first; no engineering facts) */}
               {activeView === "overview" && (
                 <HomePage
                   lang={lang}
-                  targetDate={targetDate}
-                  forecastState={homeForecastState}
-                  predictions={predictions}
                   isStaff={
                     accountUser?.role === "rescuer" ||
                     accountUser?.role === "admin"
@@ -1055,17 +1069,22 @@ export function CitizenPortalApp({
                 <IntelligencePage lang={lang} onAction={handleNavAction} />
               )}
 
+              {activeView === "hydro" && <HydroExplorer lang={lang} />}
+              {activeView === "about" && <AboutPage lang={lang} onAction={handleNavAction} />}
+              {activeView === "safety" && <CheckSafety lang={lang} onAction={handleNavAction} />}
+
               {activeView !== "overview" &&
                 activeView !== "login" &&
-                activeView !== "intelligence" && (
-                  <section className={`w-full mx-auto py-2 sm:py-3 space-y-2 sm:space-y-3 ${activeView === "rescue" ? "max-w-[1840px] px-2 sm:px-3 lg:px-4" : activeView === "map" ? "max-w-[1360px] px-4 sm:px-6 md:px-8 lg:px-10" : "max-w-[1360px] px-3 sm:px-6 md:px-8"}`}>
+                activeView !== "intelligence" &&
+                activeView !== "hydro" &&
+                activeView !== "safety" &&
+                activeView !== "about" && (
+                  <section className={`w-full mx-auto py-2 sm:py-3 space-y-2 sm:space-y-3 ${activeView === "rescue" ? "max-w-[1840px] px-2 sm:px-3 lg:px-4" : activeView === "map" ? "max-w-none px-0 !py-0 !space-y-0" : "max-w-[1360px] px-3 sm:px-6 md:px-8"}`}>
                     {/* Page Header & Global Context Controls (hidden on Forecast & Early Warnings to avoid duplicate titles with the section header) */}
                     {activeView === "shelters" && (
                       <div className="space-y-2 pb-1">
                         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-rk-muted">
                           <button type="button" onClick={() => navigateToPage("overview")} className="hover:text-rk-forest">{lang === "bn" ? "হোম" : "Home"}</button>
-                          <span>/</span>
-                          <span>{lang === "bn" ? "জরুরি সহায়তা" : "Emergency Aid"}</span>
                           <span>/</span>
                           <span className="font-semibold text-rk-forest">{PAGE_METADATA[lang][activeView].title}</span>
                         </nav>
@@ -1150,6 +1169,7 @@ export function CitizenPortalApp({
                       <FloodMapExplorer
                         lang={lang}
                         checkRequest={mapCheckRequest}
+                        onRequestHelp={() => handleNavAction({ kind: "help" })}
                         onOpenDistrictReport={(pcode, name) => {
                           handleSelectDistrict(pcode, name);
                           setIsDistrictReportOpen(true);
@@ -1174,6 +1194,7 @@ export function CitizenPortalApp({
 
                     {/* PAGE 4: NEAREST EMERGENCY SHELTERS */}
                     {activeView === "shelters" && (
+                      <>
                       <NearestShelters
                         currentCoords={currentCoords}
                         origin={{ source: pointSource, place: currentPlace }}
@@ -1182,6 +1203,8 @@ export function CitizenPortalApp({
                         districtName={selectedName}
                         lang={lang}
                       />
+                      <OfficialShelters lat={currentCoords.lat} lng={currentCoords.lng} bn={lang === "bn"} />
+                      </>
                     )}
 
                     {/* Verified rescue and relief contacts (citizens). */}
@@ -1727,6 +1750,10 @@ export function CitizenPortalApp({
             )}
           </main>
         </div>
+        {/* Phones: the five main places in a bottom bar (not on full-screen map pages). */}
+        {!["map", "rescue", "login"].includes(activeView) && (
+          <BottomNav activeView={activeView} bn={lang === "bn"} onAction={handleNavAction} />
+        )}
         {/* Portal Access Login/Register Modal & Page (Matching User Reference Image) */}
         {activeView !== "login" && !isLoginOpen && (
           <SosCenter

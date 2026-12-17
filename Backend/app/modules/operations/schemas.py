@@ -275,3 +275,18 @@ class AssignmentComplete(BaseModel):
     people_helped: int = Field(ge=0, le=1000)
     # Required when a moderator records the team's confirmation (how and when it came in).
     note: Note | None = None
+
+
+class IntelligenceQuestion(BaseModel):
+
+    group_id: str = Field(min_length=1, max_length=100)
+    question: str = Field(min_length=2, max_length=300)
+    lang: Literal["en", "bn"] = "en"
+
+
+class IntelligenceAnswer(BaseModel):
+
+    # "ai": worded by the language model from the computed plans. "unavailable": `reason` says why.
+    source: Literal["ai", "unavailable"]
+    text: str | None = None
+    reason: str = "ok"

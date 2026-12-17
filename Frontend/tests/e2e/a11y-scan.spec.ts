@@ -55,7 +55,7 @@ test.skip("axe: help-request dialog and district report dialog", async ({ page }
 });
 
 test("axe: map with a district selected", async ({ page }) => {
-  await open(page, "/map", "en");
+  await open(page, "/map?layer=forecast", "en");
   await page.getByRole("button", { name: "Sylhet", exact: true }).first().click();
   await page.waitForTimeout(1200);
   await expectNoSerious(page, "map, Sylhet selected");

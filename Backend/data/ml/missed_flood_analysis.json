@@ -1,0 +1,305 @@
+{
+  "model_version": "xgb-2026-11-11-60d30b1a",
+  "model_file_sha256": "dc6e76c9db88e0dd3febbd67b1b9d028d628c118b029e34392071047f0cb3f69",
+  "rules": {
+    "borderline_flood_share_below": 0.15,
+    "low_visibility_below": 0.4,
+    "near_the_line_from": "0.6 x Watch threshold",
+    "recent_flooding_share": 0.05,
+    "notable_7d_rain_mm": 90.0,
+    "order": "label_borderline, low_visibility_pass, no_recent_satellite_pass, near_the_line, no_signal_in_inputs, recent_flooding_but_scored_low, rain_present_but_scored_low"
+  },
+  "periods": [
+    {
+      "label": "2023-2024 (test)",
+      "rows": 4783,
+      "floods": 109,
+      "flood_rate": 0.0228,
+      "at_watch": {
+        "floods_caught": 68,
+        "floods_missed": 41,
+        "recall": 0.624,
+        "false_alarms": 127,
+        "precision": 0.349
+      },
+      "pr_auc": 0.46,
+      "missed": {
+        "count": 41,
+        "probability_of_missed_floods": {
+          "median": 0.036,
+          "max": 0.181,
+          "share_under_half_the_threshold": 0.512
+        },
+        "primary_cause_detail": {
+          "label_borderline": 19,
+          "near_the_line": 11,
+          "rain_present_but_scored_low": 7,
+          "recent_flooding_but_scored_low": 3,
+          "no_signal_in_inputs": 1
+        },
+        "primary_cause_group": {
+          "data_quality": 19,
+          "alert_policy": 11,
+          "model_limit": 10,
+          "feature_limit": 1
+        },
+        "every_matching_flag": {
+          "near_the_line": 20,
+          "label_borderline": 19,
+          "recent_flooding_but_scored_low": 14,
+          "no_signal_in_inputs": 5
+        }
+      },
+      "by_division": {
+        "Barishal": {
+          "floods": 16,
+          "missed": 10,
+          "false_alarms": 31,
+          "recall": 0.375
+        },
+        "Chattogram": {
+          "floods": 14,
+          "missed": 4,
+          "false_alarms": 16,
+          "recall": 0.714
+        },
+        "Dhaka": {
+          "floods": 12,
+          "missed": 4,
+          "false_alarms": 11,
+          "recall": 0.667
+        },
+        "Khulna": {
+          "floods": 2,
+          "missed": 2,
+          "false_alarms": 5,
+          "recall": 0.0
+        },
+        "Mymensingh": {
+          "floods": 8,
+          "missed": 3,
+          "false_alarms": 11,
+          "recall": 0.625
+        },
+        "Rajshahi": {
+          "floods": 6,
+          "missed": 5,
+          "false_alarms": 8,
+          "recall": 0.167
+        },
+        "Rangpur": {
+          "floods": 1,
+          "missed": 1,
+          "false_alarms": 12,
+          "recall": 0.0
+        },
+        "Sylhet": {
+          "floods": 50,
+          "missed": 12,
+          "false_alarms": 33,
+          "recall": 0.76
+        }
+      },
+      "threshold_counterfactual": {
+        "0.0800": {
+          "floods_caught": 88,
+          "recall": 0.807,
+          "false_alarms": 424,
+          "is_production_watch": false
+        },
+        "0.1000": {
+          "floods_caught": 88,
+          "recall": 0.807,
+          "false_alarms": 424,
+          "is_production_watch": false
+        },
+        "0.1200": {
+          "floods_caught": 88,
+          "recall": 0.807,
+          "false_alarms": 424,
+          "is_production_watch": false
+        },
+        "0.1500": {
+          "floods_caught": 74,
+          "recall": 0.679,
+          "false_alarms": 160,
+          "is_production_watch": false
+        },
+        "0.1818": {
+          "floods_caught": 68,
+          "recall": 0.624,
+          "false_alarms": 127,
+          "is_production_watch": true
+        },
+        "0.2500": {
+          "floods_caught": 50,
+          "recall": 0.459,
+          "false_alarms": 37,
+          "is_production_watch": false
+        },
+        "0.3750": {
+          "floods_caught": 46,
+          "recall": 0.422,
+          "false_alarms": 31,
+          "is_production_watch": false
+        }
+      },
+      "baselines": {
+        "persistence_recent_flood_14d": {
+          "floods_caught": 59,
+          "false_alarms": 147
+        },
+        "rain_7d_at_twice_flood_median": {
+          "floods_caught": 43,
+          "false_alarms": 200
+        }
+      }
+    },
+    {
+      "label": "2025 (check)",
+      "rows": 2485,
+      "floods": 83,
+      "flood_rate": 0.0334,
+      "at_watch": {
+        "floods_caught": 54,
+        "floods_missed": 29,
+        "recall": 0.651,
+        "false_alarms": 68,
+        "precision": 0.443
+      },
+      "pr_auc": 0.569,
+      "missed": {
+        "count": 29,
+        "probability_of_missed_floods": {
+          "median": 0.036,
+          "max": 0.176,
+          "share_under_half_the_threshold": 0.517
+        },
+        "primary_cause_detail": {
+          "label_borderline": 22,
+          "rain_present_but_scored_low": 3,
+          "near_the_line": 2,
+          "recent_flooding_but_scored_low": 1,
+          "no_signal_in_inputs": 1
+        },
+        "primary_cause_group": {
+          "data_quality": 22,
+          "model_limit": 4,
+          "alert_policy": 2,
+          "feature_limit": 1
+        },
+        "every_matching_flag": {
+          "label_borderline": 22,
+          "near_the_line": 14,
+          "recent_flooding_but_scored_low": 12,
+          "no_signal_in_inputs": 4
+        }
+      },
+      "by_division": {
+        "Barishal": {
+          "floods": 8,
+          "missed": 7,
+          "false_alarms": 12,
+          "recall": 0.125
+        },
+        "Chattogram": {
+          "floods": 6,
+          "missed": 3,
+          "false_alarms": 12,
+          "recall": 0.5
+        },
+        "Dhaka": {
+          "floods": 9,
+          "missed": 3,
+          "false_alarms": 8,
+          "recall": 0.667
+        },
+        "Khulna": {
+          "floods": 12,
+          "missed": 3,
+          "false_alarms": 9,
+          "recall": 0.75
+        },
+        "Mymensingh": {
+          "floods": 6,
+          "missed": 1,
+          "false_alarms": 5,
+          "recall": 0.833
+        },
+        "Rajshahi": {
+          "floods": 17,
+          "missed": 7,
+          "false_alarms": 6,
+          "recall": 0.588
+        },
+        "Rangpur": {
+          "floods": 6,
+          "missed": 5,
+          "false_alarms": 7,
+          "recall": 0.167
+        },
+        "Sylhet": {
+          "floods": 19,
+          "missed": 0,
+          "false_alarms": 9,
+          "recall": 1.0
+        }
+      },
+      "threshold_counterfactual": {
+        "0.0800": {
+          "floods_caught": 68,
+          "recall": 0.819,
+          "false_alarms": 229,
+          "is_production_watch": false
+        },
+        "0.1000": {
+          "floods_caught": 68,
+          "recall": 0.819,
+          "false_alarms": 229,
+          "is_production_watch": false
+        },
+        "0.1200": {
+          "floods_caught": 68,
+          "recall": 0.819,
+          "false_alarms": 229,
+          "is_production_watch": false
+        },
+        "0.1500": {
+          "floods_caught": 55,
+          "recall": 0.663,
+          "false_alarms": 85,
+          "is_production_watch": false
+        },
+        "0.1818": {
+          "floods_caught": 54,
+          "recall": 0.651,
+          "false_alarms": 68,
+          "is_production_watch": true
+        },
+        "0.2500": {
+          "floods_caught": 41,
+          "recall": 0.494,
+          "false_alarms": 20,
+          "is_production_watch": false
+        },
+        "0.3750": {
+          "floods_caught": 38,
+          "recall": 0.458,
+          "false_alarms": 13,
+          "is_production_watch": false
+        }
+      },
+      "baselines": {
+        "persistence_recent_flood_14d": {
+          "floods_caught": 48,
+          "false_alarms": 87
+        },
+        "rain_7d_at_twice_flood_median": {
+          "floods_caught": 20,
+          "false_alarms": 89
+        }
+      }
+    }
+  ],
+  "caveat": "Heuristic classification. Days within a district are not independent and floods are rare, so small differences are noise. Nothing here changes the model."
+}

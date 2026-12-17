@@ -4,9 +4,12 @@
 // What is happening? Why does Rokkha think so? What is missing? What should I do next?
 // Built by lib/districtIntel from the shared day's data and the live operations picture; nothing is estimated here.
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CircleHelp, Loader2, MapPin, X } from "lucide-react";
 import { useScenario } from "@/state/scenario";
+import { getRiverLinks, type RiverLink } from "@/services/riverLinks";
+import { LINK_LABEL, LINK_TONE, linkSentence, rowLabel } from "@/lib/riverLinkText";
+import { STRENGTH_LABEL, STRENGTH_TONE } from "@/lib/spatialText";
 import { LEVELS, levelWord } from "@/lib/levels";
 import { chanceText, STATUS, STATUS_TONE, dataStatusOf, freshnessText } from "@/lib/dataStatus";
 import { buildDistrictIntel, type Evidence, type EvidenceKind } from "@/lib/districtIntel";
@@ -54,6 +57,15 @@ export function DistrictIntelPanel({ focus, bn, state, onClose, onOpenSos, onOpe
   const SMALL = bn ? "text-xs leading-relaxed text-rk-muted" : "text-[11px] leading-snug text-rk-muted";
   const { week, view, dayData, failed } = useScenario();
   const status = dataStatusOf(week);
+
+  // How far the river figure can be trusted as this district's own river (null until known or when the server cannot say).
+  const [riverLink, setRiverLink] = useState<RiverLink | null | undefined>(undefined); // undefined = still checking
+  useEffect(() => {
+    let alive = true;
+    setRiverLink(undefined);
+    getRiverLinks().then((m) => alive && setRiverLink(m?.get(focus.pcode) ?? null));
+    return () => { alive = false; };
+  }, [focus.pcode]);
 
   const intel = useMemo(() => {
     if (!week) return null;
@@ -160,7 +172,7 @@ export function DistrictIntelPanel({ focus, bn, state, onClose, onOpenSos, onOpe
             return (
               <li key={e.id} className="px-2.5 py-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                  <span className="text-xs text-rk-muted">{bn ? LABEL[e.id].bn : LABEL[e.id].en}</span>
+                  <span className="text-xs text-rk-muted">{e.id === "river" ? rowLabel(riverLink, bn) : bn ? LABEL[e.id].bn : LABEL[e.id].en}</span>
                   <span className="text-sm font-semibold text-rk-forest">
                     {e.value ? (bn ? e.value.replace(/\d+/g, (d) => n(d, bn)).replace(/ mm\b/g, " মিমি") : e.value) : <span className="font-normal text-rk-muted">{tr("Not available", "পাওয়া যায়নি")}</span>}
                   </span>
@@ -169,7 +181,12 @@ export function DistrictIntelPanel({ focus, bn, state, onClose, onOpenSos, onOpe
                   <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${k.tone}`}>{bn ? k.bn : k.en}</span>
                   {e.date && <span className={SMALL}>{dateText(e.date, bn)}</span>}
                   {e.stale && <span className="rounded-full bg-rk-warning-soft px-2 py-0.5 text-[10.5px] font-bold text-rk-warning">{tr("Old", "পুরনো")}</span>}
-                  <span className={SMALL}>{bn ? LABEL[e.id].note.bn : LABEL[e.id].note.en}</span>
+                  {e.id === "river" ? (
+                    <>
+                      {riverLink === undefined ? <span className={SMALL}>{tr("Checking the river link…", "নদী-সংযোগ যাচাই হচ্ছে…")}</span> : <><span data-testid="river-link-class" className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${LINK_TONE[riverLink?.class ?? "unavailable"]}`}>{LINK_LABEL[riverLink?.class ?? "unavailable"][bn ? "bn" : "en"]}</span>{riverLink && (riverLink.class === "verified_local" || riverLink.class === "verified_catchment") && riverLink.evidence_strength && <span data-testid="river-link-strength" className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${STRENGTH_TONE[riverLink.evidence_strength]}`}>{STRENGTH_LABEL[riverLink.evidence_strength][bn ? "bn" : "en"]}</span>}
+                      <span data-testid="river-link-note" className={`basis-full ${SMALL}`}>{linkSentence(riverLink, bn)}</span></>}
+                    </>
+                  ) : <span className={SMALL}>{bn ? LABEL[e.id].note.bn : LABEL[e.id].note.en}</span>}
                 </div>
               </li>
             );

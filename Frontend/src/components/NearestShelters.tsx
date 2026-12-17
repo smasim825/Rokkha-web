@@ -457,7 +457,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
         {/* Source & count summary */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-rk-muted">
           <span>
-            {tr("Data sourced from OpenStreetMap (© contributors) · Emergency:", "তথ্যসূত্র: OpenStreetMap · জরুরি:")}{" "}
+            {tr("From an OpenStreetMap snapshot (© contributors), not checked on the ground. A hospital, clinic or school is not necessarily an evacuation shelter. Rokkha does not know whether a place is open, how many people are inside, or whether it has space, and has no contact details for it. Emergency:", "ওপেনস্ট্রিটম্যাপের একটি স্ন্যাপশট (© contributors) থেকে, মাঠপর্যায়ে যাচাই হয়নি। হাসপাতাল, ক্লিনিক বা স্কুল মানেই উদ্ধার-আশ্রয়কেন্দ্র নয়। কোনো জায়গা খোলা আছে কি না, ভেতরে কতজন আছে বা জায়গা আছে কি না তা রক্ষা জানে না, এবং কোনো যোগাযোগের তথ্যও নেই। জরুরি:")}{" "}
             <a href="tel:999" className="font-bold text-rk-forest hover:underline">{num(999)}</a>
           </span>
           {filteredAssets.length > 0 && (
@@ -512,8 +512,7 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
               const dup = dupIds.has(item.asset.id);
               const occ = item.asset.occupancy;
               const meta = typeMeta(item.asset.asset_type);
-              const estMin = Math.max(2, Math.round(item.distance_kilometers * 1.6));
-              const distText = item.distance_kilometers < 1
+                            const distText = item.distance_kilometers < 1
                 ? `${num(Math.round(item.distance_meters))} ${tr("m", "মি")}`
                 : `${num(item.distance_kilometers.toFixed(1))} ${tr("km", "কিমি")}`;
 
@@ -532,13 +531,13 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
                       <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold ${meta.tone}`}>
                         {meta.label}
                       </span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="rounded-md bg-[#FEF6E0] px-2 py-0.5 text-[10.5px] font-bold text-[#9A6300] font-mono">
-                          {distText} · {num(estMin)} {tr("min", "মি.")}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-md bg-rk-secondary px-2 py-0.5 text-[11px] font-bold text-rk-forest" title={tr("Straight-line distance, not a travel time", "সরলরেখার দূরত্ব, যাতায়াতের সময় নয়")}>
+                          {distText} {tr("away", "দূরে")}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF7EF] px-2 py-0.5 text-[10.5px] font-bold text-[#156B3D]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#2E9E5B]" aria-hidden="true" />
-                          {item.asset.asset_type === "flood_shelter" ? tr("Active", "সক্রিয়") : tr("Open", "খোলা")}
+                        <span className="inline-flex items-center gap-1 rounded-full border border-rk-line bg-white px-2 py-0.5 text-[11px] font-bold text-rk-muted" title={tr("This record comes from OpenStreetMap and has not been checked on the ground. Whether it is open or has space is not known.", "এই রেকর্ড ওপেনস্ট্রিটম্যাপ থেকে, মাঠপর্যায়ে যাচাই হয়নি। খোলা আছে কি না বা জায়গা আছে কি না জানা নেই।")}>
+                          <span className="h-1.5 w-1.5 rounded-full bg-rk-moss" aria-hidden="true" />
+                          {tr("Not verified", "যাচাই হয়নি")}
                         </span>
                       </div>
                     </div>
@@ -548,7 +547,8 @@ export const NearestShelters: React.FC<NearestSheltersProps> = ({
                     </h2>
                   </div>
 
-                  <div className="space-y-1 text-[11.5px] text-rk-muted">
+                  <div className="space-y-1 text-[12px] text-rk-muted">
+                    {item.asset.address && <p className="text-rk-ink">{item.asset.address}</p>}
                     <div className="flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>

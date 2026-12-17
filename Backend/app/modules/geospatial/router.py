@@ -2,6 +2,7 @@ from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Query, status
 
+from app.modules.geospatial import official_shelters
 from app.modules.geospatial.schemas import (
     GeoJSONPoint,
     LocationCreate,
@@ -295,6 +296,16 @@ def locate_boundary(
 # WATERWAY ENDPOINTS
 # ==========================================
 
+@router.get("/shelters/official")
+async def get_official_shelters(
+    lat: float | None = Query(None, ge=-90, le=90),
+    lng: float | None = Query(None, ge=-180, le=180),
+    limit: int = Query(8, ge=1, le=25),
+):
+    """DDM shelter records. With lat/lng: the nearest few, with published contacts. Without: all, for the map, no contacts."""
+    return await official_shelters.search(lat, lng, limit)
+
+
 @router.get(
     "/waterways",
     response_model=WaterwaySummaryResponse
@@ -455,3 +466,88 @@ async def readable_place_name(
     # "Tahirpur, Sunamganj" for a GPS point, looked up on this server from the
     # official upazila boundaries. Nothing is stored; no outside service is asked.
     return place_name(GeoJSONPoint(coordinates=[lng, lat]))
+
+
+# ==========================================
+# RIVER-LINK CREDIBILITY
+# ==========================================
+
+_RIVER_LINK_NOTE = (
+    "A district's river input is the nearest of nine GloFAS model cells, chosen by distance. This says how far each link can be "
+    "trusted as that district's river. 'verified' means dataset-derived checks agree, not an official gauge."
+)
+
+
+def _river_links_or_404():
+
+    from app.modules.geospatial import river_links
+
+    data = river_links.all_links()
+
+    if data is None:
+        raise HTTPException(status_code=404, detail="The river-link assessment has not been built "
+                            "(python scripts/geospatial/build_river_link_credibility.py).")
+    return river_links, data
+
+
+@router.get("/river-links")
+async def river_link_credibility():
+    """Every district's river link with its credibility class, distance and evidence."""
+
+    _, data = _river_links_or_404()
+
+    from app.modules.geospatial import catchment
+
+    # Additive: every delivered field is kept as it was; the catchment facts are extra fields (None where not built).
+    districts = []
+    for d in data["districts"]:
+        cat = catchment.for_district(d["pcode"]) or {}
+        districts.append({**d, "river_path_km": cat.get("river_path_km"), "subbasin_overlap_share": cat.get("subbasin_overlap_share"),
+                          "evidence_strength": cat.get("evidence_strength"), "has_better_evidenced_alternative": bool(cat.get("better_evidenced_alternative"))})
+
+    return {**data, "districts": districts, "catchment": catchment.overview(), "classes": list(_CLASS_MEANING), "meaning": _CLASS_MEANING, "note": _RIVER_LINK_NOTE}
+
+
+@router.get("/river-links/{pcode}")
+async def river_link_for_district(pcode: str):
+
+    river_links, data = _river_links_or_404()
+    link = river_links.link_for(pcode)
+
+    if link is None:
+        raise HTTPException(status_code=404, detail="Unknown district code.")
+
+    from app.modules.geospatial import catchment
+
+    cat = catchment.for_district(pcode)
+
+    return {**link, "meaning": _CLASS_MEANING[link["class"]], "note": _RIVER_LINK_NOTE, "limits": data["limits"], "catchment": cat,
+            "strength_rule": catchment.STRENGTH_RULE}
+
+
+@router.get("/spatial-evidence")
+async def spatial_evidence_overview():
+    """All 64 districts in one compact table plus the national summaries of river, rain, terrain and gauge evidence."""
+
+    from app.modules.geospatial import spatial_evidence
+    return spatial_evidence.overview()
+
+
+@router.get("/spatial-evidence/{pcode}")
+async def spatial_evidence_for_district(pcode: str):
+    """One district's river, gauge, rain-sampling, terrain and exposure evidence, each with its kind, status and limits."""
+
+    from app.modules.geospatial import spatial_evidence
+    record = spatial_evidence.for_district(pcode)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Unknown district code.")
+    return record
+
+
+_CLASS_MEANING = {
+    "verified_local": "The model cell is inside the district and on a river reach that crosses it.",
+    "verified_catchment": "Connected to the district through the river network and a shared sub-basin; not a local measurement.",
+    "nearby_unverified": "Within 50 km, but not shown to be connected to the district.",
+    "not_local": "More than 50 km away and not shown to be connected: no verified local river link.",
+    "unavailable": "The evidence could not be assembled.",
+}
