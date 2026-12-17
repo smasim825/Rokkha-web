@@ -11,6 +11,8 @@ export default function RequestAnswers({ request, bn }: { request: Pick<SosReque
   const answers = request.quick_answers;
   const summary = request.ai_summary;
   if (!answers && !summary) return null;
+  // Worked out from the answers themselves, never by the model.
+  const missing = QUICK.filter((q) => !answers?.[q.id]);
 
   return (
     <div className="space-y-2">
@@ -46,6 +48,11 @@ export default function RequestAnswers({ request, bn }: { request: Pick<SosReque
           ) : (
             <p className="mt-1 text-sm text-rk-muted">
               {tr("No AI summary could be made. The original answers above are complete.", "এআই সারাংশ তৈরি করা যায়নি। ওপরের মূল উত্তরই সম্পূর্ণ।")}
+            </p>
+          )}
+          {missing.length > 0 && (
+            <p className="mt-1.5 text-xs text-rk-muted" data-testid="briefing-missing">
+              <b>{tr("Not reported:", "জানানো হয়নি:")}</b> {missing.map((q) => tr(q.shortEn, q.shortBn)).join(", ")}
             </p>
           )}
         </section>

@@ -5,6 +5,7 @@
 // reads the shared ops state and writes through the same assignment API as the SOS tools.
 
 import { OpsAssistant } from "./OpsAssistant";
+import RequestAnswers from "../RequestAnswers";
 import type { PlanOverlay } from "../CommandMap";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, MousePointerClick } from "lucide-react";
@@ -238,6 +239,9 @@ export function DispatchPanel({ state, personId, bn, act, say, onPreview, onPlan
           {place && place !== personLabel(person, tr) ? ` · ${place}` : ""}
           {person.vulnerable.length > 0 ? ` · ${person.vulnerable.map((v) => VULNERABLE_TEXT[v as Vulnerable]?.[bn ? "bn" : "en"] ?? v).join(", ")}` : ""}
         </p>
+        {moderator && (person.quick_answers || person.ai_summary) && (
+          <div className="mt-3"><RequestAnswers request={person} bn={bn} /></div>
+        )}
 
         {moderator && (
           <div role="group" aria-label={tr("How to dispatch", "কীভাবে পাঠাবেন")} className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-rk-page p-1">

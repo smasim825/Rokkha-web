@@ -22,6 +22,11 @@ services:
       - key: MONGODB_URI
         sync: false
 
+      # Groq key for the AI briefing of new help requests (and the assistant). A secret, set in the dashboard.
+      # Without it help requests work as normal and simply get no briefing.
+      - key: GROQ_API_KEY
+        sync: false
+
       - key: MONGODB_DATABASE
         value: climate_shield
 
