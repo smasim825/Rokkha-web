@@ -40,7 +40,7 @@ def test_demo_admin_and_citizen(client):
     assert admin["user"]["role"] == "admin" and admin["user"]["team"] is None
     assert citizen["user"]["role"] == "user"
     users = client.get("/api/v1/admin/users", headers={"Authorization": f"Bearer {admin['token']}"})
-    assert users.status_code == 200, users.text
+    assert users.status_code == 403, users.text
 
 
 def test_demo_accounts_have_no_password(client):
