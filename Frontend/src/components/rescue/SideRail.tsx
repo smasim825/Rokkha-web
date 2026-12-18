@@ -34,6 +34,7 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
   ];
   return (
     <section aria-label={demoOnly ? tr("Simulated demo numbers", "সিমুলেটেড ডেমো সংখ্যা") : tr("Live numbers", "লাইভ সংখ্যা")} className="border-b border-rk-line px-3 py-3">
+      {/* hidden: demo label and stats boxes
       {demoOnly && (
         <p data-testid="demo-counts-label" className="mb-2 inline-flex items-center rounded-full bg-rk-warning-soft px-2 py-0.5 text-[11px] font-bold text-rk-warning">
           {tr("Simulated demo data, not real requests", "সিমুলেটেড ডেমো তথ্য, আসল অনুরোধ নয়")}
@@ -55,6 +56,7 @@ export function SideStats({ counts, offline, bn, demoOnly }: { counts: OpsCounts
           );
         })}
       </div>
+      */}
       {offline && (
         <p role="status" className="mt-2 inline-flex items-center gap-1 rounded-full bg-rk-warning-soft px-2 py-0.5 text-[11px] font-bold text-rk-warning">
           <WifiOff className="h-3 w-3" aria-hidden="true" />
