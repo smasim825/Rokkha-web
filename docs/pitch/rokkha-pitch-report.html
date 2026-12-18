@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rokkha: what we built</title>
+<meta name="claude:search" content="A long-form pitch document describing Rokkha, a flood forecasting and rescue coordination platform for Bangladesh. Readers scroll through what was built, model results against baselines, responsible-AI safeguards, engineering scale, honest limitations and the roadmap. Deep green bands, large figures and simple bar comparisons, like a project report or case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a15);--ink:light-dark(#14231d,#e6efe9);--mut:light-dark(#4f6159,#9db3a8);--band:#173d32;--brand:light-dark(#1f7a55,#4cc08d);--soft:light-dark(#eef6f1,#14271f);--line:light-dark(#d5e3da,#25402f);--red:light-dark(#b3392d,#ff7d6e);--amber:light-dark(#a35f00,#f0b04a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800}
+h2{font-size:clamp(26px,4vw,38px);font-weight:800}
+h3{font-size:20px;font-weight:800;margin-top:1.2em}
+p{margin:.5em 0 1em;max-width:70ch}
+a{color:var(--brand)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#f2f8f4;padding:48px 0 40px}
+header p{color:#cfe3d8;font-size:19px}
+header .lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:860px){header .lead{grid-template-columns:minmax(0,1fr)}}
+.flow{display:grid;gap:10px}
+.flow div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:#1f5143;border-radius:14px;padding:12px 14px}
+.flow b{display:block;color:#fff;font-size:16px}
+.flow span{color:#bfd9cc;font-size:14px;line-height:1.35}
+.flow i{font-style:normal;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#2f7a5f;color:#fff;font-weight:800}
+.flow .h i{background:#b3392d}
+nav.scroll{display:flex;gap:18px;padding:14px 20px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600;font-size:15px;background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;justify-content:center}}
+nav.scroll a{text-decoration:none;color:var(--ink)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px;margin:22px 0}
+.figs div{border-top:3px solid var(--brand);padding-top:10px}
+.figs b{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1;color:var(--brand)}
+.figs span{font-size:15px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.cap{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px}
+section.alt .cap{background:var(--bg)}
+.cap h3{margin-top:0}
+.cap p{font-size:16px;margin:.3em 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin:0 4px 6px 0}
+.live{background:light-dark(#d9f0e3,#1d4433);color:light-dark(#145c3e,#8fe0b6)}
+.sim{background:light-dark(#fbecd2,#45330f);color:var(--amber)}
+.res{background:light-dark(#e3e8f7,#1e2747);color:light-dark(#2c3f86,#a9b8ff)}
+.bars{display:grid;gap:10px;margin:16px 0 8px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;font-size:15px}
+.bar .t{background:var(--line);border-radius:6px;height:22px;overflow:hidden}
+.bar .t div{height:100%;background:var(--mut);border-radius:6px}
+.bar.me .t div{background:var(--brand)}
+.bar.me{font-weight:800}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3.6em}.bar .t{grid-column:1/-1;grid-row:2}}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+.note{font-size:14px;color:var(--mut)}
+ul{padding-left:1.2em;max-width:72ch}
+li{margin:.35em 0}
+.limit li::marker{color:var(--red)}
+.steps{counter-reset:s;display:grid;gap:12px;margin-top:16px}
+.steps div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;border-left:4px solid var(--brand);padding:6px 0 6px 14px}
+.steps b{font-variant-numeric:tabular-nums}
+.ask{background:var(--band);color:#f2f8f4}
+.ask p,.ask li{color:#d6e8de}
+.arch{display:grid;gap:6px;margin:24px 0}
+.tier{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--bg)}
+.tier h4{margin:0 0 10px;font-size:15px;color:var(--brand)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.box{border-radius:12px;background:var(--soft);padding:10px 12px;font-weight:700;font-size:15px;line-height:1.3}
+.box small{display:block;font-weight:400;color:var(--mut);font-size:13.5px;margin-top:3px}
+.box.wide{grid-column:1/-1}
+.mods .box{font-size:14px}
+.down{text-align:center;font-size:13px;color:var(--mut);padding:2px 0}
+.down::before{content:"↓ ";color:var(--brand);font-weight:800}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}}
+.pipe{border-color:var(--brand);margin-top:10px}
+.flowrow .box{position:relative}
+code{font-size:14px;background:var(--soft);padding:1px 5px;border-radius:5px}
+.archsvg{margin:24px 0;overflow-x:auto;background:#F6F9F7;border-radius:18px}.archsvg svg{display:block;width:100%;min-width:900px;height:auto}
+footer{padding:28px 0;font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap lead">
+  <div>
+   <h1>Rokkha forecasts district flooding in Bangladesh, then helps rescuers reach the people the water traps.</h1>
+   <p>A working public service, built and deployed in six weeks: a daily machine-learning forecast for 56 districts, a bilingual flood map, help requests without an account, and a rescue command centre where AI drafts and a person decides.</p>
+   <p><a href="https://rokkha-app.vercel.app" style="color:#9ff0c6;font-weight:700">rokkha-app.vercel.app</a> · Not an official warning: in danger call 999, for flood information 1090.</p>
+  </div>
+  <div class="flow" aria-label="How Rokkha works, step by step">
+   <div><i>1</i><p style="margin:0"><b>Collect every morning</b><span>Rain (ERA5, GFS), river flow (GloFAS), Sentinel-1 radar flood maps (Copernicus GFM)</span></p></div>
+   <div><i>2</i><p style="margin:0"><b>Forecast</b><span>Calibrated XGBoost: chance a satellite pass sees unusual flooding, per district, for the day</span></p></div>
+   <div><i>3</i><p style="margin:0"><b>Warn and inform</b><span>Map, alerts and district reports in English and Bangla, with official FFWC river levels and DDM shelter records</span></p></div>
+   <div class="h"><i>4</i><p style="margin:0"><b>Ask for help</b><span>A one-screen SOS in Bangla, no account, with quick answers about people and needs</span></p></div>
+   <div class="h"><i>5</i><p style="margin:0"><b>Coordinate rescue</b><span>Moderators see requests, AI briefings and ranked team suggestions; a person confirms every dispatch</span></p></div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#problem">Problem</a><a href="#built">What is live</a><a href="#model">Model results</a><a href="#ai">Responsible AI</a><a href="#architecture">Architecture</a><a href="#engineering">Engineering</a><a href="#research">Research</a><a href="#limits">Limits</a><a href="#next">Next</a><a href="#demo">Demo</a>
+</nav>
+
+<section id="problem">
+ <div class="wrap">
+  <h2>Two questions decide a flood: where is the water going, and who do we reach first.</h2>
+  <p>Bangladesh floods every year. In June 2022 flash floods put most of Sylhet and Sunamganj under water within days. Official warnings exist, but they rarely reach the person on a roof, and relief teams coordinate through phone calls and spreadsheets.</p>
+  <p>Rokkha joins the two halves. The same district picture that tells a family to get ready tells a coordinator where requests will come from. When a request arrives, the coordinator sees it with the flood context, an AI summary and the nearest free teams.</p>
+ </div>
+</section>
+
+<section id="built" class="alt">
+ <div class="wrap">
+  <h2>What is live today</h2>
+  <p class="note">Every item below runs on the public site and backend. Labels: <span class="tag live">Real data</span> <span class="tag sim">Simulated, labelled</span> <span class="tag res">Research, not in the product</span></p>
+  <div class="cols">
+   <div class="cap"><span class="tag live">Real data</span><h3>Daily district forecast</h3><p>An automated job runs every morning. It collects rain, river flow and satellite data, scores 56 districts with the production XGBoost model, and stores the forecast with its issue time and input date. 30 of the commits in the repository are this job's own daily updates.</p></div>
+   <div class="cap"><span class="tag live">Real data</span><h3>Flood intelligence map</h3><p>Districts coloured from real data: satellite-observed water, heavy rain coming, rivers running high. A point check for any spot: the district forecast, past floods seen by satellite (2016–2024), terrain, and nearby mapped clinics and shelters.</p></div>
+   <div class="cap"><span class="tag live">Real data</span><h3>Official sources</h3><p>Flood Forecasting and Warning Centre (FFWC) river levels with their dates, and Department of Disaster Management (DDM) shelter records, each shown with its source and its limits.</p></div>
+   <div class="cap"><span class="tag live">Real data</span><h3>Alerts and district reports</h3><p>Danger, Get ready and Low risk, with thresholds chosen on a held-out year. Every alert says what it is: a district-level estimate, not an official warning, not a house-level forecast.</p></div>
+   <div class="cap"><span class="tag live">Real data</span><h3>Help requests (SOS)</h3><p>No account, Bangla or English, location from the phone or the map, quick structured answers (people, injuries, water level). Status can be checked later. The page always gives 999.</p></div>
+   <div class="cap"><span class="tag live">Real data</span><h3>Rescue command centre</h3><p>Moderators approve volunteers, review requests, assign teams with road routes, and follow progress. Responders see their own missions. A public missions map shows activity without personal details.</p></div>
+   <div class="cap"><span class="tag live">Real data</span><h3>Model transparency page</h3><p>What the model predicts and what it cannot, the test years, comparisons with simple rules, what it relies on, and where it fails, all read from the live model's metadata.</p></div>
+   <div class="cap"><span class="tag sim">Simulated, labelled</span><h3>Monsoon week and demo rescue</h3><p>December is dry, so a clearly labelled simulated monsoon week and one-click demo accounts let anyone try the full journey safely. Demo users can never see or touch real requests.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="model">
+ <div class="wrap">
+  <h2>On years it never saw, the model ranks flood days better than every simple rule.</h2>
+  <p>The question it answers: will a Sentinel-1 radar pass see unusual flooding on at least 10% of a district's visible land on this day? Trained on 2016–2021, thresholds chosen on 2022, tested on 2023–2024, checked again on 2025. No test data was used for any choice.</p>
+  <div class="figs">
+   <div><b>0.936</b><span>ROC-AUC, test 2023–24</span></div>
+   <div><b>60%</b><span>of Danger alerts correct, 2023–24 (75% in 2025)</span></div>
+   <div><b>46 of 109</b><span>floods caught at Danger, 2023–24 (38 of 83 in 2025)</span></div>
+   <div><b>2.3%</b><span>of district-days are floods: a rare-event problem</span></div>
+  </div>
+  <h3>Precision-recall area, test 2023–24 (higher is better)</h3>
+  <div class="bars" id="pr"></div>
+  <p class="note">PR-AUC is the honest score for rare events; accuracy would be 97.7% for a model that always says "dry". Source: the live model's metadata and the independent recomputation in the project's ML audit.</p>
+  <h3>What the model relies on (share of learning gain)</h3>
+  <div class="bars" id="imp"></div>
+  <p class="note">Recent satellite observations lead, so Rokkha is strongest at telling where flooding is spreading or continuing. That is also its main weakness (see Limits).</p>
+ </div>
+</section>
+
+<section id="ai" class="alt">
+ <div class="wrap">
+  <h2>AI drafts, ranks and explains. People decide.</h2>
+  <div class="cols">
+   <div class="cap"><h3>Human dispatch only</h3><p>Team suggestions are ranked by a transparent scoring rule (distance, team skills, request urgency). Nothing is dispatched until a moderator confirms it. The rule works without any language model.</p></div>
+   <div class="cap"><h3>AI briefing for each request</h3><p>A language model summarises a help request for the moderator, lists what was not reported, and is labelled "AI-written summary (not a decision)". Output mentioning priority, dispatch or rejection is discarded by code. A failure never blocks the SOS.</p></div>
+   <div class="cap"><h3>Privacy by design</h3><p>Names, phone numbers and coordinates are never sent to the language model and are redacted from free text. Demo accounts are isolated from real people's data; a security fix closed the one gap found.</p></div>
+   <div class="cap"><h3>Honesty in the interface</h3><p>Every number carries its source and date. Simulated values say "Simulated". When data is missing, Rokkha says so instead of guessing. We removed a map feature that generated example shelters, because an invented shelter can send a real person to the wrong place.</p></div>
+   <div class="cap"><h3>Calibrated, published errors</h3><p>Probabilities are calibrated, thresholds are fixed on a held-out year, and failures are published on the model page, including the cases the model misses.</p></div>
+   <div class="cap"><h3>Rokkha Bot</h3><p>Answers questions about today's situation from the platform's own data, with quick answers that need no AI call, and an answer check against invented facts.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="architecture" class="alt">
+ <div class="wrap">
+  <h2>System architecture: one backend, one database, one daily pipeline, three kinds of user</h2>
+  <p>Citizens, moderators and responders use the same web app. It talks to one FastAPI backend, which keeps everything in MongoDB. A scheduled pipeline refreshes the data and the forecast every morning. Language models and routing are outside services that the system works without.</p>
+  <figure class="archsvg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Figtree,Inter,system-ui,sans-serif" role="img" aria-label="Rokkha system architecture diagram"><defs><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56645D"/></marker><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F7A55"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B3392D"/></marker><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A35F00"/></marker><marker id="mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1565D8"/></marker></defs><rect width="1600" height="1000" fill="#F6F9F7"/><text x="50" y="66" font-size="44" font-weight="800" fill="#173D32">Rokkha — System architecture</text><text x="52" y="102" font-size="19.5" fill="#4F6159">Two journeys, one backend. The model estimates flood risk; only a person dispatches a rescue team. Every other step collects, checks, explains or shows.</text><rect x="30" y="130" width="400" height="700" rx="22" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><text x="52" y="164" font-size="15" font-weight="800" letter-spacing="1.2" fill="#4F6159">1 · WEB APP · NEXT.JS ON VERCEL</text><rect x="460" y="130" width="370" height="700" rx="22" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><text x="482" y="164" font-size="15" font-weight="800" letter-spacing="1.2" fill="#4F6159">2 · API · FASTAPI ON RENDER</text><rect x="860" y="130" width="710" height="700" rx="22" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><text x="882" y="164" font-size="15" font-weight="800" letter-spacing="1.2" fill="#4F6159">3 · PIPELINE AND LOGIC · BACKEND/</text><rect x="52" y="180" width="356" height="120" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="68" y="192" width="324" height="100"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Flood map and alerts</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">MapLibre map, district levels, point check, river levels, model page. <b>999 / 1090</b> always shown</div></div></foreignObject><rect x="52" y="420" width="356" height="110" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="68" y="432" width="324" height="90"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">SOS form</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">No account · Bangla or English · location, people, needs, a note</div></div></foreignObject><rect x="52" y="620" width="356" height="190" rx="14" fill="#FDF1EF" stroke="#B3392D" stroke-width="3.5"/><foreignObject x="68" y="632" width="324" height="170"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#B3392D;margin-bottom:4px">THE RESCUE DECISION IS HUMAN</div><div style="font-size:19px;font-weight:800;line-height:1.15;">Command centre</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">Moderators see each request, its flood context, the AI briefing and ranked teams, then <b>confirm or change</b> the assignment. Responders see their missions and routes.</div></div></foreignObject><rect x="482" y="180" width="326" height="120" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="498" y="192" width="294" height="100"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Forecast API</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">/predictions</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">/alerts</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">/geospatial</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">/hydro/ffwc</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">/assets/near</span></div></div></foreignObject><rect x="482" y="420" width="326" height="110" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="498" y="432" width="294" height="90"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">SOS API</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">POST /sos</span> saves at once, then briefs in the background · status check for the sender</div></div></foreignObject><rect x="482" y="620" width="326" height="110" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="498" y="632" width="294" height="90"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Operations API</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">/ops/state</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">/ops/recommendations</span> · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">/ops/assignments</span> · role checks</div></div></foreignObject><rect x="482" y="752" width="326" height="66" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="498" y="764" width="294" height="46"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">MongoDB Atlas</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">forecasts · SOS · teams · audit log</div></div></foreignObject><text x="882" y="196" font-size="14" font-weight="800" fill="#1F7A55">DAILY · 09:30 BANGLADESH TIME</text><rect x="882" y="210" width="150" height="128" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="898" y="222" width="118" height="108"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Scheduler</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">cron-job.org starts GitHub Actions · <span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#173D32;background:#E3EFE8;padding:0 4px;border-radius:4px">daily_update.py</span></div></div></foreignObject><rect x="1056" y="210" width="170" height="128" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="1072" y="222" width="138" height="108"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Collect</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">ERA5 · GFS rain<br>GloFAS river flow<br>Copernicus GFM satellite</div></div></foreignObject><rect x="1250" y="160" width="300" height="240" rx="14" fill="#EEF6F1" stroke="#1F7A55" stroke-width="3.5"/><foreignObject x="1266" y="172" width="268" height="220"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#1F7A55;margin-bottom:4px">THE FORECAST LOGIC</div><div style="font-size:19px;font-weight:800;line-height:1.15;">XGBoost forecast</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">15 inputs per district → calibrated chance that a satellite pass sees unusual flooding.<br><br>Thresholds fixed on 2022: <b>Danger ≥ 38%</b>, <b>Get ready ≥ 18%</b>. 56 districts. Trained 2016–21, tested 2023–25.</div></div></foreignObject><text x="882" y="452" font-size="14" font-weight="800" fill="#B3392D">ON EVERY HELP REQUEST</text><rect x="882" y="466" width="220" height="140" rx="14" fill="#fff" stroke="#B9C7BF" stroke-width="2" stroke-dasharray="7 6"/><foreignObject x="898" y="478" width="188" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">AI briefing</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">Summary for moderators. Personal details removed. Labelled AI; cannot set priority.</div></div></foreignObject><rect x="1126" y="466" width="210" height="140" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="1142" y="478" width="178" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Team ranking</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">Rules, no AI: distance, team skills, urgency. Road routes from OSRM.</div></div></foreignObject><rect x="1360" y="466" width="190" height="140" rx="14" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="1376" y="478" width="158" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Checks</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">Real and demo data kept apart · role checks · audit log</div></div></foreignObject><text x="882" y="668" font-size="14" font-weight="800" fill="#4F6159">OUTSIDE SERVICES · SYSTEM WORKS IF THEY FAIL</text><rect x="882" y="682" width="210" height="128" rx="14" fill="#fff" stroke="#B9C7BF" stroke-width="2" stroke-dasharray="7 6"/><foreignObject x="898" y="694" width="178" height="108"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Groq LLM</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">briefings, Rokkha Bot, explanations</div></div></foreignObject><rect x="1112" y="682" width="210" height="128" rx="14" fill="#fff" stroke="#B9C7BF" stroke-width="2" stroke-dasharray="7 6"/><foreignObject x="1128" y="694" width="178" height="108"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">OSRM</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">road routes for teams</div></div></foreignObject><rect x="1342" y="682" width="208" height="128" rx="14" fill="#fff" stroke="#B9C7BF" stroke-width="2" stroke-dasharray="7 6"/><foreignObject x="1358" y="694" width="176" height="108"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Inter,system-ui,sans-serif;color:#173D32"><div style="font-size:19px;font-weight:800;line-height:1.15;">Official data</div><div style="font-size:14.5px;line-height:1.38;color:#4F6159;margin-top:5px">FFWC river levels · DDM shelter records · OpenStreetMap places</div></div></foreignObject><path d="M1032,274 L1052,274" fill="none" stroke="#56645D" stroke-width="2.6" marker-end="url(#mg)"/><path d="M1226,274 L1246,274" fill="none" stroke="#56645D" stroke-width="2.6" marker-end="url(#mg)"/><path d="M1250,380 L845,380 L845,785 L812,785" fill="none" stroke="#1F7A55" stroke-width="2.6" marker-end="url(#mb)"/><rect x="935.4" y="365" width="229.2" height="28" rx="14" fill="#DDF0E5"/><text x="1050" y="385" text-anchor="middle" font-size="14" font-weight="800" fill="#1F7A55">store forecast + issue time</text><path d="M408,230 L478,230" fill="none" stroke="#56645D" stroke-width="2.6" marker-end="url(#mg)"/><rect x="419.6" y="197" width="46.8" height="28" rx="14" fill="#E8EEF0"/><text x="443" y="217" text-anchor="middle" font-size="14" font-weight="800" fill="#56645D">GET</text><path d="M645,300 L645,332 L230,332 L230,304" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#mb)"/><rect x="322.4" y="317" width="229.2" height="28" rx="14" fill="#DDF0E5"/><text x="437" y="337" text-anchor="middle" font-size="14" font-weight="800" fill="#1F7A55">200 · level + source + date</text><rect x="60" y="360" width="340" height="26" rx="13" fill="#FBE3DF"/><text x="230" y="378" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B3392D">server down → saved copy, labelled "not live"</text><rect x="60" y="390" width="340" height="26" rx="13" fill="#FBEFD9"/><text x="230" y="408" text-anchor="middle" font-size="13.5" font-weight="800" fill="#A35F00">no forecast yet today → yesterday’s, dated</text><path d="M408,465 L478,465" fill="none" stroke="#56645D" stroke-width="2.6" marker-end="url(#mg)"/><rect x="415.8" y="432" width="54.4" height="28" rx="14" fill="#E8EEF0"/><text x="443" y="452" text-anchor="middle" font-size="14" font-weight="800" fill="#56645D">POST</text><path d="M482,505 L412,505" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#mb)"/><text x="230" y="556" text-anchor="middle" font-size="14" font-weight="800" fill="#1F7A55">201 · saved, status link · even if AI is down</text><path d="M808,470 L878,500" fill="none" stroke="#A35F00" stroke-width="2.6" stroke-dasharray="8 6" marker-end="url(#ma)"/><rect x="797.6" y="433" width="84.8" height="28" rx="14" fill="#FBEFD9"/><text x="840" y="453" text-anchor="middle" font-size="14" font-weight="800" fill="#A35F00">optional</text><path d="M1102,536 L1122,536" fill="none" stroke="#56645D" stroke-width="2.6" marker-end="url(#mg)"/><path d="M1231,606 L1231,630 L820,630 L820,660 L812,660" fill="none" stroke="#56645D" stroke-width="2.6" marker-end="url(#mg)"/><rect x="949.6" y="615" width="160.79999999999998" height="28" rx="14" fill="#E8EEF0"/><text x="1030" y="635" text-anchor="middle" font-size="14" font-weight="800" fill="#56645D">ranked suggestions</text><path d="M482,652 L412,652" fill="none" stroke="#56645D" stroke-width="2.6" marker-end="url(#mg)"/><text x="445" y="642" text-anchor="middle" font-size="12.5" font-weight="800" fill="#56645D">state</text><path d="M408,706 L478,706" fill="none" stroke="#B3392D" stroke-width="3" marker-end="url(#mr)"/><text x="445" y="728" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B3392D">confirm</text><rect x="30" y="852" width="372" height="118" rx="16" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="48" y="866" width="336" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,system-ui,sans-serif"><div style="font-size:19px;font-weight:800;color:#173D32">Two hosts, one database</div><div style="font-size:15px;color:#4F6159;margin-top:4px;line-height:1.35">Vercel web app · Render API · MongoDB Atlas</div></div></foreignObject><rect x="418" y="852" width="372" height="118" rx="16" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="436" y="866" width="336" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,system-ui,sans-serif"><div style="font-size:19px;font-weight:800;color:#173D32">Runs every morning, unattended</div><div style="font-size:15px;color:#4F6159;margin-top:4px;line-height:1.35">cron-job.org + GitHub Actions · 56 districts scored</div></div></foreignObject><rect x="806" y="852" width="372" height="118" rx="16" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="824" y="866" width="336" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,system-ui,sans-serif"><div style="font-size:19px;font-weight:800;color:#173D32">Tested</div><div style="font-size:15px;color:#4F6159;margin-top:4px;line-height:1.35">1,009 backend tests · 50 browser and unit suites</div></div></foreignObject><rect x="1194" y="852" width="372" height="118" rx="16" fill="#fff" stroke="#C9DCCF" stroke-width="2"/><foreignObject x="1212" y="866" width="336" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,system-ui,sans-serif"><div style="font-size:19px;font-weight:800;color:#173D32">Honest by design</div><div style="font-size:15px;color:#4F6159;margin-top:4px;line-height:1.35">Every number has a source and date · simulations labelled</div></div></foreignObject></svg></figure>
+  <h3>How a forecast reaches a person</h3>
+  <div class="steps" id="fpath"></div>
+  <h3>How a help request reaches a team</h3>
+  <div class="steps" id="spath"></div>
+  <h3>How the model was built (offline, reproducible)</h3>
+  <p>Scripts in the repository rebuild everything from public sources: <code>build_gfm_labels.py</code> turns satellite flood maps into district labels, <code>build_training_table.py</code> joins them with rain, river and hazard features, <code>train_flood_model.py</code> trains on 2016–2021, chooses settings and thresholds on 2022, tests on 2023–24, and writes the model with a metadata file (feature list, metrics, training-data hash). <code>check_flood_model.py</code> re-checks it, and the production model changes only through a documented promotion process.</p>
+ </div>
+</section>
+
+<section id="engineering">
+ <div class="wrap">
+  <h2>Six weeks, one production system</h2>
+  <p>Built 8 November to 18 December 2026 by a small team, with a FastAPI and MongoDB backend on Render and a Next.js frontend on Vercel, deployed continuously from the production branch.</p>
+  <div class="figs">
+   <div><b>334</b><span>commits, 24 merged pull requests</span></div>
+   <div><b>129</b><span>API endpoints in 15 backend modules</span></div>
+   <div><b>55,000</b><span>lines of code (20,600 Python, 34,600 TypeScript)</span></div>
+   <div><b>1,009</b><span>backend test functions</span></div>
+   <div><b>50</b><span>browser and unit test suites</span></div>
+   <div><b>2</b><span>languages throughout: English and Bangla</span></div>
+  </div>
+  <h3>Data sources</h3>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Source</th><th>Used for</th><th>Kind</th></tr></thead>
+   <tbody id="src"></tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section id="research" class="alt">
+ <div class="wrap">
+  <h2>Research track: from district risk to flood maps, built to be validated in Bangladesh</h2>
+  <p>Not part of the product yet. We set up the groundwork to move from "is this district flooding" to "where exactly is the water", without overclaiming.</p>
+  <div class="cols">
+   <div class="cap"><span class="tag res">Research</span><h3>Local GPU workstation</h3><p>A reproducible, pinned ML environment, audited with real GPU execution (PyTorch and XGBoost on CUDA). The CPU reproduces the production model's published results exactly.</p></div>
+   <div class="cap"><span class="tag res">Research</span><h3>Satellite segmentation pipeline</h3><p>Sen1Floods11 hand-labelled radar chips (1,343 files, all checksums verified), with a split that keeps each flood event out of its own training data. One event is sealed as a final test.</p></div>
+   <div class="cap"><span class="tag res">Research</span><h3>Bangladesh pilot: Sylhet, June 2022</h3><p>Open Sentinel-1, Copernicus GFM and JRC water layers for the 2022 flash flood, licence checked file by file. A written alignment method is fixed before any reference labels are seen.</p></div>
+  </div>
+  <p class="note">No segmentation model is in use and no Bangladesh flood-mapping accuracy is claimed. Licences for one dataset and one reference product are still being clarified with their providers.</p>
+ </div>
+</section>
+
+<section id="limits">
+ <div class="wrap">
+  <h2>What it does not do yet</h2>
+  <p>We publish these because a flood tool that hides its weaknesses is dangerous.</p>
+  <ul class="limit">
+   <li><b>New floods are hard.</b> When the last satellite pass saw no flooding, the model caught only 2 of 58 new floods at Danger level in 2023–24. It is strongest where flooding is already developing.</li>
+   <li><b>District level, one day.</b> It forecasts for a whole district for a single day. It is not a street-level map, not an exact start time and not an official warning. 56 of 64 districts are covered; the other 8 have too few satellite passes to test.</li>
+   <li><b>River flow is modelled.</b> Inputs use GloFAS model discharge, not physical gauges. FFWC levels are shown beside the forecast, not yet used by the model.</li>
+   <li><b>Warnings stay on the web.</b> No SMS, voice or cell-broadcast delivery yet, so people without smartphones are not reached.</li>
+   <li><b>Shelters are not verified.</b> Mapped places come from OpenStreetMap and DDM records; nobody has checked them on the ground and there is no live open or full status.</li>
+   <li><b>No real deployment yet.</b> The rescue workflow is tested in software and demo, not with a real response team during a flood.</li>
+  </ul>
+ </div>
+</section>
+
+<section id="next" class="ask">
+ <div class="wrap">
+  <h2>Next: official gauges, one district partner, warnings by SMS in Bangla.</h2>
+  <div class="cols">
+   <div><h3>1. Connect official river levels</h3><p>Feed FFWC and BWDB water levels into the model. This is the most direct way to catch new floods earlier.</p></div>
+   <div><h3>2. One monsoon with one partner</h3><p>Two upazilas, one NGO or district relief office, verified shelters from them, and a live record of forecasts against outcomes.</p></div>
+   <div><h3>3. Reach every phone</h3><p>SMS and voice alerts in Bangla through a telecom partner, for families without smartphones.</p></div>
+   <div><h3>4. Validate flood mapping locally</h3><p>Run the Sylhet 2022 pilot with permission from the reference provider, then train and test segmentation on Bangladesh floods.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="demo">
+ <div class="wrap">
+  <h2>Three-minute demonstration</h2>
+  <div class="steps" id="steps"></div>
+ </div>
+</section>
+
+<footer><div class="wrap">Figures from the live backend, the repository and the project's ML audit, 18 December 2026. Rokkha is not an official warning service. Emergency: 999. Flood information: 1090.</div></footer>
+
+<script>
+{
+const pr=[["Rokkha XGBoost",0.460,1],["Persistence: last satellite pass",0.420],["Persistence: 14-day maximum",0.374],["7-day rainfall only",0.174],["District flood history",0.093],["Hazard map only",0.027],["Chance (base rate)",0.023]];
+document.getElementById("pr").innerHTML=pr.map(([n,v,me])=>`<div class="bar${me?" me":""}"><span>${n}</span><div class="t"><div style="width:${v/0.5*100}%"></div></div><em>${v.toFixed(3)}</em></div>`).join("");
+const imp=[["Recent satellite observations",59,1],["Rainfall sums",19],["River flow",9],["River distance and hazard zones",8],["Season",5]];
+document.getElementById("imp").innerHTML=imp.map(([n,v,me])=>`<div class="bar${me?" me":""}"><span>${n}</span><div class="t"><div style="width:${v/60*100}%"></div></div><em>${v}%</em></div>`).join("");
+const src=[["Copernicus GFM (Sentinel-1)","Observed flooding per district; training labels","Satellite observation"],["ERA5 reanalysis (ECMWF)","Past rainfall","Reanalysis"],["GFS (NOAA)","Recent and forecast rain","Weather model"],["GloFAS (Copernicus)","River discharge","Hydrological model"],["JRC flood hazard maps","10- and 100-year hazard zones","Reference"],["FFWC","Official river water levels","Official"],["DDM","Shelter records","Official"],["UNOSAT","Extents of past floods, 2016–2024","Historical analysis"],["OpenStreetMap","Clinics, hospitals, shelters, rivers, roads (routing)","Community map"],["HDX COD-AB (BBS, OCHA)","Administrative boundaries","Reference"],["Copernicus DEM","Terrain","Reference"]];
+document.getElementById("src").innerHTML=src.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+const fpath=[["Data","Morning pipeline collects rain, river flow and satellite observations for every district."],["Model","XGBoost turns 15 inputs per district into a calibrated chance; thresholds give Danger, Get ready or Low risk."],["Store","Forecast saved with issue time and input date; alerts derived only inside the tested season."],["Serve","The API returns forecasts, alerts and their evidence; the web app colours the map and writes the district report."],["Person","A citizen sees the level, what it means, nearby mapped places and the numbers 999 and 1090."]];
+document.getElementById("fpath").innerHTML=fpath.map(([t,d])=>`<div><b>${t}</b><span>${d}</span></div>`).join("");
+const spath=[["Send","A citizen sends an SOS: location, people, needs, a note. No account. Saved immediately."],["Brief","Optionally, the AI writes a summary for moderators from the saved request, with personal details removed. Failure does not block the SOS."],["Rank","The backend ranks free teams by distance, skills and urgency, and fetches road routes."],["Decide","A moderator reviews the request, the flood context and the suggestions, and confirms an assignment."],["Act","The responder sees the mission and route and updates its status; the sender can check progress."]];
+document.getElementById("spath").innerHTML=spath.map(([t,d])=>`<div><b>${t}</b><span>${d}</span></div>`).join("");
+const steps=[["0:00–0:20","Open the homepage: today's real forecast state across Bangladesh, and what the forecast means."],["0:20–1:00","Flood map: share a location. The district forecast, past floods at that spot, and nearby mapped clinics marked unchecked, never an invented shelter."],["1:00–1:30","Play the labelled simulated monsoon week to show how risk moves across the haor districts."],["1:30–2:00","Model page: Rokkha against simple rules, what it relies on, and the new-flood weakness, stated first."],["2:00–2:45","Send an SOS in Bangla from a phone, open it as a moderator: the AI briefing, ranked teams, and a person confirming the dispatch."],["2:45–3:00","The ask: one monsoon, one partner district, official gauges and SMS in Bangla."]];
+document.getElementById("steps").innerHTML=steps.map(([t,d])=>`<div><b>${t}</b><span>${d}</span></div>`).join("");
+}
+</script>
+</body>
+</html>
