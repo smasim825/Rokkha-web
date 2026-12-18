@@ -409,7 +409,7 @@ export function CommandCentre({ bn }: { bn: boolean }) {
           ))}
         </div>
       </header>
-      <StepBar bn={bn} step={step} />
+      {/* <StepBar bn={bn} step={step} /> */}
       <div className={`grid min-h-0 flex-1 gap-3 overflow-hidden ${desktopTab === "requests" ? "grid-cols-[280px_minmax(0,1fr)_290px] xl:grid-cols-[320px_minmax(0,1fr)_340px]" : "grid-cols-[minmax(0,7fr)_minmax(0,13fr)]"}`}>
         <aside aria-label={tr("Rescue panel", "উদ্ধার প্যানেল")} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-rk-line bg-white shadow-sm">
           {desktopTab !== "requests" && <div className="flex items-center gap-2.5 border-b border-rk-line px-3.5 py-3">
@@ -507,9 +507,9 @@ export function CommandCentre({ bn }: { bn: boolean }) {
           </div>
           {reconnecting}
         </section>
-        {desktopTab === "requests" && state && (
+        {/* {desktopTab === "requests" && state && (
           <TeamStrip teams={[...teams].sort((a, b) => (priorityTeamIds.indexOf(a.id) + 1 || 99) - (priorityTeamIds.indexOf(b.id) + 1 || 99)).slice(0, 8)} bn={bn} selectedId={selected?.kind === "team" ? selected.id : null} onPick={(t) => select({ kind: "team", id: t.id })} />
-        )}
+        )} */}
         </div>
         {desktopTab === "requests" && (
           <DispatchPanel state={state} personId={groupId} bn={bn} act={(write) => act(write)} say={say} onPreview={setPreview} onPlan={setPlan} onOpenSos={() => setDesktopTab("sos")} />
